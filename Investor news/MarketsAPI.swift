@@ -1,0 +1,211 @@
+import Foundation
+
+struct MarketIndex: Identifiable, Decodable {
+    struct PriceData: Decodable {
+        let livePrice: Double?
+        let diff1dprc: Double?
+        let updatedAt: Date?
+    }
+
+    struct Returns: Decodable {
+        let ytd: Double?
+        let year: Double?
+    }
+
+    let id: String
+    let name: String
+    let symbol: String?
+    let priceData: PriceData?
+    let returns: Returns?
+
+    var isDanish: Bool {
+        symbol?.hasPrefix("OMXC") == true
+    }
+}
+
+struct MarketEvent: Identifiable, Decodable {
+    struct Instrument: Decodable {
+        struct PriceData: Decodable {
+            let tradeCurrency: String?
+        }
+
+        let priceData: PriceData?
+        let company: CompanySummary?
+    }
+
+    let id: String
+    let date: String
+    let type: String?
+    let period: String?
+    let dividend: Double?
+    let paymentDate: String?
+    let instrument: Instrument?
+
+    var event: CalendarEvent {
+        CalendarEvent(date: date, type: type, period: period)
+    }
+
+    var company: CompanySummary? {
+        instrument?.company
+    }
+}
+
+struct Mover: Identifiable, Decodable {
+    struct PriceData: Decodable {
+        let lastPrice: Double?
+        let diff1dPercentage: Double?
+    }
+
+    let name: String
+    let priceData: PriceData?
+    let company: CompanySummary?
+
+    var id: String { company?.id ?? name }
+}
+
+struct Movers {
+    let gainers: [Mover]
+    let losers: [Mover]
+}
+
+struct GeneralMeeting: Identifiable, Decodable {
+    let id: String
+    let agmDate: Date?
+    let isExtra: Bool?
+    let locationCity: String?
+    let locationVenue: String?
+    let invitationLink: String?
+    let company: CompanySummary?
+}
+
+struct StockListing: Identifiable, Decodable {
+    let id: String
+    let tradingStartDate: String?
+    let market: String?
+    let subscriptionPrice: Double?
+    let subscriptionPriceCurrency: String?
+    let company: CompanySummary?
+}
+
+extension InderesAPI {
+    private static let companyFields = "id name slug squareLogoUrl isCoveredBy defaultInstrument { symbol marketplace { name } priceData { lastPrice diff1dPercentage tradeCurrency } }"
+
+    private static let dividendTypes = ["ANNUAL_DIVIDEND", "BONUS_DIVIDEND", "MONTHLY_DIVIDEND", "QUARTERLY_DIVIDEND", "HALF_YEAR_DIVIDEND", "TRIANNUAL_DIVIDEND", "BI_MONTHLY_DIVIDEND"]
+
+    private static let eventTypes = ["INTERIM_REPORT", "ANNUAL_REPORT", "GENERAL_MEETING", "EXTRAORDINARY_GENERAL_MEETING", "CAPITAL_MARKET_DAY", "ANALYST_MEETING", "COMPANY_PRESENTATION", "ROADSHOW", "COMPANY_UPDATE", "BUSINESS_REVIEW", "DELISTING"]
+
+    static func marketIndexes() async throws -> [MarketIndex] {
+        let query = "{ marketIndexes { id name symbol priceData { livePrice diff1dprc updatedAt } returns { ytd year } } }"
+        let payload: IndexesPayload = try await send(query: query, variables: NoVariables())
+        let recent = Date.now.addingTimeInterval(-7 * 86_400)
+        return payload.marketIndexes
+            .filter { ($0.priceData?.updatedAt ?? .distantPast) > recent }
+            .sorted { $0.isDanish && !$1.isDanish }
+    }
+
+    static func movers() async throws -> Movers {
+        let fields = "edges { node { name priceData { lastPrice diff1dPercentage } company { id name slug squareLogoUrl isCoveredBy } } }"
+        let query = """
+            {
+              gainers: instruments(first: 3, filter: {regions: [DENMARK]}, orderBy: {field: priceData_diff1dPercentage, direction: DESC, ignoreNullSortValues: true}) { \(fields) }
+              losers: instruments(first: 3, filter: {regions: [DENMARK]}, orderBy: {field: priceData_diff1dPercentage, direction: ASC, ignoreNullSortValues: true}) { \(fields) }
+            }
+            """
+        let payload: MoversPayload = try await send(query: query, variables: NoVariables())
+        return Movers(gainers: payload.gainers.edges.map(\.node), losers: payload.losers.edges.map(\.node))
+    }
+
+    static func calendar(dividends: Bool, after cursor: String?) async throws -> Page<MarketEvent> {
+        let query = """
+            query($after: String, $filter: CalendarEventFilter) {
+              calendarEvents(first: 30, after: $after, filter: $filter) {
+                pageInfo { hasNextPage endCursor }
+                edges { node { id date type period dividend paymentDate instrument { priceData { tradeCurrency } company { \(companyFields) } } } }
+              }
+            }
+            """
+        let today = Date.now.formatted(.iso8601.year().month().day())
+        let variables = CalendarVariables(after: cursor, filter: .init(regions: ["DENMARK"], date_gte: today, type: dividends ? dividendTypes : eventTypes))
+        let payload: CalendarPayload = try await send(query: query, variables: variables)
+        return payload.calendarEvents.page
+    }
+
+    static func generalMeetings(after cursor: String?) async throws -> Page<GeneralMeeting> {
+        let query = """
+            query($after: String, $filter: AgmInvitationFilter) {
+              agmInvitations(first: 30, after: $after, filter: $filter) {
+                pageInfo { hasNextPage endCursor }
+                edges { node { id agmDate isExtra locationCity locationVenue invitationLink company { \(companyFields) } } }
+              }
+            }
+            """
+        let today = Date.now.formatted(.iso8601.year().month().day())
+        let variables = MeetingVariables(after: cursor, filter: .init(regions: ["DENMARK"], startDate: today))
+        let payload: MeetingsPayload = try await send(query: query, variables: variables)
+        return payload.agmInvitations.page
+    }
+
+    static func stockListings() async throws -> (upcoming: [StockListing], latest: [StockListing]) {
+        let fields = "id tradingStartDate market subscriptionPrice subscriptionPriceCurrency company { \(companyFields) }"
+        let query = "{ ipos(filter: {regions: [DENMARK]}) { upcoming { \(fields) } latest { \(fields) } } }"
+        let payload: ListingsPayload = try await send(query: query, variables: NoVariables())
+        return (payload.ipos.upcoming ?? [], payload.ipos.latest ?? [])
+    }
+
+    private struct NoVariables: Encodable {}
+
+    private struct CalendarVariables: Encodable {
+        struct Filter: Encodable {
+            let regions: [String]
+            let date_gte: String
+            let type: [String]
+        }
+
+        let after: String?
+        let filter: Filter
+    }
+
+    private struct MeetingVariables: Encodable {
+        struct Filter: Encodable {
+            let regions: [String]
+            let startDate: String
+        }
+
+        let after: String?
+        let filter: Filter
+    }
+
+    private struct MoversPayload: Decodable {
+        struct Edges: Decodable {
+            struct Edge: Decodable {
+                let node: Mover
+            }
+
+            let edges: [Edge]
+        }
+
+        let gainers: Edges
+        let losers: Edges
+    }
+
+    private struct IndexesPayload: Decodable {
+        let marketIndexes: [MarketIndex]
+    }
+
+    private struct CalendarPayload: Decodable {
+        let calendarEvents: Connection<MarketEvent>
+    }
+
+    private struct MeetingsPayload: Decodable {
+        let agmInvitations: Connection<GeneralMeeting>
+    }
+
+    private struct ListingsPayload: Decodable {
+        struct IPOs: Decodable {
+            let upcoming: [StockListing]?
+            let latest: [StockListing]?
+        }
+
+        let ipos: IPOs
+    }
+}

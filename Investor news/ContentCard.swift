@@ -1,0 +1,137 @@
+import SwiftUI
+
+struct ContentCard: View {
+    let imageURL: URL?
+    let title: String
+    let caption: String
+    var isLive = false
+    var isSignedUp = false
+    var isToday = false
+    var company: Company?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if imageURL != nil {
+                ContentImage(url: imageURL)
+                    .aspectRatio(16 / 9, contentMode: .fit)
+                    .clipShape(.rect(cornerRadius: 16))
+                    .overlay(alignment: .topLeading) {
+                        HStack(spacing: 6) {
+                            if isLive {
+                                LiveBadge()
+                            } else {
+                                if isToday {
+                                    TodayBadge()
+                                }
+                                if isSignedUp {
+                                    SignedUpBadge()
+                                }
+                            }
+                        }
+                        .padding(10)
+                    }
+            }
+
+            if imageURL == nil, let company, company.squareLogoUrl != nil {
+                HStack(alignment: .center, spacing: 14) {
+                    CompanyLogoLink(company: company, size: 56)
+                    text(company: nil)
+                }
+            } else {
+                text(company: company)
+            }
+        }
+    }
+
+    private func text(company: Company?) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                if let company {
+                    CompanyLogoLink(company: company, size: 20)
+                }
+                Text(caption)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(.primary)
+                .multilineTextAlignment(.leading)
+        }
+        .padding(.horizontal, 4)
+    }
+}
+
+struct CompanyLogo: View {
+    let url: URL
+    let size: CGFloat
+
+    var body: some View {
+        AsyncImage(url: url) { image in
+            image.resizable().scaledToFit()
+        } placeholder: {
+            Color.clear
+        }
+        .frame(width: size, height: size)
+        .background(.white)
+        .clipShape(.rect(cornerRadius: size * 0.24))
+        .overlay {
+            RoundedRectangle(cornerRadius: size * 0.24)
+                .strokeBorder(.black.opacity(0.08))
+        }
+    }
+}
+
+struct ContentImage: View {
+    let url: URL?
+
+    var body: some View {
+        Color.secondary.opacity(0.15)
+            .overlay {
+                AsyncImage(url: url) { image in
+                    image.resizable().scaledToFill()
+                } placeholder: {
+                    EmptyView()
+                }
+            }
+            .clipped()
+    }
+}
+
+struct LiveBadge: View {
+    var body: some View {
+        Text("LIVE")
+            .font(.caption2.bold())
+            .foregroundStyle(.white)
+            .padding(.horizontal, 5)
+            .padding(.vertical, 2)
+            .background(.red, in: .capsule)
+    }
+}
+
+struct SignedUpBadge: View {
+    var body: some View {
+        HStack(spacing: 3) {
+            Image(systemName: "checkmark")
+            Text("Signed up")
+        }
+            .font(.caption2.bold())
+            .textCase(.uppercase)
+            .foregroundStyle(Color(.canvas))
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(.tint, in: .capsule)
+    }
+}
+
+struct TodayBadge: View {
+    var body: some View {
+        Text("Today")
+            .textCase(.uppercase)
+            .font(.caption2.bold())
+            .foregroundStyle(Color(red: 0.055, green: 0.125, blue: 0.251))
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(.white, in: .capsule)
+    }
+}
