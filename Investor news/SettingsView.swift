@@ -9,6 +9,7 @@ struct SettingsView: View {
     @AppStorage("appearance") private var appearance = Appearance.system
     @AppStorage("language") private var language = AppLanguage.preferred
     @AppStorage(LiveActivities.key) private var liveActivities = false
+    @AppStorage(RadarProfile.key) private var profile = RadarProfile.investor
     @State private var isLiveActivitiesBlocked = false
     @Environment(\.openURL) private var openURL
 
@@ -50,6 +51,20 @@ struct SettingsView: View {
                     }
                 } footer: {
                     Text("Follow HCA's presentations and Morgenbørs on the Lock Screen and in the Dynamic Island while they're live.")
+                }
+                Section {
+                    Picker("Profile", selection: $profile) {
+                        ForEach(RadarProfile.allCases) { option in
+                            Text(option.title).tag(option)
+                        }
+                    }
+                    NavigationLink("Data basis") {
+                        UniverseDataPage()
+                    }
+                } header: {
+                    Text(verbatim: "Radar")
+                } footer: {
+                    Text(profile.detail)
                 }
                 Section {
                     if inderes.isLoggedIn {

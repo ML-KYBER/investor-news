@@ -11,6 +11,7 @@ struct CompanyView: View {
     @State private var hasLoaded = false
     @State private var showsNumbers = false
     @State private var showsTools = false
+    @State private var isAsking = false
 
     private var hero: Presentation? {
         feeds?.presentations.items.filter(\.isLiveOrUpcoming).min { $0.liveTime < $1.liveTime }
@@ -35,7 +36,9 @@ struct CompanyView: View {
                 }
 
                 if let profile {
-                    MoveCard(company: company, change: profile.defaultInstrument?.priceData?.diff1dPercentage, sector: profile.sector?.sectorname, announcements: feeds?.announcements.items ?? [])
+                    let change = profile.defaultInstrument?.priceData?.diff1dPercentage
+                    MoveCard(company: company, change: change, sector: profile.sector?.sectorname, announcements: feeds?.announcements.items ?? [])
+                    CompanyStatusCard(company: company, isHidden: isNotable(change: change, profile: profile))
                     ReturnsSection(profile: profile)
                     KeyFactsSection(profile: profile) {
                         showsNumbers = true
@@ -95,7 +98,18 @@ struct CompanyView: View {
                     Image(systemName: "wrench.and.screwdriver")
                 }
                 .accessibilityLabel(Text("Tools"))
+                if OnDeviceAI.isAvailable(locale: locale) {
+                    Button {
+                        isAsking = true
+                    } label: {
+                        Image(systemName: "apple.intelligence")
+                    }
+                    .accessibilityLabel(Text("Ask Radar"))
+                }
             }
+        }
+        .sheet(isPresented: $isAsking) {
+            AskRadarSheet(company: company)
         }
         .navigationDestination(isPresented: $showsNumbers) {
             CompanyNumbersView(company: company, profile: profile)
@@ -111,6 +125,11 @@ struct CompanyView: View {
                 await load()
             }
         }
+    }
+
+    private func isNotable(change: Double?, profile: CompanyProfile) -> Bool {
+        guard let slug = company.slug else { return false }
+        return MoveExplanation.make(slug: slug, change: change, sector: profile.sector?.sectorname, announcements: feeds?.announcements.items ?? [], desk: MarketDesk.shared, news: NewsStore.shared).isNotable
     }
 
     private func load() async {

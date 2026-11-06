@@ -37,6 +37,7 @@ struct ReportDetailView: View {
                 CompanyChips(companies: report.companies ?? [])
 
                 if let html = report.htmlBody, !html.isEmpty {
+                    SummaryCard(id: "report-" + report.id, title: report.title, text: html.htmlPlainText)
                     HTMLBody(html: html)
                 }
             }
