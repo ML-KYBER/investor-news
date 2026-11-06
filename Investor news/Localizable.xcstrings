@@ -708,6 +708,16 @@
         }
       }
     },
+    "The login didn't finish. Try again." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Login blev ikke gennemført. Prøv igen."
+          }
+        }
+      }
+    },
     "The login worked, but Inderes didn't return your account. Try again." : {
       "localizations" : {
         "da" : {

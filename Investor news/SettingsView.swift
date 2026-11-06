@@ -65,9 +65,15 @@ struct SettingsView: View {
                         }
                     }
                     if let problem = inderes.problem {
-                        Text(problem.message)
-                            .font(.footnote)
-                            .foregroundStyle(.red)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(problem.message)
+                                .foregroundStyle(.red)
+                            if let detail = problem.detail {
+                                Text(verbatim: detail)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .font(.footnote)
                     }
                 } header: {
                     Text(verbatim: "Inderes")
