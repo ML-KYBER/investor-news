@@ -25,76 +25,19 @@ struct HCAView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 36) {
-                    let next = next
-                    let earlier = earlier
-
-                    if hasContent {
-                        VStack(alignment: .leading, spacing: 14) {
-                            ModeSwitch(mode: $mode)
-                            switch mode {
-                            case .presentations:
-                                presentationsView(next: next, earlier: earlier)
-                                    .transition(.opacity)
-                            case .research:
-                                researchView
-                                    .transition(.opacity)
-                            }
+                if hasContent {
+                    VStack(alignment: .leading, spacing: 14) {
+                        ModeSwitch(mode: $mode)
+                        ZStack(alignment: .topLeading) {
+                            presentationsPage
+                                .modePage(isActive: mode == .presentations, from: .leading)
+                            researchPage
+                                .modePage(isActive: mode == .research, from: .trailing)
                         }
                     }
-
-                    if !morgenbors.items.isEmpty {
-                        VStack(alignment: .leading, spacing: 14) {
-                            SectionTitle(title: "Morgenbørs") {
-                                morgenborsArchive
-                            }
-                            Shelf(fraction: 2) {
-                                ForEach(morgenbors.items.prefix(10)) { episode in
-                                    PresentationLink(presentation: episode) {
-                                        SmallCard(imageURL: episode.imgUrl, company: nil, date: day(episode.liveTime), title: episode.title)
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    if hasContent {
-                        VStack(alignment: .leading, spacing: 14) {
-                            SectionTitle(title: "All earlier")
-                            VStack(spacing: 12) {
-                                NavigationLink {
-                                    researchArchive
-                                } label: {
-                                    ArchiveRow(title: "Research", subtitle: "Every analysis and report") {
-                                        SymbolTile(symbol: "doc.text")
-                                    }
-                                }
-                                Divider()
-                                NavigationLink {
-                                    presentationsArchive
-                                } label: {
-                                    ArchiveRow(title: "Presentations", subtitle: "Earlier company presentations") {
-                                        SymbolTile(symbol: "play.rectangle")
-                                    }
-                                }
-                                Divider()
-                                NavigationLink {
-                                    morgenborsArchive
-                                } label: {
-                                    ArchiveRow(title: "Morgenbørs", subtitle: "Every episode") {
-                                        Image("MorgenborsCover")
-                                            .resizable()
-                                            .scaledToFill()
-                                    }
-                                }
-                            }
-                            .buttonStyle(.plain)
-                            .panel()
-                        }
-                    }
+                    .padding(.horizontal)
+                    .padding(.vertical, 12)
                 }
-                .padding(.horizontal)
-                .padding(.vertical, 12)
             }
             .background(Color(.canvas))
             .overlay {
@@ -125,8 +68,10 @@ struct HCAView: View {
         }
     }
 
-    private func presentationsView(next: [Presentation], earlier: [Presentation]) -> some View {
-        VStack(alignment: .leading, spacing: 36) {
+    private var presentationsPage: some View {
+        let next = next
+        let earlier = earlier
+        return VStack(alignment: .leading, spacing: 36) {
             if let lead = next.first {
                 PresentationLink(presentation: lead) {
                     card(lead)
@@ -159,10 +104,43 @@ struct HCAView: View {
                     VideoGrid(items: Array(earlier.prefix(4)))
                 }
             }
+            if !morgenbors.items.isEmpty {
+                VStack(alignment: .leading, spacing: 14) {
+                    SectionTitle(title: "Morgenbørs") {
+                        morgenborsArchive
+                    }
+                    Shelf(fraction: 2) {
+                        ForEach(morgenbors.items.prefix(10)) { episode in
+                            PresentationLink(presentation: episode) {
+                                SmallCard(imageURL: episode.imgUrl, company: nil, date: day(episode.liveTime), title: episode.title)
+                            }
+                        }
+                    }
+                }
+            }
+            archive {
+                NavigationLink {
+                    presentationsArchive
+                } label: {
+                    ArchiveRow(title: "Presentations", subtitle: "Earlier company presentations") {
+                        SymbolTile(symbol: "play.rectangle")
+                    }
+                }
+                Divider()
+                NavigationLink {
+                    morgenborsArchive
+                } label: {
+                    ArchiveRow(title: "Morgenbørs", subtitle: "Every episode") {
+                        Image("MorgenborsCover")
+                            .resizable()
+                            .scaledToFill()
+                    }
+                }
+            }
         }
     }
 
-    private var researchView: some View {
+    private var researchPage: some View {
         let latest = Array(reports.items.prefix(7))
         return VStack(alignment: .leading, spacing: 36) {
             if let newest = latest.first {
@@ -188,6 +166,26 @@ struct HCAView: View {
                     ReportGrid(items: Array(latest.dropFirst()))
                 }
             }
+            archive {
+                NavigationLink {
+                    researchArchive
+                } label: {
+                    ArchiveRow(title: "Research", subtitle: "Every analysis and report") {
+                        SymbolTile(symbol: "doc.text")
+                    }
+                }
+            }
+        }
+    }
+
+    private func archive<Rows: View>(@ViewBuilder rows: () -> Rows) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            SectionTitle(title: "All earlier")
+            VStack(spacing: 12) {
+                rows()
+            }
+            .buttonStyle(.plain)
+            .panel()
         }
     }
 
@@ -253,7 +251,7 @@ private struct ModeSwitch: View {
         HStack(alignment: .firstTextBaseline, spacing: 20) {
             ForEach(HCAMode.allCases) { entry in
                 Button {
-                    withAnimation(.snappy) {
+                    withAnimation(.smooth(duration: 0.35)) {
                         mode = entry
                     }
                 } label: {
@@ -270,6 +268,17 @@ private struct ModeSwitch: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 4)
+    }
+}
+
+private extension View {
+    func modePage(isActive: Bool, from edge: HorizontalEdge) -> some View {
+        fixedSize(horizontal: false, vertical: true)
+            .frame(height: isActive ? nil : 0, alignment: .top)
+            .opacity(isActive ? 1 : 0)
+            .offset(x: isActive ? 0 : edge == .leading ? -24 : 24)
+            .allowsHitTesting(isActive)
+            .accessibilityHidden(!isActive)
     }
 }
 
