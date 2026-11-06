@@ -546,48 +546,35 @@ private struct LatestTimeline: View {
     @Environment(\.locale) private var locale
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                NewsLink(item: item) {
-                    HStack(alignment: .top, spacing: 12) {
-                        VStack(spacing: 6) {
-                            if let company = company(of: item) {
-                                CompanyAvatar(company: company, size: 30)
-                            } else {
-                                let source = NewsSource.named(item.source)
-                                LogoTile(logo: source?.logo ?? "NewsLogoHCA", color: source?.color ?? .accentColor)
-                                    .frame(width: 30, height: 30)
-                                    .clipShape(.rect(cornerRadius: 8))
-                            }
-                            if index < items.count - 1 {
-                                Capsule()
-                                    .fill(.quaternary)
-                                    .frame(width: 2)
-                                    .frame(maxHeight: .infinity)
-                            }
-                        }
-                        .frame(width: 30)
-
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack(spacing: 6) {
-                                Text(verbatim: company(of: item)?.name ?? item.source)
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(.tint)
-                                    .lineLimit(1)
-                                Text(verbatim: stamp(item.date))
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                    .fixedSize()
-                            }
-                            Text(item.title)
-                                .font(.subheadline.weight(.semibold))
-                                .lineLimit(3)
-                                .multilineTextAlignment(.leading)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.bottom, index < items.count - 1 ? 18 : 0)
+        DividedRows(items: items) { item in
+            NewsLink(item: item) {
+                HStack(alignment: .top, spacing: 12) {
+                    if let company = company(of: item) {
+                        CompanyAvatar(company: company, size: 30)
+                    } else {
+                        let source = NewsSource.named(item.source)
+                        LogoTile(logo: source?.logo ?? "NewsLogoHCA", color: source?.color ?? .accentColor)
+                            .frame(width: 30, height: 30)
+                            .clipShape(.rect(cornerRadius: 8))
                     }
-                    .fixedSize(horizontal: false, vertical: true)
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 6) {
+                            Text(verbatim: company(of: item)?.name ?? item.source)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tint)
+                                .lineLimit(1)
+                            Text(verbatim: stamp(item.date))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .fixedSize()
+                        }
+                        Text(item.title)
+                            .font(.subheadline.weight(.semibold))
+                            .lineLimit(3)
+                            .multilineTextAlignment(.leading)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }

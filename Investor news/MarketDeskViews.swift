@@ -782,10 +782,8 @@ struct AnnouncementsView: View {
                     ForEach(Browse.groups(feed.items, by: .day, date: { $0.report.createdAt }), id: \.start) { group in
                         VStack(alignment: .leading, spacing: 14) {
                             GroupHeading(title: Text(verbatim: Browse.day(group.start, locale: locale)))
-                            VStack(alignment: .leading, spacing: 0) {
-                                ForEach(Array(group.items.enumerated()), id: \.element.id) { index, announcement in
-                                    AnnouncementEntry(announcement: announcement, isLast: index == group.items.count - 1)
-                                }
+                            DividedRows(items: group.items) { announcement in
+                                AnnouncementRow(announcement: announcement, showsDay: false)
                             }
                             .panel()
                         }
@@ -1147,48 +1145,6 @@ private struct ReleaseRow: View {
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
         }
-    }
-}
-
-private struct AnnouncementEntry: View {
-    let announcement: Announcement
-    let isLast: Bool
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        let report = announcement.report
-        let company = report.company ?? report.companies?.first
-        NavigationLink {
-            ReportDetailView(report: report, showsImage: false)
-        } label: {
-            TimelineEntry(isLast: isLast) {
-                CompanyAvatar(company: company ?? Company(name: report.title, slug: nil, squareLogoUrl: nil), size: 30)
-            } content: {
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 6) {
-                        Text(verbatim: report.createdAt.formatted(.dateTime.hour().minute().locale(locale)))
-                            .font(.caption.weight(.bold))
-                            .monospacedDigit()
-                            .foregroundStyle(.secondary)
-                        if let company {
-                            Text(verbatim: company.name)
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.tint)
-                                .lineLimit(1)
-                        }
-                    }
-                    Text(verbatim: report.title)
-                        .font(.subheadline.weight(.semibold))
-                        .lineLimit(3)
-                        .multilineTextAlignment(.leading)
-                    if let kind = announcement.kind {
-                        KindTag(kind: kind)
-                            .padding(.top, 2)
-                    }
-                }
-            }
-        }
-        .buttonStyle(.plain)
     }
 }
 

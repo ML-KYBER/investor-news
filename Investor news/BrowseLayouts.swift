@@ -305,33 +305,6 @@ struct DateTile: View {
     }
 }
 
-struct TimelineEntry<Marker: View, Content: View>: View {
-    let isLast: Bool
-    @ViewBuilder let marker: () -> Marker
-    @ViewBuilder let content: () -> Content
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(spacing: 6) {
-                marker()
-                    .frame(width: 30, height: 30)
-                if !isLast {
-                    Capsule()
-                        .fill(.quaternary)
-                        .frame(width: 2)
-                        .frame(maxHeight: .infinity)
-                }
-            }
-            .frame(width: 30)
-            content()
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.bottom, isLast ? 0 : 18)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .contentShape(.rect)
-    }
-}
-
 struct AgendaDay<Content: View>: View {
     let day: Date
     var detail: Text?
