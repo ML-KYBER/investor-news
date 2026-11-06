@@ -1,13 +1,13 @@
+import AVKit
 import SwiftUI
-import WebKit
 
 struct LiveChannel: Identifiable, Equatable {
     let name: String
-    let channel: String
+    let stream: URL
     let logo: String
     let color: Color
 
-    var id: String { channel }
+    var id: String { name }
 
     static let all = [
     ]
@@ -40,7 +40,7 @@ struct LiveTVView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                LivePlayer(channel: channel.channel)
+                StreamPlayer(url: channel.stream)
                     .id(channel.id)
                     .aspectRatio(16 / 9, contentMode: .fit)
                     .background(.black)
@@ -106,28 +106,22 @@ private struct LiveChannelTile: View {
     }
 }
 
-private struct LivePlayer: UIViewRepresentable {
-    let channel: String
+private struct StreamPlayer: UIViewControllerRepresentable {
+    let url: URL
 
-    func makeUIView(context: Context) -> WKWebView {
-        let configuration = WKWebViewConfiguration()
-        configuration.allowsInlineMediaPlayback = true
-        configuration.mediaTypesRequiringUserActionForPlayback = []
-        configuration.preferences.isElementFullscreenEnabled = true
-        let webView = WKWebView(frame: .zero, configuration: configuration)
-        webView.isOpaque = false
-        webView.backgroundColor = .black
-        webView.scrollView.isScrollEnabled = false
-        webView.loadHTMLString(
-            """
-            <!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1">
-            <style>html, body { margin: 0; height: 100%; background: #000; } iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }</style>
-            </head><body><iframe src="https://www.youtube.com/embed/live_stream?channel=\(channel)&autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></body></html>
-            """,
-            baseURL: URL(string: "https://www.hcandersencapital.dk")
-        )
-        return webView
+    func makeUIViewController(context: Context) -> AVPlayerViewController {
+        try? AVAudioSession.sharedInstance().setCategory(.playback)
+        let controller = AVPlayerViewController()
+        controller.player = AVPlayer(url: url)
+        controller.allowsPictureInPicturePlayback = true
+        controller.canStartPictureInPictureAutomaticallyFromInline = true
+        controller.player?.play()
+        return controller
     }
 
-    func updateUIView(_ webView: WKWebView, context: Context) {}
+    func updateUIViewController(_ controller: AVPlayerViewController, context: Context) {}
+
+    static func dismantleUIViewController(_ controller: AVPlayerViewController, coordinator: ()) {
+        controller.player?.pause()
+    }
 }
