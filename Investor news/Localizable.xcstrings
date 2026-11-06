@@ -1763,6 +1763,16 @@
         }
       }
     },
+    "%lld up, %lld down" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld op, %2$lld ned"
+          }
+        }
+      }
+    },
     "0" : {
 
     },

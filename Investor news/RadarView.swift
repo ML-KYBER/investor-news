@@ -6,7 +6,6 @@ struct RadarView: View {
     @State private var news = NewsStore.shared
     @State private var radar = RadarStore.shared
     @State private var isAdding = false
-    @State private var isPaneOnScreen = true
     @Environment(\.locale) private var locale
     @Environment(\.scenePhase) private var scenePhase
 
@@ -16,15 +15,14 @@ struct RadarView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollViewReader { proxy in
-                ScrollView {
+            ScrollView {
                     VStack(spacing: 0) {
-                        BriefingPane {
-                            withAnimation(.smooth) {
-                                proxy.scrollTo("radar-content", anchor: .top)
-                            }
+                        BriefingPane()
+                            .containerRelativeFrame(.vertical) { length, _ in
+                            length - 24
                         }
-                        .containerRelativeFrame(.vertical)
+                        .padding(.horizontal)
+                        .padding(.vertical, 12)
                         LazyVStack(alignment: .leading, spacing: 36) {
                             if watchlist.companies.isEmpty {
                                 RadarIntro {
@@ -32,7 +30,6 @@ struct RadarView: View {
                                 }
                             } else {
                                 WatchlistSection()
-                                AskRadarField()
                                 UniverseSection()
                                 RadarFeedSection()
                                 RadarUpcomingSection()
@@ -40,24 +37,16 @@ struct RadarView: View {
                             RadarAlertsCard()
                         }
                         .padding(.horizontal)
-                        .padding(.top, 24)
+                        .padding(.top, 12)
                         .padding(.bottom, 12)
-                        .id("radar-content")
-                    }
-                }
-                .scrollTargetBehavior(PaneSnap())
-                .onScrollGeometryChange(for: Bool.self) { geometry in
-                    geometry.contentOffset.y + geometry.contentInsets.top < geometry.containerSize.height * 0.6
-                } action: { _, isTop in
-                    isPaneOnScreen = isTop
                 }
             }
+            .scrollTargetBehavior(PaneSnap())
             .background(Color(.canvas))
             .refreshable {
                 await refresh(force: true)
             }
             .pageTitle(Text(verbatim: "Radar"))
-            .toolbarColorScheme(isPaneOnScreen ? .dark : nil, for: .navigationBar)
             .searchPage {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -774,37 +763,6 @@ private struct UniverseSection: View {
         }
         return grouped.map { Group(sector: $0.key, companies: $0.value, change: sectors[$0.key]) }
             .sorted { ($0.companies.count, $1.sector) > ($1.companies.count, $0.sector) }
-    }
-}
-
-private struct AskRadarField: View {
-    @State private var isAsking = false
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        if OnDeviceAI.isAvailable(locale: locale) {
-            Button {
-                isAsking = true
-            } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: "apple.intelligence")
-                        .foregroundStyle(.tint)
-                    Text("Ask about your stocks, the market or HCA")
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                }
-                .font(.subheadline)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 14)
-                .background(Color(.secondarySystemGroupedBackground), in: .capsule)
-                .contentShape(.capsule)
-            }
-            .buttonStyle(.plain)
-            .sheet(isPresented: $isAsking) {
-                AskRadarSheet(company: nil)
-            }
-        }
     }
 }
 

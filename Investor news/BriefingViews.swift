@@ -25,10 +25,11 @@ enum BriefingFormat {
 }
 
 struct BriefingPane: View {
-    let scrollToContent: () -> Void
     @State private var store = BriefingStore.shared
     @State private var speaker = BriefingSpeaker.shared
     @State private var watchlist = Watchlist.shared
+    @State private var radar = RadarStore.shared
+    @State private var desk = MarketDesk.shared
     @AppStorage(RadarProfile.key) private var profile = RadarProfile.investor
     @Environment(\.locale) private var locale
 
@@ -37,9 +38,9 @@ struct BriefingPane: View {
         let isWorking = store.phase != .idle
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 3) {
                     Text(shown?.variant.title ?? BriefingVariant.current().title)
-                        .font(.largeTitle.weight(.bold))
+                        .font(.title.weight(.bold))
                     Text(verbatim: BriefingFormat.dateLine(shown?.createdAt ?? .now, locale: locale))
                         .font(.subheadline)
                         .opacity(0.75)
@@ -47,25 +48,26 @@ struct BriefingPane: View {
                 Spacer(minLength: 12)
                 if shown?.isWritten == true || store.phase == .writing {
                     Image(systemName: "apple.intelligence")
-                        .font(.title2)
+                        .font(.title3)
                         .symbolEffect(.pulse, isActive: store.phase == .writing)
                         .accessibilityLabel(Text("Written by Apple Intelligence on your iPhone"))
                 }
             }
-            Spacer(minLength: 20)
+            Spacer(minLength: 16)
             if let shown {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 14) {
                     Text(verbatim: shown.headline)
-                        .font(.title.weight(.semibold))
+                        .font(.title2.weight(.semibold))
                         .lineLimit(3)
-                        .minimumScaleFactor(0.8)
-                    ForEach(shown.points.prefix(3)) { point in
-                        PointRow(point: point, onNavy: true, showsSources: false)
+                        .minimumScaleFactor(0.85)
+                    ForEach(shown.points.prefix(2)) { point in
+                        PanePoint(point: point)
                             .transition(.opacity.combined(with: .move(edge: .bottom)))
                     }
                     if let watch = shown.watch, !watch.isEmpty {
                         Label {
                             Text(verbatim: watch)
+                                .lineLimit(3)
                         } icon: {
                             Image(systemName: "eye")
                         }
@@ -86,8 +88,16 @@ struct BriefingPane: View {
                     content.opacity(opacity)
                 }
             }
-            Spacer(minLength: 20)
+            Spacer(minLength: 16)
             VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 10) {
+                    if let change = desk.indexes.first(where: { $0.symbol == "OMXC25" })?.priceData?.diff1dprc {
+                        PaneStat(title: Text(verbatim: "C25"), change: change, detail: desk.indexes.first { $0.symbol == "OMXC25" }?.priceData?.livePrice.map { $0.formatted(.number.precision(.fractionLength(2)).locale(locale)) })
+                    }
+                    if let own = ownStats() {
+                        PaneStat(title: Text("Your stocks"), change: own.average, detail: String(localized: LocalizedStringResource("\(own.up) up, \(own.down) down", locale: locale)))
+                    }
+                }
                 if store.phase == .writing, store.steps > 0 {
                     Text("Writing \(store.step) of \(store.steps)")
                         .font(.caption)
@@ -144,36 +154,77 @@ struct BriefingPane: View {
                     .disabled(isWorking)
                     .accessibilityLabel(Text("New briefing"))
                 }
-                Button(action: scrollToContent) {
-                    VStack(spacing: 4) {
-                        Text(watchlist.companies.isEmpty ? LocalizedStringKey("Build your radar") : LocalizedStringKey("Your stocks"))
-                            .font(.caption.weight(.semibold))
-                        Image(systemName: "chevron.down")
-                            .font(.body.weight(.semibold))
-                    }
-                    .frame(maxWidth: .infinity)
-                    .opacity(0.8)
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 4)
             }
         }
         .foregroundStyle(.white)
-        .padding(.horizontal, 20)
-        .padding(.top, 12)
-        .padding(.bottom, 12)
+        .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background {
-            LinearGradient(colors: [Color.accentColor, Color.accentColor.mix(with: .blue, by: 0.55)], startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea()
-        }
+        .background(Color.accentColor, in: .rect(cornerRadius: 28))
         .onAppear {
             store.start(locale: locale, force: false)
         }
         .onChange(of: profile) {
             store.start(locale: locale, force: false)
         }
+    }
+
+    private func ownStats() -> (average: Double, up: Int, down: Int)? {
+        let stocks = MediaBarometer.stocks(desk.stocks)
+        let changes = watchlist.companies.compactMap { company -> Double? in
+            guard let slug = company.slug else { return nil }
+            return stocks[slug]?.priceData?.diff1dPercentage ?? radar.details[slug]?.defaultInstrument?.priceData?.diff1dPercentage
+        }
+        guard !changes.isEmpty else { return nil }
+        return (changes.reduce(0, +) / Double(changes.count), changes.filter { $0 > 0 }.count, changes.filter { $0 < 0 }.count)
+    }
+}
+
+private struct PanePoint: View {
+    let point: Briefing.Point
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(verbatim: point.label)
+                .font(.caption.weight(.bold))
+                .opacity(0.7)
+            Text(verbatim: point.text)
+                .font(.subheadline)
+                .lineLimit(3)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct PaneStat: View {
+    let title: Text
+    let change: Double
+    let detail: String?
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            title
+                .font(.caption.weight(.semibold))
+                .opacity(0.75)
+            HStack(spacing: 4) {
+                Image(systemName: change >= 0 ? "arrowtriangle.up.fill" : "arrowtriangle.down.fill")
+                    .font(.caption)
+                Text(verbatim: (change / 100).formatted(.percent.sign(strategy: .always()).precision(.fractionLength(2)).locale(locale)))
+                    .font(.system(.title2, design: .rounded).weight(.bold))
+                    .monospacedDigit()
+            }
+            .foregroundStyle(change >= 0 ? Color.green.mix(with: .white, by: 0.25) : Color.red.mix(with: .white, by: 0.3))
+            if let detail {
+                Text(verbatim: detail)
+                    .font(.caption)
+                    .opacity(0.75)
+                    .monospacedDigit()
+                    .lineLimit(1)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.white.opacity(0.14), in: .rect(cornerRadius: 18))
     }
 }
 
