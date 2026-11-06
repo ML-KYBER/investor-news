@@ -19,17 +19,18 @@ struct PresentationsView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 24) {
+                LazyVStack(alignment: .leading, spacing: 36) {
                     let next = next
                     let earlier = earlier
 
                     if !next.isEmpty || !earlier.isEmpty {
-                        VStack(alignment: .leading, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 14) {
                             SectionTitle(title: "Upcoming")
                             if let lead = next.first {
                                 PresentationLink(presentation: lead) {
                                     card(lead)
                                 }
+                                .padding(.bottom, 10)
                             } else {
                                 Text("No upcoming presentations")
                                     .font(.subheadline)
@@ -37,11 +38,10 @@ struct PresentationsView: View {
                                     .padding(.leading, 4)
                             }
                             if next.count > 1 {
-                                Shelf(fraction: 4) {
+                                Shelf(fraction: 3) {
                                     ForEach(next.dropFirst()) { presentation in
                                         PresentationLink(presentation: presentation) {
-                                            card(presentation)
-                                                .lineLimit(2)
+                                            UpcomingTile(presentation: presentation)
                                         }
                                     }
                                 }
@@ -50,7 +50,7 @@ struct PresentationsView: View {
                     }
 
                     if !morgenbors.items.isEmpty {
-                        VStack(alignment: .leading, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 14) {
                             SectionTitle(title: "Morgenbørs") {
                                 MorgenborsPage(feed: morgenbors)
                             }
@@ -66,7 +66,7 @@ struct PresentationsView: View {
 
                     if !earlier.isEmpty {
                         SectionTitle(title: "Past")
-                            .padding(.bottom, -12)
+                            .padding(.bottom, -22)
                         MonthGroups(items: earlier, date: \.liveTime) { presentation in
                             PresentationLink(presentation: presentation) {
                                 CompactRow(imageURL: presentation.imgUrl, company: presentation.company?.name, date: day(presentation), title: presentation.title)
@@ -163,6 +163,46 @@ private struct SectionTitle<Destination: View>: View {
 extension SectionTitle where Destination == EmptyView {
     init(title: LocalizedStringKey) {
         self.init(title: title, destination: { EmptyView() })
+    }
+}
+
+private struct UpcomingTile: View {
+    let presentation: Presentation
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ContentImage(url: presentation.imgUrl)
+                .aspectRatio(16 / 9, contentMode: .fit)
+                .clipShape(.rect(cornerRadius: 14))
+                .overlay(alignment: .topLeading) {
+                    HStack(spacing: 6) {
+                        if presentation.isLive == true {
+                            LiveBadge()
+                        } else {
+                            if Calendar.current.isDateInToday(presentation.liveTime) {
+                                TodayBadge()
+                            }
+                            if SignUps.shared.isUpcoming(presentation) {
+                                SignedUpBadge()
+                            }
+                        }
+                    }
+                    .padding(8)
+                }
+            VStack(alignment: .leading, spacing: 3) {
+                RowCaption(
+                    company: presentation.company?.name,
+                    date: presentation.liveTime.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute().locale(locale))
+                )
+                Text(presentation.title)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+            }
+            .padding(.horizontal, 2)
+        }
+        .contentShape(.rect)
     }
 }
 
