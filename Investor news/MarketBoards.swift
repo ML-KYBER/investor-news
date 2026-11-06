@@ -558,57 +558,30 @@ struct MoverEntry: View {
     @State private var news = NewsStore.shared
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            StockRow(stock: stock, value: value)
-                .modifier(DataBar(ratio: ratio, color: color))
-            if let reason {
-                MoveReason(announcement: reason)
-                    .padding(.leading, 58)
-                    .padding(.trailing, 10)
-                    .padding(.bottom, 6)
-            } else if let hint = MoveExplanation.reason(for: stock, desk: desk, news: news), !hint.isQuiet, abs(stock.priceData?.diff1dPercentage ?? 0) >= 1 {
-                MoveHint(reason: hint)
-                    .padding(.leading, 58)
-                    .padding(.trailing, 10)
-                    .padding(.bottom, 6)
-            }
+        StockRow(stock: stock, value: value, note: note)
+            .modifier(DataBar(ratio: ratio, color: color))
+    }
+
+    private var note: RowNote? {
+        if let reason {
+            return RowNote(symbol: reason.kind?.symbol ?? "megaphone.fill", text: Text(verbatim: Self.cleaned(reason.report.title, company: stock.title)))
         }
+        guard abs(stock.priceData?.diff1dPercentage ?? 0) >= 1, let hint = MoveExplanation.reason(for: stock, desk: desk, news: news), !hint.isQuiet else { return nil }
+        return RowNote(symbol: hint.symbol, text: Text(hint.text))
+    }
+
+    private static func cleaned(_ title: String, company: String) -> String {
+        guard let range = title.range(of: ": "), title.distance(from: title.startIndex, to: range.lowerBound) <= 40 else { return title }
+        let first = company.lowercased().split(separator: " ").first.map(String.init) ?? company.lowercased()
+        guard title[..<range.lowerBound].lowercased().contains(first) else { return title }
+        let rest = title[range.upperBound...]
+        return rest.prefix(1).uppercased() + rest.dropFirst()
     }
 }
 
-struct MoveReason: View {
-    let announcement: Announcement
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        NavigationLink {
-            ReportDetailView(report: announcement.report, showsImage: false)
-        } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Image(systemName: announcement.kind?.symbol ?? "megaphone.fill")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tint)
-                Text(label)
-                    .font(.footnote)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
-            }
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var label: AttributedString {
-        var kind = announcement.kind?.title ?? "Company announcement"
-        kind.locale = locale
-        var head = AttributedString(String(localized: kind))
-        head.foregroundColor = .accentColor
-        head.inlinePresentationIntent = .stronglyEmphasized
-        var title = AttributedString(" " + announcement.report.title)
-        title.foregroundColor = .secondary
-        return head + title
-    }
+struct RowNote {
+    let symbol: String
+    let text: Text
 }
 
 struct SectorBars: View {

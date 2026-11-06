@@ -187,6 +187,7 @@ struct SegmentChips: View {
 struct StockRow: View {
     let stock: DanishStock
     var value: StockValue = .change
+    var note: RowNote?
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -201,7 +202,17 @@ struct StockRow: View {
                     Text(verbatim: stock.title)
                         .font(.headline)
                         .lineLimit(1)
-                    if let price = stock.priceData?.lastPrice {
+                    if let note {
+                        HStack(alignment: .firstTextBaseline, spacing: 5) {
+                            Image(systemName: note.symbol)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tint)
+                            note.text
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+                    } else if let price = stock.priceData?.lastPrice {
                         Text(price.formatted(.currency(code: stock.currency).locale(locale)))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
@@ -210,7 +221,20 @@ struct StockRow: View {
                     }
                 }
                 Spacer(minLength: 8)
-                trailing
+                if note != nil, case .change = value {
+                    VStack(alignment: .trailing, spacing: 2) {
+                        trailing
+                        if let price = stock.priceData?.lastPrice {
+                            Text(price.formatted(.currency(code: stock.currency).locale(locale)))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .monospacedDigit()
+                                .lineLimit(1)
+                        }
+                    }
+                } else {
+                    trailing
+                }
             }
             .contentShape(.rect)
         }
