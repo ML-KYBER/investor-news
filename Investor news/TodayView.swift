@@ -10,7 +10,6 @@ struct TodayView: View {
     @State private var search = GlobalSearch()
     @State private var calendarEvents: [Date: [MarketEvent]] = [:]
     @State private var headlines: [Headline] = []
-    @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
 
     private var interval: DateInterval {
         DateInterval(start: day, end: Calendar.current.date(byAdding: .day, value: 1, to: day) ?? day)
@@ -138,8 +137,7 @@ struct TodayView: View {
         let comments = content.comments.items(on: interval)
         let reports = content.reports.items(on: interval)
         let events = calendarEvents[day] ?? []
-        let hidden = NewsSource.hidden(in: hiddenSources)
-        let news = isToday ? MarketNews.unique(headlines.filter { Calendar.current.isDateInToday($0.date) && !hidden.contains($0.source) }) : []
+        let news = isToday ? headlines.filter { Calendar.current.isDateInToday($0.date) } : []
 
         Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(locale)))
             .font(.subheadline.weight(.semibold))
@@ -180,7 +178,7 @@ struct TodayView: View {
 
         CalendarSection(events: events, isToday: isToday)
 
-        NewsSection(items: (comments.map(NewsItem.hca) + news.map(NewsItem.external)).sorted { $0.date > $1.date })
+        NewsSection(items: (comments.map(NewsItem.hca) + news.map(NewsItem.external)).sorted { ($0.date, $1.rank) > ($1.date, $0.rank) })
 
         ShortcutsSection()
 
@@ -280,13 +278,22 @@ private struct CalendarSection: View {
 
 private struct NewsSection: View {
     let items: [NewsItem]
+    @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
+    @AppStorage(NewsTopic.hiddenKey) private var hiddenTopics = ""
 
     var body: some View {
+        let shown = NewsItem.visible(items, hiddenSources: hiddenSources, hiddenTopics: hiddenTopics)
         if !items.isEmpty {
-            TodayCard(title: "News", showsAll: items.count > 5) {
+            TodayCard(title: "News", showsAll: shown.count > 5 || !hiddenSources.isEmpty || !hiddenTopics.isEmpty) {
                 NewsPage(items: items)
             } content: {
-                DividedRows(items: Array(items.prefix(5))) { NewsRow(item: $0) }
+                if shown.isEmpty {
+                    Text("No news matches your filter")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                } else {
+                    DividedRows(items: Array(shown.prefix(5))) { NewsRow(item: $0) }
+                }
             }
         }
     }

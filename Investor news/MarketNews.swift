@@ -6,6 +6,7 @@ struct Headline: Identifiable {
     let url: URL
     let date: Date
     let imageURL: URL?
+    let topic: NewsTopic
 
     var id: URL { url }
 }
@@ -26,21 +27,25 @@ struct Outlet: Identifiable {
 
 struct NewsSource: Identifiable {
     let name: String
-    let feed: URL
+    let feed: URL?
     let logo: String
     let color: Color
+    let topic: NewsTopic
 
     var id: String { name }
 
     static let hiddenKey = "hiddenNewsSources"
 
+    static let hca = NewsSource(name: "HCA", feed: nil, logo: "NewsLogoHCA", color: .accentColor, topic: .economy)
+
     static let all = [
-        NewsSource(name: "Børsen", feed: URL(string: "https://borsen.dk/rss/investor")!, logo: "NewsLogoBorsen", color: Color(red: 1, green: 0.314, blue: 0.451)),
-        NewsSource(name: "Finans", feed: URL(string: "https://feeds.finans.dk/seneste")!, logo: "NewsLogoFinans", color: Color(red: 0.937, green: 0.91, blue: 0.863)),
-        NewsSource(name: "DR Penge", feed: URL(string: "https://www.dr.dk/nyheder/service/feeds/penge")!, logo: "NewsLogoDR", color: .black),
-        NewsSource(name: "Berlingske", feed: URL(string: "https://www.berlingske.dk/content/rss")!, logo: "NewsLogoBerlingske", color: Color(red: 0.059, green: 0.165, blue: 0.278)),
-        NewsSource(name: "Jyllands-Posten", feed: URL(string: "https://feeds.jp.dk/jp/seneste")!, logo: "NewsLogoJP", color: Color(red: 0.133, green: 0.149, blue: 0.169)),
-        NewsSource(name: "BT", feed: URL(string: "https://www.bt.dk/bt/seneste/rss")!, logo: "NewsLogoBT", color: Color(red: 0.941, green: 0.196, blue: 0.157)),
+        hca,
+        NewsSource(name: "Børsen", feed: URL(string: "https://borsen.dk/rss/investor"), logo: "NewsLogoBorsen", color: Color(red: 1, green: 0.314, blue: 0.451), topic: .economy),
+        NewsSource(name: "Finans", feed: URL(string: "https://feeds.finans.dk/seneste"), logo: "NewsLogoFinans", color: Color(red: 0.937, green: 0.91, blue: 0.863), topic: .business),
+        NewsSource(name: "DR Penge", feed: URL(string: "https://www.dr.dk/nyheder/service/feeds/penge"), logo: "NewsLogoDR", color: .black, topic: .economy),
+        NewsSource(name: "Berlingske", feed: URL(string: "https://www.berlingske.dk/content/rss"), logo: "NewsLogoBerlingske", color: Color(red: 0.059, green: 0.165, blue: 0.278), topic: .denmark),
+        NewsSource(name: "Jyllands-Posten", feed: URL(string: "https://feeds.jp.dk/jp/seneste"), logo: "NewsLogoJP", color: Color(red: 0.133, green: 0.149, blue: 0.169), topic: .denmark),
+        NewsSource(name: "BT", feed: URL(string: "https://www.bt.dk/bt/seneste/rss"), logo: "NewsLogoBT", color: Color(red: 0.941, green: 0.196, blue: 0.157), topic: .denmark),
     ]
 
     static func named(_ name: String) -> NewsSource? {
@@ -52,11 +57,59 @@ struct NewsSource: Identifiable {
     }
 }
 
+enum NewsTopic: String, CaseIterable, Identifiable {
+    case economy, business, denmark, world, culture
+
+    static let hiddenKey = "hiddenNewsTopics"
+
+    var id: String { rawValue }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .economy: "Economy"
+        case .business: "Business"
+        case .denmark: "Denmark"
+        case .world: "World"
+        case .culture: "Sport and culture"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .economy: "chart.line.uptrend.xyaxis"
+        case .business: "building.2"
+        case .denmark: "building.columns"
+        case .world: "globe.europe.africa"
+        case .culture: "theatermasks"
+        }
+    }
+
+    private var keywords: Set<String> {
+        switch self {
+        case .economy: ["økonomi", "okonomi", "investor", "aktier", "finans", "penge", "markets", "markeder", "råvarer", "raavarer", "valuta", "privatøkonomi"]
+        case .business: ["erhverv", "business", "tech", "virksomheder", "ledelse", "karriere"]
+        case .denmark: ["indland", "danmark", "samfund", "politik", "krimi"]
+        case .world: ["internationalt", "international", "udland", "world"]
+        case .culture: ["sport", "fodbold", "håndbold", "kultur", "litteratur", "underholdning", "danske kendte", "danske-kendte", "musik", "film", "livsstil"]
+        }
+    }
+
+    static func of(categories: String?, url: URL, fallback: NewsTopic) -> NewsTopic {
+        let words = Set((categories ?? "").split(separator: "\n").map { $0.lowercased() } + url.pathComponents.prefix(3).map { $0.lowercased() })
+        return [NewsTopic.economy, .business, .culture, .world, .denmark].first { !$0.keywords.isDisjoint(with: words) } ?? fallback
+    }
+
+    static func hidden(in stored: String) -> Set<NewsTopic> {
+        Set(stored.split(separator: "\n").compactMap { NewsTopic(rawValue: String($0)) })
+    }
+}
+
 enum MarketNews {
     static func latest() async -> [Headline] {
         await withTaskGroup(of: [Headline].self) { group in
             for source in NewsSource.all {
-                group.addTask { await headlines(from: source.feed, source: source.name) }
+                guard let feed = source.feed else { continue }
+                group.addTask { await headlines(from: feed, source: source) }
             }
             var merged: [Headline] = []
             for await items in group {
@@ -67,12 +120,7 @@ enum MarketNews {
         }
     }
 
-    static func unique(_ headlines: [Headline]) -> [Headline] {
-        var seen = Set<String>()
-        return headlines.filter { seen.insert($0.title.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")).inserted }
-    }
-
-    private static func headlines(from url: URL, source: String) async -> [Headline] {
+    private static func headlines(from url: URL, source: NewsSource) async -> [Headline] {
         guard let data = try? await URLSession.shared.data(from: url).0 else { return [] }
         let reader = RSSReader()
         let parser = XMLParser(data: data)
@@ -85,7 +133,14 @@ enum MarketNews {
             else {
                 return nil
             }
-            return Headline(source: source, title: title, url: link, date: date, imageURL: item["image"].flatMap { URL(string: $0) })
+            return Headline(
+                source: source.name,
+                title: title,
+                url: link,
+                date: date,
+                imageURL: item["image"].flatMap { URL(string: $0) },
+                topic: NewsTopic.of(categories: item["category"], url: link, fallback: source.topic)
+            )
         }
     }
 
@@ -136,6 +191,8 @@ private nonisolated final class RSSReader: NSObject, XMLParserDelegate {
         if elementName == "item", let item {
             items.append(item)
             self.item = nil
+        } else if elementName == "category", item != nil {
+            item?["category", default: ""] += text.trimmingCharacters(in: .whitespacesAndNewlines) + "\n"
         } else if item != nil, item?[elementName] == nil {
             item?[elementName] = text
         }

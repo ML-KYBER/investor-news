@@ -31,15 +31,48 @@ enum NewsItem: Identifiable {
         case .external(let headline): headline.imageURL
         }
     }
+
+    var source: String {
+        switch self {
+        case .hca: NewsSource.hca.name
+        case .external(let headline): headline.source
+        }
+    }
+
+    var topic: NewsTopic {
+        switch self {
+        case .hca: NewsSource.hca.topic
+        case .external(let headline): headline.topic
+        }
+    }
+
+    var rank: Int {
+        NewsSource.all.firstIndex { $0.name == source } ?? 0
+    }
+
+    static func visible(_ items: [NewsItem], hiddenSources: String, hiddenTopics: String) -> [NewsItem] {
+        let sources = NewsSource.hidden(in: hiddenSources)
+        let topics = NewsTopic.hidden(in: hiddenTopics)
+        var seen = Set<String>()
+        return items.filter { item in
+            !sources.contains(item.source) && !topics.contains(item.topic)
+                && seen.insert(item.title.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")).inserted
+        }
+    }
 }
 
 struct NewsPage: View {
     let items: [NewsItem]
+    @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
+    @AppStorage(NewsTopic.hiddenKey) private var hiddenTopics = ""
+    @State private var isFiltering = false
 
     var body: some View {
-        let top = Array(items.filter { $0.imageURL != nil }.prefix(3))
+        let shown = NewsItem.visible(items, hiddenSources: hiddenSources, hiddenTopics: hiddenTopics)
+        let isFiltered = !hiddenSources.isEmpty || !hiddenTopics.isEmpty
+        let top = Array(shown.filter { $0.imageURL != nil }.prefix(3))
         let topIDs = Set(top.map(\.id))
-        let rest = items.filter { !topIDs.contains($0.id) }
+        let rest = shown.filter { !topIDs.contains($0.id) }
 
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 24) {
@@ -125,7 +158,196 @@ struct NewsPage: View {
             .padding(.vertical, 12)
         }
         .background(Color(.canvas))
+        .overlay {
+            if shown.isEmpty {
+                ContentUnavailableView("No news matches your filter", systemImage: "line.3.horizontal.decrease.circle", description: Text("Change the filter to see more."))
+            }
+        }
         .pageTitle(Text("News"))
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    isFiltering = true
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "line.3.horizontal.decrease")
+                        Text(isFiltered ? "Filtered" : "Filter")
+                    }
+                }
+                .buttonStyle(.glassProminent)
+            }
+        }
+        .sheet(isPresented: $isFiltering) {
+            NewsFilterSheet()
+        }
+    }
+}
+
+private struct NewsFilterSheet: View {
+    @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
+    @AppStorage(NewsTopic.hiddenKey) private var hiddenTopics = ""
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        let topics = NewsTopic.hidden(in: hiddenTopics)
+        let sources = NewsSource.hidden(in: hiddenSources)
+
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 28) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        SheetHeader(title: "Topics")
+                        Flow(spacing: 8) {
+                            Chip(title: "All", symbol: "square.grid.2x2", isOn: topics.isEmpty) {
+                                hiddenTopics = ""
+                            }
+                            ForEach(NewsTopic.allCases) { topic in
+                                Chip(title: topic.title, symbol: topic.symbol, isOn: !topics.isEmpty && !topics.contains(topic)) {
+                                    toggle(topic, hidden: topics)
+                                }
+                            }
+                        }
+                    }
+
+                    VStack(alignment: .leading, spacing: 12) {
+                        SheetHeader(title: "Sources")
+                        VStack(spacing: 12) {
+                            ForEach(Array(NewsSource.all.enumerated()), id: \.element.id) { index, source in
+                                if index > 0 {
+                                    Divider()
+                                }
+                                let isOn = !sources.contains(source.name)
+                                Button {
+                                    var hidden = sources
+                                    if isOn {
+                                        hidden.insert(source.name)
+                                    } else {
+                                        hidden.remove(source.name)
+                                    }
+                                    hiddenSources = hidden.sorted().joined(separator: "\n")
+                                } label: {
+                                    HStack(spacing: 12) {
+                                        LogoTile(logo: source.logo, color: source.color)
+                                            .frame(width: 56, height: 34)
+                                            .clipShape(.rect(cornerRadius: 7))
+                                        Text(verbatim: source.name)
+                                            .font(.body.weight(.semibold))
+                                        Spacer()
+                                        Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+                                            .font(.title3)
+                                            .foregroundStyle(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
+                                    }
+                                    .contentShape(.rect)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityAddTraits(isOn ? .isSelected : [])
+                            }
+                        }
+                        .panel()
+                    }
+                }
+                .padding()
+            }
+            .background(Color(.canvas))
+            .navigationTitle("Filter")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Reset") {
+                        hiddenTopics = ""
+                        hiddenSources = ""
+                    }
+                    .disabled(topics.isEmpty && sources.isEmpty)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") {
+                        dismiss()
+                    }
+                }
+            }
+        }
+    }
+
+    private func toggle(_ topic: NewsTopic, hidden: Set<NewsTopic>) {
+        var hidden = hidden
+        if hidden.isEmpty {
+            hidden = Set(NewsTopic.allCases).subtracting([topic])
+        } else if hidden.contains(topic) {
+            hidden.remove(topic)
+        } else {
+            hidden.insert(topic)
+            if hidden.count == NewsTopic.allCases.count {
+                hidden = []
+            }
+        }
+        hiddenTopics = hidden.map(\.rawValue).sorted().joined(separator: "\n")
+    }
+}
+
+private struct SheetHeader: View {
+    let title: LocalizedStringKey
+
+    var body: some View {
+        Text(title)
+            .font(.footnote.weight(.semibold))
+            .textCase(.uppercase)
+            .foregroundStyle(.secondary)
+            .padding(.leading, 4)
+    }
+}
+
+private struct Chip: View {
+    let title: LocalizedStringKey
+    let symbol: String
+    let isOn: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: symbol)
+                Text(title)
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(isOn ? AnyShapeStyle(Color(.canvas)) : AnyShapeStyle(.primary))
+            .padding(.horizontal, 14)
+            .padding(.vertical, 9)
+            .background(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.quaternary.opacity(0.6)), in: .capsule)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+private struct Flow: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let frames = frames(for: subviews, width: proposal.width ?? .infinity)
+        return CGSize(width: proposal.width ?? frames.map(\.maxX).max() ?? 0, height: frames.map(\.maxY).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (subview, frame) in zip(subviews, frames(for: subviews, width: bounds.width)) {
+            subview.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY), proposal: ProposedViewSize(frame.size))
+        }
+    }
+
+    private func frames(for subviews: Subviews, width: CGFloat) -> [CGRect] {
+        var frames: [CGRect] = []
+        var origin = CGPoint.zero
+        var rowHeight: CGFloat = 0
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if origin.x > 0 && origin.x + size.width > width {
+                origin = CGPoint(x: 0, y: origin.y + rowHeight + spacing)
+                rowHeight = 0
+            }
+            frames.append(CGRect(origin: origin, size: size))
+            origin.x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+        return frames
     }
 }
 
@@ -214,17 +436,10 @@ private struct NewsThumbnail: View {
     var body: some View {
         if item.imageURL != nil {
             ContentImage(url: item.imageURL)
+        } else if let source = NewsSource.named(item.source) {
+            LogoTile(logo: source.logo, color: source.color)
         } else {
-            switch item {
-            case .hca:
-                LogoTile(logo: "NewsLogoHCA", color: .accentColor)
-            case .external(let headline):
-                if let source = NewsSource.named(headline.source) {
-                    LogoTile(logo: source.logo, color: source.color)
-                } else {
-                    Color.accentColor
-                }
-            }
+            Color.accentColor
         }
     }
 }

@@ -201,6 +201,16 @@
         }
       }
     },
+    "Filtered" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtreret"
+          }
+        }
+      }
+    },
     "Gives access to statistics and registrations for HCA's events." : {
       "localizations" : {
         "da" : {
@@ -384,6 +394,16 @@
         }
       }
     },
+    "Topics" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emner"
+          }
+        }
+      }
+    },
     "Total views" : {
       "localizations" : {
         "da" : {
@@ -546,6 +566,16 @@
         }
       }
     },
+    "All" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle"
+          }
+        }
+      }
+    },
     "Analyst" : {
       "localizations" : {
         "da" : {
@@ -626,6 +656,16 @@
         }
       }
     },
+    "Business" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erhverv"
+          }
+        }
+      }
+    },
     "Capital markets day" : {
       "localizations" : {
         "da" : {
@@ -638,6 +678,16 @@
     },
     "Change" : {
 
+    },
+    "Change the filter to see more." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ret filteret for at se flere."
+          }
+        }
+      }
     },
     "Close search" : {
       "localizations" : {
@@ -749,6 +799,16 @@
         }
       }
     },
+    "Denmark" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danmark"
+          }
+        }
+      }
+    },
     "Dividend" : {
       "localizations" : {
         "da" : {
@@ -769,12 +829,42 @@
         }
       }
     },
+    "Done" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Færdig"
+          }
+        }
+      }
+    },
+    "Economy" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Økonomi"
+          }
+        }
+      }
+    },
     "Extraordinary general meeting" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ekstraordinær generalforsamling"
+          }
+        }
+      }
+    },
+    "Filter" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter"
           }
         }
       }
@@ -988,6 +1078,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingen afsnit endnu"
+          }
+        }
+      }
+    },
+    "No news matches your filter" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen nyheder matcher dit filter"
           }
         }
       }
@@ -1282,6 +1382,16 @@
         }
       }
     },
+    "Reset" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nulstil"
+          }
+        }
+      }
+    },
     "Roadshow" : {
       "localizations" : {
         "da" : {
@@ -1391,6 +1501,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Slide %lld af %lld"
+          }
+        }
+      }
+    },
+    "Sources" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilder"
+          }
+        }
+      }
+    },
+    "Sport and culture" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sport og kultur"
           }
         }
       }
@@ -1581,6 +1711,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Så optagelse"
+          }
+        }
+      }
+    },
+    "World" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udland"
           }
         }
       }
