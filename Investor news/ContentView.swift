@@ -67,6 +67,9 @@ struct ContentView: View {
             }
             .environment(MarketDesk.shared)
         }
+        .task {
+            await BriefingHarness.runIfRequested()
+        }
         .onOpenURL { url in
             guard url.scheme == "hca", url.host() == "content", let id = url.pathComponents.dropFirst().first else { return }
             Task {
