@@ -22,7 +22,6 @@ struct MarketsView: View {
                     TodayEventsSection(events: desk.events, hasLoaded: desk.hasLoaded)
                     QuotesSection(quotes: desk.quotes)
                     MacroSection(events: desk.macro)
-                    ToolsSection()
                 }
                 .padding(.horizontal)
                 .padding(.vertical, 12)
@@ -38,7 +37,16 @@ struct MarketsView: View {
             }
             .searchResults(search)
             .pageTitle(Text("Markets"))
-            .expandingSearch(text: $search.query, prompt: "Search companies and content")
+            .expandingSearch(text: $search.query, prompt: "Search companies and content") {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink {
+                        ToolsPage()
+                    } label: {
+                        Image(systemName: "wrench.and.screwdriver")
+                    }
+                    .accessibilityLabel("Tools")
+                }
+            }
             .task(id: search.query) {
                 await search.update()
             }
@@ -394,10 +402,9 @@ private struct MacroSection: View {
     }
 }
 
-private struct ToolsSection: View {
+private struct ToolsPage: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            SectionTitle(title: "Tools")
+        ScrollView {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                 ToolTile(title: "Markets", symbol: "chart.bar.fill") {
                     IndexesView()
@@ -430,7 +437,11 @@ private struct ToolsSection: View {
                     GeneralMeetingsView()
                 }
             }
+            .padding(.horizontal)
+            .padding(.vertical, 12)
         }
+        .background(Color(.canvas))
+        .pageTitle(Text("Tools"))
     }
 }
 
