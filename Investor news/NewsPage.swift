@@ -61,8 +61,42 @@ enum NewsItem: Identifiable {
     }
 }
 
+struct NewsView: View {
+    @State private var headlines: [Headline] = []
+    @State private var comments = Feed(fetch: { cursor in try await InderesAPI.comments(after: cursor) })
+    @State private var hasLoaded = false
+
+    var body: some View {
+        NavigationStack {
+            NewsPage(
+                items: (comments.items.map(NewsItem.hca) + headlines.map(NewsItem.external)).sorted { ($0.date, $1.rank) > ($1.date, $0.rank) },
+                isLoading: !hasLoaded
+            )
+            .refreshable {
+                await load()
+            }
+            .task {
+                while !Task.isCancelled {
+                    await load()
+                    try? await Task.sleep(for: .seconds(120))
+                }
+            }
+        }
+    }
+
+    private func load() async {
+        async let latest = MarketNews.latest()
+        async let commentsLoad: Void = comments.reload()
+        headlines = await latest
+        await commentsLoad
+        hasLoaded = true
+    }
+}
+
 struct NewsPage: View {
     let items: [NewsItem]
+    var isLoading = false
+    @Environment(\.locale) private var locale
     @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
     @AppStorage(NewsTopic.hiddenKey) private var hiddenTopics = ""
     @State private var isFiltering = false
@@ -121,15 +155,15 @@ struct NewsPage: View {
                     }
                 }
 
-                if !rest.isEmpty {
+                ForEach(days(rest), id: \.day) { group in
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Latest")
+                        dayTitle(group.day)
                             .font(.footnote.weight(.semibold))
                             .textCase(.uppercase)
                             .foregroundStyle(.secondary)
                             .padding(.leading, 4)
                         VStack(alignment: .leading, spacing: 12) {
-                            ForEach(Array(rest.enumerated()), id: \.element.id) { index, item in
+                            ForEach(Array(group.items.enumerated()), id: \.element.id) { index, item in
                                 if index > 0 {
                                     Divider()
                                 }
@@ -160,7 +194,13 @@ struct NewsPage: View {
         .background(Color(.canvas))
         .overlay {
             if shown.isEmpty {
-                ContentUnavailableView("No news matches your filter", systemImage: "line.3.horizontal.decrease.circle", description: Text("Change the filter to see more."))
+                if isLoading {
+                    ProgressView()
+                } else if items.isEmpty {
+                    ContentUnavailableView("No news yet", systemImage: "newspaper")
+                } else {
+                    ContentUnavailableView("No news matches your filter", systemImage: "line.3.horizontal.decrease.circle", description: Text("Change the filter to see more."))
+                }
             }
         }
         .pageTitle(Text("News"))
@@ -179,6 +219,29 @@ struct NewsPage: View {
         }
         .sheet(isPresented: $isFiltering) {
             NewsFilterSheet()
+        }
+    }
+
+    private func days(_ items: [NewsItem]) -> [(day: Date, items: [NewsItem])] {
+        var groups: [(day: Date, items: [NewsItem])] = []
+        for item in items {
+            let day = Calendar.current.startOfDay(for: item.date)
+            if groups.last?.day == day {
+                groups[groups.count - 1].items.append(item)
+            } else {
+                groups.append((day, [item]))
+            }
+        }
+        return groups
+    }
+
+    private func dayTitle(_ day: Date) -> Text {
+        if Calendar.current.isDateInToday(day) {
+            Text("Today")
+        } else if Calendar.current.isDateInYesterday(day) {
+            Text("Yesterday")
+        } else {
+            Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(locale)))
         }
     }
 }

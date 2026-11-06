@@ -280,12 +280,13 @@ private struct NewsSection: View {
     let items: [NewsItem]
     @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
     @AppStorage(NewsTopic.hiddenKey) private var hiddenTopics = ""
+    @Environment(\.selectTab) private var selectTab
 
     var body: some View {
         let shown = NewsItem.visible(items, hiddenSources: hiddenSources, hiddenTopics: hiddenTopics)
         if !items.isEmpty {
-            TodayCard(title: "News", showsAll: shown.count > 5 || !hiddenSources.isEmpty || !hiddenTopics.isEmpty) {
-                NewsPage(items: items)
+            TodayCard(title: "News", showsAll: true, onShowAll: { selectTab(.news) }) {
+                EmptyView()
             } content: {
                 if shown.isEmpty {
                     Text("No news matches your filter")
@@ -395,6 +396,7 @@ private struct MoversCard: View {
 private struct TodayCard<Content: View, Destination: View>: View {
     let title: LocalizedStringKey
     var showsAll = false
+    var onShowAll: (() -> Void)?
     @ViewBuilder let destination: () -> Destination
     @ViewBuilder let content: () -> Content
 
@@ -405,11 +407,18 @@ private struct TodayCard<Content: View, Destination: View>: View {
                     .font(.title3.weight(.bold))
                 Spacer()
                 if showsAll {
-                    NavigationLink {
-                        destination()
-                    } label: {
-                        Text("Show all")
-                            .font(.subheadline.weight(.semibold))
+                    if let onShowAll {
+                        Button(action: onShowAll) {
+                            Text("Show all")
+                                .font(.subheadline.weight(.semibold))
+                        }
+                    } else {
+                        NavigationLink {
+                            destination()
+                        } label: {
+                            Text("Show all")
+                                .font(.subheadline.weight(.semibold))
+                        }
                     }
                 }
             }

@@ -1,24 +1,34 @@
 import SwiftUI
 
+enum AppTab: Hashable {
+    case today, hca, news, markets
+}
+
+extension EnvironmentValues {
+    @Entry var selectTab: (AppTab) -> Void = { _ in }
+}
+
 struct ContentView: View {
     @Environment(\.locale) private var locale
     @State private var opened: SearchHit?
+    @State private var tab = AppTab.today
 
     var body: some View {
-        TabView {
-            Tab(title("Today"), systemImage: "calendar") {
+        TabView(selection: $tab) {
+            Tab(title("Today"), systemImage: "calendar", value: .today) {
                 TodayView()
             }
-            Tab(title("Live"), systemImage: "tv") {
-                PresentationsView()
+            Tab("HCA", systemImage: "play.rectangle.on.rectangle", value: .hca) {
+                HCAView()
             }
-            Tab(title("Research"), systemImage: "doc.text.magnifyingglass") {
-                ResearchView()
+            Tab(title("News"), systemImage: "newspaper", value: .news) {
+                NewsView()
             }
-            Tab(title("Markets"), systemImage: "chart.line.uptrend.xyaxis") {
+            Tab(title("Markets"), systemImage: "chart.line.uptrend.xyaxis", value: .markets) {
                 MarketsView()
             }
         }
+        .environment(\.selectTab) { tab = $0 }
         .onOpenURL { url in
             guard url.scheme == "hca", url.host() == "content", let id = url.pathComponents.dropFirst().first else { return }
             Task {
