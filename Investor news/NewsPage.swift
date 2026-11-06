@@ -151,12 +151,11 @@ struct NewsPage: View {
     @AppStorage(NewsTopic.hiddenKey) private var hiddenTopics = ""
     @State private var query = ""
     @State private var isPickingSources = false
-    @State private var isPickingDate = false
 
     var body: some View {
         let dayItems = day.map { day in items.filter { Calendar.current.isDate($0.date, inSameDayAs: day) } } ?? items
         let shown = NewsItem.visible(dayItems, hiddenSources: hiddenSources, hiddenTopics: hiddenTopics)
-        let top = NewsItem.topStories(shown, count: 5)
+        let top = NewsItem.topStories(shown, count: 7)
         let topIDs = Set(top.map(\.id))
         let rest = shown.filter { !topIDs.contains($0.id) }
         let hca = rest.filter(\.isHCA)
@@ -305,41 +304,15 @@ struct NewsPage: View {
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
-                    isPickingDate = true
-                } label: {
-                    Image(systemName: "calendar")
-                }
-                .accessibilityLabel("Choose date")
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
                     isPickingSources = true
                 } label: {
-                    Image(systemName: hiddenSources.isEmpty ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill")
+                    Image(systemName: hiddenSources.isEmpty && day == nil ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill")
                 }
-                .accessibilityLabel("Sources")
+                .accessibilityLabel("Filter")
             }
         }
-        .sheet(isPresented: $isPickingDate) {
-            DatePicker(
-                "Date",
-                selection: Binding(
-                    get: { day ?? .now },
-                    set: { newValue in
-                        day = Calendar.current.startOfDay(for: newValue)
-                        isPickingDate = false
-                    }
-                ),
-                in: ...Date.now,
-                displayedComponents: .date
-            )
-            .datePickerStyle(.graphical)
-            .labelsHidden()
-            .padding()
-            .presentationDetents([.medium])
-        }
         .sheet(isPresented: $isPickingSources) {
-            SourcePicker(counts: Dictionary(grouping: items, by: \.source).mapValues(\.count))
+            FilterSheet(counts: Dictionary(grouping: items, by: \.source).mapValues(\.count), day: $day)
         }
     }
 
@@ -540,9 +513,12 @@ private struct NewsCard: View {
     }
 }
 
-private struct SourcePicker: View {
+private struct FilterSheet: View {
     let counts: [String: Int]
+    @Binding var day: Date?
     @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
+    @State private var isPickingOther = false
+    @Environment(\.locale) private var locale
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -551,6 +527,7 @@ private struct SourcePicker: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
+                    dateSection
                     Text("Choose the sources you want in News and on Today.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
@@ -561,7 +538,7 @@ private struct SourcePicker: View {
                 .padding()
             }
             .background(Color(.canvas))
-            .navigationTitle("Sources")
+            .navigationTitle("Filter")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -577,6 +554,62 @@ private struct SourcePicker: View {
                 }
             }
         }
+    }
+
+    private var dateSection: some View {
+        let calendar = Calendar.current
+        let isToday = day.map(calendar.isDateInToday) ?? false
+        let isYesterday = day.map(calendar.isDateInYesterday) ?? false
+        let isOther = day != nil && !isToday && !isYesterday
+
+        return VStack(alignment: .leading, spacing: 12) {
+            Text("Date")
+                .font(.footnote.weight(.semibold))
+                .textCase(.uppercase)
+                .foregroundStyle(.secondary)
+                .padding(.leading, 4)
+            ScrollView(.horizontal) {
+                HStack(spacing: 8) {
+                    Chip(title: Text("Latest"), isOn: day == nil) {
+                        day = nil
+                        isPickingOther = false
+                    }
+                    Chip(title: Text("Today"), isOn: isToday) {
+                        day = calendar.startOfDay(for: .now)
+                        isPickingOther = false
+                    }
+                    Chip(title: Text("Yesterday"), isOn: isYesterday) {
+                        day = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: .now))
+                        isPickingOther = false
+                    }
+                    Chip(
+                        title: isOther ? Text(day?.formatted(.dateTime.day().month(.abbreviated).locale(locale)) ?? "") : Text("Other date"),
+                        symbol: "calendar",
+                        isOn: isOther || isPickingOther
+                    ) {
+                        isPickingOther.toggle()
+                    }
+                }
+            }
+            .scrollIndicators(.hidden)
+            .scrollClipDisabled()
+            if isPickingOther {
+                DatePicker(
+                    "Date",
+                    selection: Binding(
+                        get: { day ?? .now },
+                        set: { day = calendar.startOfDay(for: $0) }
+                    ),
+                    in: ...Date.now,
+                    displayedComponents: .date
+                )
+                .datePickerStyle(.graphical)
+                .labelsHidden()
+                .panel()
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+        .animation(.snappy, value: isPickingOther)
     }
 
     private func group(_ title: LocalizedStringKey, sources: [NewsSource], hidden: Set<String>) -> some View {

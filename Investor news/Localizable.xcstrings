@@ -1372,6 +1372,16 @@
         }
       }
     },
+    "Other date" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anden dato"
+          }
+        }
+      }
+    },
     "Past 3 months" : {
       "localizations" : {
         "da" : {
