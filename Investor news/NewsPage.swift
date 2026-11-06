@@ -46,6 +46,10 @@ enum NewsItem: Identifiable {
         }
     }
 
+    var isHCA: Bool {
+        if case .hca = self { true } else { false }
+    }
+
     var rank: Int {
         NewsSource.all.firstIndex { $0.name == source } ?? 0
     }
@@ -96,95 +100,125 @@ struct NewsView: View {
 struct NewsPage: View {
     let items: [NewsItem]
     var isLoading = false
-    @Environment(\.locale) private var locale
     @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
     @AppStorage(NewsTopic.hiddenKey) private var hiddenTopics = ""
-    @State private var isFiltering = false
 
     var body: some View {
         let shown = NewsItem.visible(items, hiddenSources: hiddenSources, hiddenTopics: hiddenTopics)
-        let isFiltered = !hiddenSources.isEmpty || !hiddenTopics.isEmpty
         let top = Array(shown.filter { $0.imageURL != nil }.prefix(3))
         let topIDs = Set(top.map(\.id))
         let rest = shown.filter { !topIDs.contains($0.id) }
+        let hca = rest.filter(\.isHCA)
+        let latest = Array(rest.filter { !$0.isHCA }.prefix(6))
+        let usedIDs = topIDs.union(latest.map(\.id))
+        let topics = NewsTopic.hidden(in: hiddenTopics)
 
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 24) {
-                if let lead = top.first {
-                    NewsLink(item: lead) {
-                        VStack(alignment: .leading, spacing: 10) {
-                            ContentImage(url: lead.imageURL)
-                                .aspectRatio(16 / 9, contentMode: .fit)
-                                .clipShape(.rect(cornerRadius: 16))
-                            VStack(alignment: .leading, spacing: 4) {
-                                NewsCaption(item: lead)
-                                Text(lead.title)
-                                    .font(.title3.weight(.bold))
-                                    .multilineTextAlignment(.leading)
+            LazyVStack(alignment: .leading, spacing: 32) {
+                VStack(alignment: .leading, spacing: 18) {
+                    ScrollView(.horizontal) {
+                        HStack(spacing: 8) {
+                            Chip(title: "All", symbol: "square.grid.2x2", isOn: topics.isEmpty) {
+                                hiddenTopics = ""
                             }
-                            .padding(.horizontal, 4)
+                            ForEach(NewsTopic.allCases) { topic in
+                                Chip(title: topic.title, symbol: topic.symbol, isOn: !topics.isEmpty && !topics.contains(topic)) {
+                                    toggle(topic, hidden: topics)
+                                }
+                            }
+                        }
+                    }
+                    .scrollIndicators(.hidden)
+                    .scrollClipDisabled()
+
+                    if let lead = top.first {
+                        NewsLink(item: lead) {
+                            VStack(alignment: .leading, spacing: 10) {
+                                ContentImage(url: lead.imageURL)
+                                    .aspectRatio(16 / 9, contentMode: .fit)
+                                    .clipShape(.rect(cornerRadius: 16))
+                                VStack(alignment: .leading, spacing: 4) {
+                                    NewsCaption(item: lead)
+                                    Text(lead.title)
+                                        .font(.title3.weight(.bold))
+                                        .multilineTextAlignment(.leading)
+                                }
+                                .padding(.horizontal, 4)
+                            }
+                        }
+
+                        let pair = Array(top.dropFirst())
+                        if !pair.isEmpty {
+                            HStack(alignment: .top, spacing: 12) {
+                                ForEach(pair) { item in
+                                    NewsCard(item: item)
+                                }
+                                if pair.count == 1 {
+                                    Color.clear
+                                        .frame(maxWidth: .infinity)
+                                }
+                            }
+                            .padding(.top, 6)
                         }
                     }
                 }
 
-                let pair = Array(top.dropFirst())
-                if !pair.isEmpty {
-                    HStack(alignment: .top, spacing: 12) {
-                        ForEach(pair) { item in
-                            NewsLink(item: item) {
-                                VStack(alignment: .leading, spacing: 8) {
-                                    ContentImage(url: item.imageURL)
-                                        .aspectRatio(16 / 9, contentMode: .fit)
-                                        .clipShape(.rect(cornerRadius: 12))
-                                    VStack(alignment: .leading, spacing: 3) {
-                                        NewsCaption(item: item)
-                                        Text(item.title)
-                                            .font(.subheadline.weight(.semibold))
-                                            .lineLimit(3)
-                                            .multilineTextAlignment(.leading)
-                                    }
-                                    .padding(.horizontal, 2)
-                                }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            }
+                if !hca.isEmpty {
+                    VStack(alignment: .leading, spacing: 14) {
+                        SectionTitle(title: "From HCA") {
+                            NewsListPage(title: Text("From HCA"), items: shown.filter(\.isHCA))
                         }
-                        if pair.count == 1 {
-                            Color.clear
-                                .frame(maxWidth: .infinity)
+                        Shelf(fraction: 2) {
+                            ForEach(hca.prefix(10)) { item in
+                                NewsCard(item: item)
+                            }
                         }
                     }
                 }
 
-                ForEach(days(rest), id: \.day) { group in
-                    VStack(alignment: .leading, spacing: 10) {
-                        dayTitle(group.day)
-                            .font(.footnote.weight(.semibold))
-                            .textCase(.uppercase)
-                            .foregroundStyle(.secondary)
-                            .padding(.leading, 4)
-                        VStack(alignment: .leading, spacing: 12) {
-                            ForEach(Array(group.items.enumerated()), id: \.element.id) { index, item in
-                                if index > 0 {
-                                    Divider()
-                                }
-                                NewsLink(item: item) {
-                                    HStack(spacing: 12) {
-                                        NewsThumbnail(item: item)
-                                            .frame(width: 104, height: 58)
-                                            .clipShape(.rect(cornerRadius: 8))
-                                        VStack(alignment: .leading, spacing: 3) {
-                                            NewsCaption(item: item)
-                                            Text(item.title)
-                                                .font(.subheadline.weight(.semibold))
-                                                .lineLimit(2)
-                                                .multilineTextAlignment(.leading)
-                                        }
-                                        Spacer(minLength: 0)
-                                    }
+                if !latest.isEmpty {
+                    VStack(alignment: .leading, spacing: 14) {
+                        SectionTitle(title: "Latest") {
+                            NewsListPage(title: Text("All news"), items: shown)
+                        }
+                        NewsRows(items: latest)
+                    }
+                }
+
+                ForEach(NewsTopic.allCases) { topic in
+                    let all = shown.filter { !$0.isHCA && $0.topic == topic }
+                    let fresh = all.filter { !usedIDs.contains($0.id) }
+                    if fresh.count >= 2 {
+                        VStack(alignment: .leading, spacing: 14) {
+                            SectionTitle(title: topic.title) {
+                                NewsListPage(title: Text(topic.title), items: all)
+                            }
+                            Shelf(fraction: 2) {
+                                ForEach(fresh.prefix(10)) { item in
+                                    NewsCard(item: item)
                                 }
                             }
                         }
-                        .panel()
+                    }
+                }
+
+                let sources = NewsSource.all.compactMap { source -> (source: NewsSource, items: [NewsItem])? in
+                    let items = shown.filter { $0.source == source.name }
+                    return items.isEmpty ? nil : (source, items)
+                }
+                if !sources.isEmpty {
+                    VStack(alignment: .leading, spacing: 14) {
+                        SectionTitle(title: "Sources")
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), alignment: .leading, spacing: 16) {
+                            ForEach(sources, id: \.source.id) { entry in
+                                NavigationLink {
+                                    NewsListPage(title: Text(verbatim: entry.source.name), items: entry.items)
+                                } label: {
+                                    SourceTile(source: entry.source, count: entry.items.count)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
                     }
                 }
             }
@@ -206,23 +240,92 @@ struct NewsPage: View {
         .pageTitle(Text("News"))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    isFiltering = true
+                let hidden = NewsSource.hidden(in: hiddenSources)
+                Menu {
+                    Button {
+                        hiddenSources = ""
+                    } label: {
+                        Label("All sources", systemImage: "checkmark.circle")
+                    }
+                    .disabled(hidden.isEmpty)
+                    Section("Sources") {
+                        ForEach(NewsSource.all) { source in
+                            Toggle(isOn: Binding(
+                                get: { !NewsSource.hidden(in: hiddenSources).contains(source.name) },
+                                set: { isOn in
+                                    var hidden = NewsSource.hidden(in: hiddenSources)
+                                    if isOn {
+                                        hidden.remove(source.name)
+                                    } else {
+                                        hidden.insert(source.name)
+                                    }
+                                    hiddenSources = hidden.sorted().joined(separator: "\n")
+                                }
+                            )) {
+                                Text(verbatim: source.name)
+                            }
+                        }
+                    }
                 } label: {
                     HStack(spacing: 6) {
                         Image(systemName: "line.3.horizontal.decrease")
-                        Text(isFiltered ? "Filtered" : "Filter")
+                        Text("Sources")
+                        if !hidden.isEmpty {
+                            Text(verbatim: "\(NewsSource.all.count - hidden.count)/\(NewsSource.all.count)")
+                                .monospacedDigit()
+                        }
                     }
                 }
+                .menuActionDismissBehavior(.disabled)
+                .menuStyle(.button)
                 .buttonStyle(.glassProminent)
             }
         }
-        .sheet(isPresented: $isFiltering) {
-            NewsFilterSheet()
-        }
     }
 
-    private func days(_ items: [NewsItem]) -> [(day: Date, items: [NewsItem])] {
+    private func toggle(_ topic: NewsTopic, hidden: Set<NewsTopic>) {
+        var hidden = hidden
+        if hidden.isEmpty {
+            hidden = Set(NewsTopic.allCases).subtracting([topic])
+        } else if hidden.contains(topic) {
+            hidden.remove(topic)
+        } else {
+            hidden.insert(topic)
+            if hidden.count == NewsTopic.allCases.count {
+                hidden = []
+            }
+        }
+        hiddenTopics = hidden.map(\.rawValue).sorted().joined(separator: "\n")
+    }
+}
+
+private struct NewsListPage: View {
+    let title: Text
+    let items: [NewsItem]
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 24) {
+                ForEach(days, id: \.day) { group in
+                    VStack(alignment: .leading, spacing: 10) {
+                        dayTitle(group.day)
+                            .font(.footnote.weight(.semibold))
+                            .textCase(.uppercase)
+                            .foregroundStyle(.secondary)
+                            .padding(.leading, 4)
+                        NewsRows(items: group.items)
+                    }
+                }
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 12)
+        }
+        .background(Color(.canvas))
+        .pageTitle(title)
+    }
+
+    private var days: [(day: Date, items: [NewsItem])] {
         var groups: [(day: Date, items: [NewsItem])] = []
         for item in items {
             let day = Calendar.current.startOfDay(for: item.date)
@@ -246,116 +349,79 @@ struct NewsPage: View {
     }
 }
 
-private struct NewsFilterSheet: View {
-    @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
-    @AppStorage(NewsTopic.hiddenKey) private var hiddenTopics = ""
-    @Environment(\.dismiss) private var dismiss
+private struct NewsRows: View {
+    let items: [NewsItem]
 
     var body: some View {
-        let topics = NewsTopic.hidden(in: hiddenTopics)
-        let sources = NewsSource.hidden(in: hiddenSources)
-
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        SheetHeader(title: "Topics")
-                        Flow(spacing: 8) {
-                            Chip(title: "All", symbol: "square.grid.2x2", isOn: topics.isEmpty) {
-                                hiddenTopics = ""
-                            }
-                            ForEach(NewsTopic.allCases) { topic in
-                                Chip(title: topic.title, symbol: topic.symbol, isOn: !topics.isEmpty && !topics.contains(topic)) {
-                                    toggle(topic, hidden: topics)
-                                }
-                            }
-                        }
-                    }
-
-                    VStack(alignment: .leading, spacing: 12) {
-                        SheetHeader(title: "Sources")
-                        VStack(spacing: 12) {
-                            ForEach(Array(NewsSource.all.enumerated()), id: \.element.id) { index, source in
-                                if index > 0 {
-                                    Divider()
-                                }
-                                let isOn = !sources.contains(source.name)
-                                Button {
-                                    var hidden = sources
-                                    if isOn {
-                                        hidden.insert(source.name)
-                                    } else {
-                                        hidden.remove(source.name)
-                                    }
-                                    hiddenSources = hidden.sorted().joined(separator: "\n")
-                                } label: {
-                                    HStack(spacing: 12) {
-                                        LogoTile(logo: source.logo, color: source.color)
-                                            .frame(width: 56, height: 34)
-                                            .clipShape(.rect(cornerRadius: 7))
-                                        Text(verbatim: source.name)
-                                            .font(.body.weight(.semibold))
-                                        Spacer()
-                                        Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
-                                            .font(.title3)
-                                            .foregroundStyle(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
-                                    }
-                                    .contentShape(.rect)
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityAddTraits(isOn ? .isSelected : [])
-                            }
-                        }
-                        .panel()
-                    }
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                if index > 0 {
+                    Divider()
                 }
-                .padding()
-            }
-            .background(Color(.canvas))
-            .navigationTitle("Filter")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Reset") {
-                        hiddenTopics = ""
-                        hiddenSources = ""
-                    }
-                    .disabled(topics.isEmpty && sources.isEmpty)
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
-                        dismiss()
+                NewsLink(item: item) {
+                    HStack(spacing: 12) {
+                        NewsThumbnail(item: item)
+                            .frame(width: 104, height: 58)
+                            .clipShape(.rect(cornerRadius: 8))
+                        VStack(alignment: .leading, spacing: 3) {
+                            NewsCaption(item: item)
+                            Text(item.title)
+                                .font(.subheadline.weight(.semibold))
+                                .lineLimit(2)
+                                .multilineTextAlignment(.leading)
+                        }
+                        Spacer(minLength: 0)
                     }
                 }
             }
         }
-    }
-
-    private func toggle(_ topic: NewsTopic, hidden: Set<NewsTopic>) {
-        var hidden = hidden
-        if hidden.isEmpty {
-            hidden = Set(NewsTopic.allCases).subtracting([topic])
-        } else if hidden.contains(topic) {
-            hidden.remove(topic)
-        } else {
-            hidden.insert(topic)
-            if hidden.count == NewsTopic.allCases.count {
-                hidden = []
-            }
-        }
-        hiddenTopics = hidden.map(\.rawValue).sorted().joined(separator: "\n")
+        .panel()
     }
 }
 
-private struct SheetHeader: View {
-    let title: LocalizedStringKey
+private struct NewsCard: View {
+    let item: NewsItem
 
     var body: some View {
-        Text(title)
-            .font(.footnote.weight(.semibold))
-            .textCase(.uppercase)
-            .foregroundStyle(.secondary)
-            .padding(.leading, 4)
+        NewsLink(item: item) {
+            VStack(alignment: .leading, spacing: 8) {
+                NewsThumbnail(item: item)
+                    .aspectRatio(16 / 9, contentMode: .fit)
+                    .clipShape(.rect(cornerRadius: 12))
+                VStack(alignment: .leading, spacing: 3) {
+                    NewsCaption(item: item)
+                    Text(item.title)
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(3)
+                        .multilineTextAlignment(.leading)
+                }
+                .padding(.horizontal, 2)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+private struct SourceTile: View {
+    let source: NewsSource
+    let count: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            LogoTile(logo: source.logo, color: source.color)
+                .aspectRatio(16 / 9, contentMode: .fit)
+                .clipShape(.rect(cornerRadius: 12))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: source.name)
+                    .font(.caption.weight(.semibold))
+                    .lineLimit(1)
+                Text("\(count) stories")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 2)
+        }
+        .contentShape(.rect)
     }
 }
 
@@ -379,38 +445,6 @@ private struct Chip: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
-    }
-}
-
-private struct Flow: Layout {
-    var spacing: CGFloat = 8
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let frames = frames(for: subviews, width: proposal.width ?? .infinity)
-        return CGSize(width: proposal.width ?? frames.map(\.maxX).max() ?? 0, height: frames.map(\.maxY).max() ?? 0)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        for (subview, frame) in zip(subviews, frames(for: subviews, width: bounds.width)) {
-            subview.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY), proposal: ProposedViewSize(frame.size))
-        }
-    }
-
-    private func frames(for subviews: Subviews, width: CGFloat) -> [CGRect] {
-        var frames: [CGRect] = []
-        var origin = CGPoint.zero
-        var rowHeight: CGFloat = 0
-        for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
-            if origin.x > 0 && origin.x + size.width > width {
-                origin = CGPoint(x: 0, y: origin.y + rowHeight + spacing)
-                rowHeight = 0
-            }
-            frames.append(CGRect(origin: origin, size: size))
-            origin.x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
-        }
-        return frames
     }
 }
 

@@ -254,34 +254,6 @@ struct HCAView: View {
     }
 }
 
-private struct SectionTitle<Destination: View>: View {
-    let title: LocalizedStringKey
-    @ViewBuilder let destination: () -> Destination
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(title)
-                .font(.title3.weight(.bold))
-            Spacer()
-            if Destination.self != EmptyView.self {
-                NavigationLink {
-                    destination()
-                } label: {
-                    Text("Show all")
-                        .font(.subheadline.weight(.semibold))
-                }
-            }
-        }
-        .padding(.horizontal, 4)
-    }
-}
-
-extension SectionTitle where Destination == EmptyView {
-    init(title: LocalizedStringKey) {
-        self.init(title: title, destination: { EmptyView() })
-    }
-}
-
 private struct UpcomingTile: View {
     let presentation: Presentation
     @Environment(\.locale) private var locale
@@ -319,24 +291,6 @@ private struct UpcomingTile: View {
             .padding(.horizontal, 2)
         }
         .contentShape(.rect)
-    }
-}
-
-private struct Shelf<Content: View>: View {
-    let fraction: Int
-    @ViewBuilder let content: () -> Content
-
-    var body: some View {
-        ScrollView(.horizontal) {
-            LazyHStack(alignment: .top, spacing: 12) {
-                content()
-                    .containerRelativeFrame(.horizontal, count: 5, span: fraction, spacing: 12)
-            }
-            .scrollTargetLayout()
-        }
-        .scrollIndicators(.hidden)
-        .scrollTargetBehavior(.viewAligned)
-        .scrollClipDisabled()
     }
 }
 
