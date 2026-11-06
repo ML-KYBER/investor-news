@@ -339,7 +339,7 @@ struct MoversView: View {
                 BreadthBar(stocks: pool)
                 if !list.isEmpty {
                     BarRows(items: list) { stock in
-                        StockRow(stock: stock, value: ranking.value)
+                        MoverEntry(stock: stock, value: ranking.value, reason: desk.reason(for: stock))
                             .modifier(DataBar(ratio: scale > 0 ? ranking.magnitude(stock) / scale : 0, color: ranking.barColor(stock)))
                     }
                 }
@@ -716,6 +716,7 @@ struct AnnouncementRow: View {
     let announcement: Announcement
     var showsDay = true
     @Environment(\.locale) private var locale
+    @Environment(MarketDesk.self) private var desk: MarketDesk?
 
     var body: some View {
         let report = announcement.report
@@ -732,6 +733,12 @@ struct AnnouncementRow: View {
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(.tint)
                                 .lineLimit(1)
+                            if desk?.isClient(company.slug) == true {
+                                Image(systemName: "checkmark.seal.fill")
+                                    .font(.caption)
+                                    .foregroundStyle(.tint)
+                                    .accessibilityLabel(Text("HCA client"))
+                            }
                         }
                         Text(verbatim: showsDay ? MarketFormat.moment(report.createdAt, locale: locale) : report.createdAt.formatted(.dateTime.hour().minute().locale(locale)))
                             .font(.caption)
@@ -1201,6 +1208,7 @@ struct BarRows<Item: Identifiable, Row: View>: View {
 
 struct BreadthBar: View {
     let stocks: [DanishStock]
+    var title: LocalizedStringKey = "Market breadth"
 
     var body: some View {
         let changes = stocks.compactMap { $0.priceData?.diff1dPercentage }
@@ -1210,7 +1218,7 @@ struct BreadthBar: View {
         if !changes.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Market breadth")
+                    Text(title)
                         .font(.headline)
                     Spacer(minLength: 8)
                     Text("\(flat) unchanged")

@@ -1,0 +1,784 @@
+import Charts
+import SwiftUI
+
+enum TradingDay {
+    static func lastSession(now: Date = .now) -> Date {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: now)
+        let opening = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: today) ?? today
+        return calendar.isDateInWeekend(today) || now < opening ? previousWeekday(before: today) : today
+    }
+
+    static func previousWeekday(before day: Date) -> Date {
+        let calendar = Calendar.current
+        var candidate = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: day)) ?? day
+        for _ in 0..<3 where calendar.isDateInWeekend(candidate) {
+            candidate = calendar.date(byAdding: .day, value: -1, to: candidate) ?? candidate
+        }
+        return candidate
+    }
+
+    static func close(on day: Date) -> Date {
+        Calendar.current.date(bySettingHour: 17, minute: 0, second: 0, of: day) ?? day
+    }
+
+    static func reasonStart(now: Date = .now) -> Date {
+        close(on: previousWeekday(before: lastSession(now: now)))
+    }
+
+    static func lastClose(now: Date = .now) -> Date {
+        let session = lastSession(now: now)
+        let end = close(on: session)
+        return end <= now ? end : close(on: previousWeekday(before: session))
+    }
+
+    static func week(now: Date = .now) -> [Date] {
+        let calendar = Calendar.current
+        var start = calendar.startOfDay(for: now)
+        if calendar.isDateInWeekend(start) {
+            for _ in 0..<3 where calendar.isDateInWeekend(start) {
+                start = calendar.date(byAdding: .day, value: 1, to: start) ?? start
+            }
+        } else {
+            let offset = (calendar.component(.weekday, from: start) + 5) % 7
+            start = calendar.date(byAdding: .day, value: -offset, to: start) ?? start
+        }
+        return (0..<5).compactMap { calendar.date(byAdding: .day, value: $0, to: start) }
+    }
+}
+
+extension Array where Element == MarketEvent {
+    var clientsFirst: [MarketEvent] {
+        let order = EventGroup.allCases
+        return sorted { first, second in
+            let firstIsClient = first.company?.isClient == true
+            let secondIsClient = second.company?.isClient == true
+            if firstIsClient != secondIsClient {
+                return firstIsClient
+            }
+            let left = order.firstIndex(of: EventGroup(type: first.type)) ?? 0
+            let right = order.firstIndex(of: EventGroup(type: second.type)) ?? 0
+            if left != right {
+                return left < right
+            }
+            return (first.company?.name ?? "") < (second.company?.name ?? "")
+        }
+    }
+}
+
+extension Array where Element == Presentation {
+    func webcast(for event: MarketEvent) -> Presentation? {
+        guard let slug = event.company?.slug, let day = event.event.day else { return nil }
+        return first { presentation in
+            Calendar.current.isDate(presentation.liveTime, inSameDayAs: day) && presentation.companies?.contains { $0.slug == slug } == true
+        }
+    }
+}
+
+struct MarketPulse: View {
+    @Environment(MarketDesk.self) private var desk
+    @State private var symbol = "OMXC25"
+
+    private static let symbols = ["OMXC25", "OMXCPI", "OMXS30", "OMXH25", "OMXO20PI"]
+
+    var body: some View {
+        let available = Self.symbols.compactMap { code in desk.indexes.first { $0.symbol == code } }
+        if let index = available.first(where: { $0.symbol == symbol }) ?? available.first {
+            VStack(alignment: .leading, spacing: 14) {
+                ExchangeStatusView(index: index)
+                ScrollView(.horizontal) {
+                    HStack(spacing: 8) {
+                        ForEach(available) { entry in
+                            Chip(title: Text(verbatim: Self.label(entry)), isOn: entry.id == index.id) {
+                                withAnimation(.snappy) {
+                                    symbol = entry.symbol ?? symbol
+                                }
+                            }
+                        }
+                    }
+                }
+                .scrollIndicators(.hidden)
+                .scrollClipDisabled()
+                NavigationLink {
+                    IndexesView()
+                } label: {
+                    VStack(alignment: .leading, spacing: 14) {
+                        PulseFigure(index: index)
+                        PulseChart(index: index)
+                            .frame(height: 150)
+                        if index.isDanish {
+                            PulseSummary(stocks: desk.stocks, announcements: desk.announcements, index: index)
+                        }
+                    }
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .panel()
+            }
+        }
+    }
+
+    private static func label(_ index: MarketIndex) -> String {
+        switch index.symbol {
+        case "OMXS30": "Stockholm"
+        case "OMXH25": "Helsinki"
+        case "OMXO20PI": "Oslo"
+        default: index.shortName
+        }
+    }
+}
+
+private struct PulseFigure: View {
+    let index: MarketIndex
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let change = index.priceData?.diff1dprc ?? 0
+        let tint: Color = change >= 0 ? .green : .red
+        VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: index.name)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            if let price = index.priceData?.livePrice {
+                Text(verbatim: price.formatted(.number.precision(.fractionLength(2)).locale(locale)))
+                    .font(.system(size: 44, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .contentTransition(.numericText(value: price))
+                    .animation(.snappy, value: price)
+                HStack(spacing: 8) {
+                    Text(verbatim: (change / 100).formatted(.percent.sign(strategy: .always()).precision(.fractionLength(2)).locale(locale)))
+                        .font(.subheadline.weight(.bold))
+                        .monospacedDigit()
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(tint, in: .capsule)
+                    Text(verbatim: (price - price / (1 + change / 100)).formatted(.number.sign(strategy: .always()).precision(.fractionLength(2)).locale(locale)))
+                        .font(.subheadline.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(tint)
+                }
+            }
+        }
+    }
+}
+
+private struct PulseChart: View {
+    let index: MarketIndex
+
+    var body: some View {
+        let points = index.session
+        let change = index.priceData?.diff1dprc ?? 0
+        let color: Color = change >= 0 ? .green : .red
+        let previous = index.priceData?.livePrice.map { $0 / (1 + change / 100) }
+        let values = points.map(\.value) + [previous].compactMap { $0 }
+        if points.count > 1, let low = values.min(), let high = values.max() {
+            let pad = max((high - low) * 0.12, 0.01)
+            let floor = low - pad
+            Chart {
+                ForEach(points) { point in
+                    AreaMark(x: .value("Time", point.date), yStart: .value("Value", floor), yEnd: .value("Value", point.value))
+                        .foregroundStyle(LinearGradient(colors: [color.opacity(0.24), color.opacity(0)], startPoint: .top, endPoint: .bottom))
+                    LineMark(x: .value("Time", point.date), y: .value("Value", point.value))
+                        .foregroundStyle(color)
+                        .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
+                }
+                if let previous {
+                    RuleMark(y: .value("Value", previous))
+                        .foregroundStyle(Color.secondary.opacity(0.7))
+                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 4]))
+                }
+            }
+            .chartXScale(domain: span(points))
+            .chartYScale(domain: floor...(high + pad))
+            .chartXAxis {
+                AxisMarks(values: .stride(by: .hour, count: 2)) { _ in
+                    AxisValueLabel(format: .dateTime.hour())
+                }
+            }
+            .chartYAxis(.hidden)
+            .chartLegend(.hidden)
+            .accessibilityHidden(true)
+        } else {
+            Color.clear
+        }
+    }
+
+    private func span(_ points: [MarketIndex.Point]) -> ClosedRange<Date> {
+        guard let first = points.first?.date, let last = points.last?.date else { return Date.now...Date.now }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        func time(_ string: String?) -> Date? {
+            let parts = (string ?? "").split(separator: ":").compactMap { Int($0) }
+            guard parts.count >= 2 else { return nil }
+            return calendar.date(bySettingHour: parts[0], minute: parts[1], second: 0, of: first)
+        }
+        return min(time(index.marketOpen) ?? first, first)...max(time(index.marketClose) ?? last, last)
+    }
+}
+
+private struct PulseSummary: View {
+    let stocks: [DanishStock]
+    let announcements: [Announcement]
+    let index: MarketIndex
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let changes = stocks.compactMap { $0.priceData?.diff1dPercentage }
+        let up = changes.filter { $0 > 0 }.count
+        let down = changes.filter { $0 < 0 }.count
+        let lead = stocks.filter { $0.segment == "LARGE_CAP" }.max { Self.weight($0) < Self.weight($1) }
+        let isOpen = ExchangeState(index: index, now: .now).isOpen
+        let close = TradingDay.lastClose()
+        let overnight = isOpen ? 0 : announcements.filter { $0.report.createdAt > close }.count
+        VStack(alignment: .leading, spacing: 4) {
+            if !changes.isEmpty {
+                breadth(up: up, down: down, total: changes.count)
+            }
+            if let lead, let change = lead.priceData?.diff1dPercentage, change != 0 {
+                let percent = (change / 100).formatted(.percent.sign(strategy: .always()).precision(.fractionLength(1)).locale(locale))
+                Text("\(lead.title) weighs most at \(percent).")
+            }
+            if overnight > 0 {
+                Text("\(overnight) announcements since the close.")
+            }
+        }
+        .font(.subheadline)
+        .foregroundStyle(.secondary)
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func breadth(up: Int, down: Int, total: Int) -> Text {
+        if Double(up) >= Double(total) * 0.6 {
+            return Text("Broad rally: \(up) of \(total) stocks up.")
+        }
+        if Double(down) >= Double(total) * 0.6 {
+            return Text("Broad sell-off: \(down) of \(total) stocks down.")
+        }
+        return Text("Mixed: \(up) up and \(down) down.")
+    }
+
+    private static func weight(_ stock: DanishStock) -> Double {
+        abs((stock.priceData?.marketCap ?? 0) * (stock.priceData?.diff1dPercentage ?? 0))
+    }
+}
+
+struct ClientBoard: View {
+    @Environment(MarketDesk.self) private var desk
+
+    var body: some View {
+        let clients = desk.clients.byChange
+        if !clients.isEmpty {
+            let news = desk.newsSlugs
+            VStack(alignment: .leading, spacing: 14) {
+                SectionTitle(title: "HCA clients today") {
+                    ClientsPage()
+                }
+                VStack(alignment: .leading, spacing: 16) {
+                    ClientSummary(stocks: clients)
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 8) {
+                        ForEach(clients) { stock in
+                            ClientTile(stock: stock, hasNews: stock.company?.slug.map { news.contains($0) } ?? false)
+                        }
+                    }
+                }
+                .panel()
+            }
+        }
+    }
+}
+
+extension Array where Element == DanishStock {
+    var byChange: [DanishStock] {
+        sorted { ($0.priceData?.diff1dPercentage ?? -.infinity) > ($1.priceData?.diff1dPercentage ?? -.infinity) }
+    }
+}
+
+private struct ClientSummary: View {
+    let stocks: [DanishStock]
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let changes = stocks.compactMap { $0.priceData?.diff1dPercentage }
+        let up = changes.filter { $0 > 0 }.count
+        let down = changes.filter { $0 < 0 }.count
+        let average = changes.isEmpty ? 0 : changes.reduce(0, +) / Double(changes.count)
+        HStack(alignment: .firstTextBaseline, spacing: 14) {
+            Label {
+                Text("\(up) rising")
+            } icon: {
+                Image(systemName: "arrow.up")
+            }
+            .foregroundStyle(.green)
+            Label {
+                Text("\(down) falling")
+            } icon: {
+                Image(systemName: "arrow.down")
+            }
+            .foregroundStyle(.red)
+            Spacer(minLength: 8)
+            Text("Average \((average / 100).formatted(.percent.sign(strategy: .always()).precision(.fractionLength(1)).locale(locale)))")
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+        }
+        .font(.subheadline.weight(.semibold))
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+    }
+}
+
+private struct ClientTile: View {
+    let stock: DanishStock
+    let hasNews: Bool
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let change = stock.priceData?.diff1dPercentage
+        let tint: Color = (change ?? 0) > 0 ? .green : (change ?? 0) < 0 ? .red : .secondary
+        let strength = min(abs(change ?? 0) / 4, 1)
+        let percent = change.map { ($0 / 100).formatted(.percent.sign(strategy: .always()).precision(.fractionLength(1)).locale(locale)) }
+        NavigationLink {
+            if let company = stock.company {
+                CompanyView(company: company.summary.company)
+            }
+        } label: {
+            VStack(spacing: 6) {
+                CompanyAvatar(company: Company(name: stock.title, slug: stock.company?.slug, squareLogoUrl: stock.company?.squareLogoUrl), size: 32)
+                Text(verbatim: percent ?? " ")
+                    .font(.caption.weight(.bold))
+                    .monospacedDigit()
+                    .foregroundStyle(tint)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
+            .background(tint.opacity((change ?? 0) == 0 ? 0.07 : 0.08 + 0.24 * strength), in: .rect(cornerRadius: 14))
+            .overlay(alignment: .topTrailing) {
+                if hasNews {
+                    Circle()
+                        .fill(.tint)
+                        .frame(width: 7, height: 7)
+                        .padding(5)
+                }
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .disabled(stock.company?.slug == nil)
+        .accessibilityLabel(Text(verbatim: stock.title + " " + (percent ?? "")))
+    }
+}
+
+struct ClientsPage: View {
+    @Environment(MarketDesk.self) private var desk
+
+    var body: some View {
+        let clients = desk.clients.byChange
+        let scale = clients.map { abs($0.priceData?.diff1dPercentage ?? 0) }.max() ?? 0
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                BreadthBar(stocks: clients, title: "Today")
+                if !clients.isEmpty {
+                    BarRows(items: clients) { stock in
+                        let change = stock.priceData?.diff1dPercentage ?? 0
+                        MoverEntry(stock: stock, reason: desk.reason(for: stock))
+                            .modifier(DataBar(ratio: scale > 0 ? abs(change) / scale : 0, color: change >= 0 ? .green : .red))
+                    }
+                }
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 12)
+        }
+        .background(Color(.canvas))
+        .overlay {
+            if desk.stocks.isEmpty {
+                ProgressView()
+            }
+        }
+        .pageTitle(Text("HCA clients"))
+        .refreshable {
+            await desk.reloadStocks()
+        }
+    }
+}
+
+struct MoverEntry: View {
+    let stock: DanishStock
+    var value: StockValue = .change
+    let reason: Announcement?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            StockRow(stock: stock, value: value)
+            if let reason {
+                MoveReason(announcement: reason)
+                    .padding(.leading, 48)
+            }
+        }
+    }
+}
+
+struct MoveReason: View {
+    let announcement: Announcement
+
+    var body: some View {
+        NavigationLink {
+            ReportDetailView(report: announcement.report, showsImage: false)
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Image(systemName: announcement.kind?.symbol ?? "megaphone.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tint)
+                Text(verbatim: announcement.report.title)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+struct SectorBars: View {
+    let sectors: [SectorSummary]
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let scale = Swift.max(sectors.map { abs($0.change) }.max() ?? 0, 0.5)
+        VStack(spacing: 2) {
+            ForEach(sectors) { sector in
+                NavigationLink {
+                    SectorView(sector: sector.name)
+                } label: {
+                    HStack(spacing: 12) {
+                        Text(LocalizedStringKey(sector.name))
+                            .font(.subheadline.weight(.semibold))
+                            .lineLimit(1)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        DivergingBar(value: sector.change, scale: scale)
+                            .frame(width: 96, height: 10)
+                        Text(verbatim: (sector.change / 100).formatted(.percent.sign(strategy: .always()).precision(.fractionLength(2)).locale(locale)))
+                            .font(.subheadline.weight(.semibold))
+                            .monospacedDigit()
+                            .foregroundStyle(sector.change >= 0 ? .green : .red)
+                            .frame(width: 66, alignment: .trailing)
+                    }
+                    .padding(.vertical, 9)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .panel()
+    }
+}
+
+private struct DivergingBar: View {
+    let value: Double
+    let scale: Double
+
+    var body: some View {
+        GeometryReader { proxy in
+            let half = proxy.size.width / 2
+            let length = Swift.max(3, half * Swift.min(abs(value) / scale, 1))
+            ZStack(alignment: .leading) {
+                Rectangle()
+                    .fill(.quaternary)
+                    .frame(width: 1)
+                    .offset(x: half)
+                Capsule()
+                    .fill(value >= 0 ? Color.green : Color.red)
+                    .frame(width: length)
+                    .offset(x: value >= 0 ? half : half - length)
+            }
+        }
+    }
+}
+
+struct ExchangeWeek: View {
+    @Environment(MarketDesk.self) private var desk
+    @Environment(\.locale) private var locale
+    @State private var selected: Date?
+
+    var body: some View {
+        let days = TradingDay.week()
+        let events = desk.week.filter { $0.company != nil }
+        if desk.hasLoaded || !events.isEmpty {
+            let day = selected ?? days.first { Calendar.current.isDateInToday($0) } ?? days.first ?? Calendar.current.startOfDay(for: .now)
+            let counts = Dictionary(grouping: events) { Calendar.current.startOfDay(for: $0.event.day ?? .distantPast) }.mapValues(\.count)
+            let listed = events.filter { $0.event.day.map { Calendar.current.isDate($0, inSameDayAs: day) } == true }.clientsFirst
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("\(Browse.weekday(day, locale: locale)) on the exchange")
+                        .font(.title3.weight(.bold))
+                    Spacer()
+                    if !listed.isEmpty {
+                        NavigationLink {
+                            DayCalendarPage(events: listed)
+                        } label: {
+                            Text("Show all")
+                                .font(.subheadline.weight(.semibold))
+                        }
+                    }
+                }
+                .padding(.horizontal, 4)
+                WeekStrip(days: days, counts: counts, selected: day) { selected = $0 }
+                Group {
+                    if listed.isEmpty {
+                        Text(Calendar.current.isDateInToday(day) ? LocalizedStringKey("No company events today") : LocalizedStringKey("No company events this day"))
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        DividedRows(items: Array(listed.prefix(6))) { event in
+                            if EventGroup(type: event.type) == .dividends {
+                                DividendRow(event: event)
+                            } else {
+                                CalendarDayRow(event: event, webcast: desk.presentations.webcast(for: event))
+                            }
+                        }
+                    }
+                }
+                .panel()
+            }
+        }
+    }
+}
+
+private struct WeekStrip: View {
+    let days: [Date]
+    let counts: [Date: Int]
+    let selected: Date
+    let select: (Date) -> Void
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(days, id: \.self) { day in
+                let isSelected = Calendar.current.isDate(day, inSameDayAs: selected)
+                Button {
+                    withAnimation(.snappy) {
+                        select(day)
+                    }
+                } label: {
+                    VStack(spacing: 3) {
+                        Text(verbatim: day.formatted(.dateTime.weekday(.abbreviated).locale(locale)))
+                            .font(.caption2.weight(.semibold))
+                            .textCase(.uppercase)
+                            .foregroundStyle(isSelected ? AnyShapeStyle(.white.opacity(0.85)) : AnyShapeStyle(.secondary))
+                        Text(verbatim: "\(Calendar.current.component(.day, from: day))")
+                            .font(.title3.weight(.bold))
+                            .monospacedDigit()
+                            .foregroundStyle(isSelected ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+                        Text(verbatim: counts[day].map { "\($0)" } ?? " ")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(isSelected ? AnyShapeStyle(.white) : AnyShapeStyle(.tint))
+                    }
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 70)
+                    .background(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(Color(.secondarySystemGroupedBackground)), in: .rect(cornerRadius: 16))
+                    .overlay {
+                        if Calendar.current.isDateInToday(day) && !isSelected {
+                            RoundedRectangle(cornerRadius: 16)
+                                .strokeBorder(.tint, lineWidth: 1.5)
+                        }
+                    }
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+}
+
+struct CalendarDayRow: View {
+    let event: MarketEvent
+    var webcast: Presentation?
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        if let company = event.company {
+            CompanyLine(summary: company) {
+                VStack(alignment: .leading, spacing: 5) {
+                    HStack(spacing: 6) {
+                        EventTag(event: event.event)
+                        if let period = event.event.periodLabel {
+                            Text(verbatim: period)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+                    }
+                    if let webcast {
+                        Label {
+                            Text("HCA webcast at \(webcast.liveTime.formatted(.dateTime.hour().minute().locale(locale)))")
+                        } icon: {
+                            Image(systemName: "video.fill")
+                        }
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.tint)
+                    }
+                }
+            } trailing: {
+                EmptyView()
+            }
+        }
+    }
+}
+
+enum CapitalEvent {
+    case listing, issue, takeover, delisting
+
+    init?(title: String) {
+        let text = title.lowercased()
+        let listing = ["initial public offering", "børsnotering", "optagelse til handel", "første handelsdag", "first day of trading", "admission to trading", "offentligt udbud"]
+        let takeover = ["købstilbud", "overtagelsestilbud", "tender offer", "takeover"]
+        let delisting = ["afnotering", "delisting"]
+        let issue = ["rettet emission", "fortegningsemission", "aktieemission", "emissionen", "kapitalrejsning", "share issue", "rights issue", "directed issue", "private placement", "capital raise"]
+        if listing.contains(where: { text.contains($0) }) {
+            self = .listing
+        } else if takeover.contains(where: { text.contains($0) }) {
+            self = .takeover
+        } else if delisting.contains(where: { text.contains($0) }) {
+            self = .delisting
+        } else if issue.contains(where: { text.contains($0) }) {
+            self = .issue
+        } else {
+            return nil
+        }
+    }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .listing: "Listing"
+        case .issue: "Share issue"
+        case .takeover: "Takeover offer"
+        case .delisting: "Delisting"
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .listing: .purple
+        case .issue: .accentColor
+        case .takeover: .orange
+        case .delisting: .red
+        }
+    }
+}
+
+private struct CapitalDeal: Identifiable {
+    let kind: CapitalEvent
+    let announcement: Announcement
+
+    var id: String { announcement.id }
+}
+
+struct CapitalMarketsSection: View {
+    @Environment(MarketDesk.self) private var desk
+
+    var body: some View {
+        let start = TradingDay.reasonStart()
+        let deals = desk.announcements.compactMap { announcement -> CapitalDeal? in
+            guard announcement.report.createdAt > start, let kind = CapitalEvent(title: announcement.report.title) else { return nil }
+            return CapitalDeal(kind: kind, announcement: announcement)
+        }
+        let today = Calendar.current.startOfDay(for: .now)
+        let listings = desk.listings.filter { listing in
+            guard let day = listing.tradingStartDate.flatMap({ CalendarEvent.day(from: $0) }), listing.company != nil else { return false }
+            let distance = Calendar.current.dateComponents([.day], from: today, to: day).day ?? 0
+            return distance >= -7 && distance <= 30
+        }
+        if !deals.isEmpty || !listings.isEmpty {
+            VStack(alignment: .leading, spacing: 14) {
+                SectionTitle(title: "Capital markets") {
+                    ListingsView()
+                }
+                VStack(alignment: .leading, spacing: 14) {
+                    if !deals.isEmpty {
+                        DividedRows(items: Array(deals.prefix(5))) { deal in
+                            CapitalDealRow(deal: deal)
+                        }
+                    }
+                    if !deals.isEmpty && !listings.isEmpty {
+                        Divider()
+                    }
+                    if !listings.isEmpty {
+                        DividedRows(items: Array(listings.prefix(3))) { listing in
+                            ListingLine(listing: listing)
+                        }
+                    }
+                }
+                .panel()
+            }
+        }
+    }
+}
+
+private struct CapitalDealRow: View {
+    let deal: CapitalDeal
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let report = deal.announcement.report
+        let company = report.company ?? report.companies?.first
+        NavigationLink {
+            ReportDetailView(report: report, showsImage: false)
+        } label: {
+            HStack(alignment: .top, spacing: 12) {
+                CompanyAvatar(company: company ?? Company(name: report.title, slug: nil, squareLogoUrl: nil), size: 40)
+                VStack(alignment: .leading, spacing: 5) {
+                    HStack(spacing: 6) {
+                        EventTag(title: Text(deal.kind.title), color: deal.kind.color)
+                        Text(verbatim: MarketFormat.moment(report.createdAt, locale: locale))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    if let company {
+                        Text(verbatim: company.name)
+                            .font(.headline)
+                            .lineLimit(1)
+                    }
+                    Text(verbatim: report.title)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 0)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct ListingLine: View {
+    let listing: StockListing
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        if let company = listing.company {
+            CompanyLine(summary: company) {
+                HStack(spacing: 6) {
+                    EventTag(title: Text(CapitalEvent.listing.title), color: CapitalEvent.listing.color)
+                    if let day = listing.tradingStartDate.flatMap({ CalendarEvent.day(from: $0) }) {
+                        Text("First trading day \(day.formatted(.dateTime.day().month(.abbreviated).locale(locale)))")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+            } trailing: {
+                EmptyView()
+            }
+        }
+    }
+}

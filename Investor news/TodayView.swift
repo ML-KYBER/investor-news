@@ -139,10 +139,16 @@ struct TodayView: View {
         let events = calendarEvents[day] ?? []
         let news = isToday ? headlines.filter { Calendar.current.isDateInToday($0.date) } : []
 
-        Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(locale)))
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(.secondary)
-            .padding(.leading, 4)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(locale)))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+            if let summary = summary(presentations: dayPresentations.count, hasEpisode: !episodes.isEmpty, events: events) {
+                Text(verbatim: summary)
+                    .font(.title3.weight(.semibold))
+            }
+        }
+        .padding(.horizontal, 4)
 
         if let hero {
             HeroCard(presentation: hero)
@@ -176,27 +182,49 @@ struct TodayView: View {
             }
         }
 
-        CalendarSection(events: events, isToday: isToday)
+        CalendarSection(events: events, isToday: isToday, presentations: dayPresentations)
 
         NewsSection(items: (comments.map(NewsItem.hca) + news.map(NewsItem.external)).sorted { ($0.date, $1.rank) > ($1.date, $0.rank) })
 
         if !reports.isEmpty {
-            TodayCard(title: "Research") {
-                DividedRows(items: reports) { report in
-                    NavigationLink {
-                        ReportDetailView(report: report)
-                    } label: {
-                        SearchResultRow(
-                            imageURL: report.imgUrl,
-                            company: report.company,
-                            caption: report.createdAt.formatted(.dateTime.hour().minute().locale(locale)),
-                            title: report.title
-                        )
+            VStack(alignment: .leading, spacing: 14) {
+                SectionTitle(title: "Research")
+                Shelf(fraction: 2) {
+                    ForEach(reports) { report in
+                        NavigationLink {
+                            ReportDetailView(report: report)
+                        } label: {
+                            ReportTile(report: report)
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
             }
+            .padding(.top, 8)
         }
+    }
+
+    private func summary(presentations: Int, hasEpisode: Bool, events: [MarketEvent]) -> String? {
+        let listed = events.filter { $0.company != nil }
+        let reports = listed.filter { EventGroup(type: $0.type) == .reports }.count
+        let meetings = listed.filter { EventGroup(type: $0.type) == .meetings }.count
+        var parts: [String] = []
+        if presentations > 0 {
+            parts.append(String(localized: LocalizedStringResource("\(presentations) presentations", locale: locale)))
+        }
+        if reports > 0 {
+            parts.append(String(localized: LocalizedStringResource("\(reports) reports", locale: locale)))
+        }
+        if meetings > 0 {
+            parts.append(String(localized: LocalizedStringResource("\(meetings) general meetings", locale: locale)))
+        }
+        if hasEpisode {
+            parts.append("Morgenbørs")
+        }
+        guard !parts.isEmpty else { return nil }
+        let formatter = ListFormatter()
+        formatter.locale = locale
+        return formatter.string(from: parts)
     }
 }
 
@@ -251,24 +279,34 @@ private final class DayContent {
 private struct CalendarSection: View {
     let events: [MarketEvent]
     let isToday: Bool
-    @Environment(\.locale) private var locale
+    let presentations: [Presentation]
 
     var body: some View {
-        let listed = events.filter { $0.company != nil }
+        let listed = events.filter { $0.company != nil }.clientsFirst
         if !listed.isEmpty {
+            let groups = EventGroup.allCases.compactMap { group -> (group: EventGroup, count: Int)? in
+                let count = listed.filter { EventGroup(type: $0.type) == group }.count
+                return count == 0 ? nil : (group: group, count: count)
+            }
             TodayCard(title: isToday ? "Today's stock calendar" : "Stock calendar", showsAll: listed.count > 5) {
                 DayCalendarPage(events: listed)
             } content: {
-                DividedRows(items: Array(listed.prefix(5))) { row($0) }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func row(_ event: MarketEvent) -> some View {
-        if let company = event.company {
-            CompanyRow(summary: company) {
-                Text(event.event.title(locale: locale))
+                VStack(alignment: .leading, spacing: 16) {
+                    if listed.count > 3 {
+                        LazyVGrid(columns: Browse.columns, spacing: 10) {
+                            ForEach(groups, id: \.group) { entry in
+                                EventCountTile(group: entry.group, count: entry.count, isTinted: true)
+                            }
+                        }
+                    }
+                    DividedRows(items: Array(listed.prefix(5))) { event in
+                        if EventGroup(type: event.type) == .dividends {
+                            DividendRow(event: event)
+                        } else {
+                            CalendarDayRow(event: event, webcast: presentations.webcast(for: event))
+                        }
+                    }
+                }
             }
         }
     }
@@ -409,10 +447,7 @@ private struct ProgrammeRow: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
-            Text(presentation.liveTime.formatted(.dateTime.hour().minute().locale(locale)))
-                .font(.subheadline.weight(.semibold))
-                .monospacedDigit()
-                .frame(width: 46, alignment: .leading)
+            TimeTile(date: presentation.liveTime, isLive: presentation.isLive == true)
             Group {
                 if isEpisode {
                     Image("MorgenborsCover")
@@ -460,6 +495,23 @@ private struct ProgrammeRow: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
+    }
+}
+
+private struct TimeTile: View {
+    let date: Date
+    let isLive: Bool
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let isPast = !isLive && date <= .now
+        let color: Color = isLive ? .red : .accentColor
+        Text(verbatim: date.formatted(.dateTime.hour().minute().locale(locale)))
+            .font(.subheadline.weight(.bold))
+            .monospacedDigit()
+            .foregroundStyle(isPast ? AnyShapeStyle(.secondary) : AnyShapeStyle(color))
+            .frame(width: 58, height: 44)
+            .background(isPast ? AnyShapeStyle(.quaternary.opacity(0.5)) : AnyShapeStyle(color.opacity(0.12)), in: .rect(cornerRadius: 12))
     }
 }
 

@@ -15,13 +15,14 @@ struct MarketsView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 36) {
                     LiveTVSection()
-                    IndexStrip(indexes: desk.indexes)
+                    MarketPulse()
+                    ClientBoard()
                     MoversSection(stocks: desk.stocks)
-                    SectorsSection(stocks: desk.stocks)
+                    ExchangeWeek()
                     AnnouncementsSection(announcements: desk.announcements)
-                    TodayEventsSection(events: desk.events, hasLoaded: desk.hasLoaded)
+                    CapitalMarketsSection()
+                    SectorsSection(stocks: desk.stocks)
                     QuotesSection(quotes: desk.quotes)
-                    MacroSection(events: desk.macro)
                 }
                 .padding(.horizontal)
                 .padding(.vertical, 12)
@@ -75,29 +76,6 @@ private struct LiveTVSection: View {
     }
 }
 
-private struct IndexStrip: View {
-    let indexes: [MarketIndex]
-
-    var body: some View {
-        let strip = ["OMXC25", "OMXCPI", "OMXS30", "OMXH25", "OMXO20PI"].compactMap { symbol in indexes.first { $0.symbol == symbol } }
-        if let copenhagen = strip.first {
-            VStack(alignment: .leading, spacing: 14) {
-                ExchangeStatusView(index: copenhagen)
-                Shelf(fraction: 2) {
-                    ForEach(strip) { index in
-                        NavigationLink {
-                            IndexesView()
-                        } label: {
-                            IndexCard(index: index)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-            }
-        }
-    }
-}
-
 struct IndexCard: View {
     let index: MarketIndex
     var showsReturns = false
@@ -140,7 +118,7 @@ struct IndexCard: View {
     }
 }
 
-private struct ExchangeState {
+struct ExchangeState {
     let isOpen: Bool
     let opens: Date?
     let closes: Date?
@@ -178,7 +156,7 @@ private struct ExchangeState {
     }
 }
 
-private struct ExchangeStatusView: View {
+struct ExchangeStatusView: View {
     let index: MarketIndex
     @Environment(\.locale) private var locale
 
@@ -225,10 +203,12 @@ private struct MoversSection: View {
     let stocks: [DanishStock]
     @State private var ranking = StockRanking.gainers
     @State private var segment = StockSegment.all
+    @Environment(MarketDesk.self) private var desk
 
     var body: some View {
         if !stocks.isEmpty {
             let list = Array(ranking.sorted(segment.filter(stocks)).prefix(5))
+            let scale = list.map { ranking.magnitude($0) }.max() ?? 0
             VStack(alignment: .leading, spacing: 14) {
                 SectionTitle(title: "Today's movers") {
                     MoversView(ranking: ranking, segment: segment)
@@ -243,10 +223,10 @@ private struct MoversSection: View {
                 .controlSize(.large)
                 SegmentChips(segment: $segment)
                 if !list.isEmpty {
-                    DividedRows(items: list) { stock in
-                        StockRow(stock: stock, value: ranking.value)
+                    BarRows(items: list) { stock in
+                        MoverEntry(stock: stock, value: ranking.value, reason: desk.reason(for: stock))
+                            .modifier(DataBar(ratio: scale > 0 ? ranking.magnitude(stock) / scale : 0, color: ranking.barColor(stock)))
                     }
-                    .panel()
                 }
             }
         }
@@ -257,20 +237,11 @@ private struct SectorsSection: View {
     let stocks: [DanishStock]
 
     var body: some View {
-        let sectors = SectorSummary.make(from: stocks)
+        let sectors = SectorSummary.make(from: stocks).sorted { $0.change > $1.change }
         if !sectors.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
                 SectionTitle(title: "Sectors today")
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                    ForEach(sectors) { sector in
-                        NavigationLink {
-                            SectorView(sector: sector.name)
-                        } label: {
-                            SectorTile(sector: sector)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
+                SectorBars(sectors: sectors)
             }
         }
     }
@@ -287,39 +258,6 @@ private struct AnnouncementsSection: View {
                 }
                 DividedRows(items: Array(announcements.prefix(5))) { announcement in
                     AnnouncementRow(announcement: announcement)
-                }
-                .panel()
-            }
-        }
-    }
-}
-
-private struct TodayEventsSection: View {
-    let events: [MarketEvent]
-    let hasLoaded: Bool
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        let listed = events.filter { $0.company != nil }
-        if hasLoaded || !listed.isEmpty {
-            VStack(alignment: .leading, spacing: 14) {
-                SectionTitle(title: "On the exchange today") {
-                    MarketCalendarView(dividends: false)
-                }
-                Group {
-                    if listed.isEmpty {
-                        Text("No company events today")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    } else {
-                        DividedRows(items: Array(listed.prefix(5))) { event in
-                            if let company = event.company {
-                                CompanyRow(summary: company) {
-                                    Text(event.event.title(locale: locale))
-                                }
-                            }
-                        }
-                    }
                 }
                 .panel()
             }
@@ -380,25 +318,6 @@ private struct ReturnFigure: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-private struct MacroSection: View {
-    let events: [MacroEvent]
-
-    var body: some View {
-        let upcoming = Array(events.filter(\.isKey).prefix(4))
-        if !upcoming.isEmpty {
-            VStack(alignment: .leading, spacing: 14) {
-                SectionTitle(title: "Macro calendar") {
-                    MacroCalendarView()
-                }
-                DividedRows(items: upcoming) { event in
-                    MacroRow(event: event)
-                }
-                .panel()
-            }
-        }
     }
 }
 

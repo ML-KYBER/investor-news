@@ -288,9 +288,10 @@ struct DayCalendarPage: View {
     }
 }
 
-private struct EventCountTile: View {
+struct EventCountTile: View {
     let group: EventGroup
     let count: Int
+    var isTinted = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -312,7 +313,7 @@ private struct EventCountTile: View {
             Spacer(minLength: 0)
         }
         .padding(14)
-        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 20))
+        .background(isTinted ? AnyShapeStyle(group.color.opacity(0.1)) : AnyShapeStyle(Color(.secondarySystemGroupedBackground)), in: .rect(cornerRadius: 20))
         .contentShape(.rect)
     }
 }
