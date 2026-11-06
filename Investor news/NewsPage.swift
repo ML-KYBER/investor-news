@@ -186,6 +186,19 @@ struct NewsPage: View {
                     }
 
                     if let lead = top.first {
+                        VStack(alignment: .leading, spacing: 2) {
+                            SectionTitle(title: "Top stories")
+                            Group {
+                                if top.contains(where: { $0.frontPage != nil }) {
+                                    Text("From the front pages of Børsen and Finans")
+                                } else {
+                                    Text("The newest stories with a picture")
+                                }
+                            }
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 4)
+                        }
                         NewsLink(item: lead) {
                             VStack(alignment: .leading, spacing: 10) {
                                 ContentImage(url: lead.imageURL)
@@ -231,7 +244,7 @@ struct NewsPage: View {
                         SectionTitle(title: "Latest") {
                             NewsListPage(title: Text("All news"), items: shown)
                         }
-                        NewsRows(items: latest)
+                        LatestTimeline(items: latest)
                     }
                 }
 
@@ -496,6 +509,69 @@ private struct NewsSearchResults: View {
             let text = [item.title, item.source, item.company ?? ""].joined(separator: " ")
             return terms.allSatisfy { text.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
         }
+    }
+}
+
+private struct LatestTimeline: View {
+    let items: [NewsItem]
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                NewsLink(item: item) {
+                    HStack(alignment: .top, spacing: 12) {
+                        VStack(spacing: 6) {
+                            let source = NewsSource.named(item.source)
+                            LogoTile(logo: source?.logo ?? "NewsLogoHCA", color: source?.color ?? .accentColor)
+                                .frame(width: 30, height: 30)
+                                .clipShape(.rect(cornerRadius: 8))
+                            if index < items.count - 1 {
+                                Capsule()
+                                    .fill(.quaternary)
+                                    .frame(width: 2)
+                                    .frame(maxHeight: .infinity)
+                            }
+                        }
+                        .frame(width: 30)
+
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 6) {
+                                Text(verbatim: item.source)
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.tint)
+                                    .lineLimit(1)
+                                Text(verbatim: stamp(item.date))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .fixedSize()
+                            }
+                            Text(item.title)
+                                .font(.subheadline.weight(.semibold))
+                                .lineLimit(3)
+                                .multilineTextAlignment(.leading)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.bottom, index < items.count - 1 ? 18 : 0)
+
+                        if item.imageURL != nil {
+                            ContentImage(url: item.imageURL)
+                                .frame(width: 64, height: 64)
+                                .clipShape(.rect(cornerRadius: 10))
+                        }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .panel()
+    }
+
+    private func stamp(_ date: Date) -> String {
+        if Date.now.timeIntervalSince(date) < 6 * 3_600 {
+            return date.formatted(.relative(presentation: .named, unitsStyle: .abbreviated).locale(locale))
+        }
+        return date.formatted(.dateTime.hour().minute().locale(locale))
     }
 }
 

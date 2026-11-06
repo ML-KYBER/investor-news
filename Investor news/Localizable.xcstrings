@@ -271,6 +271,16 @@
         }
       }
     },
+    "From the front pages of Børsen and Finans" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra forsiderne hos Børsen og Finans"
+          }
+        }
+      }
+    },
     "Gives access to statistics and registrations for HCA's events." : {
       "localizations" : {
         "da" : {
@@ -470,6 +480,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Visninger på sociale medier via Restream plus seere på Videosync."
+          }
+        }
+      }
+    },
+    "The newest stories with a picture" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De nyeste historier med billede"
           }
         }
       }
