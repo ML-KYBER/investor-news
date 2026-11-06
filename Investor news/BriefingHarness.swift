@@ -21,10 +21,27 @@ enum BriefingHarness {
         for locale in locales {
             for profile in profiles {
                 UserDefaults.standard.set(profile.rawValue, forKey: RadarProfile.key)
+                emit(["type": "check", "stage": "before", "current": RadarProfile.current.rawValue, "clients": MarketDesk.shared.clients.count, "stocks": MarketDesk.shared.stocks.count])
                 let started = Date.now
+                let probe = Task { @MainActor in
+                    var last = RadarProfile.current.rawValue
+                    while !Task.isCancelled {
+                        try? await Task.sleep(for: .milliseconds(100))
+                        let now = RadarProfile.current.rawValue
+                        if now != last {
+                            emit(["type": "flip", "from": last, "to": now, "after": -started.timeIntervalSinceNow, "raw": UserDefaults.standard.object(forKey: RadarProfile.key).map { "\($0)" } ?? "nil", "argumentDomain": (UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain).keys.sorted())])
+                            last = now
+                        }
+                    }
+                }
                 await Universe.shared.load(locale: locale, force: true)
+                probe.cancel()
                 let loadTime = -started.timeIntervalSinceNow
                 let universe = Universe.shared
+                emit(["type": "check", "stage": "after", "current": RadarProfile.current.rawValue, "clients": MarketDesk.shared.clients.count, "stocks": MarketDesk.shared.stocks.count, "rings": Dictionary(grouping: universe.facts, by: { $0.ring.rawValue }).mapValues(\.count)])
+                if arguments.contains("-factsOnly") {
+                    continue
+                }
                 emit(["type": "facts", "locale": locale.identifier, "profile": profile.rawValue, "loadSeconds": loadTime, "facts": universe.facts.map(describe)])
                 let plan = BriefingPlanner(universe: universe, locale: locale, now: .now, profile: profile).plan()
                 emit(["type": "plan", "locale": locale.identifier, "profile": profile.rawValue, "variant": plan.variant.rawValue, "base": plan.base, "frame": plan.frame, "tone": plan.tone, "statusInstructions": plan.statusInstructions, "overviewInstructions": plan.overviewInstructions, "sections": plan.sections.map { section in
