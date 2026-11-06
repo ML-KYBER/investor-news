@@ -111,6 +111,16 @@
         }
       }
     },
+    "All upcoming" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle kommende"
+          }
+        }
+      }
+    },
     "Average viewers" : {
       "localizations" : {
         "da" : {
@@ -277,6 +287,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nyhedskilder"
+          }
+        }
+      }
+    },
+    "Next live" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Næste live"
           }
         }
       }

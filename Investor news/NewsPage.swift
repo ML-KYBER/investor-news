@@ -134,14 +134,19 @@ struct NewsRow: View {
 
     var body: some View {
         NewsLink(item: item) {
-            VStack(alignment: .leading, spacing: 3) {
-                NewsCaption(item: item)
-                Text(item.title)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(3)
-                    .multilineTextAlignment(.leading)
+            HStack(spacing: 12) {
+                NewsThumbnail(item: item)
+                    .frame(width: 72, height: 48)
+                    .clipShape(.rect(cornerRadius: 8))
+                VStack(alignment: .leading, spacing: 3) {
+                    NewsCaption(item: item)
+                    Text(item.title)
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(3)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 0)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
@@ -234,7 +239,7 @@ private struct LogoTile: View {
                 Image(logo)
                     .resizable()
                     .scaledToFit()
-                    .frame(maxWidth: 66, maxHeight: 30)
+                    .scaleEffect(0.6)
             }
     }
 }

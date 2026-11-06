@@ -25,24 +25,27 @@ struct PresentationsView: View {
 
                     if !next.isEmpty || !earlier.isEmpty {
                         VStack(alignment: .leading, spacing: 14) {
-                            SectionTitle(title: "Upcoming")
+                            SectionTitle(title: "Next live")
                             if let lead = next.first {
                                 PresentationLink(presentation: lead) {
                                     card(lead)
                                 }
-                                .padding(.bottom, 10)
                             } else {
                                 Text("No upcoming presentations")
                                     .font(.subheadline)
                                     .foregroundStyle(.secondary)
                                     .padding(.leading, 4)
                             }
-                            if next.count > 1 {
-                                Shelf(fraction: 3) {
-                                    ForEach(next.dropFirst()) { presentation in
-                                        PresentationLink(presentation: presentation) {
-                                            UpcomingTile(presentation: presentation)
-                                        }
+                        }
+                    }
+
+                    if next.count > 1 {
+                        VStack(alignment: .leading, spacing: 14) {
+                            SectionTitle(title: "All upcoming")
+                            Shelf(fraction: 3) {
+                                ForEach(next.dropFirst()) { presentation in
+                                    PresentationLink(presentation: presentation) {
+                                        UpcomingTile(presentation: presentation)
                                     }
                                 }
                             }
