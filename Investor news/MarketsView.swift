@@ -28,6 +28,9 @@ struct MarketsView: View {
                 .padding(.vertical, 12)
             }
             .background(Color(.canvas))
+            .navigationDestination(for: MarketRoute.self) { route in
+                route.destination
+            }
             .overlay {
                 if !desk.hasLoaded && desk.indexes.isEmpty && desk.stocks.isEmpty {
                     ProgressView()
@@ -40,9 +43,7 @@ struct MarketsView: View {
             .pageTitle(Text("Markets"))
             .expandingSearch(text: $search.query, prompt: "Search companies and content") {
                 ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink {
-                        ToolsPage()
-                    } label: {
+                    NavigationLink(value: MarketRoute.tools) {
                         Image(systemName: "wrench.and.screwdriver")
                     }
                     .accessibilityLabel("Tools")
@@ -321,40 +322,41 @@ private struct ReturnFigure: View {
     }
 }
 
+private enum MarketRoute: Hashable {
+    case tools, indexes, screener, announcements, shorts, stockCalendar, dividendCalendar, rates, macro, listings, meetings
+
+    @ViewBuilder
+    var destination: some View {
+        switch self {
+        case .tools: ToolsPage()
+        case .indexes: IndexesView()
+        case .screener: ScreenerView()
+        case .announcements: AnnouncementsView()
+        case .shorts: ShortsView()
+        case .stockCalendar: MarketCalendarView(dividends: false)
+        case .dividendCalendar: MarketCalendarView(dividends: true)
+        case .rates: RatesView()
+        case .macro: MacroCalendarView()
+        case .listings: ListingsView()
+        case .meetings: GeneralMeetingsView()
+        }
+    }
+}
+
 private struct ToolsPage: View {
     var body: some View {
         ScrollView {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                ToolTile(title: "Markets", symbol: "chart.bar.fill") {
-                    IndexesView()
-                }
-                ToolTile(title: "Screener", symbol: "line.3.horizontal.decrease.circle.fill") {
-                    ScreenerView()
-                }
-                ToolTile(title: "Company announcements", symbol: "megaphone.fill") {
-                    AnnouncementsView()
-                }
-                ToolTile(title: "Short positions", symbol: "chart.line.downtrend.xyaxis") {
-                    ShortsView()
-                }
-                ToolTile(title: "Stock calendar", symbol: "calendar") {
-                    MarketCalendarView(dividends: false)
-                }
-                ToolTile(title: "Dividend calendar", symbol: "banknote.fill") {
-                    MarketCalendarView(dividends: true)
-                }
-                ToolTile(title: "FX and rates", symbol: "dollarsign.arrow.circlepath") {
-                    RatesView()
-                }
-                ToolTile(title: "Macro calendar", symbol: "globe.europe.africa.fill") {
-                    MacroCalendarView()
-                }
-                ToolTile(title: "Listings", symbol: "storefront.fill") {
-                    ListingsView()
-                }
-                ToolTile(title: "General meetings", symbol: "person.3.fill") {
-                    GeneralMeetingsView()
-                }
+                ToolTile(title: "Markets", symbol: "chart.bar.fill", route: .indexes)
+                ToolTile(title: "Screener", symbol: "line.3.horizontal.decrease.circle.fill", route: .screener)
+                ToolTile(title: "Company announcements", symbol: "megaphone.fill", route: .announcements)
+                ToolTile(title: "Short positions", symbol: "chart.line.downtrend.xyaxis", route: .shorts)
+                ToolTile(title: "Stock calendar", symbol: "calendar", route: .stockCalendar)
+                ToolTile(title: "Dividend calendar", symbol: "banknote.fill", route: .dividendCalendar)
+                ToolTile(title: "FX and rates", symbol: "dollarsign.arrow.circlepath", route: .rates)
+                ToolTile(title: "Macro calendar", symbol: "globe.europe.africa.fill", route: .macro)
+                ToolTile(title: "Listings", symbol: "storefront.fill", route: .listings)
+                ToolTile(title: "General meetings", symbol: "person.3.fill", route: .meetings)
             }
             .padding(.horizontal)
             .padding(.vertical, 12)
@@ -364,15 +366,13 @@ private struct ToolsPage: View {
     }
 }
 
-private struct ToolTile<Destination: View>: View {
+private struct ToolTile: View {
     let title: LocalizedStringKey
     let symbol: String
-    @ViewBuilder let destination: () -> Destination
+    let route: MarketRoute
 
     var body: some View {
-        NavigationLink {
-            destination()
-        } label: {
+        NavigationLink(value: route) {
             VStack(alignment: .leading, spacing: 12) {
                 Image(systemName: symbol)
                     .font(.system(size: 18, weight: .semibold))

@@ -57,6 +57,7 @@ struct PresentationPlayerView: View {
     }
 
     private func start() async {
+        LiveChannelPlayer.shared.stop()
         guard let url = presentation.videoEmbedUrl, let event = try? await Videosync.event(from: url) else {
             mode = .web
             return

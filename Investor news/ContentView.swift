@@ -8,6 +8,7 @@ struct ContentView: View {
     @Environment(\.locale) private var locale
     @State private var opened: SearchHit?
     @State private var tab = AppTab.news
+    @State private var live = LiveChannelPlayer.shared
 
     var body: some View {
         TabView(selection: $tab) {
@@ -20,6 +21,12 @@ struct ContentView: View {
             Tab(title("Markets"), systemImage: "chart.line.uptrend.xyaxis", value: .markets) {
                 MarketsView()
             }
+        }
+        .overlay {
+            LiveMiniPlayer()
+        }
+        .sheet(isPresented: $live.isExpanded) {
+            LiveTVView()
         }
         .onOpenURL { url in
             guard url.scheme == "hca", url.host() == "content", let id = url.pathComponents.dropFirst().first else { return }

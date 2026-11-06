@@ -1379,6 +1379,22 @@
         }
       }
     },
+    "Close" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luk"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
+    },
     "Close search" : {
       "localizations" : {
         "da" : {
@@ -2588,6 +2604,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mid cap"
+          }
+        }
+      }
+    },
+    "Minimize" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimize"
           }
         }
       }
