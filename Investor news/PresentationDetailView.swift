@@ -11,11 +11,19 @@ struct PresentationDetailView: View {
     @State private var isRegistered = false
     @State private var isAddingToCalendar = false
     @State private var hasReminder = false
-    @State private var showsActions = false
+    @State private var hasLoadedEvent = false
 
     init(presentation: Presentation) {
         self.presentation = presentation
         _hasStarted = State(initialValue: presentation.hasStarted)
+        _isRegistered = State(initialValue: SignUps.shared.contains(presentation))
+    }
+
+    private var offersSignUp: Bool {
+        if let event {
+            return event.registration != nil
+        }
+        return presentation.videoEmbedUrl != nil && !hasLoadedEvent
     }
 
     var body: some View {
@@ -55,46 +63,44 @@ struct PresentationDetailView: View {
         .background(Color(.canvas))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if showsActions {
-                if account.isLoggedIn || (RestreamAccount.shared.isConnected && hasStarted), let event {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        NavigationLink {
-                            StatisticsView(presentation: presentation, eventID: event.id, accountName: event.accountName)
-                        } label: {
-                            Image(systemName: "chart.bar.xaxis")
-                        }
-                        .accessibilityLabel("Statistics")
+            if account.isLoggedIn || (RestreamAccount.shared.isConnected && hasStarted), let event {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink {
+                        StatisticsView(presentation: presentation, eventID: event.id, accountName: event.accountName)
+                    } label: {
+                        Image(systemName: "chart.bar.xaxis")
                     }
-                    if hasStarted || event.registration != nil {
-                        ToolbarSpacer(.fixed, placement: .topBarTrailing)
-                    }
+                    .accessibilityLabel("Statistics")
                 }
-                if !hasStarted, event?.registration != nil {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button {
-                            isRegistering = true
-                        } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: isRegistered ? "checkmark" : "person.badge.plus")
-                                Text(isRegistered ? LocalizedStringKey("Signed up") : LocalizedStringKey("Sign up"))
-                            }
-                        }
-                        .buttonStyle(.glassProminent)
-                        .disabled(isRegistered)
-                    }
+                if hasStarted || event.registration != nil {
+                    ToolbarSpacer(.fixed, placement: .topBarTrailing)
                 }
-                if hasStarted {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button {
-                            isPlaying = true
-                        } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: "play.fill")
-                                Text(presentation.isLiveOrUpcoming ? LocalizedStringKey("Watch live") : LocalizedStringKey("Play"))
-                            }
+            }
+            if !hasStarted, offersSignUp {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        isRegistering = true
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: isRegistered ? "checkmark" : "person.badge.plus")
+                            Text(isRegistered ? LocalizedStringKey("Signed up") : LocalizedStringKey("Sign up"))
                         }
-                        .buttonStyle(.glassProminent)
                     }
+                    .buttonStyle(.glassProminent)
+                    .disabled(isRegistered)
+                }
+            }
+            if hasStarted {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        isPlaying = true
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "play.fill")
+                            Text(presentation.isLiveOrUpcoming ? LocalizedStringKey("Watch live") : LocalizedStringKey("Play"))
+                        }
+                    }
+                    .buttonStyle(.glassProminent)
                 }
             }
         }
@@ -108,23 +114,17 @@ struct PresentationDetailView: View {
             }
         }
         .task {
-            isRegistered = SignUps.shared.contains(presentation)
             hasReminder = await Reminders.isScheduled(for: presentation)
-            guard let url = presentation.videoEmbedUrl,
-                  let event = try? await Videosync.event(from: url)
-            else { return }
+            guard let url = presentation.videoEmbedUrl else { return }
+            let loaded = try? await Videosync.event(from: url)
             withAnimation(.smooth) {
-                self.event = event
-                if RegisteredEvents.contains(event.id) {
+                hasLoadedEvent = true
+                guard let loaded else { return }
+                event = loaded
+                if RegisteredEvents.contains(loaded.id) {
                     SignUps.shared.add(presentation)
                     isRegistered = true
                 }
-            }
-        }
-        .task {
-            try? await Task.sleep(for: .milliseconds(250))
-            withAnimation(.smooth) {
-                showsActions = true
             }
         }
         .sheet(isPresented: $isRegistering) {
@@ -135,6 +135,9 @@ struct PresentationDetailView: View {
                         isRegistered = true
                     }
                 }
+            } else {
+                ProgressView()
+                    .presentationDetents([.medium])
             }
         }
         .sheet(isPresented: $isAddingToCalendar) {
