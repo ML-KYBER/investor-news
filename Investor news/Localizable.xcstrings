@@ -1865,6 +1865,16 @@
         }
       }
     },
+    "Top stories" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tophistorier"
+          }
+        }
+      }
+    },
     "Upcoming" : {
       "localizations" : {
         "da" : {

@@ -10,7 +10,6 @@ struct SettingsView: View {
     private let restream = RestreamAccount.shared
     @AppStorage("appearance") private var appearance = Appearance.system
     @AppStorage("language") private var language = AppLanguage.preferred
-    @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
 
     private var version: String {
         let info = Bundle.main.infoDictionary
@@ -33,26 +32,6 @@ struct SettingsView: View {
                             Text(verbatim: option.name).tag(option)
                         }
                     }
-                }
-                Section {
-                    ForEach(NewsSource.all) { source in
-                        Toggle(source.name, isOn: Binding(
-                            get: { !NewsSource.hidden(in: hiddenSources).contains(source.name) },
-                            set: { isOn in
-                                var hidden = NewsSource.hidden(in: hiddenSources)
-                                if isOn {
-                                    hidden.remove(source.name)
-                                } else {
-                                    hidden.insert(source.name)
-                                }
-                                hiddenSources = hidden.sorted().joined(separator: "\n")
-                            }
-                        ))
-                    }
-                } header: {
-                    Text("News sources")
-                } footer: {
-                    Text("Choose which sources show under News on Today.")
                 }
                 Section {
                     if account.isLoggedIn {

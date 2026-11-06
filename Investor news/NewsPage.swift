@@ -673,6 +673,35 @@ private struct Chip: View {
     }
 }
 
+struct NewsPreview: View {
+    let items: [NewsItem]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if let lead = items.first {
+                NewsLink(item: lead) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        NewsThumbnail(item: lead)
+                            .aspectRatio(16 / 9, contentMode: .fit)
+                            .clipShape(.rect(cornerRadius: 12))
+                        VStack(alignment: .leading, spacing: 3) {
+                            NewsCaption(item: lead)
+                            Text(lead.title)
+                                .font(.headline)
+                                .multilineTextAlignment(.leading)
+                        }
+                        .padding(.horizontal, 2)
+                    }
+                }
+            }
+            ForEach(items.dropFirst()) { item in
+                Divider()
+                NewsRow(item: item)
+            }
+        }
+    }
+}
+
 struct NewsRow: View {
     let item: NewsItem
 

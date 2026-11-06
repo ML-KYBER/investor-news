@@ -68,12 +68,6 @@ enum InderesAPI {
         return page.onlyHCA
     }
 
-    static func searchMorgenbors(_ term: String, after cursor: String?) async throws -> Page<Presentation> {
-        let page: Page<Presentation> = try await search(term, types: ["VIDEO"], tags: ["TAG:73"], fields: videoFields, after: cursor)
-        let hca = page.onlyHCA
-        return Page(items: hca.items.filter { $0.isLive != true }, nextCursor: hca.nextCursor)
-    }
-
     static func content(id: String) async throws -> SearchHit? {
         let query = """
             query($id: ID) {

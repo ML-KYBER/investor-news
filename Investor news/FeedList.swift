@@ -3,7 +3,6 @@ import SwiftUI
 struct FeedList<Item: Identifiable, Header: View, Row: View>: View {
     let feed: Feed<Item>
     let emptyTitle: LocalizedStringKey
-    var showsEmptyState = true
     @ViewBuilder let header: () -> Header
     @ViewBuilder let row: (Item) -> Row
 
@@ -28,7 +27,7 @@ struct FeedList<Item: Identifiable, Header: View, Row: View>: View {
         }
         .background(Color(.canvas))
         .overlay {
-            if feed.items.isEmpty && showsEmptyState {
+            if feed.items.isEmpty {
                 if let error = feed.error {
                     ContentUnavailableView(
                         "Couldn't load",

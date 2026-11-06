@@ -285,7 +285,7 @@ private struct NewsSection: View {
         let covered = shown.filter { $0.imageURL != nil }
         let top = Array((covered.isEmpty ? shown : covered).prefix(4))
         if !items.isEmpty {
-            TodayCard(title: "News", showsAll: true, onShowAll: { selectTab(.news) }) {
+            TodayCard(title: "Top stories", showsAll: true, onShowAll: { selectTab(.news) }) {
                 EmptyView()
             } content: {
                 if shown.isEmpty {
@@ -293,7 +293,7 @@ private struct NewsSection: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 } else {
-                    DividedRows(items: top) { NewsRow(item: $0) }
+                    NewsPreview(items: top)
                 }
             }
         }

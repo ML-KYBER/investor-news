@@ -75,22 +75,6 @@ struct CompanyChips: View {
     }
 }
 
-struct CompanyResults: View {
-    let companies: [CompanySummary]
-
-    var body: some View {
-        if !companies.isEmpty {
-            VStack(alignment: .leading, spacing: 14) {
-                Text("Companies")
-                    .font(.title3.weight(.semibold))
-                ForEach(companies) { summary in
-                    CompanyRow(summary: summary)
-                }
-            }
-        }
-    }
-}
-
 struct CoverageBadge: View {
     let isClient: Bool
 
