@@ -83,7 +83,7 @@ struct CompanyView: View {
     private func sections(_ feeds: CompanyFeeds) -> some View {
         let day = Date.FormatStyle.dateTime.day().month(.abbreviated).year().locale(locale)
 
-        CompanySection(title: "News", feed: feeds.comments) { comment in
+        CompanySection(title: "News", feed: feeds.comments, destination: { ReportTimelinePage(title: "News", feed: feeds.comments) }) { comment in
             NavigationLink {
                 ReportDetailView(report: comment, showsImage: false)
             } label: {
@@ -91,7 +91,7 @@ struct CompanyView: View {
             }
         }
 
-        CompanySection(title: "Presentations", feed: feeds.presentations, hidden: hero.map { [$0.id] } ?? []) { presentation in
+        CompanySection(title: "Presentations", feed: feeds.presentations, hidden: hero.map { [$0.id] } ?? [], destination: { VideoLibrary(title: "Presentations", feed: feeds.presentations, showsCompany: false) }) { presentation in
             NavigationLink {
                 PresentationDetailView(presentation: presentation)
             } label: {
@@ -105,7 +105,7 @@ struct CompanyView: View {
             }
         }
 
-        CompanySection(title: "Videos", feed: feeds.videos) { video in
+        CompanySection(title: "Videos", feed: feeds.videos, destination: { VideoLibrary(title: "Videos", feed: feeds.videos, showsCompany: false) }) { video in
             NavigationLink {
                 PresentationDetailView(presentation: video)
             } label: {
@@ -113,7 +113,7 @@ struct CompanyView: View {
             }
         }
 
-        CompanySection(title: "Research", feed: feeds.research) { report in
+        CompanySection(title: "Research", feed: feeds.research, destination: { ResearchLibrary(title: "Research", feed: feeds.research, showsCompany: false) }) { report in
             NavigationLink {
                 ReportDetailView(report: report)
             } label: {
@@ -121,7 +121,7 @@ struct CompanyView: View {
             }
         }
 
-        CompanySection(title: "Announcements", feed: feeds.announcements) { announcement in
+        CompanySection(title: "Announcements", feed: feeds.announcements, destination: { ReportTimelinePage(title: "Announcements", feed: feeds.announcements, symbol: "megaphone") }) { announcement in
             NavigationLink {
                 ReportDetailView(report: announcement, showsImage: false)
             } label: {
@@ -189,10 +189,11 @@ private struct CompanyFeeds {
     }
 }
 
-private struct CompanySection<Item: Identifiable, Row: View>: View {
+private struct CompanySection<Item: Identifiable, Row: View, Destination: View>: View {
     let title: LocalizedStringKey
     let feed: Feed<Item>
     var hidden: [Item.ID] = []
+    @ViewBuilder let destination: () -> Destination
     @ViewBuilder let row: (Item) -> Row
 
     var body: some View {
@@ -205,8 +206,7 @@ private struct CompanySection<Item: Identifiable, Row: View>: View {
                     Spacer()
                     if items.count > 2 || feed.canLoadMore {
                         NavigationLink {
-                            FeedList(feed: feed, emptyTitle: "No results", row: row)
-                                .pageTitle(Text(title))
+                            destination()
                         } label: {
                             Text("Show all")
                                 .font(.subheadline.weight(.semibold))

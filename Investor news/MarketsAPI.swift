@@ -60,6 +60,7 @@ struct MarketEvent: Identifiable, Decodable {
     struct Instrument: Decodable {
         struct PriceData: Decodable {
             let tradeCurrency: String?
+            let lastPrice: Double?
         }
 
         let priceData: PriceData?
@@ -153,7 +154,7 @@ extension InderesAPI {
         query($after: String, $filter: CalendarEventFilter) {
           calendarEvents(first: 30, after: $after, filter: $filter) {
             pageInfo { hasNextPage endCursor }
-            edges { node { id date type period dividend paymentDate instrument { priceData { tradeCurrency } company { \(companyFields) } } } }
+            edges { node { id date type period dividend paymentDate instrument { priceData { tradeCurrency lastPrice } company { \(companyFields) } } } }
           }
         }
         """

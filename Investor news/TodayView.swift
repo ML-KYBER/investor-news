@@ -257,7 +257,7 @@ private struct CalendarSection: View {
         let listed = events.filter { $0.company != nil }
         if !listed.isEmpty {
             TodayCard(title: isToday ? "Today's stock calendar" : "Stock calendar", showsAll: listed.count > 5) {
-                RowsPage(title: "Stock calendar", items: listed) { row($0) }
+                DayCalendarPage(events: listed)
             } content: {
                 DividedRows(items: Array(listed.prefix(5))) { row($0) }
             }
@@ -296,23 +296,6 @@ private struct NewsSection: View {
                 }
             }
         }
-    }
-}
-
-private struct RowsPage<Item: Identifiable, Row: View>: View {
-    let title: LocalizedStringKey
-    let items: [Item]
-    @ViewBuilder let row: (Item) -> Row
-
-    var body: some View {
-        ScrollView {
-            DividedRows(items: items, row: row)
-                .panel()
-                .padding(.horizontal)
-                .padding(.vertical, 12)
-        }
-        .background(Color(.canvas))
-        .pageTitle(Text(title))
     }
 }
 

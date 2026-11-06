@@ -231,7 +231,7 @@ struct NewsPage: View {
                 if !hca.isEmpty {
                     VStack(alignment: .leading, spacing: 14) {
                         SectionTitle(title: "From HCA") {
-                            NewsListPage(title: Text("From HCA"), items: shown.filter(\.isHCA))
+                            NewsListPage(title: Text("From HCA"), items: shown.filter(\.isHCA), leadsWithCompany: true)
                         }
                         Shelf(fraction: 2) {
                             ForEach(hca.prefix(10)) { item in
@@ -389,15 +389,41 @@ private struct FilterPill: View {
 private struct NewsListPage: View {
     let title: Text
     let items: [NewsItem]
+    var leadsWithCompany = false
 
     var body: some View {
         ScrollView {
-            NewsTimeline(items: items)
-                .padding(.horizontal)
-                .padding(.vertical, 12)
+            LazyVStack(alignment: .leading, spacing: 32) {
+                ForEach(Browse.groups(items, by: .day, date: \.date), id: \.start) { group in
+                    NewsDay(day: group.start, items: group.items, leadsWithCompany: leadsWithCompany)
+                }
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 12)
         }
         .background(Color(.canvas))
         .pageTitle(title)
+    }
+}
+
+private struct NewsDay: View {
+    let day: Date
+    let items: [NewsItem]
+    let leadsWithCompany: Bool
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let lead = items.filter { $0.imageURL != nil }.max { $0.score < $1.score }
+        let rest = items.filter { $0.id != lead?.id }
+        VStack(alignment: .leading, spacing: 14) {
+            GroupHeading(title: Text(verbatim: Browse.day(day, locale: locale)), detail: Text("\(items.count) stories"))
+            if let lead {
+                NewsCard(item: lead, isLarge: true)
+            }
+            if !rest.isEmpty {
+                LatestTimeline(items: rest, leadsWithCompany: leadsWithCompany)
+            }
+        }
     }
 }
 
@@ -516,6 +542,7 @@ private struct NewsSearchResults: View {
 
 private struct LatestTimeline: View {
     let items: [NewsItem]
+    var leadsWithCompany = false
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -524,10 +551,14 @@ private struct LatestTimeline: View {
                 NewsLink(item: item) {
                     HStack(alignment: .top, spacing: 12) {
                         VStack(spacing: 6) {
-                            let source = NewsSource.named(item.source)
-                            LogoTile(logo: source?.logo ?? "NewsLogoHCA", color: source?.color ?? .accentColor)
-                                .frame(width: 30, height: 30)
-                                .clipShape(.rect(cornerRadius: 8))
+                            if let company = company(of: item) {
+                                CompanyAvatar(company: company, size: 30)
+                            } else {
+                                let source = NewsSource.named(item.source)
+                                LogoTile(logo: source?.logo ?? "NewsLogoHCA", color: source?.color ?? .accentColor)
+                                    .frame(width: 30, height: 30)
+                                    .clipShape(.rect(cornerRadius: 8))
+                            }
                             if index < items.count - 1 {
                                 Capsule()
                                     .fill(.quaternary)
@@ -539,7 +570,7 @@ private struct LatestTimeline: View {
 
                         VStack(alignment: .leading, spacing: 4) {
                             HStack(spacing: 6) {
-                                Text(verbatim: item.source)
+                                Text(verbatim: company(of: item)?.name ?? item.source)
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(.tint)
                                     .lineLimit(1)
@@ -561,6 +592,11 @@ private struct LatestTimeline: View {
             }
         }
         .panel()
+    }
+
+    private func company(of item: NewsItem) -> Company? {
+        guard leadsWithCompany, case .hca(let report) = item else { return nil }
+        return report.company
     }
 
     private func stamp(_ date: Date) -> String {

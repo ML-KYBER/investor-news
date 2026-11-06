@@ -188,45 +188,19 @@ struct HCAView: View {
     }
 
     private var upcomingArchive: some View {
-        ArchivePage(title: "Upcoming", feed: upcoming, date: \.liveTime) { presentation in
-            PresentationLink(presentation: presentation) {
-                CompactRow(
-                    imageURL: presentation.imgUrl,
-                    company: presentation.company?.name,
-                    date: presentation.liveTime.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute().locale(locale)),
-                    title: presentation.title
-                )
-            }
-        }
+        UpcomingAgenda(feed: upcoming)
     }
 
     private var researchArchive: some View {
-        ArchivePage(title: "Research", feed: reports, date: \.createdAt) { report in
-            ReportLink(report: report) {
-                CompactRow(imageURL: report.imgUrl, company: report.company?.name, date: day(report.createdAt), title: report.title)
-            }
-        }
+        ResearchLibrary(title: "Research", feed: reports)
     }
 
     private var presentationsArchive: some View {
-        ArchivePage(title: "Presentations", feed: past, date: \.liveTime, include: { $0.isLive != true }) { presentation in
-            PresentationLink(presentation: presentation) {
-                CompactRow(imageURL: presentation.imgUrl, company: presentation.company?.name, date: day(presentation.liveTime), title: presentation.title)
-            }
-        }
+        VideoLibrary(title: "Presentations", feed: past, include: { $0.isLive != true })
     }
 
     private var morgenborsArchive: some View {
-        ArchivePage(title: "Morgenbørs", feed: morgenbors, date: \.liveTime) { episode in
-            PresentationLink(presentation: episode) {
-                CompactRow(
-                    imageURL: episode.imgUrl,
-                    company: nil,
-                    date: episode.liveTime.formatted(.dateTime.weekday(.wide).day().month(.abbreviated).locale(locale)),
-                    title: episode.title
-                )
-            }
-        }
+        MorgenborsPage(feed: morgenbors)
     }
 
     private func load() async {
@@ -358,36 +332,6 @@ private struct SymbolTile: View {
             .foregroundStyle(.tint)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(.tint.opacity(0.12))
-    }
-}
-
-private struct ArchivePage<Item: Identifiable, Row: View>: View {
-    let title: LocalizedStringKey
-    let feed: Feed<Item>
-    let date: KeyPath<Item, Date>
-    var include: (Item) -> Bool = { _ in true }
-    @ViewBuilder let row: (Item) -> Row
-
-    var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 24) {
-                MonthGroups(items: feed.items.filter(include), date: date, row: row)
-                if feed.canLoadMore {
-                    ProgressView()
-                        .frame(maxWidth: .infinity)
-                        .task(id: feed.items.count) {
-                            await feed.loadMore()
-                        }
-                }
-            }
-            .padding(.horizontal)
-            .padding(.vertical, 12)
-        }
-        .background(Color(.canvas))
-        .refreshable {
-            await feed.reload()
-        }
-        .pageTitle(Text(title))
     }
 }
 

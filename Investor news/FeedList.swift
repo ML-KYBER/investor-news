@@ -1,19 +1,15 @@
 import SwiftUI
 
-struct FeedList<Item: Identifiable, Header: View, Row: View>: View {
+struct FeedList<Item: Identifiable, Content: View>: View {
     let feed: Feed<Item>
     let emptyTitle: LocalizedStringKey
-    @ViewBuilder let header: () -> Header
-    @ViewBuilder let row: (Item) -> Row
+    var symbol = "tray"
+    @ViewBuilder let content: ([Item]) -> Content
 
     var body: some View {
         ScrollView {
-            LazyVStack(spacing: 28) {
-                header()
-                ForEach(feed.items) { item in
-                    row(item)
-                        .buttonStyle(.plain)
-                }
+            LazyVStack(alignment: .leading, spacing: 32) {
+                content(feed.items)
                 if feed.canLoadMore {
                     ProgressView()
                         .frame(maxWidth: .infinity)
@@ -35,7 +31,7 @@ struct FeedList<Item: Identifiable, Header: View, Row: View>: View {
                         description: Text(error.localizedDescription)
                     )
                 } else if feed.hasLoaded {
-                    ContentUnavailableView(emptyTitle, systemImage: "tray")
+                    ContentUnavailableView(emptyTitle, systemImage: symbol)
                 } else {
                     ProgressView()
                 }
@@ -49,11 +45,5 @@ struct FeedList<Item: Identifiable, Header: View, Row: View>: View {
                 await feed.reload()
             }
         }
-    }
-}
-
-extension FeedList where Header == EmptyView {
-    init(feed: Feed<Item>, emptyTitle: LocalizedStringKey, @ViewBuilder row: @escaping (Item) -> Row) {
-        self.init(feed: feed, emptyTitle: emptyTitle, header: { EmptyView() }, row: row)
     }
 }

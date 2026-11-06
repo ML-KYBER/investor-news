@@ -645,6 +645,22 @@
     "%lld" : {
 
     },
+    "%lld falling" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld falder"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld falling"
+          }
+        }
+      }
+    },
     "%lld position holders" : {
       "localizations" : {
         "da" : {
@@ -681,6 +697,22 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld rising" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld stiger"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld rising"
           }
         }
       }
@@ -845,6 +877,46 @@
         }
       }
     },
+    "%lld unchanged" : {
+      "localizations" : {
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld uændret"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld uændrede"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld unchanged"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld unchanged"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "0" : {
 
     },
@@ -880,6 +952,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1M"
+          }
+        }
+      }
+    },
+    "1W" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1U"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1W"
           }
         }
       }
@@ -1563,6 +1651,22 @@
         }
       }
     },
+    "Dividends" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udbytte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividends"
+          }
+        }
+      }
+    },
     "Done" : {
       "localizations" : {
         "da" : {
@@ -1705,6 +1809,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Financials"
+          }
+        }
+      }
+    },
+    "First trading day" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Første handelsdag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First trading day"
           }
         }
       }
@@ -2080,6 +2200,22 @@
         }
       }
     },
+    "Latest episode" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seneste afsnit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latest episode"
+          }
+        }
+      }
+    },
     "Latest presentations" : {
       "localizations" : {
         "da" : {
@@ -2106,6 +2242,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lys"
+          }
+        }
+      }
+    },
+    "Listed %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noteret %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listed %@"
           }
         }
       }
@@ -2226,6 +2378,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Managers' transactions"
+          }
+        }
+      }
+    },
+    "Market breadth" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markedsbredde"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Market breadth"
           }
         }
       }
@@ -2502,6 +2670,38 @@
         }
       }
     },
+    "No videos yet" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen videoer endnu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No videos yet"
+          }
+        }
+      }
+    },
+    "Nordics" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Norden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nordics"
+          }
+        }
+      }
+    },
     "Norway" : {
       "localizations" : {
         "da" : {
@@ -2606,6 +2806,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anden dato"
+          }
+        }
+      }
+    },
+    "Other events" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Øvrige begivenheder"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other events"
           }
         }
       }
@@ -2910,6 +3126,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rapport (PDF)"
+          }
+        }
+      }
+    },
+    "Reports" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regnskaber"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reports"
           }
         }
       }
@@ -3367,6 +3599,38 @@
         }
       }
     },
+    "Stocks" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktier"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stocks"
+          }
+        }
+      }
+    },
+    "Subscription price" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tegningskurs"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscription price"
+          }
+        }
+      }
+    },
     "Sweden" : {
       "localizations" : {
         "da" : {
@@ -3767,6 +4031,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I går"
+          }
+        }
+      }
+    },
+    "YTD" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ÅTD"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YTD"
           }
         }
       }

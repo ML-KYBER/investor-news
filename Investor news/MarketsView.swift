@@ -91,8 +91,9 @@ private struct IndexStrip: View {
     }
 }
 
-private struct IndexCard: View {
+struct IndexCard: View {
     let index: MarketIndex
+    var showsReturns = false
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -116,6 +117,14 @@ private struct IndexCard: View {
             Sparkline(points: index.session, isUp: change >= 0)
                 .frame(height: 38)
                 .padding(.top, 6)
+            if showsReturns, let returns = index.returns {
+                HStack(alignment: .top, spacing: 4) {
+                    ReturnFigure(label: Text("1W"), value: returns.week)
+                    ReturnFigure(label: Text("1M"), value: returns.month)
+                    ReturnFigure(label: Text("YTD"), value: returns.ytd)
+                }
+                .padding(.top, 8)
+            }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -333,36 +342,37 @@ private struct QuotesSection: View {
 
 private struct QuoteTile: View {
     let quote: MarketQuote
-    @Environment(\.locale) private var locale
 
     var body: some View {
         NavigationLink {
             RatesView()
         } label: {
-            VStack(alignment: .leading, spacing: 4) {
-                quote.title
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                Text(quote.formattedValue(locale: locale))
-                    .font(.headline)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                HStack(spacing: 6) {
-                    QuoteChange(quote: quote)
-                    Spacer(minLength: 0)
-                    quote.caption(locale: locale)
-                        .foregroundStyle(.tertiary)
-                }
-                .font(.caption)
-            }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 20))
-            .contentShape(.rect)
+            QuoteCard(quote: quote)
         }
         .buttonStyle(.plain)
+    }
+}
+
+private struct ReturnFigure: View {
+    let label: Text
+    let value: Double?
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            label
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(.secondary)
+            if let value {
+                Text((value / 100).formatted(.percent.sign(strategy: .always()).precision(.fractionLength(1)).locale(locale)))
+                    .font(.caption.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(value >= 0 ? .green : .red)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

@@ -1,48 +1,14 @@
 import SwiftUI
 
 struct IndexesView: View {
-    @Environment(\.locale) private var locale
     @State private var indexes: [MarketIndex] = []
     @State private var error: (any Error)?
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                if !indexes.isEmpty {
-                    VStack(alignment: .leading, spacing: 14) {
-                        ForEach(Array(indexes.enumerated()), id: \.element.id) { position, index in
-                            if position > 0 {
-                                Divider()
-                            }
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(index.name)
-                                        .font(.headline)
-                                    if let ytd = index.returns?.ytd {
-                                        Text("Year to date \((ytd / 100).formatted(.percent.sign(strategy: .always()).precision(.fractionLength(1)).locale(locale)))")
-                                            .font(.subheadline)
-                                            .foregroundStyle(.secondary)
-                                    }
-                                }
-                                Spacer(minLength: 8)
-                                Sparkline(points: index.session, isUp: (index.priceData?.diff1dprc ?? 0) >= 0)
-                                    .frame(width: 72, height: 30)
-                                VStack(alignment: .trailing, spacing: 2) {
-                                    if let price = index.priceData?.livePrice {
-                                        Text(price.formatted(.number.precision(.fractionLength(2)).locale(locale)))
-                                            .font(.headline)
-                                            .monospacedDigit()
-                                    }
-                                    if let change = index.priceData?.diff1dprc {
-                                        PercentChange(percent: change)
-                                            .font(.subheadline)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    .panel()
-                }
+            VStack(alignment: .leading, spacing: 32) {
+                section(Text("Denmark"), items: indexes.filter(\.isDanish))
+                section(Text("Nordics"), items: indexes.filter { !$0.isDanish })
             }
             .padding(.horizontal)
             .padding(.vertical, 12)
@@ -68,6 +34,20 @@ struct IndexesView: View {
         }
     }
 
+    @ViewBuilder
+    private func section(_ title: Text, items: [MarketIndex]) -> some View {
+        if !items.isEmpty {
+            VStack(alignment: .leading, spacing: 14) {
+                GroupHeading(title: title)
+                LazyVGrid(columns: Browse.columns, spacing: 12) {
+                    ForEach(items) { index in
+                        IndexCard(index: index, showsReturns: true)
+                    }
+                }
+            }
+        }
+    }
+
     private func load() async {
         do {
             indexes = try await InderesAPI.marketIndexes()
@@ -78,9 +58,166 @@ struct IndexesView: View {
     }
 }
 
+enum EventGroup: CaseIterable {
+    case reports, dividends, meetings, other
+
+    init(type: String?) {
+        switch type {
+        case "ANNUAL_REPORT", "INTERIM_REPORT": self = .reports
+        case "GENERAL_MEETING", "EXTRAORDINARY_GENERAL_MEETING": self = .meetings
+        case let type? where type.hasSuffix("DIVIDEND"): self = .dividends
+        default: self = .other
+        }
+    }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .reports: "Reports"
+        case .dividends: "Dividends"
+        case .meetings: "General meetings"
+        case .other: "Other events"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .reports: "doc.text.fill"
+        case .dividends: "banknote.fill"
+        case .meetings: "person.3.fill"
+        case .other: "calendar"
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .reports: .accentColor
+        case .dividends: .green
+        case .meetings: .orange
+        case .other: .purple
+        }
+    }
+}
+
+struct EventTag: View {
+    let title: Text
+    let color: Color
+
+    init(title: Text, color: Color) {
+        self.title = title
+        self.color = color
+    }
+
+    init(event: CalendarEvent) {
+        title = Text(event.kind)
+        color = EventGroup(type: event.type).color
+    }
+
+    var body: some View {
+        title
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(color)
+            .lineLimit(1)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(color.opacity(0.12), in: .capsule)
+    }
+}
+
+struct CompanyLine<Detail: View, Trailing: View>: View {
+    let summary: CompanySummary
+    @ViewBuilder let detail: () -> Detail
+    @ViewBuilder let trailing: () -> Trailing
+
+    var body: some View {
+        NavigationLink {
+            CompanyView(company: summary.company)
+        } label: {
+            HStack(spacing: 12) {
+                CompanyAvatar(company: summary.company, size: 40)
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 5) {
+                        Text(verbatim: summary.name)
+                            .font(.headline)
+                            .lineLimit(1)
+                        if summary.isClient {
+                            Image(systemName: "checkmark.seal.fill")
+                                .font(.caption)
+                                .foregroundStyle(.tint)
+                                .accessibilityLabel(Text("HCA client"))
+                        }
+                    }
+                    detail()
+                }
+                Spacer(minLength: 8)
+                trailing()
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .disabled(summary.slug == nil)
+    }
+}
+
+struct CalendarEventRow: View {
+    let event: MarketEvent
+
+    var body: some View {
+        if let company = event.company {
+            CompanyLine(summary: company) {
+                HStack(spacing: 6) {
+                    EventTag(event: event.event)
+                    if let period = event.event.periodLabel {
+                        Text(verbatim: period)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+            } trailing: {
+                EmptyView()
+            }
+        }
+    }
+}
+
+struct DividendRow: View {
+    let event: MarketEvent
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        if let company = event.company {
+            CompanyLine(summary: company) {
+                if let payment = event.paymentDate.flatMap({ CalendarEvent.day(from: $0) }) {
+                    Text("Paid \(payment.formatted(.dateTime.day().month(.abbreviated).locale(locale)))")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            } trailing: {
+                VStack(alignment: .trailing, spacing: 2) {
+                    if let amount = event.dividend {
+                        Text(amount.formatted(.currency(code: event.instrument?.priceData?.tradeCurrency ?? "DKK").locale(locale)))
+                            .font(.headline)
+                            .monospacedDigit()
+                    }
+                    if let yield {
+                        Text(MarketFormat.percent(yield, locale: locale, digits: 1))
+                            .font(.caption.weight(.semibold))
+                            .monospacedDigit()
+                            .foregroundStyle(.green)
+                    }
+                }
+            }
+        }
+    }
+
+    private var yield: Double? {
+        guard let amount = event.dividend, let price = event.instrument?.priceData?.lastPrice, price > 0 else { return nil }
+        return amount / price * 100
+    }
+}
+
 struct MarketCalendarView: View {
     let dividends: Bool
-    @Environment(\.locale) private var locale
     @State private var feed: Feed<MarketEvent>
 
     init(dividends: Bool) {
@@ -89,69 +226,154 @@ struct MarketCalendarView: View {
     }
 
     var body: some View {
-        DayGroupedList(feed: feed, day: { $0.event.day }) {
-            EmptyView()
-        } row: { event in
-            if let company = event.company {
-                CompanyRow(summary: company) {
-                    Text(detail(for: event))
-                }
+        AgendaFeedPage(feed: feed, day: { $0.event.day }) { event in
+            if dividends {
+                DividendRow(event: event)
+            } else {
+                CalendarEventRow(event: event)
             }
         }
         .pageTitle(Text(dividends ? LocalizedStringKey("Dividend calendar") : LocalizedStringKey("Stock calendar")))
     }
+}
 
-    private func detail(for event: MarketEvent) -> String {
-        guard dividends else { return event.event.title(locale: locale) }
-        var parts: [String] = []
-        if let amount = event.dividend {
-            parts.append(amount.formatted(.currency(code: event.instrument?.priceData?.tradeCurrency ?? "DKK").locale(locale)))
+struct DayCalendarPage: View {
+    let events: [MarketEvent]
+
+    var body: some View {
+        let groups = EventGroup.allCases.compactMap { group -> (group: EventGroup, items: [MarketEvent])? in
+            let items = events.filter { EventGroup(type: $0.type) == group }
+            return items.isEmpty ? nil : (group: group, items: items)
         }
-        if let payment = event.paymentDate.flatMap({ CalendarEvent.day(from: $0) }) {
-            parts.append(String(localized: LocalizedStringResource("Paid \(payment.formatted(.dateTime.day().month(.abbreviated).locale(locale)))", locale: locale)))
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 28) {
+                    if let day = events.first?.event.day {
+                        AgendaDay(day: day) {
+                            LazyVGrid(columns: Browse.columns, spacing: 12) {
+                                ForEach(groups, id: \.group) { entry in
+                                    Button {
+                                        withAnimation(.snappy) {
+                                            proxy.scrollTo(entry.group, anchor: .top)
+                                        }
+                                    } label: {
+                                        EventCountTile(group: entry.group, count: entry.items.count)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                        }
+                    }
+                    ForEach(groups, id: \.group) { entry in
+                        VStack(alignment: .leading, spacing: 14) {
+                            GroupHeading(title: Text(entry.group.title))
+                            DividedRows(items: entry.items) { event in
+                                if entry.group == .dividends {
+                                    DividendRow(event: event)
+                                } else {
+                                    CalendarEventRow(event: event)
+                                }
+                            }
+                            .panel()
+                        }
+                        .id(entry.group)
+                    }
+                }
+                .padding(.horizontal)
+                .padding(.vertical, 12)
+            }
+            .background(Color(.canvas))
         }
-        return parts.joined(separator: " · ")
+        .pageTitle(Text("Stock calendar"))
+    }
+}
+
+private struct EventCountTile: View {
+    let group: EventGroup
+    let count: Int
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: group.symbol)
+                .font(.headline)
+                .foregroundStyle(group.color)
+                .frame(width: 40, height: 40)
+                .background(group.color.opacity(0.14), in: .circle)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: "\(count)")
+                    .font(.title2.weight(.bold))
+                    .monospacedDigit()
+                Text(group.title)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 20))
+        .contentShape(.rect)
     }
 }
 
 struct GeneralMeetingsView: View {
-    @Environment(\.locale) private var locale
     @State private var feed = Feed { cursor in try await InderesAPI.generalMeetings(after: cursor) }
 
     var body: some View {
-        DayGroupedList(feed: feed, day: { $0.agmDate.map { Calendar.current.startOfDay(for: $0) } }) {
-            EmptyView()
-        } row: { meeting in
-            if let company = meeting.company {
-                HStack(alignment: .center, spacing: 8) {
-                    CompanyRow(summary: company) {
-                        Text(detail(for: meeting))
-                    }
-                    if let link = meeting.invitationLink.flatMap(URL.init(string:)) {
-                        Link(destination: link) {
-                            Image(systemName: "doc.text")
-                        }
-                        .buttonStyle(.glass)
-                        .buttonBorderShape(.circle)
-                        .accessibilityLabel("Invitation")
-                    }
-                }
-            }
+        AgendaFeedPage(feed: feed, day: { $0.agmDate.map { Calendar.current.startOfDay(for: $0) } }) { meeting in
+            MeetingRow(meeting: meeting)
         }
         .pageTitle(Text("General meetings"))
     }
+}
 
-    private func detail(for meeting: GeneralMeeting) -> String {
-        var kind = meeting.isExtra == true ? LocalizedStringResource("Extraordinary general meeting") : LocalizedStringResource("Annual general meeting")
-        kind.locale = locale
-        var parts = [String(localized: kind)]
-        if let date = meeting.agmDate, !Calendar(identifier: .gregorian).dateComponents(in: .gmt, from: date).isMidnight {
-            parts.append(date.formatted(.dateTime.hour().minute().locale(locale)))
+private struct MeetingRow: View {
+    let meeting: GeneralMeeting
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        if let company = meeting.company {
+            HStack(alignment: .center, spacing: 8) {
+                CompanyLine(summary: company) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        EventTag(
+                            title: meeting.isExtra == true ? Text("Extraordinary general meeting") : Text("Annual general meeting"),
+                            color: EventGroup.meetings.color
+                        )
+                        HStack(spacing: 12) {
+                            if let date = meeting.agmDate, !Calendar(identifier: .gregorian).dateComponents(in: .gmt, from: date).isMidnight {
+                                Label {
+                                    Text(verbatim: date.formatted(.dateTime.hour().minute().locale(locale)))
+                                } icon: {
+                                    Image(systemName: "clock")
+                                }
+                            }
+                            if let place = meeting.locationCity ?? meeting.locationVenue {
+                                Label {
+                                    Text(verbatim: place)
+                                } icon: {
+                                    Image(systemName: "mappin.and.ellipse")
+                                }
+                                .lineLimit(1)
+                            }
+                        }
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    }
+                } trailing: {
+                    EmptyView()
+                }
+                if let link = meeting.invitationLink.flatMap(URL.init(string:)) {
+                    Link(destination: link) {
+                        Image(systemName: "doc.text")
+                    }
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.circle)
+                    .accessibilityLabel("Invitation")
+                }
+            }
         }
-        if let place = meeting.locationCity ?? meeting.locationVenue {
-            parts.append(place)
-        }
-        return parts.joined(separator: " · ")
     }
 }
 
@@ -162,16 +384,38 @@ private extension DateComponents {
 }
 
 struct ListingsView: View {
-    @Environment(\.locale) private var locale
     @State private var listings: (upcoming: [StockListing], latest: [StockListing])?
     @State private var error: (any Error)?
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            LazyVStack(alignment: .leading, spacing: 32) {
                 if let listings {
-                    section(title: "Upcoming listings", items: listings.upcoming, empty: "No upcoming listings")
-                    section(title: "Recent listings", items: listings.latest, empty: "No recent listings")
+                    VStack(alignment: .leading, spacing: 14) {
+                        GroupHeading(title: Text("Upcoming listings"))
+                        if listings.upcoming.isEmpty {
+                            Text("No upcoming listings")
+                                .foregroundStyle(.secondary)
+                                .padding(.horizontal, 4)
+                        }
+                        ForEach(listings.upcoming) { listing in
+                            ListingCard(listing: listing)
+                        }
+                    }
+                    VStack(alignment: .leading, spacing: 14) {
+                        GroupHeading(title: Text("Recent listings"))
+                        let recent = listings.latest.filter { $0.company != nil }
+                        if recent.isEmpty {
+                            Text("No recent listings")
+                                .foregroundStyle(.secondary)
+                                .padding(.horizontal, 4)
+                        } else {
+                            DividedRows(items: recent) { listing in
+                                RecentListingRow(listing: listing)
+                            }
+                            .panel()
+                        }
+                    }
                 }
             }
             .padding(.horizontal)
@@ -197,119 +441,104 @@ struct ListingsView: View {
             }
         }
     }
+}
 
-    private func section(title: LocalizedStringKey, items: [StockListing], empty: LocalizedStringKey) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text(title)
-                .font(.title3.weight(.bold))
-            if items.isEmpty {
-                Text(empty)
-                    .foregroundStyle(.secondary)
-            }
-            ForEach(Array(items.enumerated()), id: \.element.id) { index, listing in
-                if index > 0 {
-                    Divider()
-                }
-                if let company = listing.company {
-                    CompanyRow(summary: company) {
-                        Text(detail(for: listing))
-                    }
-                }
-            }
-        }
-        .panel()
+private extension StockListing {
+    var firstDay: Date? {
+        tradingStartDate.flatMap { CalendarEvent.day(from: $0) }
     }
 
-    private func detail(for listing: StockListing) -> String {
-        var parts: [String] = []
-        if let day = listing.tradingStartDate.flatMap({ CalendarEvent.day(from: $0) }) {
-            parts.append(day.formatted(.dateTime.day().month(.abbreviated).year().locale(locale)))
-        }
-        if let market = listing.market ?? listing.company?.defaultInstrument?.marketplace?.name {
-            parts.append(market)
-        }
-        if let price = listing.subscriptionPrice {
-            parts.append(price.formatted(.currency(code: listing.subscriptionPriceCurrency ?? "DKK").locale(locale)))
-        }
-        return parts.joined(separator: " · ")
+    var marketName: String? {
+        market ?? company?.defaultInstrument?.marketplace?.name
     }
 }
 
-private struct DayGroupedList<Item: Identifiable, Header: View, Row: View>: View {
-    let feed: Feed<Item>
-    let day: (Item) -> Date?
-    @ViewBuilder let header: () -> Header
-    @ViewBuilder let row: (Item) -> Row
+private struct ListingCard: View {
+    let listing: StockListing
     @Environment(\.locale) private var locale
 
-    private var groups: [(day: Date, items: [Item])] {
-        let grouped = Dictionary(grouping: feed.items) { day($0) ?? .distantFuture }
-        return grouped.keys.sorted().map { ($0, grouped[$0] ?? []) }
-    }
-
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 16) {
-                header()
-                ForEach(groups, id: \.day) { group in
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(title(for: group.day))
-                            .font(.footnote.weight(.semibold))
-                            .textCase(.uppercase)
-                            .foregroundStyle(.secondary)
-                            .padding(.leading, 4)
-                        VStack(alignment: .leading, spacing: 14) {
-                            ForEach(Array(group.items.enumerated()), id: \.element.id) { index, item in
-                                if index > 0 {
-                                    Divider()
-                                }
-                                row(item)
+        if let company = listing.company {
+            NavigationLink {
+                CompanyView(company: company.company)
+            } label: {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(spacing: 14) {
+                        CompanyAvatar(company: company.company, size: 52)
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(verbatim: company.name)
+                                .font(.title3.weight(.bold))
+                                .lineLimit(2)
+                                .multilineTextAlignment(.leading)
+                            if let market = listing.marketName {
+                                EventTag(title: Text(verbatim: market), color: .accentColor)
                             }
                         }
-                        .panel()
+                        Spacer(minLength: 8)
+                        if let day = listing.firstDay {
+                            DateTile(date: day, showsMonth: true)
+                        }
+                    }
+                    HStack(alignment: .top, spacing: 12) {
+                        if let day = listing.firstDay {
+                            figure(Text("First trading day"), value: day.formatted(.dateTime.day().month(.wide).year().locale(locale)))
+                        }
+                        if let price = listing.subscriptionPrice {
+                            figure(Text("Subscription price"), value: price.formatted(.currency(code: listing.subscriptionPriceCurrency ?? "DKK").locale(locale)))
+                        }
                     }
                 }
-                if feed.canLoadMore {
-                    ProgressView()
-                        .frame(maxWidth: .infinity)
-                        .task(id: feed.items.count) {
-                            await feed.loadMore()
-                        }
-                }
+                .panel()
+                .contentShape(.rect)
             }
-            .padding(.horizontal)
-            .padding(.vertical, 12)
-        }
-        .background(Color(.canvas))
-        .overlay {
-            if feed.items.isEmpty && !feed.canLoadMore {
-                if let error = feed.error {
-                    ContentUnavailableView("Couldn't load", systemImage: "wifi.exclamationmark", description: Text(error.localizedDescription))
-                } else if feed.hasLoaded {
-                    ContentUnavailableView("Nothing scheduled", systemImage: "calendar")
-                } else {
-                    ProgressView()
-                }
-            }
-        }
-        .refreshable {
-            await feed.reload()
-        }
-        .task {
-            if !feed.hasLoaded {
-                await feed.reload()
-            }
+            .buttonStyle(.plain)
+            .disabled(company.slug == nil)
         }
     }
 
-    private func title(for day: Date) -> String {
-        let calendar = Calendar.current
-        if calendar.isDateInToday(day) {
-            return String(localized: LocalizedStringResource("Today", locale: locale))
+    private func figure(_ label: Text, value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            label
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Text(verbatim: value)
+                .font(.subheadline.weight(.semibold))
+                .monospacedDigit()
         }
-        if calendar.isDateInTomorrow(day) {
-            return String(localized: LocalizedStringResource("Tomorrow", locale: locale))
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct RecentListingRow: View {
+    let listing: StockListing
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        if let company = listing.company {
+            CompanyLine(summary: company) {
+                HStack(spacing: 6) {
+                    if let day = listing.firstDay {
+                        Text("Listed \(day.formatted(.dateTime.day().month(.abbreviated).year().locale(locale)))")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+            } trailing: {
+                if let quote = company.defaultInstrument?.priceData {
+                    VStack(alignment: .trailing, spacing: 2) {
+                        if let price = quote.lastPrice {
+                            Text(price.formatted(.currency(code: quote.tradeCurrency ?? "DKK").locale(locale)))
+                                .font(.subheadline.weight(.semibold))
+                                .monospacedDigit()
+                        }
+                        if let change = quote.diff1dPercentage {
+                            PercentChange(percent: change)
+                                .font(.caption)
+                        }
+                    }
+                }
+            }
         }
-        return day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(locale))
     }
 }

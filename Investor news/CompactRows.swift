@@ -25,30 +25,6 @@ struct SmallCard: View {
     }
 }
 
-struct CompactRow: View {
-    let imageURL: URL?
-    let company: String?
-    let date: String
-    let title: String
-
-    var body: some View {
-        HStack(spacing: 12) {
-            ContentImage(url: imageURL)
-                .frame(width: 104, height: 58)
-                .clipShape(.rect(cornerRadius: 8))
-            VStack(alignment: .leading, spacing: 3) {
-                RowCaption(company: company, date: date)
-                Text(title)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-            }
-            Spacer(minLength: 0)
-        }
-        .contentShape(.rect)
-    }
-}
-
 struct RowCaption: View {
     let company: String?
     let date: String
@@ -65,48 +41,6 @@ struct RowCaption: View {
                 .fixedSize()
         }
         .font(.caption)
-    }
-}
-
-struct MonthGroups<Item: Identifiable, Row: View>: View {
-    let items: [Item]
-    let date: KeyPath<Item, Date>
-    @ViewBuilder let row: (Item) -> Row
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        ForEach(groups, id: \.month) { group in
-            VStack(alignment: .leading, spacing: 10) {
-                Text(group.month.formatted(.dateTime.month(.wide).year().locale(locale)))
-                    .font(.footnote.weight(.semibold))
-                    .textCase(.uppercase)
-                    .foregroundStyle(.secondary)
-                    .padding(.leading, 4)
-                VStack(alignment: .leading, spacing: 12) {
-                    ForEach(Array(group.items.enumerated()), id: \.element.id) { index, item in
-                        if index > 0 {
-                            Divider()
-                        }
-                        row(item)
-                    }
-                }
-                .panel()
-            }
-        }
-    }
-
-    private var groups: [(month: Date, items: [Item])] {
-        var groups: [(month: Date, items: [Item])] = []
-        for item in items {
-            let day = item[keyPath: date]
-            let month = Calendar.current.dateInterval(of: .month, for: day)?.start ?? day
-            if groups.last?.month == month {
-                groups[groups.count - 1].items.append(item)
-            } else {
-                groups.append((month, [item]))
-            }
-        }
-        return groups
     }
 }
 

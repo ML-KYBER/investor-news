@@ -116,13 +116,13 @@ struct GlobalSearchView: View {
                                 .panel()
                         }
                     case .presentations:
-                        PagedResults(feed: results.presentations) { presentationRow($0) }
+                        PagedGrid(feed: results.presentations) { VideoGrid(items: $0) }
                     case .research:
-                        PagedResults(feed: results.research) { reportRow($0, isComment: false) }
+                        PagedGrid(feed: results.research) { ReportGrid(items: $0) }
                     case .comments:
                         PagedResults(feed: results.comments) { reportRow($0, isComment: true) }
                     case .videos:
-                        PagedResults(feed: results.videos) { presentationRow($0, isVideo: true) }
+                        PagedGrid(feed: results.videos) { VideoGrid(items: $0, showsCompany: false) }
                     }
                 }
 
@@ -282,6 +282,26 @@ private struct PagedResults<Item: Identifiable, Row: View>: View {
                 }
             }
             .panel()
+        }
+        if feed.canLoadMore {
+            ProgressView()
+                .frame(maxWidth: .infinity)
+                .task(id: feed.items.count) {
+                    await feed.loadMore()
+                }
+        }
+    }
+}
+
+private struct PagedGrid<Item: Identifiable, Content: View>: View {
+    let feed: Feed<Item>
+    @ViewBuilder let content: ([Item]) -> Content
+
+    var body: some View {
+        if feed.items.isEmpty && feed.hasLoaded && !feed.canLoadMore {
+            ContentUnavailableView("No results", systemImage: "magnifyingglass")
+        } else if !feed.items.isEmpty {
+            content(feed.items)
         }
         if feed.canLoadMore {
             ProgressView()

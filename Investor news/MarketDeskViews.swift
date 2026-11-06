@@ -322,7 +322,9 @@ struct MoversView: View {
     @Environment(MarketDesk.self) private var desk
 
     var body: some View {
-        let list = ranking.sorted(segment.filter(desk.stocks))
+        let pool = segment.filter(desk.stocks)
+        let list = Array(ranking.sorted(pool).prefix(60))
+        let scale = list.map { ranking.magnitude($0) }.max() ?? 0
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Picker("Movers", selection: $ranking) {
@@ -334,11 +336,12 @@ struct MoversView: View {
                 .pickerStyle(.segmented)
                 .controlSize(.large)
                 SegmentChips(segment: $segment)
+                BreadthBar(stocks: pool)
                 if !list.isEmpty {
-                    DividedRows(items: Array(list.prefix(60))) { stock in
+                    BarRows(items: list) { stock in
                         StockRow(stock: stock, value: ranking.value)
+                            .modifier(DataBar(ratio: scale > 0 ? ranking.magnitude(stock) / scale : 0, color: ranking.barColor(stock)))
                     }
-                    .panel()
                 }
             }
             .padding(.horizontal)
@@ -369,16 +372,28 @@ struct SectorView: View {
     var body: some View {
         let members = desk.stocks.filter { $0.sector == sector }
         let summary = SectorSummary.make(from: members).first
+        let mapped = members
+            .filter { ($0.priceData?.marketCap ?? 0) > 0 }
+            .sorted { ($0.priceData?.marketCap ?? 0) > ($1.priceData?.marketCap ?? 0) }
+        let ranked = StockRanking.gainers.sorted(members)
+        let scale = ranked.map { abs($0.priceData?.diff1dPercentage ?? 0) }.max() ?? 0
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if let summary {
                     SectorTile(sector: summary)
                 }
-                if !members.isEmpty {
-                    DividedRows(items: StockRanking.gainers.sorted(members)) { stock in
+                if !mapped.isEmpty {
+                    StockMap(stocks: mapped)
+                        .frame(height: mapped.count > 1 ? 340 : 140)
+                }
+                if !ranked.isEmpty {
+                    GroupHeading(title: Text("Stocks"))
+                        .padding(.top, 12)
+                    BarRows(items: ranked) { stock in
+                        let change = stock.priceData?.diff1dPercentage ?? 0
                         StockRow(stock: stock)
+                            .modifier(DataBar(ratio: scale > 0 ? abs(change) / scale : 0, color: change >= 0 ? .green : .red))
                     }
-                    .panel()
                 }
             }
             .padding(.horizontal)
@@ -511,10 +526,10 @@ struct ShortsView: View {
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 4)
                 if !desk.shorts.isEmpty {
-                    DividedRows(items: desk.shorts) { stock in
-                        ShortRow(stock: stock, scale: top)
+                    BarRows(items: desk.shorts) { stock in
+                        ShortRow(stock: stock)
+                            .modifier(DataBar(ratio: (stock.shortInterest ?? 0) / top, color: .red))
                     }
-                    .panel()
                 }
             }
             .padding(.horizontal)
@@ -540,7 +555,6 @@ struct ShortsView: View {
 
 private struct ShortRow: View {
     let stock: ShortedStock
-    let scale: Double
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -558,14 +572,9 @@ private struct ShortRow: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 8)
-                VStack(alignment: .trailing, spacing: 5) {
-                    Text(MarketFormat.percent(stock.shortInterest ?? 0, locale: locale))
-                        .font(.subheadline.weight(.semibold))
-                        .monospacedDigit()
-                    Capsule()
-                        .fill(.red.opacity(0.75))
-                        .frame(width: max(6, 64 * (stock.shortInterest ?? 0) / scale), height: 4)
-                }
+                Text(MarketFormat.percent(stock.shortInterest ?? 0, locale: locale))
+                    .font(.headline)
+                    .monospacedDigit()
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.tertiary)
@@ -753,7 +762,7 @@ struct AnnouncementsView: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 20) {
+            LazyVStack(alignment: .leading, spacing: 28) {
                 ScrollView(.horizontal) {
                     HStack(spacing: 8) {
                         Chip(title: Text("All"), isOn: kind == nil) {
@@ -770,15 +779,13 @@ struct AnnouncementsView: View {
                 .scrollClipDisabled()
 
                 if let feed {
-                    ForEach(days(feed.items), id: \.day) { group in
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text(title(for: group.day))
-                                .font(.footnote.weight(.semibold))
-                                .textCase(.uppercase)
-                                .foregroundStyle(.secondary)
-                                .padding(.leading, 4)
-                            DividedRows(items: group.items) { announcement in
-                                AnnouncementRow(announcement: announcement, showsDay: false)
+                    ForEach(Browse.groups(feed.items, by: .day, date: { $0.report.createdAt }), id: \.start) { group in
+                        VStack(alignment: .leading, spacing: 14) {
+                            GroupHeading(title: Text(verbatim: Browse.day(group.start, locale: locale)))
+                            VStack(alignment: .leading, spacing: 0) {
+                                ForEach(Array(group.items.enumerated()), id: \.element.id) { index, announcement in
+                                    AnnouncementEntry(announcement: announcement, isLast: index == group.items.count - 1)
+                                }
                             }
                             .panel()
                         }
@@ -820,30 +827,6 @@ struct AnnouncementsView: View {
             self.feed = feed
             await feed.reload()
         }
-    }
-
-    private func days(_ items: [Announcement]) -> [(day: Date, items: [Announcement])] {
-        var groups: [(day: Date, items: [Announcement])] = []
-        for item in items {
-            let day = Calendar.current.startOfDay(for: item.report.createdAt)
-            if groups.last?.day == day {
-                groups[groups.count - 1].items.append(item)
-            } else {
-                groups.append((day, [item]))
-            }
-        }
-        return groups
-    }
-
-    private func title(for day: Date) -> String {
-        let calendar = Calendar.current
-        if calendar.isDateInToday(day) {
-            return String(localized: LocalizedStringResource("Today", locale: locale))
-        }
-        if calendar.isDateInYesterday(day) {
-            return String(localized: LocalizedStringResource("Yesterday", locale: locale))
-        }
-        return day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(locale))
     }
 }
 
@@ -889,11 +872,10 @@ extension MarketQuote {
 
 struct RatesView: View {
     @Environment(MarketDesk.self) private var desk
-    @Environment(\.locale) private var locale
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
+            VStack(alignment: .leading, spacing: 32) {
                 section("Currencies", group: .currencies)
                 section("Interest rates", group: .rates)
                 section("Commodities and crypto", group: .commodities)
@@ -927,33 +909,69 @@ struct RatesView: View {
         let quotes = desk.quotes.filter { $0.group == group }
         if !quotes.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
-                SectionTitle(title: title)
-                DividedRows(items: quotes) { quote in
-                    HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            quote.title
-                                .font(.headline)
-                            HStack(spacing: 6) {
-                                Text(verbatim: quote.source)
-                                quote.caption(locale: locale)
-                            }
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                        }
-                        Spacer(minLength: 8)
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text(quote.formattedValue(locale: locale))
-                                .font(.headline)
-                                .monospacedDigit()
-                            QuoteChange(quote: quote)
-                                .font(.subheadline)
-                        }
+                GroupHeading(title: Text(title))
+                LazyVGrid(columns: Browse.columns, spacing: 12) {
+                    ForEach(quotes) { quote in
+                        QuoteCard(quote: quote, showsSource: true)
                     }
                 }
-                .panel()
             }
         }
+    }
+}
+
+struct QuoteCard: View {
+    let quote: MarketQuote
+    var showsSource = false
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            quote.title
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            Text(quote.formattedValue(locale: locale))
+                .font(showsSource ? .title3.weight(.bold) : .headline)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            HStack(spacing: 6) {
+                QuoteChange(quote: quote)
+                Spacer(minLength: 0)
+                quote.caption(locale: locale)
+                    .foregroundStyle(.tertiary)
+            }
+            .font(.caption)
+            if showsSource {
+                Text(verbatim: quote.source)
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+                    .lineLimit(1)
+                    .padding(.top, 2)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 20))
+        .contentShape(.rect)
+    }
+}
+
+extension MacroEvent {
+    var title: Text {
+        switch kind {
+        case .ecb: Text("ECB rate decision")
+        case .fed: Text("Fed rate decision")
+        case .statistics(let title): Text(verbatim: title)
+        }
+    }
+
+    var isRelease: Bool {
+        if case .statistics = kind {
+            return true
+        }
+        return false
     }
 }
 
@@ -975,7 +993,7 @@ struct MacroRow: View {
             .frame(width: 48, height: 48)
             .background(.tint.opacity(0.1), in: .rect(cornerRadius: 12))
             VStack(alignment: .leading, spacing: 2) {
-                title
+                event.title
                     .font(.headline)
                     .lineLimit(2)
                 HStack(spacing: 6) {
@@ -989,14 +1007,6 @@ struct MacroRow: View {
             Spacer(minLength: 0)
         }
     }
-
-    private var title: Text {
-        switch event.kind {
-        case .ecb: Text("ECB rate decision")
-        case .fed: Text("Fed rate decision")
-        case .statistics(let title): Text(verbatim: title)
-        }
-    }
 }
 
 struct MacroCalendarView: View {
@@ -1004,32 +1014,45 @@ struct MacroCalendarView: View {
     @State private var showsAll = false
 
     var body: some View {
-        let events = desk.macro.filter { showsAll || $0.isKey }
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                Picker("Releases", selection: $showsAll) {
-                    Text("Key releases")
-                        .tag(false)
-                    Text("All releases")
-                        .tag(true)
-                }
-                .pickerStyle(.segmented)
-                .controlSize(.large)
-                if !events.isEmpty {
-                    DividedRows(items: events) { event in
-                        MacroRow(event: event)
+        let days = Browse.agenda(desk.macro.filter { showsAll || $0.isKey }, day: { $0.date })
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 28) {
+                    HStack(spacing: 8) {
+                        Chip(title: Text("Key releases"), isOn: !showsAll) {
+                            withAnimation(.snappy) {
+                                showsAll = false
+                            }
+                        }
+                        Chip(title: Text("All releases"), isOn: showsAll) {
+                            withAnimation(.snappy) {
+                                showsAll = true
+                            }
+                        }
                     }
-                    .panel()
+                    if days.count > 1 {
+                        DayStrip(days: days.map { StripDay(day: $0.start, count: $0.items.count) }) { selected in
+                            withAnimation(.snappy) {
+                                proxy.scrollTo(selected, anchor: .top)
+                            }
+                        }
+                    }
+                    ForEach(days, id: \.start) { group in
+                        AgendaDay(day: group.start) {
+                            MacroDay(events: group.items)
+                        }
+                        .id(group.start)
+                    }
+                    Text("Rate decisions from the ECB and Federal Reserve websites. Danish figures from Statistics Denmark's release calendar, published at 08.00.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 4)
                 }
-                Text("Rate decisions from the ECB and Federal Reserve websites. Danish figures from Statistics Denmark's release calendar, published at 08.00.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 4)
+                .padding(.horizontal)
+                .padding(.vertical, 12)
             }
-            .padding(.horizontal)
-            .padding(.vertical, 12)
+            .background(Color(.canvas))
         }
-        .background(Color(.canvas))
         .overlay {
             if desk.macro.isEmpty {
                 ProgressView()
@@ -1044,5 +1067,360 @@ struct MacroCalendarView: View {
                 await desk.reloadMacro()
             }
         }
+    }
+}
+
+private struct MacroDay: View {
+    let events: [MacroEvent]
+
+    var body: some View {
+        let releases = events.filter(\.isRelease)
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(events.filter { !$0.isRelease }) { event in
+                BankDecisionCard(event: event)
+            }
+            if !releases.isEmpty {
+                DividedRows(items: releases) { event in
+                    ReleaseRow(event: event)
+                }
+                .panel()
+            }
+        }
+    }
+}
+
+private struct BankDecisionCard: View {
+    let event: MacroEvent
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: "building.columns.fill")
+                .font(.title3)
+                .foregroundStyle(.white)
+                .frame(width: 48, height: 48)
+                .background(.tint, in: .rect(cornerRadius: 14))
+            VStack(alignment: .leading, spacing: 2) {
+                event.title
+                    .font(.headline)
+                HStack(spacing: 6) {
+                    Text(verbatim: event.date.formatted(.dateTime.hour().minute().locale(locale)))
+                        .monospacedDigit()
+                    Text(verbatim: event.source)
+                }
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.tint.opacity(0.1), in: .rect(cornerRadius: 24))
+    }
+}
+
+private struct ReleaseRow: View {
+    let event: MacroEvent
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Circle()
+                .fill(event.isKey ? AnyShapeStyle(.tint) : AnyShapeStyle(.quaternary))
+                .frame(width: 8, height: 8)
+                .padding(.top, 7)
+            VStack(alignment: .leading, spacing: 2) {
+                event.title
+                    .font(event.isKey ? .headline : .subheadline.weight(.semibold))
+                    .lineLimit(2)
+                if let period = event.period {
+                    Text(verbatim: period)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            Spacer(minLength: 8)
+            Text(verbatim: event.date.formatted(.dateTime.hour().minute().locale(locale)))
+                .font(.subheadline.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+private struct AnnouncementEntry: View {
+    let announcement: Announcement
+    let isLast: Bool
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let report = announcement.report
+        let company = report.company ?? report.companies?.first
+        NavigationLink {
+            ReportDetailView(report: report, showsImage: false)
+        } label: {
+            TimelineEntry(isLast: isLast) {
+                CompanyAvatar(company: company ?? Company(name: report.title, slug: nil, squareLogoUrl: nil), size: 30)
+            } content: {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 6) {
+                        Text(verbatim: report.createdAt.formatted(.dateTime.hour().minute().locale(locale)))
+                            .font(.caption.weight(.bold))
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                        if let company {
+                            Text(verbatim: company.name)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tint)
+                                .lineLimit(1)
+                        }
+                    }
+                    Text(verbatim: report.title)
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(3)
+                        .multilineTextAlignment(.leading)
+                    if let kind = announcement.kind {
+                        KindTag(kind: kind)
+                            .padding(.top, 2)
+                    }
+                }
+            }
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+extension StockRanking {
+    func magnitude(_ stock: DanishStock) -> Double {
+        switch self {
+        case .gainers, .losers: abs(stock.priceData?.diff1dPercentage ?? 0)
+        case .mostTraded: stock.priceData?.dailyTurnover ?? 0
+        case .largest: stock.priceData?.marketCap ?? 0
+        }
+    }
+
+    func barColor(_ stock: DanishStock) -> Color {
+        switch self {
+        case .gainers, .losers: (stock.priceData?.diff1dPercentage ?? 0) >= 0 ? .green : .red
+        case .mostTraded, .largest: .accentColor
+        }
+    }
+}
+
+struct DataBar: ViewModifier {
+    let ratio: Double
+    let color: Color
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.vertical, 9)
+            .padding(.horizontal, 10)
+            .background(alignment: .leading) {
+                GeometryReader { proxy in
+                    RoundedRectangle(cornerRadius: 14)
+                        .fill(color.opacity(0.14))
+                        .frame(width: max(14, proxy.size.width * min(max(ratio, 0), 1)))
+                }
+            }
+    }
+}
+
+struct BarRows<Item: Identifiable, Row: View>: View {
+    let items: [Item]
+    @ViewBuilder let row: (Item) -> Row
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(items) { item in
+                row(item)
+            }
+        }
+        .padding(8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 24))
+    }
+}
+
+struct BreadthBar: View {
+    let stocks: [DanishStock]
+
+    var body: some View {
+        let changes = stocks.compactMap { $0.priceData?.diff1dPercentage }
+        let up = changes.filter { $0 > 0 }.count
+        let down = changes.filter { $0 < 0 }.count
+        let flat = changes.count - up - down
+        if !changes.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Market breadth")
+                        .font(.headline)
+                    Spacer(minLength: 8)
+                    Text("\(flat) unchanged")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                GeometryReader { proxy in
+                    let total = Double(changes.count)
+                    let width = max(proxy.size.width - 4, 0)
+                    HStack(spacing: 2) {
+                        Capsule()
+                            .fill(.green)
+                            .frame(width: width * Double(up) / total)
+                        Capsule()
+                            .fill(.quaternary)
+                            .frame(width: width * Double(flat) / total)
+                        Capsule()
+                            .fill(.red)
+                            .frame(width: width * Double(down) / total)
+                    }
+                }
+                .frame(height: 10)
+                HStack {
+                    Label {
+                        Text("\(up) rising")
+                    } icon: {
+                        Image(systemName: "arrow.up")
+                    }
+                    .foregroundStyle(.green)
+                    Spacer(minLength: 8)
+                    Label {
+                        Text("\(down) falling")
+                    } icon: {
+                        Image(systemName: "arrow.down")
+                    }
+                    .foregroundStyle(.red)
+                }
+                .font(.subheadline.weight(.semibold))
+            }
+            .panel()
+        }
+    }
+}
+
+struct StockMap: View {
+    let stocks: [DanishStock]
+
+    var body: some View {
+        let caps = stocks.map { $0.priceData?.marketCap ?? 0 }
+        let floor = caps.reduce(0, +) * 0.015
+        TreemapLayout(weights: caps.map { max($0, floor) }) {
+            ForEach(stocks) { stock in
+                StockMapTile(stock: stock)
+            }
+        }
+    }
+}
+
+private struct StockMapTile: View {
+    let stock: DanishStock
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let change = stock.priceData?.diff1dPercentage ?? 0
+        let strength = min(abs(change) / 3, 1)
+        let percent = (change / 100).formatted(.percent.sign(strategy: .always()).precision(.fractionLength(1)).locale(locale))
+        NavigationLink {
+            if let company = stock.company {
+                CompanyView(company: company.summary.company)
+            }
+        } label: {
+            RoundedRectangle(cornerRadius: 10)
+                .fill((change >= 0 ? Color.green : Color.red).opacity(0.18 + 0.62 * strength))
+                .overlay {
+                    ViewThatFits {
+                        VStack(spacing: 2) {
+                            Text(verbatim: stock.title)
+                                .font(.caption.weight(.bold))
+                                .lineLimit(1)
+                            Text(verbatim: percent)
+                                .font(.caption2.weight(.semibold))
+                                .monospacedDigit()
+                        }
+                        Text(verbatim: percent)
+                            .font(.caption2.weight(.semibold))
+                            .monospacedDigit()
+                        Color.clear
+                    }
+                    .foregroundStyle(strength > 0.45 ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+                    .padding(4)
+                }
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .disabled(stock.company?.slug == nil)
+        .accessibilityLabel(Text(verbatim: stock.title + " " + percent))
+    }
+}
+
+private struct TreemapLayout: Layout {
+    let weights: [Double]
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        CGSize(width: proposal.width ?? 320, height: proposal.height ?? 320)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let frames = Treemap.frames(for: weights, in: bounds)
+        for (index, subview) in subviews.enumerated() {
+            let frame = index < frames.count ? frames[index] : CGRect(origin: bounds.origin, size: .zero)
+            let tile = frame.width > 4 && frame.height > 4 ? frame.insetBy(dx: 2, dy: 2) : CGRect(origin: frame.origin, size: .zero)
+            subview.place(at: tile.origin, proposal: ProposedViewSize(width: tile.width, height: tile.height))
+        }
+    }
+}
+
+private enum Treemap {
+    static func frames(for weights: [Double], in rect: CGRect) -> [CGRect] {
+        let total = weights.reduce(0, +)
+        guard total > 0, rect.width > 0, rect.height > 0 else {
+            return weights.map { _ in CGRect(origin: rect.origin, size: .zero) }
+        }
+        let scale = Double(rect.width * rect.height) / total
+        var frames: [CGRect] = []
+        var remaining = rect
+        var row: [Double] = []
+        for area in weights.map({ $0 * scale }) {
+            let side = Double(min(remaining.width, remaining.height))
+            if row.isEmpty || worst(row + [area], side: side) <= worst(row, side: side) {
+                row.append(area)
+            } else {
+                remaining = place(row, in: remaining, into: &frames)
+                row = [area]
+            }
+        }
+        if !row.isEmpty {
+            _ = place(row, in: remaining, into: &frames)
+        }
+        return frames
+    }
+
+    private static func worst(_ row: [Double], side: Double) -> Double {
+        let sum = row.reduce(0, +)
+        guard sum > 0, side > 0, let largest = row.max(), let smallest = row.min(), smallest > 0 else { return .infinity }
+        return max(side * side * largest / (sum * sum), sum * sum / (side * side * smallest))
+    }
+
+    private static func place(_ row: [Double], in rect: CGRect, into frames: inout [CGRect]) -> CGRect {
+        let sum = CGFloat(row.reduce(0, +))
+        if rect.width >= rect.height {
+            let width = rect.height > 0 ? sum / rect.height : 0
+            var y = rect.minY
+            for area in row {
+                let height = width > 0 ? CGFloat(area) / width : 0
+                frames.append(CGRect(x: rect.minX, y: y, width: width, height: height))
+                y += height
+            }
+            return CGRect(x: rect.minX + width, y: rect.minY, width: max(rect.width - width, 0), height: rect.height)
+        }
+        let height = rect.width > 0 ? sum / rect.width : 0
+        var x = rect.minX
+        for area in row {
+            let width = height > 0 ? CGFloat(area) / height : 0
+            frames.append(CGRect(x: x, y: rect.minY, width: width, height: height))
+            x += width
+        }
+        return CGRect(x: rect.minX, y: rect.minY + height, width: rect.width, height: max(rect.height - height, 0))
     }
 }
