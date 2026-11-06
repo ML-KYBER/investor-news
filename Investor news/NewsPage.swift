@@ -53,10 +53,17 @@ enum NewsItem: Identifiable {
         }
     }
 
-    var frontPage: Int? {
+    var score: Double {
         switch self {
-        case .hca: nil
-        case .external(let headline): headline.frontPage
+        case .hca: 0
+        case .external(let headline): headline.score
+        }
+    }
+
+    var outlets: [String] {
+        switch self {
+        case .hca: []
+        case .external(let headline): headline.outlets
         }
     }
 
@@ -69,11 +76,10 @@ enum NewsItem: Identifiable {
     }
 
     static func topStories(_ items: [NewsItem], count: Int) -> [NewsItem] {
-        let since = Date.now.addingTimeInterval(-86_400)
-        var picked = Array(items.filter { $0.frontPage != nil && $0.date > since }.sorted { ($0.frontPage ?? 0) < ($1.frontPage ?? 0) }.prefix(count))
+        var picked = Array(items.filter { $0.score > 0 }.sorted { $0.score > $1.score }.prefix(count))
         let ids = Set(picked.map(\.id))
         picked += items.filter { $0.imageURL != nil && !ids.contains($0.id) }.prefix(count - picked.count)
-        if let lead = picked.firstIndex(where: { $0.imageURL != nil }), lead > 0 {
+        if let lead = picked.prefix(3).firstIndex(where: { $0.imageURL != nil }), lead > 0 {
             picked.insert(picked.remove(at: lead), at: 0)
         }
         return picked
@@ -83,9 +89,15 @@ enum NewsItem: Identifiable {
         let sources = NewsSource.hidden(in: hiddenSources)
         let topics = NewsTopic.hidden(in: hiddenTopics)
         var seen = Set<String>()
-        return items.filter { item in
-            !sources.contains(item.source) && !topics.contains(item.topic)
-                && seen.insert(item.title.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")).inserted
+        return items.compactMap { item in
+            guard !sources.contains(item.source), !topics.contains(item.topic) else { return nil }
+            var item = item
+            if case .external(var headline) = item, !headline.outlets.isEmpty {
+                headline.outlets.removeAll { sources.contains($0) }
+                guard headline.outlets.first == headline.source else { return nil }
+                item = .external(headline)
+            }
+            return seen.insert(item.title.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")).inserted ? item : nil
         }
     }
 }
@@ -197,6 +209,8 @@ struct NewsPage: View {
                                     Text(lead.title)
                                         .font(.title3.weight(.bold))
                                         .multilineTextAlignment(.leading)
+                                    Coverage(item: lead)
+                                        .padding(.top, 2)
                                 }
                                 .padding(.horizontal, 4)
                             }
@@ -541,12 +555,6 @@ private struct LatestTimeline: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.bottom, index < items.count - 1 ? 18 : 0)
-
-                        if item.imageURL != nil {
-                            ContentImage(url: item.imageURL)
-                                .frame(width: 64, height: 64)
-                                .clipShape(.rect(cornerRadius: 10))
-                        }
                     }
                     .fixedSize(horizontal: false, vertical: true)
                 }
@@ -609,6 +617,8 @@ private struct NewsCard: View {
                         .font(isLarge ? .headline : .subheadline.weight(.semibold))
                         .lineLimit(3)
                         .multilineTextAlignment(.leading)
+                    Coverage(item: item)
+                        .padding(.top, 2)
                 }
                 .padding(.horizontal, isLarge ? 4 : 2)
             }
@@ -1033,6 +1043,8 @@ struct NewsPreview: View {
                             Text(lead.title)
                                 .font(.headline)
                                 .multilineTextAlignment(.leading)
+                            Coverage(item: lead)
+                                .padding(.top, 2)
                         }
                         .padding(.horizontal, 2)
                     }
@@ -1111,6 +1123,31 @@ private struct ArticleView: View {
                     .accessibilityLabel("Open in Safari")
                 }
             }
+    }
+}
+
+private struct Coverage: View {
+    let item: NewsItem
+
+    var body: some View {
+        let others = item.outlets.dropFirst().compactMap(NewsSource.named)
+        if !others.isEmpty {
+            HStack(spacing: 6) {
+                HStack(spacing: 3) {
+                    ForEach(others.prefix(4)) { source in
+                        LogoTile(logo: source.logo, color: source.color)
+                            .frame(width: 18, height: 18)
+                            .clipShape(.circle)
+                            .overlay(Circle().strokeBorder(.quaternary, lineWidth: 0.5))
+                    }
+                }
+                Text("Also covered by \(others.count) outlets")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            .accessibilityElement(children: .combine)
+        }
     }
 }
 

@@ -8,6 +8,9 @@ struct Headline: Identifiable {
     let imageURL: URL?
     let topic: NewsTopic
     var frontPage: Int?
+    var story: Int?
+    var score = 0.0
+    var outlets: [String] = []
 
     var id: URL { url }
 
@@ -51,7 +54,7 @@ struct NewsSource: Identifiable {
         NewsSource(name: "DR Penge", feed: URL(string: "https://www.dr.dk/nyheder/service/feeds/penge"), logo: "NewsLogoDR", color: .black, topic: .economy),
         NewsSource(name: "Euroinvestor", feed: URL(string: "https://www.euroinvestor.dk/news-sitemap.xml"), logo: "NewsLogoEuroinvestor", color: Color(red: 1, green: 0.863, blue: 0.592), topic: .economy),
         NewsSource(name: "Berlingske", feed: URL(string: "https://www.berlingske.dk/content/rss"), logo: "NewsLogoBerlingske", color: Color(red: 0.059, green: 0.165, blue: 0.278), topic: .denmark),
-        NewsSource(name: "Jyllands-Posten", feed: URL(string: "https://feeds.jp.dk/jp/seneste"), logo: "NewsLogoJP", color: Color(red: 0.133, green: 0.149, blue: 0.169), topic: .denmark),
+        NewsSource(name: "Jyllands-Posten", feed: URL(string: "https://feeds.jp.dk/jp/seneste"), logo: "NewsLogoJP", color: Color(red: 0.133, green: 0.149, blue: 0.169), topic: .denmark, frontPage: URL(string: "https://feeds.jp.dk/jp/topnyheder")),
         NewsSource(name: "BT", feed: URL(string: "https://www.bt.dk/bt/seneste/rss"), logo: "NewsLogoBT", color: Color(red: 0.941, green: 0.196, blue: 0.157), topic: .denmark),
         NewsSource(name: "DR Nyheder", feed: URL(string: "https://www.dr.dk/nyheder/service/feeds/indland"), logo: "NewsLogoDR", color: .black, topic: .denmark, sections: [section("https://www.dr.dk/nyheder/service/feeds/udland", .world), section("https://www.dr.dk/nyheder/service/feeds/politik", .politics)], isDefault: false),
         NewsSource(name: "Politiken", feed: URL(string: "https://politiken.dk/rss/senestenyt.rss"), logo: "NewsLogoPolitiken", color: Color(white: 0.95), topic: .denmark, isDefault: false),
@@ -63,12 +66,12 @@ struct NewsSource: Identifiable {
         NewsSource(name: "ITWatch", feed: URL(string: "https://itwatch.dk/rss/seneste.rss"), logo: "NewsLogoITWatch", color: Color(white: 0.95), topic: .tech, isTrade: true, isDefault: false),
         NewsSource(name: "Altinget", feed: URL(string: "https://www.altinget.dk/rss"), logo: "NewsLogoAltinget", color: Color(red: 44 / 255, green: 44 / 255, blue: 164 / 255), topic: .politics, isTrade: true, isDefault: false),
         NewsSource(name: "CNBC", feed: URL(string: "https://www.cnbc.com/id/10000664/device/rss/rss.html"), logo: "NewsLogoCNBC", color: Color(red: 0, green: 0.333, blue: 0.58), topic: .economy, country: .us),
-        NewsSource(name: "BBC", feed: URL(string: "https://feeds.bbci.co.uk/news/business/rss.xml"), logo: "NewsLogoBBC", color: .black, topic: .business, country: .uk),
+        NewsSource(name: "BBC", feed: URL(string: "https://feeds.bbci.co.uk/news/business/rss.xml"), logo: "NewsLogoBBC", color: .black, topic: .business, country: .uk, frontPage: URL(string: "https://feeds.bbci.co.uk/news/business/rss.xml")),
         NewsSource(name: "Sky News", feed: URL(string: "https://feeds.skynews.com/feeds/rss/business.xml"), logo: "NewsLogoSkyNews", color: Color(white: 0.95), topic: .business, country: .uk),
-        NewsSource(name: "Tagesschau", feed: URL(string: "https://www.tagesschau.de/wirtschaft/index~rss2.xml"), logo: "NewsLogoTagesschau", color: Color(red: 0 / 255, green: 90 / 255, blue: 180 / 255), topic: .economy, country: .germany, language: "de"),
+        NewsSource(name: "Tagesschau", feed: URL(string: "https://www.tagesschau.de/wirtschaft/index~rss2.xml"), logo: "NewsLogoTagesschau", color: Color(red: 0 / 255, green: 90 / 255, blue: 180 / 255), topic: .economy, country: .germany, language: "de", frontPage: URL(string: "https://www.tagesschau.de/wirtschaft/index~rss2.xml")),
         NewsSource(name: "DW", feed: URL(string: "https://rss.dw.com/rdf/rss-en-bus"), logo: "NewsLogoDW", color: Color(red: 5 / 255, green: 178 / 255, blue: 252 / 255), topic: .economy, country: .germany),
         NewsSource(name: "Le Monde", feed: URL(string: "https://www.lemonde.fr/economie/rss_full.xml"), logo: "NewsLogoLeMonde", color: .black, topic: .economy, country: .france, language: "fr"),
-        NewsSource(name: "Le Figaro", feed: URL(string: "https://www.lefigaro.fr/rss/figaro_economie.xml"), logo: "NewsLogoLeFigaro", color: Color(white: 0.95), topic: .economy, country: .france, language: "fr"),
+        NewsSource(name: "Le Figaro", feed: URL(string: "https://www.lefigaro.fr/rss/figaro_economie.xml"), logo: "NewsLogoLeFigaro", color: Color(white: 0.95), topic: .economy, country: .france, language: "fr", frontPage: URL(string: "https://www.lefigaro.fr/rss/figaro_economie.xml")),
         NewsSource(name: "ANSA", feed: URL(string: "https://www.ansa.it/sito/notizie/economia/economia_rss.xml"), logo: "NewsLogoANSA", color: Color(white: 0.95), topic: .economy, country: .italy, language: "it"),
         NewsSource(name: "ANSA English", feed: URL(string: "https://www.ansa.it/english/english_rss.xml"), logo: "NewsLogoANSA", color: Color(white: 0.95), topic: .world, country: .italy),
         NewsSource(name: "The Local Sweden", feed: URL(string: "https://feeds.thelocal.com/rss/se"), logo: "NewsLogoTheLocalSE", color: Color(white: 0.95), topic: .world, country: .sweden),
@@ -203,41 +206,37 @@ enum MarketNews {
     static func latest(country: NewsCountry = .denmark) async -> [Headline] {
         let hidden = NewsSource.hidden(in: UserDefaults.standard.string(forKey: NewsSource.hiddenKey) ?? "")
         let sources = NewsSource.all.filter { $0.country == country && !hidden.contains($0.name) }
-        let fronts = sources.filter { $0.frontPage != nil }
         var merged: [Headline] = []
-        var frontLists = [[Headline]](repeating: [], count: fronts.count)
-        await withTaskGroup(of: (Int?, [Headline]).self) { group in
+        var fronts: [[Headline]] = []
+        await withTaskGroup(of: (Bool, [Headline]).self) { group in
             for source in sources {
                 for feed in source.feeds {
-                    group.addTask { (nil, await headlines(from: feed.url, source: source, topic: feed.topic)) }
+                    group.addTask { (feed.url == source.frontPage, await headlines(from: feed.url, source: source, topic: feed.topic)) }
+                }
+                if let front = source.frontPage, !source.feeds.contains(where: { $0.url == front }) {
+                    group.addTask { (true, await headlines(from: front, source: source, topic: source.topic)) }
                 }
             }
-            for (index, source) in fronts.enumerated() {
-                guard let feed = source.frontPage else { continue }
-                group.addTask { (index, await headlines(from: feed, source: source, topic: source.topic)) }
-            }
-            for await (index, items) in group {
-                if let index {
-                    frontLists[index] = items
-                } else {
-                    merged += items
+            for await (isFront, items) in group {
+                merged += items
+                if isFront {
+                    fronts.append(items)
                 }
             }
         }
-        var seen = Set<URL>()
-        merged = merged.filter { seen.insert($0.url).inserted }
-        for (index, list) in frontLists.enumerated() {
+        var seen = Set<String>()
+        merged = merged.filter { seen.insert($0.url.absoluteString).inserted && seen.insert($0.source + "\n" + $0.key).inserted }
+        var positions: [String: Int] = [:]
+        for list in fronts {
             for (position, headline) in list.enumerated() {
-                let rank = position * fronts.count + index
-                if let existing = merged.firstIndex(where: { $0.url == headline.url || $0.key == headline.key }) {
-                    merged[existing].frontPage = rank
-                } else {
-                    var headline = headline
-                    headline.frontPage = rank
-                    merged.append(headline)
-                }
+                let key = headline.source + "\n" + headline.key
+                positions[key] = min(positions[key] ?? position, position)
             }
         }
+        for index in merged.indices {
+            merged[index].frontPage = positions[merged[index].source + "\n" + merged[index].key]
+        }
+        merged = Stories.group(merged)
         let rank = Dictionary(uniqueKeysWithValues: NewsSource.all.enumerated().map { ($1.name, $0) })
         return merged.sorted { ($0.date, rank[$1.source] ?? 0) > ($1.date, rank[$0.source] ?? 0) }
     }
