@@ -126,11 +126,22 @@ enum NewsItem: Identifiable {
     }
 }
 
+@Observable
+final class NewsStore {
+    static let shared = NewsStore()
+
+    var headlines: [NewsCountry: [Headline]] = [:]
+    let comments = Feed(fetch: { cursor in try await InderesAPI.comments(after: cursor) })
+    var hasLoaded = false
+
+    func items(for country: NewsCountry) -> [NewsItem] {
+        ((country == .denmark ? comments.items.map(NewsItem.hca) : []) + (headlines[country] ?? []).map(NewsItem.external)).sorted { ($0.date, $1.rank) > ($1.date, $0.rank) }
+    }
+}
+
 struct NewsView: View {
-    @State private var headlines: [NewsCountry: [Headline]] = [:]
+    @State private var store = NewsStore.shared
     @AppStorage(NewsCountry.storageKey) private var country = NewsCountry.denmark
-    @State private var comments = Feed(fetch: { cursor in try await InderesAPI.comments(after: cursor) })
-    @State private var hasLoaded = false
     @State private var day: Date?
     @State private var isLoadingDay = false
     @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
@@ -138,8 +149,8 @@ struct NewsView: View {
     var body: some View {
         NavigationStack {
             NewsPage(
-                items: ((country == .denmark ? comments.items.map(NewsItem.hca) : []) + (headlines[country] ?? []).map(NewsItem.external)).sorted { ($0.date, $1.rank) > ($1.date, $0.rank) },
-                isLoading: !hasLoaded || headlines[country] == nil || isLoadingDay,
+                items: store.items(for: country),
+                isLoading: !store.hasLoaded || store.headlines[country] == nil || isLoadingDay,
                 day: $day
             )
             .refreshable {
@@ -162,15 +173,15 @@ struct NewsView: View {
 
     private func load() async {
         let country = country
-        let newest = comments.items.first?.id
+        let newest = store.comments.items.first?.id
         async let latest = MarketNews.latest(country: country)
-        async let commentsLoad: Void = comments.reload()
-        headlines[country] = await latest
+        async let commentsLoad: Void = store.comments.reload()
+        store.headlines[country] = await latest
         await commentsLoad
-        if comments.items.first?.id != newest {
+        if store.comments.items.first?.id != newest {
             WidgetCenter.shared.reloadTimelines(ofKind: "Latest")
         }
-        hasLoaded = true
+        store.hasLoaded = true
         if let day {
             await loadComments(until: day)
         }
@@ -178,8 +189,8 @@ struct NewsView: View {
 
     private func loadComments(until day: Date) async {
         var pages = 0
-        while pages < 12, comments.canLoadMore, let oldest = comments.items.last?.createdAt, oldest >= day {
-            await comments.loadMore()
+        while pages < 12, store.comments.canLoadMore, let oldest = store.comments.items.last?.createdAt, oldest >= day {
+            await store.comments.loadMore()
             pages += 1
         }
     }
@@ -1292,7 +1303,7 @@ private struct NewsLink<Label: View>: View {
     }
 }
 
-private struct ArticleView: View {
+struct ArticleView: View {
     let headline: Headline
 
     var body: some View {
@@ -1312,7 +1323,7 @@ private struct ArticleView: View {
     }
 }
 
-private struct Coverage: View {
+struct Coverage: View {
     let item: NewsItem
 
     var body: some View {

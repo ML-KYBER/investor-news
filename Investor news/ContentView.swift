@@ -10,6 +10,7 @@ struct ContentView: View {
     @State private var tab = AppTab.news
     @State private var live = LiveChannelPlayer.shared
     @State private var reminders = ReminderRouter.shared
+    @State private var play = NewsPlay.shared
 
     var body: some View {
         TabView(selection: $tab) {
@@ -23,11 +24,18 @@ struct ContentView: View {
                 MarketsView()
             }
         }
+        .background(TabBarHook())
         .overlay {
             LiveMiniPlayer()
         }
+        .overlay {
+            NewsPlayOverlay()
+        }
         .sheet(isPresented: $live.isExpanded) {
             LiveTVView()
+        }
+        .fullScreenCover(isPresented: $play.isPlaying) {
+            NewsReels()
         }
         .onChange(of: reminders.contentID, initial: true) {
             guard let id = reminders.contentID else { return }
