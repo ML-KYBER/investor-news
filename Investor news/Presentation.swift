@@ -1,6 +1,6 @@
 import Foundation
 
-struct Presentation: Identifiable, Decodable, Published {
+struct Presentation: Identifiable, Codable, Published {
     let id: String
     let title: String
     let imgUrl: URL?

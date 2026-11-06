@@ -144,6 +144,9 @@ final class NewsStore {
         async let latest = MarketNews.latest(country: country)
         async let commentsLoad: Void = comments.reload()
         headlines[country] = await latest
+        if country == .denmark {
+            MentionArchive.shared.record(headlines[country] ?? [])
+        }
         await commentsLoad
         if comments.items.first?.id != newest {
             WidgetCenter.shared.reloadTimelines(ofKind: "Latest")

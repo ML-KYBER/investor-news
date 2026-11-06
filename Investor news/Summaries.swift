@@ -103,8 +103,8 @@ enum TextSummary {
 
     private static func store(_ key: String, _ points: [String]) {
         cache[key] = Entry(date: .now, points: points)
-        if cache.count > 120 {
-            for old in cache.sorted(by: { $0.value.date < $1.value.date }).prefix(cache.count - 120).map(\.key) {
+        if cache.count > 600 {
+            for old in cache.sorted(by: { $0.value.date < $1.value.date }).prefix(cache.count - 600).map(\.key) {
                 cache.removeValue(forKey: old)
             }
         }

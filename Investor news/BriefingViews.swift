@@ -141,10 +141,7 @@ struct BriefingPane: View {
                 }
             }
         }
-        .foregroundStyle(.white)
-        .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color.accentColor, in: .rect(cornerRadius: 28))
         .onAppear {
             store.start(locale: locale, force: false)
         }
@@ -164,7 +161,7 @@ struct BriefingPane: View {
     }
 }
 
-private struct PanePoint: View {
+struct PanePoint: View {
     let point: Briefing.Point
 
     var body: some View {
@@ -180,7 +177,7 @@ private struct PanePoint: View {
     }
 }
 
-private struct PaneStat: View {
+struct PaneStat: View {
     let title: Text
     let change: Double
     let detail: String?
@@ -379,11 +376,16 @@ struct BriefingSectionBlock: View {
 
 struct DigestView: View {
     let digest: Briefing.Digest
+    var report: Report?
     @Environment(\.locale) private var locale
 
     var body: some View {
         NavigationLink {
-            FactDestination(ref: digest.ref)
+            if let report {
+                ReportDetailView(report: report, showsImage: false)
+            } else {
+                FactDestination(ref: digest.ref)
+            }
         } label: {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 6) {

@@ -148,6 +148,15 @@ struct Announcement: Identifiable, Decodable {
     }
 }
 
+extension Announcement: Encodable {
+    func encode(to encoder: any Encoder) throws {
+        try report.encode(to: encoder)
+        var container = encoder.container(keyedBy: Keys.self)
+        try container.encodeIfPresent(category, forKey: .category)
+        try container.encodeIfPresent(guidanceDirection, forKey: .guidanceDirection)
+    }
+}
+
 enum AnnouncementKind: String, CaseIterable, Identifiable {
     case results, buyback, managers, shareholder, meeting, raised, lowered, guidance
 

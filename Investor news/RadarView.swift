@@ -17,7 +17,7 @@ struct RadarView: View {
         NavigationStack {
             ScrollView {
                     VStack(spacing: 0) {
-                        BriefingPane()
+                        RadarPane()
                             .containerRelativeFrame(.vertical) { length, _ in
                             length - 24
                         }

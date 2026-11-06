@@ -6,8 +6,8 @@ struct Company: Codable, Hashable {
     let squareLogoUrl: URL?
 }
 
-struct Report: Identifiable, Decodable, Published {
-    struct Name: Decodable {
+struct Report: Identifiable, Codable, Published {
+    struct Name: Codable {
         let name: String
     }
 
