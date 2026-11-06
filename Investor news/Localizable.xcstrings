@@ -121,6 +121,16 @@
         }
       }
     },
+    "Archive" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arkiv"
+          }
+        }
+      }
+    },
     "Average viewers" : {
       "localizations" : {
         "da" : {
@@ -197,6 +207,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afbryd forbindelse"
+          }
+        }
+      }
+    },
+    "Earlier company presentations" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidligere virksomhedspræsentationer"
+          }
+        }
+      }
+    },
+    "Every analysis and report" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle analyser og rapporter"
+          }
+        }
+      }
+    },
+    "Every episode" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle afsnit"
           }
         }
       }
@@ -982,6 +1022,26 @@
         }
       }
     },
+    "Latest presentations" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seneste præsentationer"
+          }
+        }
+      }
+    },
+    "Latest research" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seneste analyser"
+          }
+        }
+      }
+    },
     "Light" : {
       "localizations" : {
         "da" : {
@@ -1098,6 +1158,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingen nyheder matcher dit filter"
+          }
+        }
+      }
+    },
+    "No news yet" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen nyheder endnu"
           }
         }
       }
