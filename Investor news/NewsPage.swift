@@ -96,6 +96,7 @@ struct NewsView: View {
     @State private var hasLoaded = false
     @State private var day: Date?
     @State private var isLoadingDay = false
+    @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
 
     var body: some View {
         NavigationStack {
@@ -113,7 +114,7 @@ struct NewsView: View {
                 await loadComments(until: day)
                 isLoadingDay = false
             }
-            .task {
+            .task(id: hiddenSources) {
                 while !Task.isCancelled {
                     await load()
                     try? await Task.sleep(for: .seconds(120))
@@ -532,8 +533,9 @@ private struct FilterSheet: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 4)
-                    group("Danish media", sources: NewsSource.all.filter { !$0.international }, hidden: hidden)
-                    group("International media", sources: NewsSource.all.filter(\.international), hidden: hidden)
+                    ForEach(NewsSource.Region.allCases, id: \.self) { region in
+                        group(region.title, sources: NewsSource.all.filter { $0.region == region }, hidden: hidden)
+                    }
                 }
                 .padding()
             }
@@ -542,10 +544,11 @@ private struct FilterSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Select all") {
+                    Button("Reset") {
                         hiddenSources = ""
+                        day = nil
                     }
-                    .disabled(hidden.isEmpty)
+                    .disabled(hiddenSources.isEmpty && day == nil)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(role: .close) {
@@ -629,7 +632,7 @@ private struct FilterSheet: View {
                         } else {
                             updated.remove(source.name)
                         }
-                        hiddenSources = updated.sorted().joined(separator: "\n")
+                        hiddenSources = NewsSource.storing(hidden: updated)
                     } label: {
                         SourceCard(source: source, count: counts[source.name] ?? 0, isOn: isOn)
                     }
@@ -665,7 +668,7 @@ private struct SourceCard: View {
                 Text(verbatim: source.name)
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(1)
-                Text("\(count) stories")
+                Text(isOn ? "\(count) stories" : "Tap to add")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

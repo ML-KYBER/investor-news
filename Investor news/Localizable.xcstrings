@@ -391,6 +391,16 @@
         }
       }
     },
+    "Nordic media" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nordiske medier"
+          }
+        }
+      }
+    },
     "Peak %@ · %@ chat messages" : {
       "localizations" : {
         "da" : {
@@ -776,6 +786,16 @@
         }
       }
     },
+    "Banking and finance" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bank og finans"
+          }
+        }
+      }
+    },
     "Business" : {
       "localizations" : {
         "da" : {
@@ -875,6 +895,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kunne ikke indlæse"
+          }
+        }
+      }
+    },
+    "Crypto" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krypto"
           }
         }
       }
@@ -985,6 +1015,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Økonomi"
+          }
+        }
+      }
+    },
+    "Energy" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energi"
           }
         }
       }
@@ -1432,12 +1472,32 @@
         }
       }
     },
+    "Pharma and biotech" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pharma og biotek"
+          }
+        }
+      }
+    },
     "Play" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afspil"
+          }
+        }
+      }
+    },
+    "Politics" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Politik"
           }
         }
       }
@@ -1468,6 +1528,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Læs rapport"
+          }
+        }
+      }
+    },
+    "Real estate" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejendomme"
           }
         }
       }
@@ -1692,6 +1762,16 @@
         }
       }
     },
+    "Shipping" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shipping"
+          }
+        }
+      }
+    },
     "Short" : {
 
     },
@@ -1815,6 +1895,26 @@
         }
       }
     },
+    "Tap to add" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryk for at tilføje"
+          }
+        }
+      }
+    },
+    "Tech" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tech"
+          }
+        }
+      }
+    },
     "The broadcast has ended. The recording starts here as soon as it is ready." : {
       "localizations" : {
         "da" : {
@@ -1881,6 +1981,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tophistorier"
+          }
+        }
+      }
+    },
+    "Trade media" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fagmedier"
           }
         }
       }
