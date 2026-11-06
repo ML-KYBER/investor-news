@@ -316,7 +316,7 @@ struct BriefingPage: View {
                     )
                     .animation(.smooth, value: shown)
                     ForEach(shown.sections) { section in
-                        BriefingSectionBlock(section: section)
+                        BriefingSectionBlock(section: section, isWeekend: shown.variant == .weekend)
                     }
                     AskRadarSection()
                 } else {
@@ -352,6 +352,7 @@ struct BriefingPage: View {
 
 struct BriefingSectionBlock: View {
     let section: Briefing.Section
+    var isWeekend = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -360,7 +361,7 @@ struct BriefingSectionBlock: View {
                 .padding(.horizontal, 4)
             switch section.kind {
             case .stocks, .clients:
-                CompanyFactsPanel(section: section)
+                CompanyFactsPanel(section: section, isWeekend: isWeekend)
             case .market:
                 MarketPanel(section: section)
             case .today:
@@ -484,6 +485,7 @@ struct FactGlyph: View {
 
 private struct CompanyFactsPanel: View {
     let section: Briefing.Section
+    var isWeekend = false
     @State private var universe = Universe.shared
 
     var body: some View {
@@ -506,7 +508,7 @@ private struct CompanyFactsPanel: View {
                 if !blocks.isEmpty {
                     Divider()
                 }
-                QuietLine(refs: quiet)
+                QuietLine(refs: quiet, isWeekend: isWeekend)
             }
         }
         .panel()
@@ -592,6 +594,7 @@ private struct CompanyBlock: View {
 
 private struct QuietLine: View {
     let refs: [FactRef]
+    var isWeekend = false
     @State private var universe = Universe.shared
     @Environment(\.locale) private var locale
 
@@ -608,7 +611,9 @@ private struct QuietLine: View {
                     .foregroundStyle(.tint)
                     .frame(width: 26, height: 26)
                     .background(.tint.opacity(0.12), in: .circle)
-                Text(FactStyle.styled(String(localized: LocalizedStringResource("Quiet today: \(parts.joined(separator: ", "))", locale: locale)), names: facts.compactMap(\.names.first), moves: facts.flatMap(\.moves)))
+                let joined = parts.joined(separator: ", ")
+                let resource = isWeekend ? LocalizedStringResource("Nothing new since Friday: \(joined)", locale: locale) : LocalizedStringResource("Quiet today: \(joined)", locale: locale)
+                Text(FactStyle.styled(String(localized: resource), names: facts.compactMap(\.names.first), moves: facts.flatMap(\.moves)))
                     .font(.subheadline)
             }
         }

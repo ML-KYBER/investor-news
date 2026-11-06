@@ -854,6 +854,26 @@
     "%@" : {
 
     },
+    "%@ %@ on the latest trading day" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ på seneste handelsdag"
+          }
+        }
+      }
+    },
+    "%@ %@ on the latest trading day (%@)" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ på seneste handelsdag (%@)"
+          }
+        }
+      }
+    },
     "%@ %@ today" : {
       "localizations" : {
         "da" : {
@@ -980,6 +1000,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ er steget %@"
+          }
+        }
+      }
+    },
+    "%@ on Friday" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ fredag"
           }
         }
       }
@@ -1432,6 +1462,46 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld articles in your Danish news sources in the last 24 hours."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld articles in your Danish news sources since Friday's close." : {
+      "localizations" : {
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld artikel i dine danske nyhedskilder siden fredagens lukning."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld artikler i dine danske nyhedskilder siden fredagens lukning."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld article in your Danish news sources since Friday's close."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld articles in your Danish news sources since Friday's close."
                 }
               }
             }
@@ -3887,6 +3957,16 @@
         }
       }
     },
+    "Friday's market" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fredagens marked"
+          }
+        }
+      }
+    },
     "From HCA" : {
       "localizations" : {
         "da" : {
@@ -5546,6 +5626,16 @@
         }
       }
     },
+    "News on %@ since Friday's close" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyt om %@ siden fredagens lukning"
+          }
+        }
+      }
+    },
     "No announcements" : {
       "localizations" : {
         "da" : {
@@ -5720,6 +5810,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingen nyheder denne dag"
+          }
+        }
+      }
+    },
+    "No news on your stocks since Friday's close" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet nyt om dine aktier siden fredagens lukning"
           }
         }
       }
@@ -5922,6 +6022,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Intet nyt om dine virksomheder den seneste uge."
+          }
+        }
+      }
+    },
+    "Nothing new since Friday: %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet nyt siden fredag: %@"
           }
         }
       }
@@ -7917,6 +8027,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tema"
+          }
+        }
+      }
+    },
+    "Theme in the media since Friday's close: %@ (%lld articles)" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tema i medierne siden fredagens lukning: %@ (%lld artikler)"
           }
         }
       }

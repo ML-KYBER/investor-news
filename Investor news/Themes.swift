@@ -98,12 +98,11 @@ enum Themes {
         text.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init)
     }
 
-    static func count(_ headlines: [Headline], now: Date = .now) -> [ThemeCount] {
-        let dayAgo = now.addingTimeInterval(-86_400)
+    static func count(_ headlines: [Headline], since start: Date) -> [ThemeCount] {
         var stories = Set<Int>()
         var grouped: [Theme: [Headline]] = [:]
         let candidates = headlines
-            .filter { $0.date > dayAgo && (topics.contains($0.topic) || $0.isStock) }
+            .filter { $0.date > start && (topics.contains($0.topic) || $0.isStock) }
             .sorted { ($0.outlets.count, $0.date) > ($1.outlets.count, $1.date) }
         for headline in candidates {
             if let story = headline.story, !stories.insert(story).inserted {
@@ -127,7 +126,7 @@ struct ThemeHeadlinesPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text("\(headlines.count) articles in your Danish news sources in the last 24 hours.")
+                (BriefingVariant.current() == .weekend ? Text("\(headlines.count) articles in your Danish news sources since Friday's close.") : Text("\(headlines.count) articles in your Danish news sources in the last 24 hours."))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 4)

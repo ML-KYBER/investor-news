@@ -266,7 +266,8 @@ final class Universe {
         facts.map(\.snapshot)
     }
 
-    func load(locale: Locale, profile: RadarProfile = RadarProfile.current, force: Bool = false) async {
+    func load(locale: Locale, profile: RadarProfile? = nil, force: Bool = false) async {
+        let profile = profile ?? RadarProfile.current
         let language = locale.language.languageCode?.identifier ?? "da"
         let key = language + "\n" + profile.rawValue
         if !force, loadedKey == key, let loadedAt, loadedAt.timeIntervalSinceNow > -300 {
@@ -408,7 +409,7 @@ final class Universe {
             reports: reports.items,
             morgenbors: morgenbors.items,
             signUps: signUps,
-            themes: Themes.count(NewsStore.shared.danish, now: now)
+            themes: Themes.count(NewsStore.shared.danish, since: TradingDay.newsStart(now: now))
         )
     }
 }
@@ -526,9 +527,11 @@ struct UniverseBuilder {
         let reason = shownReason(explanation.reason)
         if let change {
             let signed = L.signed(change)
-            var line = L("\(name) \(signed) today")
+            let closed = BriefingVariant.current(now: now) == .weekend
+            let moveDate = closed ? TradingDay.lastClose(now: now) : now
+            var line = closed ? L("\(name) \(signed) on the latest trading day") : L("\(name) \(signed) today")
             if let reason {
-                line = L("\(name) \(signed) today (\(reasonText(reason)))")
+                line = closed ? L("\(name) \(signed) on the latest trading day (\(reasonText(reason)))") : L("\(name) \(signed) today (\(reasonText(reason)))")
             }
             var value: String?
             if let price = stock?.priceData?.lastPrice ?? detail?.defaultInstrument?.priceData?.lastPrice {
@@ -540,7 +543,7 @@ struct UniverseBuilder {
             case .results?, .raised?, .lowered?, .guidance?: telling = true
             default: telling = false
             }
-            facts.append(make(id: "move-\(slug)", kind: .move, title: line, source: Self.inderes, date: now, ring: ring, weight: weight(0.4, change: change, date: now, ring: ring), companies: [slug], names: [name], moves: [FactMove(text: signed, value: change)], companyName: name, payload: .company(company), detail: reason.map { L.resource($0.text) }, detailSymbol: reason?.symbol, value: value, isTelling: telling))
+            facts.append(make(id: "move-\(slug)", kind: .move, title: line, source: Self.inderes, date: moveDate, ring: ring, weight: weight(0.4, change: change, date: moveDate, ring: ring), companies: [slug], names: [name], moves: [FactMove(text: signed, value: change)], companyName: name, payload: .company(company), detail: reason.map { L.resource($0.text) }, detailSymbol: reason?.symbol, value: value, isTelling: telling))
         }
 
         var seenAnnouncements = Set<String>()
@@ -756,7 +759,7 @@ struct UniverseBuilder {
             facts.append(make(id: "turnover", kind: .turnover, title: line, source: Self.inderes, date: now, ring: ring, weight: weight(0.3, ring: ring), names: traded.map(\.title)))
         }
 
-        let marketAnnouncements = desk.announcements.filter { $0.report.createdAt > recent && $0.isTelling }.prefix(6)
+        let marketAnnouncements = desk.announcements.filter { $0.report.createdAt > TradingDay.recentStart(now: now) && $0.isTelling }.prefix(6)
         for announcement in marketAnnouncements {
             guard let company = announcement.report.companies?.first else { continue }
             let kindTitle = announcement.kind.map { L.resource($0.title) } ?? L("Company announcement")
@@ -860,13 +863,14 @@ struct UniverseBuilder {
         var facts: [Fact] = []
         let ring = FactRing.market
         let hidden = UserDefaults.standard.string(forKey: NewsSource.hiddenKey) ?? ""
-        let items = news.items(for: .denmark)
+        let start = TradingDay.newsStart(now: now)
+        let items = news.items(for: .denmark).filter { $0.date > start }
         let general = NewsItem.visible(items, hiddenSources: hidden, hiddenTopics: "")
         let stock = NewsItem.visible(items, hiddenSources: hidden, hiddenTopics: "", stocksOnly: true).filter { !$0.isHCA }
         var seen = Set<String>()
         let top = (NewsItem.topStories(stock, count: 6) + NewsItem.topStories(general, count: 4)).filter { seen.insert($0.id).inserted }
         for (position, item) in top.enumerated() {
-            guard case .external(let headline) = item, headline.date > dayAgo else { continue }
+            guard case .external(let headline) = item, headline.date > start else { continue }
             let companies = headline.companies.filter { stocks[$0] != nil }
             guard !companies.contains(where: covered.contains) else { continue }
             let outlets = max(headline.outlets.count, 1)
@@ -936,7 +940,8 @@ struct UniverseBuilder {
         themes.prefix(5).filter { $0.count >= 3 }.map { theme in
             let title = L.resource(theme.theme.title)
             let example = theme.headlines.first
-            let line = L("Theme in the media today: \(title) (\(theme.count) articles)") + (example.map { ", " + L("for example") + " \($0.source): \($0.title)" } ?? "")
+            let lead = BriefingVariant.current(now: now) == .weekend ? L("Theme in the media since Friday's close: \(title) (\(theme.count) articles)") : L("Theme in the media today: \(title) (\(theme.count) articles)")
+            let line = lead + (example.map { ", " + L("for example") + " \($0.source): \($0.title)" } ?? "")
             return make(id: "theme-\(theme.theme.rawValue)", kind: .theme, title: line, source: L("Media barometer"), date: now, ring: .market, weight: weight(min(0.9, 0.3 + 0.03 * Double(theme.count)), ring: .market), names: [title], url: example?.url, payload: .headlines(theme.headlines), detail: example?.title, detailSymbol: theme.theme.symbol, value: "\(theme.count)")
         }
     }
