@@ -9,7 +9,6 @@ struct TodayView: View {
     @State private var isPickingDate = false
     @State private var search = GlobalSearch()
     @State private var indexes: [MarketIndex] = []
-    @State private var movers: Movers?
 
     private var interval: DateInterval {
         DateInterval(start: day, end: Calendar.current.date(byAdding: .day, value: 1, to: day) ?? day)
@@ -107,9 +106,6 @@ struct TodayView: View {
         if let indexes = try? await InderesAPI.marketIndexes() {
             self.indexes = indexes
         }
-        if let movers = try? await InderesAPI.movers() {
-            self.movers = movers
-        }
     }
 
     private func refresh() async {
@@ -145,13 +141,6 @@ struct TodayView: View {
                 }
             }
             .buttonStyle(.plain)
-        }
-
-        if isToday, let movers, !movers.gainers.isEmpty || !movers.losers.isEmpty {
-            HStack(alignment: .top, spacing: 12) {
-                MoversCard(title: "Top gainers", movers: movers.gainers)
-                MoversCard(title: "Top losers", movers: movers.losers)
-            }
         }
 
         if let hero {
