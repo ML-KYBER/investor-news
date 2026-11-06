@@ -7,6 +7,7 @@ struct HCAView: View {
     @State private var morgenbors = Feed(fetch: { cursor in try await InderesAPI.morgenborsEpisodes(after: cursor) })
     @State private var reports = Feed(fetch: { cursor in try await InderesAPI.reports(after: cursor) })
     @State private var search = GlobalSearch()
+    @AppStorage("hcaMode") private var mode = HCAMode.presentations
 
     private var next: [Presentation] {
         var seen = Set<String>()
@@ -30,77 +31,14 @@ struct HCAView: View {
 
                     if hasContent {
                         VStack(alignment: .leading, spacing: 14) {
-                            SectionTitle(title: "Next live")
-                            if let lead = next.first {
-                                PresentationLink(presentation: lead) {
-                                    card(lead)
-                                }
-                            } else {
-                                Text("No upcoming presentations")
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
-                                    .padding(.leading, 4)
-                            }
-                        }
-                    }
-
-                    if next.count > 1 {
-                        VStack(alignment: .leading, spacing: 14) {
-                            SectionTitle(title: "All upcoming") {
-                                upcomingArchive
-                            }
-                            Shelf(fraction: 3) {
-                                ForEach(next.dropFirst()) { presentation in
-                                    PresentationLink(presentation: presentation) {
-                                        UpcomingTile(presentation: presentation)
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    let latest = Array(reports.items.prefix(3))
-                    if let newest = latest.first {
-                        VStack(alignment: .leading, spacing: 14) {
-                            SectionTitle(title: "Latest research") {
-                                researchArchive
-                            }
-                            ReportLink(report: newest) {
-                                ContentCard(
-                                    imageURL: newest.imgUrl,
-                                    title: newest.title,
-                                    caption: newest.createdAt.formatted(.dateTime.day().month(.abbreviated).year().locale(locale)),
-                                    company: newest.company
-                                )
-                            }
-                            let pair = Array(latest.dropFirst())
-                            if !pair.isEmpty {
-                                HStack(alignment: .top, spacing: 12) {
-                                    ForEach(pair) { report in
-                                        ReportLink(report: report) {
-                                            SmallCard(imageURL: report.imgUrl, company: report.company?.name, date: day(report.createdAt), title: report.title)
-                                        }
-                                    }
-                                    if pair.count == 1 {
-                                        Color.clear
-                                            .frame(maxWidth: .infinity)
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    if !earlier.isEmpty {
-                        VStack(alignment: .leading, spacing: 14) {
-                            SectionTitle(title: "Latest presentations") {
-                                presentationsArchive
-                            }
-                            Shelf(fraction: 2) {
-                                ForEach(earlier.prefix(10)) { presentation in
-                                    PresentationLink(presentation: presentation) {
-                                        SmallCard(imageURL: presentation.imgUrl, company: presentation.company?.name, date: day(presentation.liveTime), title: presentation.title)
-                                    }
-                                }
+                            ModeSwitch(mode: $mode)
+                            switch mode {
+                            case .presentations:
+                                presentationsView(next: next, earlier: earlier)
+                                    .transition(.opacity)
+                            case .research:
+                                researchView
+                                    .transition(.opacity)
                             }
                         }
                     }
@@ -187,6 +125,72 @@ struct HCAView: View {
         }
     }
 
+    private func presentationsView(next: [Presentation], earlier: [Presentation]) -> some View {
+        VStack(alignment: .leading, spacing: 36) {
+            if let lead = next.first {
+                PresentationLink(presentation: lead) {
+                    card(lead)
+                }
+            } else {
+                Text("No upcoming presentations")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .padding(.leading, 4)
+            }
+            if next.count > 1 {
+                VStack(alignment: .leading, spacing: 14) {
+                    SectionTitle(title: "All upcoming") {
+                        upcomingArchive
+                    }
+                    Shelf(fraction: 3) {
+                        ForEach(next.dropFirst()) { presentation in
+                            PresentationLink(presentation: presentation) {
+                                UpcomingTile(presentation: presentation)
+                            }
+                        }
+                    }
+                }
+            }
+            if !earlier.isEmpty {
+                VStack(alignment: .leading, spacing: 14) {
+                    SectionTitle(title: "Latest presentations") {
+                        presentationsArchive
+                    }
+                    VideoGrid(items: Array(earlier.prefix(4)))
+                }
+            }
+        }
+    }
+
+    private var researchView: some View {
+        let latest = Array(reports.items.prefix(7))
+        return VStack(alignment: .leading, spacing: 36) {
+            if let newest = latest.first {
+                ReportLink(report: newest) {
+                    ContentCard(
+                        imageURL: newest.imgUrl,
+                        title: newest.title,
+                        caption: newest.createdAt.formatted(.dateTime.day().month(.abbreviated).year().locale(locale)),
+                        company: newest.company
+                    )
+                }
+            } else {
+                Text("No research yet")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .padding(.leading, 4)
+            }
+            if latest.count > 1 {
+                VStack(alignment: .leading, spacing: 14) {
+                    SectionTitle(title: "Latest research") {
+                        researchArchive
+                    }
+                    ReportGrid(items: Array(latest.dropFirst()))
+                }
+            }
+        }
+    }
+
     private var upcomingArchive: some View {
         UpcomingAgenda(feed: upcoming)
     }
@@ -226,6 +230,56 @@ struct HCAView: View {
 
     private func day(_ date: Date) -> String {
         date.formatted(.dateTime.day().month(.abbreviated).locale(locale))
+    }
+}
+
+private enum HCAMode: String, CaseIterable, Identifiable {
+    case presentations, research
+
+    var id: String { rawValue }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .presentations: "Presentations"
+        case .research: "Research"
+        }
+    }
+}
+
+private struct ModeSwitch: View {
+    @Binding var mode: HCAMode
+    @Namespace private var namespace
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 20) {
+            ForEach(HCAMode.allCases) { entry in
+                Button {
+                    withAnimation(.snappy) {
+                        mode = entry
+                    }
+                } label: {
+                    Text(entry.title)
+                        .font(.title2.weight(.bold))
+                        .foregroundStyle(mode == entry ? AnyShapeStyle(.primary) : AnyShapeStyle(.tertiary))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .padding(.bottom, 7)
+                        .overlay(alignment: .bottom) {
+                            if mode == entry {
+                                Capsule()
+                                    .fill(.tint)
+                                    .frame(height: 3)
+                                    .matchedGeometryEffect(id: "indicator", in: namespace)
+                            }
+                        }
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(mode == entry ? .isSelected : [])
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 4)
     }
 }
 
