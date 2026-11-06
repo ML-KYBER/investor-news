@@ -1221,6 +1221,22 @@
         }
       }
     },
+    "Each country shows its own media. Local language outlets are marked." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvert land viser sine egne medier. Medier på lokalsproget er markeret."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each country shows its own media. Local language outlets are marked."
+          }
+        }
+      }
+    },
     "Economy" : {
       "localizations" : {
         "da" : {
