@@ -3924,6 +3924,16 @@
         }
       }
     },
+    "No stock news" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen aktienyheder"
+          }
+        }
+      }
+    },
     "No trades reported" : {
       "localizations" : {
         "da" : {
@@ -5409,6 +5419,16 @@
         }
       }
     },
+    "Stock news" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktienyheder"
+          }
+        }
+      }
+    },
     "Stocks" : {
       "localizations" : {
         "da" : {
@@ -5503,6 +5523,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Takeover offer"
+          }
+        }
+      }
+    },
+    "Tap News to see all stories." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryk på Nyheder for at se alle historier."
           }
         }
       }

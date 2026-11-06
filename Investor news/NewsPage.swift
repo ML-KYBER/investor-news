@@ -79,6 +79,13 @@ enum NewsItem: Identifiable {
         }
     }
 
+    var isStock: Bool {
+        switch self {
+        case .hca: true
+        case .external(let headline): headline.isStock
+        }
+    }
+
     var rank: Int {
         NewsSource.all.firstIndex { $0.name == source } ?? 0
     }
@@ -93,7 +100,7 @@ enum NewsItem: Identifiable {
         return picked
     }
 
-    static func visible(_ items: [NewsItem], hiddenSources: String, hiddenTopics: String, freeOnly: Bool = false) -> [NewsItem] {
+    static func visible(_ items: [NewsItem], hiddenSources: String, hiddenTopics: String, freeOnly: Bool = false, stocksOnly: Bool = false) -> [NewsItem] {
         let sources = NewsSource.hidden(in: hiddenSources)
         let topics = NewsTopic.hidden(in: hiddenTopics)
         var locked: [Int: Set<String>] = [:]
@@ -106,7 +113,7 @@ enum NewsItem: Identifiable {
         }
         var seen = Set<String>()
         return items.compactMap { item in
-            guard !sources.contains(item.source), !topics.contains(item.topic), !(freeOnly && item.isPaywalled) else { return nil }
+            guard !sources.contains(item.source), !topics.contains(item.topic), !(freeOnly && item.isPaywalled), !(stocksOnly && !item.isStock) else { return nil }
             var item = item
             if case .external(var headline) = item, !headline.outlets.isEmpty {
                 let blocked = headline.story.flatMap { locked[$0] } ?? []
@@ -187,12 +194,15 @@ struct NewsPage: View {
     @AppStorage(NewsTopic.hiddenKey) private var hiddenTopics = ""
     @AppStorage(NewsCountry.storageKey) private var country = NewsCountry.denmark
     @AppStorage(NewsSource.freeOnlyKey) private var freeOnly = false
+    @AppStorage(NewsSource.stocksOnlyKey) private var stocksOnly = false
     @State private var query = ""
     @State private var isPickingSources = false
+    @State private var position = ScrollPosition(edge: .top)
 
     var body: some View {
         let dayItems = day.map { day in items.filter { Calendar.current.isDate($0.date, inSameDayAs: day) } } ?? items
-        let shown = NewsItem.visible(dayItems, hiddenSources: hiddenSources, hiddenTopics: hiddenTopics, freeOnly: freeOnly)
+        let shown = NewsItem.visible(dayItems, hiddenSources: hiddenSources, hiddenTopics: hiddenTopics, freeOnly: freeOnly, stocksOnly: stocksOnly)
+        let allTitle: LocalizedStringKey = stocksOnly ? "Stock news" : "All news"
         let top = NewsItem.topStories(shown, count: 5)
         let topIDs = Set(top.map(\.id))
         let rest = shown.filter { !topIDs.contains($0.id) }
@@ -266,7 +276,7 @@ struct NewsPage: View {
                 if !latest.isEmpty {
                     VStack(alignment: .leading, spacing: 14) {
                         SectionTitle(title: "Latest") {
-                            NewsListPage(title: Text("All news"), items: shown)
+                            NewsListPage(title: Text(allTitle), items: shown)
                         }
                         LatestTimeline(items: latest)
                     }
@@ -312,6 +322,12 @@ struct NewsPage: View {
             .padding(.horizontal)
             .padding(.vertical, 12)
         }
+        .scrollPosition($position)
+        .onChange(of: stocksOnly) {
+            withAnimation(.smooth(duration: 0.35)) {
+                position.scrollTo(edge: .top)
+            }
+        }
         .background(Color(.canvas))
         .overlay {
             if shown.isEmpty {
@@ -321,6 +337,8 @@ struct NewsPage: View {
                     ContentUnavailableView("No news on this day", systemImage: "calendar", description: Text("The news feeds only keep the last day or two. HCA's own posts go further back."))
                 } else if items.isEmpty {
                     ContentUnavailableView("No news yet", systemImage: "newspaper")
+                } else if stocksOnly {
+                    ContentUnavailableView("No stock news", systemImage: "chart.line.uptrend.xyaxis", description: Text("Tap News to see all stories."))
                 } else {
                     ContentUnavailableView("No news matches your filter", systemImage: "line.3.horizontal.decrease.circle", description: Text("Change the filter to see more."))
                 }
@@ -328,18 +346,25 @@ struct NewsPage: View {
         }
         .overlay {
             let isSearching = !query.trimmingCharacters(in: .whitespaces).isEmpty
-            NewsSearchResults(items: NewsItem.visible(items, hiddenSources: hiddenSources, hiddenTopics: "", freeOnly: freeOnly), query: query)
+            NewsSearchResults(items: NewsItem.visible(items, hiddenSources: hiddenSources, hiddenTopics: "", freeOnly: freeOnly, stocksOnly: stocksOnly), query: query)
                 .opacity(isSearching ? 1 : 0)
                 .allowsHitTesting(isSearching)
                 .accessibilityHidden(!isSearching)
         }
-        .pageTitle(day.map { newsDayTitle($0, locale: locale) } ?? Text("News"))
+        .navigationTitle(Text("News"))
+        .toolbarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                NewsModeSwitch(stocksOnly: $stocksOnly)
+            }
+            .sharedBackgroundVisibility(.hidden)
+        }
         .expandingSearch(text: $query, prompt: "Search news") {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     isPickingSources = true
                 } label: {
-                    Image(systemName: hiddenSources.isEmpty && hiddenTopics.isEmpty && day == nil && country == .denmark ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill")
+                    Image(systemName: hiddenSources.isEmpty && hiddenTopics.isEmpty && day == nil && country == .denmark && !freeOnly ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill")
                 }
                 .accessibilityLabel("Filter")
             }
@@ -369,6 +394,46 @@ struct NewsPage: View {
             filters.append(ActiveFilter(id: "free", symbol: "lock.open", title: Text("Free articles only")) { freeOnly = false })
         }
         return filters
+    }
+}
+
+private struct NewsModeSwitch: View {
+    @Binding var stocksOnly: Bool
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            options(font: .title.weight(.bold))
+            options(font: .title2.weight(.bold))
+        }
+        .frame(minWidth: 0, idealWidth: 2000, maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func options(font: Font) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 16) {
+            option("News", isOn: !stocksOnly, font: font) {
+                stocksOnly = false
+            }
+            option("Stocks", isOn: stocksOnly, font: font) {
+                stocksOnly = true
+            }
+        }
+        .fixedSize()
+    }
+
+    private func option(_ title: LocalizedStringKey, isOn: Bool, font: Font, select: @escaping () -> Void) -> some View {
+        Button {
+            withAnimation(.smooth(duration: 0.35)) {
+                select()
+            }
+        } label: {
+            Text(title)
+                .font(font)
+                .foregroundStyle(isOn ? AnyShapeStyle(.primary) : AnyShapeStyle(.tertiary))
+                .lineLimit(1)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 
@@ -717,6 +782,7 @@ private struct FilterSheet: View {
     @AppStorage(NewsTopic.hiddenKey) private var hiddenTopics = ""
     @AppStorage(NewsCountry.storageKey) private var country = NewsCountry.denmark
     @AppStorage(NewsSource.freeOnlyKey) private var freeOnly = false
+    @AppStorage(NewsSource.stocksOnlyKey) private var stocksOnly = false
     @State private var isPickingOther = false
     @Environment(\.locale) private var locale
     @Environment(\.dismiss) private var dismiss
@@ -730,9 +796,9 @@ private struct FilterSheet: View {
         let topics = NewsTopic.hidden(in: hiddenTopics)
         let counts = Dictionary(grouping: items, by: \.source).mapValues(\.count)
         let dayItems = day.map { day in items.filter { Calendar.current.isDate($0.date, inSameDayAs: day) } } ?? items
-        let unfiltered = NewsItem.visible(dayItems, hiddenSources: hiddenSources, hiddenTopics: "", freeOnly: freeOnly)
+        let unfiltered = NewsItem.visible(dayItems, hiddenSources: hiddenSources, hiddenTopics: "", freeOnly: freeOnly, stocksOnly: stocksOnly)
         let topicCounts = Dictionary(grouping: unfiltered, by: \.topic).mapValues(\.count)
-        let matching = NewsItem.visible(dayItems, hiddenSources: hiddenSources, hiddenTopics: hiddenTopics, freeOnly: freeOnly).count
+        let matching = NewsItem.visible(dayItems, hiddenSources: hiddenSources, hiddenTopics: hiddenTopics, freeOnly: freeOnly, stocksOnly: stocksOnly).count
         let isDefault = hiddenSources.isEmpty && hiddenTopics.isEmpty && day == nil && country == .denmark && !freeOnly
 
         NavigationStack {

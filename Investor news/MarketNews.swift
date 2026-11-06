@@ -12,6 +12,7 @@ struct Headline: Identifiable, Codable {
     var story: Int?
     var score = 0.0
     var outlets: [String] = []
+    var isStock = false
 
     var id: URL { url }
 
@@ -78,6 +79,7 @@ struct NewsSource: Identifiable {
 
     static let hiddenKey = "hiddenNewsSources"
     static let freeOnlyKey = "newsFreeOnly"
+    static let stocksOnlyKey = "newsStocksOnly"
 
     static let hca = NewsSource(name: "HCA", feed: nil, logo: "NewsLogoHCA", color: .accentColor, topic: .economy)
 
@@ -289,6 +291,11 @@ enum MarketNews {
         }
         merged = withArchive(merged, country: country, sources: Set(sources.map(\.name)))
         merged = Stories.group(merged)
+        let stock = merged.map { StockNews.matches(title: $0.title, topic: $0.topic) }
+        let stockStories = Set(merged.indices.compactMap { stock[$0] ? merged[$0].story : nil })
+        for index in merged.indices {
+            merged[index].isStock = stock[index] || merged[index].story.map(stockStories.contains) == true
+        }
         let rank = Dictionary(uniqueKeysWithValues: NewsSource.all.enumerated().map { ($1.name, $0) })
         return merged.sorted { ($0.date, rank[$1.source] ?? 0) > ($1.date, rank[$0.source] ?? 0) }
     }
