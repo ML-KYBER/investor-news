@@ -20,6 +20,7 @@ struct VideosyncEvent {
     let liveSlideURL: URL?
     let duration: TimeInterval?
     let registration: VideosyncRegistration?
+    let hasEnded: Bool
 }
 
 struct VideosyncRegistration {
@@ -114,7 +115,8 @@ enum Videosync {
             liveStreamURL: streamURL(event.streams?.live?.hls),
             liveSlideURL: liveSlideURL,
             duration: event.estimatedDuration,
-            registration: registration
+            registration: registration,
+            hasEnded: event.state == 2
         )
     }
 
@@ -202,6 +204,7 @@ enum Videosync {
         }
 
         let id: String
+        let state: Int?
         let account: Account?
         let streams: Streams?
         let slides: Slides?
@@ -213,12 +216,13 @@ enum Videosync {
 
         enum CodingKeys: String, CodingKey {
             case id = "_id"
-            case account, streams, slides, sync, liveToolData, estimatedDuration, registration, gdprmodifications
+            case state, account, streams, slides, sync, liveToolData, estimatedDuration, registration, gdprmodifications
         }
 
         init(from decoder: any Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             id = try container.decode(String.self, forKey: .id)
+            state = try? container.decodeIfPresent(Int.self, forKey: .state)
             account = try? container.decodeIfPresent(Account.self, forKey: .account)
             streams = try? container.decodeIfPresent(Streams.self, forKey: .streams)
             slides = try? container.decodeIfPresent(Slides.self, forKey: .slides)

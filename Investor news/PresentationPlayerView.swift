@@ -10,6 +10,7 @@ struct PresentationPlayerView: View {
         case loading
         case recording(Playback)
         case live(LivePlayback)
+        case processing
         case web
     }
 
@@ -24,6 +25,8 @@ struct PresentationPlayerView: View {
                     RecordingContent(playback: playback)
                 case .live(let playback):
                     LiveContent(playback: playback)
+                case .processing:
+                    ContentUnavailableView("Recording on its way", systemImage: "film", description: Text("The broadcast has ended. The recording starts here as soon as it is ready."))
                 case .web:
                     WebContainer(url: presentation.videoEmbedUrl.map(Videosync.eventPage))
                         .ignoresSafeArea(edges: .bottom)
@@ -72,15 +75,28 @@ struct PresentationPlayerView: View {
             }
             await slides
         } else if let recording = event.recording {
-            let playback = Playback(recording: recording)
-            mode = .recording(playback)
-            playback.player.play()
-            async let images: Void = playback.loadSlideImages()
-            async let tracking: Void = playback.trackPlayback()
-            _ = await (images, tracking)
+            await play(recording)
+        } else if event.hasEnded {
+            mode = .processing
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(30))
+                if let recording = try? await Videosync.event(from: url).recording {
+                    await play(recording)
+                    return
+                }
+            }
         } else {
             mode = .web
         }
+    }
+
+    private func play(_ recording: Recording) async {
+        let playback = Playback(recording: recording)
+        mode = .recording(playback)
+        playback.player.play()
+        async let images: Void = playback.loadSlideImages()
+        async let tracking: Void = playback.trackPlayback()
+        _ = await (images, tracking)
     }
 }
 

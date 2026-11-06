@@ -1092,6 +1092,16 @@
         }
       }
     },
+    "Recording on its way" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optagelsen er på vej"
+          }
+        }
+      }
+    },
     "Registered at" : {
       "localizations" : {
         "da" : {
@@ -1351,6 +1361,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "System"
+          }
+        }
+      }
+    },
+    "The broadcast has ended. The recording starts here as soon as it is ready." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udsendelsen er slut. Optagelsen starter her, så snart den er klar."
           }
         }
       }
