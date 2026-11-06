@@ -26,7 +26,6 @@ enum BriefingFormat {
 
 struct BriefingPane: View {
     @State private var store = BriefingStore.shared
-    @State private var speaker = BriefingSpeaker.shared
     @State private var watchlist = Watchlist.shared
     @State private var radar = RadarStore.shared
     @State private var desk = MarketDesk.shared
@@ -112,41 +111,28 @@ struct BriefingPane: View {
                         .opacity(0.75)
                 }
                 HStack(spacing: 10) {
-                    if let briefing = store.briefing, !isWorking {
-                        let listen: LocalizedStringKey = speaker.isSpeaking ? "Stop" : "Listen"
-                        Button {
-                            speaker.toggle(briefing.spoken, locale: locale)
-                        } label: {
-                            Label(listen, systemImage: speaker.isSpeaking ? "stop.fill" : "play.fill")
-                                .font(.subheadline.weight(.semibold))
-                                .padding(.horizontal, 16)
-                                .padding(.vertical, 9)
-                                .foregroundStyle(Color.accentColor)
-                                .background(.white, in: .capsule)
-                                .contentTransition(.symbolEffect(.replace))
-                        }
-                        .buttonStyle(.plain)
-                    }
                     if shown != nil {
                         NavigationLink {
                             BriefingPage()
                         } label: {
                             Label("Read all", systemImage: "text.alignleft")
-                                .font(.subheadline.weight(.semibold))
-                                .padding(.horizontal, 16)
-                                .padding(.vertical, 9)
-                                .background(.white.opacity(0.18), in: .capsule)
+                                .font(.body.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 14)
+                                .foregroundStyle(Color.accentColor)
+                                .background(.white, in: .capsule)
                         }
                         .buttonStyle(.plain)
+                    } else {
+                        Spacer(minLength: 0)
                     }
-                    Spacer(minLength: 0)
                     Button {
                         store.start(locale: locale, force: true)
                     } label: {
                         Image(systemName: "arrow.clockwise")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.body.weight(.semibold))
                             .symbolEffect(.rotate, options: .repeat(.continuous), isActive: isWorking)
-                            .frame(width: 36, height: 36)
+                            .frame(width: 50, height: 50)
                             .background(.white.opacity(0.16), in: .circle)
                     }
                     .buttonStyle(.plain)
