@@ -25,7 +25,7 @@ struct PresentationPlayerView: View {
                 case .live(let playback):
                     LiveContent(playback: playback)
                 case .web:
-                    WebContainer(url: presentation.videoEmbedUrl)
+                    WebContainer(url: presentation.videoEmbedUrl.map(Videosync.eventPage))
                         .ignoresSafeArea(edges: .bottom)
                 }
             }

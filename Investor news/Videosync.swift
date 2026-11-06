@@ -49,7 +49,7 @@ struct VideosyncField: Codable, Identifiable {
 
 enum Videosync {
     static func event(from pageURL: URL) async throws -> VideosyncEvent {
-        let (data, _) = try await URLSession.shared.data(from: pageURL)
+        let (data, _) = try await URLSession.shared.data(from: eventPage(pageURL))
         let html = String(decoding: data, as: UTF8.self)
         guard let start = html.range(of: "var _eventData = "),
               let line = html[start.upperBound...].split(separator: "\n", maxSplits: 1).first
@@ -116,6 +116,16 @@ enum Videosync {
             duration: event.estimatedDuration,
             registration: registration
         )
+    }
+
+    static func eventPage(_ url: URL) -> URL {
+        guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              components.path.hasSuffix("/register")
+        else {
+            return url
+        }
+        components.path = String(components.path.dropLast("/register".count))
+        return components.url ?? url
     }
 
     private static let cdn = "https://cdn.videosync.fi"
