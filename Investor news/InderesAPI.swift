@@ -102,20 +102,52 @@ enum InderesAPI {
             query($slug: String) {
               company(companySlug: $slug) {
                 name description websiteUrl isCoveredBy
+                sector { sectorname industry }
                 marketData { marketCap numberOfShares }
                 analysts { name }
-                topOwners { holders { name capitalPercent } }
+                topOwners { source holders { name capitalPercent votingPowerPercent } }
+                agmInvitations { agmDate isExtra locationCity locationVenue registrationEnd invitationLink }
+                insiderTransactions { edges { node { id insider position type volume price date } } }
                 defaultInstrument {
-                  symbol marketplace { name }
-                  priceData { lastPrice livePrice diff1d diff1dPercentage tradeCurrency updatedAt yearHighPrice yearLowPrice marketCap }
-                  returns { ytd year }
-                  calendarEvents(first: 4) { edges { node { date type period } } }
+                  isin symbol segment marketplace { name }
+                  priceData { lastPrice livePrice diff1d diff1dPercentage tradeCurrency updatedAt yearHighPrice yearLowPrice dayHighPrice dayLowPrice dailyTurnover dailyVolume marketCap }
+                  returns { day week month threeMonths sixMonths ytd year threeYears fiveYears tenYears }
+                  fundamentalData { eps sales ebit dividend }
+                  shortInterest
+                  currentShortPositions { positionHolder netShortPercent positionDate }
+                  calendarEvents(first: 12) { edges { node { date type period dividend paymentDate } } }
+                  recentEarningsEvent { date type period marketReaction }
                 }
               }
             }
             """
         let payload: CompanyPayload<CompanyProfile> = try await send(query: query, variables: SlugVariables(slug: slug))
         return payload.company
+    }
+
+    static func companyFinancials(_ slug: String) async throws -> [FinancialYear] {
+        let query = """
+            query($slug: String) {
+              company(companySlug: $slug) {
+                defaultInstrument {
+                  nonERCompanyNumberSet(first: 10, includeQuarters: false) {
+                    year quarter currency revenue ebitda ebitReported ebitPercent ptp netIncome epsReported dividend dividendYield
+                    pe evEbit evEbitda evSales pb roe roi equityRatio gearingRatio marketCap enterpriseValue sharesTotal sharePrice
+                  }
+                }
+              }
+            }
+            """
+        let payload: CompanyPayload<FinancialsPayload> = try await send(query: query, variables: SlugVariables(slug: slug))
+        let years = payload.company?.defaultInstrument?.nonERCompanyNumberSet ?? []
+        return years.filter { $0.year != nil && $0.quarter == nil }.sorted { ($0.year ?? 0) < ($1.year ?? 0) }
+    }
+
+    static func indexHistory(_ symbol: String, weekly: Bool, from start: Date) async throws -> [MarketIndex.Point] {
+        let day = start.formatted(.iso8601.year().month().day())
+        let query = "{ marketIndexes { symbol priceHistory(scale: \(weekly ? "WEEK" : "DAY"), startDate: \"\(day)\") { data { date value } } } }"
+        let payload: IndexHistoryPayload = try await send(query: query, variables: CursorVariables(after: nil))
+        return payload.marketIndexes.first { $0.symbol == symbol }?.priceHistory?.data ?? []
     }
 
     static func priceHistory(_ slug: String) async throws -> [PricePoint] {
@@ -149,11 +181,11 @@ enum InderesAPI {
         return page.onlyHCA
     }
 
-    static func companyAnnouncements(_ slug: String, language: String, after cursor: String?) async throws -> Page<Report> {
-        let fields = "... on Content { id title createdAt imgUrl lang htmlBody authors { name } publishers { name } } ... on StockExchangeRelease { reportUrl } ... on PressRelease { reportUrl }"
-        let page: Page<Report> = try await companyContent(slug, types: ["STOCK_EXCHANGE_RELEASE", "PRESS_RELEASE"], fields: fields, after: cursor)
-        let translated = Set(page.items.filter { $0.lang == language }.map(\.createdAt))
-        return Page(items: page.items.filter { $0.lang == language || !translated.contains($0.createdAt) }, nextCursor: page.nextCursor)
+    static func companyAnnouncements(_ slug: String, language: String, after cursor: String?) async throws -> Page<Announcement> {
+        let fields = "... on Content { id title createdAt imgUrl lang htmlBody authors { name } publishers { name } } ... on StockExchangeRelease { reportUrl category guidanceDirection } ... on PressRelease { reportUrl }"
+        let page: Page<Announcement> = try await companyContent(slug, types: ["STOCK_EXCHANGE_RELEASE", "PRESS_RELEASE"], fields: fields, after: cursor)
+        let translated = Set(page.items.filter { $0.report.lang == language }.map(\.report.createdAt))
+        return Page(items: page.items.filter { $0.report.lang == language || !translated.contains($0.report.createdAt) }, nextCursor: page.nextCursor)
     }
 
     private static func companyContent<Item: Decodable>(_ slug: String, types: [String], fields: String, after cursor: String?) async throws -> Page<Item> {
@@ -325,6 +357,23 @@ enum InderesAPI {
 
     private struct CompanyFeed<Item: Decodable>: Decodable {
         let contentFeed: Connection<Item>
+    }
+
+    private struct FinancialsPayload: Decodable {
+        struct Instrument: Decodable {
+            let nonERCompanyNumberSet: [FinancialYear]?
+        }
+
+        let defaultInstrument: Instrument?
+    }
+
+    private struct IndexHistoryPayload: Decodable {
+        struct Entry: Decodable {
+            let symbol: String?
+            let priceHistory: MarketIndex.History?
+        }
+
+        let marketIndexes: [Entry]
     }
 
     private struct HistoryPayload: Decodable {

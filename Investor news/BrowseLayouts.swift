@@ -622,56 +622,6 @@ private struct EpisodeRow: View {
     }
 }
 
-struct ReportTimelinePage: View {
-    let title: LocalizedStringKey
-    let feed: Feed<Report>
-    var symbol = "newspaper"
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        FeedList(feed: feed, emptyTitle: "No results", symbol: symbol) { items in
-            ForEach(Browse.groups(items, by: .month, date: \.createdAt), id: \.start) { group in
-                VStack(alignment: .leading, spacing: 14) {
-                    GroupHeading(title: Text(verbatim: Browse.month(group.start, locale: locale)))
-                    DividedRows(items: group.items) { report in
-                        NavigationLink {
-                            ReportDetailView(report: report, showsImage: false)
-                        } label: {
-                            DatedRow(date: report.createdAt, title: report.title)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .panel()
-                }
-            }
-        }
-        .pageTitle(Text(title))
-    }
-}
-
-private struct DatedRow: View {
-    let date: Date
-    let title: String
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 14) {
-            DateTile(date: date)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(verbatim: date.formatted(.dateTime.hour().minute().locale(locale)))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Text(title)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(3)
-                    .multilineTextAlignment(.leading)
-            }
-            Spacer(minLength: 0)
-        }
-        .contentShape(.rect)
-    }
-}
-
 struct UpcomingAgenda: View {
     let feed: Feed<Presentation>
 

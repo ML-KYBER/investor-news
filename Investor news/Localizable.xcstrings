@@ -584,6 +584,36 @@
     "%@" : {
 
     },
+    "%@ a year on average" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ om året i gennemsnit"
+          }
+        }
+      }
+    },
+    "%@ did %@ percentage points better than C25" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ klarede sig %2$@ procentpoint bedre end C25"
+          }
+        }
+      }
+    },
+    "%@ did %@ percentage points worse than C25" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ klarede sig %2$@ procentpoint dårligere end C25"
+          }
+        }
+      }
+    },
     "%@ on the exchange" : {
       "localizations" : {
         "da" : {
@@ -600,6 +630,76 @@
         }
       }
     },
+    "%@ per share" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pr. aktie"
+          }
+        }
+      }
+    },
+    "%@ per share, paid %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ pr. aktie, udbetales %2$@"
+          }
+        }
+      }
+    },
+    "%@ ranks %lld of %lld" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ligger nr. %2$lld af %3$lld"
+          }
+        }
+      }
+    },
+    "%@ shares" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ aktier"
+          }
+        }
+      }
+    },
+    "%@ shares at %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ aktier à %2$@"
+          }
+        }
+      }
+    },
+    "%@ shares traded" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ aktier handlet"
+          }
+        }
+      }
+    },
+    "%@ shorted" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ shortet"
+          }
+        }
+      }
+    },
     "%@ weighs most at %@." : {
       "localizations" : {
         "da" : {
@@ -612,6 +712,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ weighs most at %2$@."
+          }
+        }
+      }
+    },
+    "%@, register by %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, tilmelding senest %2$@"
           }
         }
       }
@@ -891,6 +1001,46 @@
         }
       }
     },
+    "%lld trades" : {
+      "localizations" : {
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld handel"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld handler"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld trade"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld trades"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld unchanged" : {
       "localizations" : {
         "da" : {
@@ -934,6 +1084,16 @@
     "0" : {
 
     },
+    "1 day" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 dag"
+          }
+        }
+      }
+    },
     "1 month" : {
       "localizations" : {
         "da" : {
@@ -946,6 +1106,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 month"
+          }
+        }
+      }
+    },
+    "1 week" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 uge"
           }
         }
       }
@@ -996,6 +1166,26 @@
         }
       }
     },
+    "3 months" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 måneder"
+          }
+        }
+      }
+    },
+    "3 years" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 år"
+          }
+        }
+      }
+    },
     "3M" : {
       "localizations" : {
         "da" : {
@@ -1006,12 +1196,52 @@
         }
       }
     },
+    "3Y" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3Å"
+          }
+        }
+      }
+    },
+    "5 years" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 år"
+          }
+        }
+      }
+    },
     "5Y" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "5Å"
+          }
+        }
+      }
+    },
+    "6 months" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 måneder"
+          }
+        }
+      }
+    },
+    "10 years" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 år"
           }
         }
       }
@@ -1028,6 +1258,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "24 hours"
+          }
+        }
+      }
+    },
+    "52 weeks" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "52 uger"
           }
         }
       }
@@ -1082,6 +1322,26 @@
         }
       }
     },
+    "against %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mod %@"
+          }
+        }
+      }
+    },
+    "Against the market" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mod markedet"
+          }
+        }
+      }
+    },
     "All" : {
       "localizations" : {
         "da" : {
@@ -1130,6 +1390,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All sectors"
+          }
+        }
+      }
+    },
+    "Amount" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beløb"
           }
         }
       }
@@ -1204,6 +1474,16 @@
         }
       }
     },
+    "At today's price" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ved dagens kurs"
+          }
+        }
+      }
+    },
     "Attended" : {
       "localizations" : {
         "da" : {
@@ -1230,6 +1510,16 @@
         }
       }
     },
+    "Balance sheet" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balance"
+          }
+        }
+      }
+    },
     "Banking and finance" : {
       "localizations" : {
         "da" : {
@@ -1252,6 +1542,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Basic Materials"
+          }
+        }
+      }
+    },
+    "Board member" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestyrelsesmedlem"
+          }
+        }
+      }
+    },
+    "Borrowing" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lån"
+          }
+        }
+      }
+    },
+    "Bought" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Købt"
+          }
+        }
+      }
+    },
+    "Bought at %@ on %@, now %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Købt til %1$@ den %2$@, nu %3$@."
           }
         }
       }
@@ -1310,6 +1640,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erhverv"
+          }
+        }
+      }
+    },
+    "Buy" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Køb"
           }
         }
       }
@@ -1384,6 +1724,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Categories"
+          }
+        }
+      }
+    },
+    "CEO" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adm. direktør"
+          }
+        }
+      }
+    },
+    "CFO" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finansdirektør"
           }
         }
       }
@@ -1479,6 +1839,16 @@
         }
       }
     },
+    "Company" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selskab"
+          }
+        }
+      }
+    },
     "Company announcements" : {
       "localizations" : {
         "da" : {
@@ -1521,6 +1891,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Virksomhedspræsentation"
+          }
+        }
+      }
+    },
+    "Compare with C25" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sammenlign med C25"
           }
         }
       }
@@ -1663,6 +2043,26 @@
         }
       }
     },
+    "Day high" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagens højeste"
+          }
+        }
+      }
+    },
+    "Day low" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagens laveste"
+          }
+        }
+      }
+    },
     "Days" : {
       "localizations" : {
         "da" : {
@@ -1709,6 +2109,16 @@
         }
       }
     },
+    "Development" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udvikling"
+          }
+        }
+      }
+    },
     "Disclosed net short positions of 0.5 % or more, reported to the Danish FSA." : {
       "localizations" : {
         "da" : {
@@ -1741,6 +2151,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Udbyttekalender"
+          }
+        }
+      }
+    },
+    "Dividend per share" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udbytte pr. aktie"
+          }
+        }
+      }
+    },
+    "Dividend per share for the financial year, yield at the year-end price. Source: Inderes." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udbytte pr. aktie for regnskabsåret, afkast ved årets slutkurs. Kilde: Inderes."
           }
         }
       }
@@ -1803,6 +2233,26 @@
         }
       }
     },
+    "Earnings per share" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indtjening pr. aktie"
+          }
+        }
+      }
+    },
+    "EBIT" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EBIT"
+          }
+        }
+      }
+    },
     "EBIT margin" : {
       "localizations" : {
         "da" : {
@@ -1815,6 +2265,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "EBIT margin"
+          }
+        }
+      }
+    },
+    "EBITDA" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EBITDA"
           }
         }
       }
@@ -1855,6 +2315,26 @@
         }
       }
     },
+    "EPS" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EPS"
+          }
+        }
+      }
+    },
+    "Equity ratio" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soliditet"
+          }
+        }
+      }
+    },
     "Euro area 10-year" : {
       "localizations" : {
         "da" : {
@@ -1867,6 +2347,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Euro area 10-year"
+          }
+        }
+      }
+    },
+    "EV/EBIT" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EV/EBIT"
+          }
+        }
+      }
+    },
+    "EV/EBITDA" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EV/EBITDA"
+          }
+        }
+      }
+    },
+    "EV/Sales" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EV/Salg"
           }
         }
       }
@@ -1955,6 +2465,16 @@
         }
       }
     },
+    "For %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For %@"
+          }
+        }
+      }
+    },
     "France" : {
       "localizations" : {
         "da" : {
@@ -1971,6 +2491,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fra HCA"
+          }
+        }
+      }
+    },
+    "Full-year figures in %@. Source: Inderes." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helårstal i %@. Kilde: Inderes."
           }
         }
       }
@@ -2023,6 +2553,16 @@
         }
       }
     },
+    "Gearing" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gearing"
+          }
+        }
+      }
+    },
     "General meeting" : {
       "localizations" : {
         "da" : {
@@ -2055,6 +2595,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tyskland"
+          }
+        }
+      }
+    },
+    "Gift given" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gave givet"
+          }
+        }
+      }
+    },
+    "Gift received" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gave modtaget"
           }
         }
       }
@@ -2136,12 +2696,32 @@
         }
       }
     },
+    "History" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historik"
+          }
+        }
+      }
+    },
     "Hours" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Timer"
+          }
+        }
+      }
+    },
+    "If you had invested" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvis du havde investeret"
           }
         }
       }
@@ -2166,6 +2746,16 @@
         }
       }
     },
+    "Income statement" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resultatopgørelse"
+          }
+        }
+      }
+    },
     "Industrials" : {
       "localizations" : {
         "da" : {
@@ -2178,6 +2768,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Industrials"
+          }
+        }
+      }
+    },
+    "Industry" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Branche"
+          }
+        }
+      }
+    },
+    "Insider trades" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insiderhandler"
           }
         }
       }
@@ -2208,6 +2818,16 @@
         }
       }
     },
+    "Invested" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Investeret"
+          }
+        }
+      }
+    },
     "Investor" : {
       "localizations" : {
         "da" : {
@@ -2224,6 +2844,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Investorside"
+          }
+        }
+      }
+    },
+    "Invitation" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indkaldelse"
+          }
+        }
+      }
+    },
+    "ISIN" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ISIN"
           }
         }
       }
@@ -2358,6 +2998,16 @@
         }
       }
     },
+    "Latest dividend" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seneste udbytte"
+          }
+        }
+      }
+    },
     "Latest episode" : {
       "localizations" : {
         "da" : {
@@ -2384,12 +3034,32 @@
         }
       }
     },
+    "Latest report" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seneste regnskab"
+          }
+        }
+      }
+    },
     "Latest research" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seneste analyser"
+          }
+        }
+      }
+    },
+    "Lending" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udlån"
           }
         }
       }
@@ -2508,6 +3178,16 @@
         }
       }
     },
+    "Loss" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Underskud"
+          }
+        }
+      }
+    },
     "Lowered guidance" : {
       "localizations" : {
         "da" : {
@@ -2572,6 +3252,16 @@
         }
       }
     },
+    "Market" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marked"
+          }
+        }
+      }
+    },
     "Market breadth" : {
       "localizations" : {
         "da" : {
@@ -2600,6 +3290,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Market cap"
+          }
+        }
+      }
+    },
+    "Market value" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markedsværdi"
           }
         }
       }
@@ -2756,6 +3456,16 @@
         }
       }
     },
+    "Multiples at year end" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multipler ved årets udgang"
+          }
+        }
+      }
+    },
     "Nationalbank rate" : {
       "localizations" : {
         "da" : {
@@ -2768,6 +3478,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nationalbank rate"
+          }
+        }
+      }
+    },
+    "neg." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "neg."
+          }
+        }
+      }
+    },
+    "Net profit" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nettoresultat"
           }
         }
       }
@@ -2808,6 +3538,16 @@
         }
       }
     },
+    "No annual figures available for this company." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der er ingen årstal for dette selskab."
+          }
+        }
+      }
+    },
     "No company events this day" : {
       "localizations" : {
         "da" : {
@@ -2840,12 +3580,72 @@
         }
       }
     },
+    "No disclosed positions" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen oplyste positioner"
+          }
+        }
+      }
+    },
+    "No dividend" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet udbytte"
+          }
+        }
+      }
+    },
+    "No dividend paid" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet udbytte udbetalt"
+          }
+        }
+      }
+    },
+    "No dividends in the reported years." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet udbytte i de oplyste år."
+          }
+        }
+      }
+    },
     "No episodes yet" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingen afsnit endnu"
+          }
+        }
+      }
+    },
+    "No figures" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen tal"
+          }
+        }
+      }
+    },
+    "No insider trades" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen insiderhandler"
           }
         }
       }
@@ -2876,6 +3676,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingen nyheder endnu"
+          }
+        }
+      }
+    },
+    "No peers found" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen sammenlignelige selskaber"
           }
         }
       }
@@ -2916,6 +3726,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingen resultater"
+          }
+        }
+      }
+    },
+    "No shareholder list" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen aktionærliste"
+          }
+        }
+      }
+    },
+    "No trades reported" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen handler indberettet"
+          }
+        }
+      }
+    },
+    "No trades reported by managers or their related parties." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen handler indberettet af ledelsen eller nærtstående."
           }
         }
       }
@@ -2988,6 +3828,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ikke HCA-kunde"
+          }
+        }
+      }
+    },
+    "Not reported" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke oplyst"
           }
         }
       }
@@ -3092,6 +3942,36 @@
         }
       }
     },
+    "Options exercised" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optioner udnyttet"
+          }
+        }
+      }
+    },
+    "Options granted" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optioner tildelt"
+          }
+        }
+      }
+    },
+    "Other" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andet"
+          }
+        }
+      }
+    },
     "Other channels" : {
       "localizations" : {
         "da" : {
@@ -3128,12 +4008,52 @@
         }
       }
     },
+    "P/B" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P/B"
+          }
+        }
+      }
+    },
+    "P/E" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P/E"
+          }
+        }
+      }
+    },
+    "P/S" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P/S"
+          }
+        }
+      }
+    },
     "Past 3 months" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seneste 3 måneder"
+          }
+        }
+      }
+    },
+    "Past 3 years" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seneste 3 år"
           }
         }
       }
@@ -3168,6 +4088,26 @@
         }
       }
     },
+    "Payout ratio" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udbyttegrad"
+          }
+        }
+      }
+    },
+    "Per share" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pr. aktie"
+          }
+        }
+      }
+    },
     "Period" : {
       "localizations" : {
         "da" : {
@@ -3198,6 +4138,26 @@
         }
       }
     },
+    "Pledge" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pantsætning"
+          }
+        }
+      }
+    },
+    "Pledge released" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pant frigivet"
+          }
+        }
+      }
+    },
     "Politics" : {
       "localizations" : {
         "da" : {
@@ -3224,6 +4184,16 @@
         }
       }
     },
+    "Pre-tax profit" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resultat før skat"
+          }
+        }
+      }
+    },
     "Presentations" : {
       "localizations" : {
         "da" : {
@@ -3240,6 +4210,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kurs"
+          }
+        }
+      }
+    },
+    "Price development only, without dividends, fees and taxes." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun kursudvikling, uden udbytte, kurtage og skat."
+          }
+        }
+      }
+    },
+    "Price development without dividends. C25 holds the 25 most traded shares in Copenhagen." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kursudvikling uden udbytte. C25 rummer de 25 mest handlede aktier i København."
           }
         }
       }
@@ -3272,6 +4262,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rate decisions from the ECB and Federal Reserve websites. Danish figures from Statistics Denmark's release calendar, published at 08.00."
+          }
+        }
+      }
+    },
+    "Read" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Læs"
+          }
+        }
+      }
+    },
+    "Read more" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Læs mere"
           }
         }
       }
@@ -3342,6 +4352,16 @@
         }
       }
     },
+    "Register by %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilmelding senest %@"
+          }
+        }
+      }
+    },
     "Registered at" : {
       "localizations" : {
         "da" : {
@@ -3388,6 +4408,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tilmeldinger pr. dag"
+          }
+        }
+      }
+    },
+    "Related party" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nærtstående"
           }
         }
       }
@@ -3500,6 +4530,56 @@
         }
       }
     },
+    "Return calculator" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afkastberegner"
+          }
+        }
+      }
+    },
+    "Return on capital" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afkast af kapital"
+          }
+        }
+      }
+    },
+    "Return on equity" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egenkapitalforrentning"
+          }
+        }
+      }
+    },
+    "Returns" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afkast"
+          }
+        }
+      }
+    },
+    "Revenue" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omsætning"
+          }
+        }
+      }
+    },
     "Roadshow" : {
       "localizations" : {
         "da" : {
@@ -3582,6 +4662,16 @@
         }
       }
     },
+    "Sector peers" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sektoren"
+          }
+        }
+      }
+    },
     "Sectors today" : {
       "localizations" : {
         "da" : {
@@ -3624,6 +4714,26 @@
         }
       }
     },
+    "Sell" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salg"
+          }
+        }
+      }
+    },
+    "Senior management" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ledende medarbejder"
+          }
+        }
+      }
+    },
     "Settings" : {
       "localizations" : {
         "da" : {
@@ -3644,6 +4754,16 @@
         }
       }
     },
+    "Share award" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktietildeling"
+          }
+        }
+      }
+    },
     "Share issue" : {
       "localizations" : {
         "da" : {
@@ -3660,12 +4780,52 @@
         }
       }
     },
+    "Share on the day" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktien på dagen"
+          }
+        }
+      }
+    },
+    "Share price" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiekurs"
+          }
+        }
+      }
+    },
+    "Shareholders" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktionærer"
+          }
+        }
+      }
+    },
     "Shares" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Antal aktier"
+          }
+        }
+      }
+    },
+    "Shares traded" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktier handlet"
           }
         }
       }
@@ -3695,6 +4855,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Short positions"
+          }
+        }
+      }
+    },
+    "Short sale" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortsalg"
+          }
+        }
+      }
+    },
+    "Shorted" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortet"
           }
         }
       }
@@ -3765,6 +4945,16 @@
         }
       }
     },
+    "Show less" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vis mindre"
+          }
+        }
+      }
+    },
     "Show stories" : {
       "localizations" : {
         "da" : {
@@ -3821,6 +5011,16 @@
         }
       }
     },
+    "Sold" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solgt"
+          }
+        }
+      }
+    },
     "Sort by" : {
       "localizations" : {
         "da" : {
@@ -3833,6 +5033,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sort by"
+          }
+        }
+      }
+    },
+    "Source: %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilde: %@"
           }
         }
       }
@@ -3981,6 +5191,16 @@
         }
       }
     },
+    "Subscription" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tegning"
+          }
+        }
+      }
+    },
     "Subscription price" : {
       "localizations" : {
         "da" : {
@@ -3993,6 +5213,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subscription price"
+          }
+        }
+      }
+    },
+    "Supervisory board" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilsynsråd"
           }
         }
       }
@@ -4085,12 +5315,32 @@
         }
       }
     },
+    "The %lld largest shareholders own %@ of the capital." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$lld største aktionærer ejer %2$@ af kapitalen."
+          }
+        }
+      }
+    },
     "The broadcast has ended. The recording starts here as soon as it is ready." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Udsendelsen er slut. Optagelsen starter her, så snart den er klar."
+          }
+        }
+      }
+    },
+    "The company has not reported its largest shareholders." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selskabet har ikke oplyst sine største aktionærer."
           }
         }
       }
@@ -4127,12 +5377,52 @@
         }
       }
     },
+    "The latest reported trades by managers and their related parties. Amounts in DKK. Source: Inderes." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De seneste indberettede handler fra ledelsen og nærtstående. Beløb i DKK. Kilde: Inderes."
+          }
+        }
+      }
+    },
     "The news feeds only keep the last day or two. HCA's own posts go further back." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nyhedskilderne gemmer kun de seneste et til to døgn. HCA's egne indlæg går længere tilbage."
+          }
+        }
+      }
+    },
+    "The share" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktien"
+          }
+        }
+      }
+    },
+    "This year" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I år"
+          }
+        }
+      }
+    },
+    "Ticker" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ticker"
           }
         }
       }
@@ -4179,6 +5469,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Today's movers"
+          }
+        }
+      }
+    },
+    "Today's range" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagens interval"
           }
         }
       }
@@ -4261,6 +5561,16 @@
         }
       }
     },
+    "Turnover today" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omsætning i dag"
+          }
+        }
+      }
+    },
     "UK" : {
       "localizations" : {
         "da" : {
@@ -4287,6 +5597,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kommende børsnoteringer"
+          }
+        }
+      }
+    },
+    "Upcoming payouts" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommende udbetalinger"
           }
         }
       }
@@ -4359,6 +5679,16 @@
         }
       }
     },
+    "Valuation now" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Værdiansættelse nu"
+          }
+        }
+      }
+    },
     "Version" : {
       "localizations" : {
         "da" : {
@@ -4375,6 +5705,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Videoer"
+          }
+        }
+      }
+    },
+    "Votes %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stemmer %@"
           }
         }
       }
@@ -4419,12 +5759,32 @@
         }
       }
     },
+    "Worth today" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Værdi i dag"
+          }
+        }
+      }
+    },
     "Year to date" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "År til dato"
+          }
+        }
+      }
+    },
+    "Years ago" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "År siden"
           }
         }
       }
@@ -4445,6 +5805,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I går"
+          }
+        }
+      }
+    },
+    "Yield" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afkast"
+          }
+        }
+      }
+    },
+    "Yield %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udbytteafkast %@"
           }
         }
       }

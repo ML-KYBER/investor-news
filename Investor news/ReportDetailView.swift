@@ -60,7 +60,7 @@ struct ReportDetailView: View {
             }
         }
         .sheet(isPresented: $isReading) {
-            WebSheet(title: report.title, url: report.reportUrl)
+            ReportReader(title: report.title, url: report.reportUrl)
         }
     }
 }
