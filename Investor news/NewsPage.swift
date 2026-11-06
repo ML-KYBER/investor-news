@@ -163,12 +163,12 @@ struct NewsPage: View {
         let topIDs = Set(top.map(\.id))
         let rest = shown.filter { !topIDs.contains($0.id) }
         let hca = rest.filter(\.isHCA)
-        let latest = Array(rest.filter { !$0.isHCA }.prefix(6))
+        let latest = Array(rest.filter { !$0.isHCA }.prefix(12))
         let usedIDs = topIDs.union(latest.map(\.id))
         let topics = NewsTopic.hidden(in: hiddenTopics)
 
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 32) {
+            LazyVStack(alignment: .leading, spacing: 44) {
                 VStack(alignment: .leading, spacing: 18) {
                     let filters = activeFilters(topics: topics)
                     if !filters.isEmpty {
@@ -186,19 +186,7 @@ struct NewsPage: View {
                     }
 
                     if let lead = top.first {
-                        VStack(alignment: .leading, spacing: 2) {
-                            SectionTitle(title: "Top stories")
-                            Group {
-                                if top.contains(where: { $0.frontPage != nil }) {
-                                    Text("From the front pages of Børsen and Finans")
-                                } else {
-                                    Text("The newest stories with a picture")
-                                }
-                            }
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .padding(.horizontal, 4)
-                        }
+                        SectionTitle(title: "Top stories")
                         NewsLink(item: lead) {
                             VStack(alignment: .leading, spacing: 10) {
                                 ContentImage(url: lead.imageURL)
@@ -256,9 +244,9 @@ struct NewsPage: View {
                             SectionTitle(title: topic.title) {
                                 NewsListPage(title: Text(topic.title), items: all)
                             }
-                            Shelf(fraction: 2) {
-                                ForEach(fresh.prefix(10)) { item in
-                                    NewsCard(item: item)
+                            Shelf(fraction: 4) {
+                                ForEach(fresh.prefix(8)) { item in
+                                    NewsCard(item: item, isLarge: true)
                                 }
                             }
                         }
@@ -607,21 +595,22 @@ private struct NewsRows: View {
 
 private struct NewsCard: View {
     let item: NewsItem
+    var isLarge = false
 
     var body: some View {
         NewsLink(item: item) {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: isLarge ? 12 : 8) {
                 NewsThumbnail(item: item)
                     .aspectRatio(16 / 9, contentMode: .fit)
-                    .clipShape(.rect(cornerRadius: 12))
-                VStack(alignment: .leading, spacing: 3) {
+                    .clipShape(.rect(cornerRadius: isLarge ? 16 : 12))
+                VStack(alignment: .leading, spacing: isLarge ? 5 : 3) {
                     NewsCaption(item: item)
                     Text(item.title)
-                        .font(.subheadline.weight(.semibold))
+                        .font(isLarge ? .headline : .subheadline.weight(.semibold))
                         .lineLimit(3)
                         .multilineTextAlignment(.leading)
                 }
-                .padding(.horizontal, 2)
+                .padding(.horizontal, isLarge ? 4 : 2)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
