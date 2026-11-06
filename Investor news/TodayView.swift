@@ -8,7 +8,6 @@ struct TodayView: View {
     @State private var content = DayContent()
     @State private var isPickingDate = false
     @State private var search = GlobalSearch()
-    @State private var indexes: [MarketIndex] = []
 
     private var interval: DateInterval {
         DateInterval(start: day, end: Calendar.current.date(byAdding: .day, value: 1, to: day) ?? day)
@@ -84,7 +83,6 @@ struct TodayView: View {
                 if content.loadedDays.contains(interval.start) {
                     await refresh()
                 } else {
-                    await loadIndexes()
                     await content.load(interval)
                 }
                 while isToday {
@@ -101,15 +99,7 @@ struct TodayView: View {
         }
     }
 
-    private func loadIndexes() async {
-        guard isToday else { return }
-        if let indexes = try? await InderesAPI.marketIndexes() {
-            self.indexes = indexes
-        }
-    }
-
     private func refresh() async {
-        await loadIndexes()
         let fresh = DayContent()
         await fresh.load(interval)
         guard fresh.error == nil else { return }
@@ -128,20 +118,6 @@ struct TodayView: View {
         let episodes = content.morgenbors.items(on: interval)
         let comments = content.comments.items(on: interval)
         let reports = content.reports.items(on: interval)
-        let danish = indexes.filter(\.isDanish).prefix(2)
-
-        if isToday && !danish.isEmpty {
-            NavigationLink {
-                IndexesView()
-            } label: {
-                HStack(spacing: 12) {
-                    ForEach(danish) { index in
-                        IndexTile(index: index)
-                    }
-                }
-            }
-            .buttonStyle(.plain)
-        }
 
         if let hero {
             HeroCard(presentation: hero)
