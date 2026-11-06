@@ -709,6 +709,16 @@
         }
       }
     },
+    "Company announcements" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selskabsmeddelelser"
+          }
+        }
+      }
+    },
     "Company event" : {
       "localizations" : {
         "da" : {

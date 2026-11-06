@@ -43,9 +43,11 @@ struct NewsSource: Identifiable {
         NewsSource(name: "Børsen", feed: URL(string: "https://borsen.dk/rss/investor"), logo: "NewsLogoBorsen", color: Color(red: 1, green: 0.314, blue: 0.451), topic: .economy),
         NewsSource(name: "Finans", feed: URL(string: "https://feeds.finans.dk/seneste"), logo: "NewsLogoFinans", color: Color(red: 0.937, green: 0.91, blue: 0.863), topic: .business),
         NewsSource(name: "DR Penge", feed: URL(string: "https://www.dr.dk/nyheder/service/feeds/penge"), logo: "NewsLogoDR", color: .black, topic: .economy),
+        NewsSource(name: "Euroinvestor", feed: URL(string: "https://www.euroinvestor.dk/news-sitemap.xml"), logo: "NewsLogoEuroinvestor", color: Color(red: 1, green: 0.863, blue: 0.592), topic: .economy),
         NewsSource(name: "Berlingske", feed: URL(string: "https://www.berlingske.dk/content/rss"), logo: "NewsLogoBerlingske", color: Color(red: 0.059, green: 0.165, blue: 0.278), topic: .denmark),
         NewsSource(name: "Jyllands-Posten", feed: URL(string: "https://feeds.jp.dk/jp/seneste"), logo: "NewsLogoJP", color: Color(red: 0.133, green: 0.149, blue: 0.169), topic: .denmark),
         NewsSource(name: "BT", feed: URL(string: "https://www.bt.dk/bt/seneste/rss"), logo: "NewsLogoBT", color: Color(red: 0.941, green: 0.196, blue: 0.157), topic: .denmark),
+        NewsSource(name: "CNBC", feed: URL(string: "https://www.cnbc.com/id/10000664/device/rss/rss.html"), logo: "NewsLogoCNBC", color: Color(red: 0, green: 0.333, blue: 0.58), topic: .economy),
     ]
 
     static func named(_ name: String) -> NewsSource? {
@@ -58,7 +60,7 @@ struct NewsSource: Identifiable {
 }
 
 enum NewsTopic: String, CaseIterable, Identifiable {
-    case economy, business, denmark, world, culture
+    case economy, business, announcements, denmark, world, culture
 
     static let hiddenKey = "hiddenNewsTopics"
 
@@ -68,6 +70,7 @@ enum NewsTopic: String, CaseIterable, Identifiable {
         switch self {
         case .economy: "Economy"
         case .business: "Business"
+        case .announcements: "Company announcements"
         case .denmark: "Denmark"
         case .world: "World"
         case .culture: "Sport and culture"
@@ -78,6 +81,7 @@ enum NewsTopic: String, CaseIterable, Identifiable {
         switch self {
         case .economy: "chart.line.uptrend.xyaxis"
         case .business: "building.2"
+        case .announcements: "megaphone"
         case .denmark: "building.columns"
         case .world: "globe.europe.africa"
         case .culture: "theatermasks"
@@ -88,6 +92,7 @@ enum NewsTopic: String, CaseIterable, Identifiable {
         switch self {
         case .economy: ["økonomi", "okonomi", "investor", "aktier", "finans", "penge", "markets", "markeder", "råvarer", "raavarer", "valuta", "privatøkonomi"]
         case .business: ["erhverv", "business", "tech", "virksomheder", "ledelse", "karriere"]
+        case .announcements: ["fondsboersmeddelelser", "fondsbørsmeddelelser", "selskabsmeddelelser"]
         case .denmark: ["indland", "danmark", "samfund", "politik", "krimi"]
         case .world: ["internationalt", "international", "udland", "world"]
         case .culture: ["sport", "fodbold", "håndbold", "kultur", "litteratur", "underholdning", "danske kendte", "danske-kendte", "musik", "film", "livsstil"]
@@ -96,7 +101,7 @@ enum NewsTopic: String, CaseIterable, Identifiable {
 
     static func of(categories: String?, url: URL, fallback: NewsTopic) -> NewsTopic {
         let words = Set((categories ?? "").split(separator: "\n").map { $0.lowercased() } + url.pathComponents.prefix(3).map { $0.lowercased() })
-        return [NewsTopic.economy, .business, .culture, .world, .denmark].first { !$0.keywords.isDisjoint(with: words) } ?? fallback
+        return [NewsTopic.announcements, .economy, .business, .culture, .world, .denmark].first { !$0.keywords.isDisjoint(with: words) } ?? fallback
     }
 
     static func hidden(in stored: String) -> Set<NewsTopic> {
@@ -127,9 +132,9 @@ enum MarketNews {
         parser.delegate = reader
         parser.parse()
         return reader.items.compactMap { item in
-            guard let title = item["title"]?.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty,
-                  let link = item["link"].flatMap({ URL(string: $0.trimmingCharacters(in: .whitespacesAndNewlines)) }),
-                  let date = item["pubDate"].flatMap(date(from:))
+            guard let title = (item["title"] ?? item["news:title"])?.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty,
+                  let link = (item["link"] ?? item["loc"]).flatMap({ URL(string: $0.trimmingCharacters(in: .whitespacesAndNewlines)) }),
+                  let date = (item["pubDate"] ?? item["news:publication_date"]).flatMap(date(from:))
             else {
                 return nil
             }
@@ -138,7 +143,7 @@ enum MarketNews {
                 title: title,
                 url: link,
                 date: date,
-                imageURL: item["image"].flatMap { URL(string: $0) },
+                imageURL: (item["image"] ?? item["image:loc"]).flatMap { URL(string: $0.trimmingCharacters(in: .whitespacesAndNewlines)) },
                 topic: NewsTopic.of(categories: item["category"], url: link, fallback: source.topic)
             )
         }
@@ -146,7 +151,7 @@ enum MarketNews {
 
     private static func date(from string: String) -> Date? {
         let trimmed = string.trimmingCharacters(in: .whitespacesAndNewlines)
-        for format in ["EEE, dd MMM yyyy HH:mm:ss Z", "EEE, dd MMM yyyy HH:mm:ss zzz"] {
+        for format in ["EEE, dd MMM yyyy HH:mm:ss Z", "EEE, dd MMM yyyy HH:mm:ss zzz", "yyyy-MM-dd'T'HH:mm:ss.SSSXXXXX", "yyyy-MM-dd'T'HH:mm:ssXXXXX"] {
             dateFormatter.dateFormat = format
             if let date = dateFormatter.date(from: trimmed) {
                 return date
@@ -165,11 +170,13 @@ enum MarketNews {
 private nonisolated final class RSSReader: NSObject, XMLParserDelegate {
     private(set) var items: [[String: String]] = []
     private var item: [String: String]?
+    private var itemElement: String?
     private var text = ""
 
     func parser(_ parser: XMLParser, didStartElement elementName: String, namespaceURI: String?, qualifiedName qName: String?, attributes attributeDict: [String: String] = [:]) {
-        if elementName == "item" {
+        if item == nil, elementName == "item" || elementName == "url" {
             item = [:]
+            itemElement = elementName
         } else if ["media:thumbnail", "media:content", "enclosure"].contains(elementName),
                   item != nil, item?["image"] == nil,
                   let url = attributeDict["url"],
@@ -188,9 +195,10 @@ private nonisolated final class RSSReader: NSObject, XMLParserDelegate {
     }
 
     func parser(_ parser: XMLParser, didEndElement elementName: String, namespaceURI: String?, qualifiedName qName: String?) {
-        if elementName == "item", let item {
+        if elementName == itemElement, let item {
             items.append(item)
             self.item = nil
+            itemElement = nil
         } else if elementName == "category", item != nil {
             item?["category", default: ""] += text.trimmingCharacters(in: .whitespacesAndNewlines) + "\n"
         } else if item != nil, item?[elementName] == nil {
