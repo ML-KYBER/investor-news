@@ -171,6 +171,16 @@
         }
       }
     },
+    "Choose the sources you want in News and on Today." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg de kilder du vil se i Nyheder og på I dag."
+          }
+        }
+      }
+    },
     "Choose which sources show under News on Today." : {
       "localizations" : {
         "da" : {
@@ -277,6 +287,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "HCA nyheder"
+          }
+        }
+      }
+    },
+    "International media" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Internationale medier"
           }
         }
       }
@@ -855,6 +875,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kunne ikke indlæse"
+          }
+        }
+      }
+    },
+    "Danish media" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danske medier"
           }
         }
       }
@@ -1582,12 +1612,32 @@
         }
       }
     },
+    "Search news" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Søg i nyheder"
+          }
+        }
+      }
+    },
     "Seconds" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sekunder"
+          }
+        }
+      }
+    },
+    "Select all" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg alle"
           }
         }
       }

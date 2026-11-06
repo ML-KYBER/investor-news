@@ -46,6 +46,13 @@ enum NewsItem: Identifiable {
         }
     }
 
+    var company: String? {
+        switch self {
+        case .hca(let report): report.company?.name
+        case .external: nil
+        }
+    }
+
     var isHCA: Bool {
         if case .hca = self { true } else { false }
     }
@@ -102,6 +109,8 @@ struct NewsPage: View {
     var isLoading = false
     @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
     @AppStorage(NewsTopic.hiddenKey) private var hiddenTopics = ""
+    @State private var query = ""
+    @State private var isPickingSources = false
 
     var body: some View {
         let shown = NewsItem.visible(items, hiddenSources: hiddenSources, hiddenTopics: hiddenTopics)
@@ -118,11 +127,11 @@ struct NewsPage: View {
                 VStack(alignment: .leading, spacing: 18) {
                     ScrollView(.horizontal) {
                         HStack(spacing: 8) {
-                            Chip(title: "All", symbol: "square.grid.2x2", isOn: topics.isEmpty) {
+                            Chip(title: Text("All"), symbol: "square.grid.2x2", isOn: topics.isEmpty) {
                                 hiddenTopics = ""
                             }
                             ForEach(NewsTopic.allCases) { topic in
-                                Chip(title: topic.title, symbol: topic.symbol, isOn: !topics.isEmpty && !topics.contains(topic)) {
+                                Chip(title: Text(topic.title), symbol: topic.symbol, isOn: !topics.isEmpty && !topics.contains(topic)) {
                                     toggle(topic, hidden: topics)
                                 }
                             }
@@ -237,49 +246,26 @@ struct NewsPage: View {
                 }
             }
         }
+        .overlay {
+            let isSearching = !query.trimmingCharacters(in: .whitespaces).isEmpty
+            NewsSearchResults(items: NewsItem.visible(items, hiddenSources: hiddenSources, hiddenTopics: ""), query: query)
+                .opacity(isSearching ? 1 : 0)
+                .allowsHitTesting(isSearching)
+                .accessibilityHidden(!isSearching)
+        }
         .pageTitle(Text("News"))
-        .toolbar {
+        .expandingSearch(text: $query, prompt: "Search news") {
             ToolbarItem(placement: .topBarTrailing) {
-                let hidden = NewsSource.hidden(in: hiddenSources)
-                Menu {
-                    Button {
-                        hiddenSources = ""
-                    } label: {
-                        Label("All sources", systemImage: "checkmark.circle")
-                    }
-                    .disabled(hidden.isEmpty)
-                    Section("Sources") {
-                        ForEach(NewsSource.all) { source in
-                            Toggle(isOn: Binding(
-                                get: { !NewsSource.hidden(in: hiddenSources).contains(source.name) },
-                                set: { isOn in
-                                    var hidden = NewsSource.hidden(in: hiddenSources)
-                                    if isOn {
-                                        hidden.remove(source.name)
-                                    } else {
-                                        hidden.insert(source.name)
-                                    }
-                                    hiddenSources = hidden.sorted().joined(separator: "\n")
-                                }
-                            )) {
-                                Text(verbatim: source.name)
-                            }
-                        }
-                    }
+                Button {
+                    isPickingSources = true
                 } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "line.3.horizontal.decrease")
-                        Text("Sources")
-                        if !hidden.isEmpty {
-                            Text(verbatim: "\(NewsSource.all.count - hidden.count)/\(NewsSource.all.count)")
-                                .monospacedDigit()
-                        }
-                    }
+                    Image(systemName: hiddenSources.isEmpty ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill")
                 }
-                .menuActionDismissBehavior(.disabled)
-                .menuStyle(.button)
-                .buttonStyle(.glassProminent)
+                .accessibilityLabel("Sources")
             }
+        }
+        .sheet(isPresented: $isPickingSources) {
+            SourcePicker(counts: Dictionary(grouping: items, by: \.source).mapValues(\.count))
         }
     }
 
@@ -302,27 +288,35 @@ struct NewsPage: View {
 private struct NewsListPage: View {
     let title: Text
     let items: [NewsItem]
-    @Environment(\.locale) private var locale
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 24) {
-                ForEach(days, id: \.day) { group in
-                    VStack(alignment: .leading, spacing: 10) {
-                        dayTitle(group.day)
-                            .font(.footnote.weight(.semibold))
-                            .textCase(.uppercase)
-                            .foregroundStyle(.secondary)
-                            .padding(.leading, 4)
-                        NewsRows(items: group.items)
-                    }
-                }
-            }
-            .padding(.horizontal)
-            .padding(.vertical, 12)
+            NewsTimeline(items: items)
+                .padding(.horizontal)
+                .padding(.vertical, 12)
         }
         .background(Color(.canvas))
         .pageTitle(title)
+    }
+}
+
+private struct NewsTimeline: View {
+    let items: [NewsItem]
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        LazyVStack(alignment: .leading, spacing: 24) {
+            ForEach(days, id: \.day) { group in
+                VStack(alignment: .leading, spacing: 10) {
+                    dayTitle(group.day)
+                        .font(.footnote.weight(.semibold))
+                        .textCase(.uppercase)
+                        .foregroundStyle(.secondary)
+                        .padding(.leading, 4)
+                    NewsRows(items: group.items)
+                }
+            }
+        }
     }
 
     private var days: [(day: Date, items: [NewsItem])] {
@@ -345,6 +339,76 @@ private struct NewsListPage: View {
             Text("Yesterday")
         } else {
             Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(locale)))
+        }
+    }
+}
+
+private struct NewsSearchResults: View {
+    let items: [NewsItem]
+    let query: String
+    @State private var source: String?
+    @State private var topic: NewsTopic?
+
+    var body: some View {
+        let matches = matches
+        let sources = NewsSource.all.compactMap { source -> (name: String, count: Int)? in
+            let count = matches.filter { $0.source == source.name }.count
+            return count > 0 || self.source == source.name ? (source.name, count) : nil
+        }
+        let topics = NewsTopic.allCases.filter { topic in
+            self.topic == topic || matches.contains { $0.topic == topic }
+        }
+        let results = matches.filter { item in
+            (source == nil || item.source == source) && (topic == nil || item.topic == topic)
+        }
+
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                if !matches.isEmpty || source != nil || topic != nil {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ScrollView(.horizontal) {
+                            HStack(spacing: 8) {
+                                ForEach(sources, id: \.name) { entry in
+                                    Chip(title: Text(verbatim: "\(entry.name) \(entry.count)"), isOn: source == entry.name) {
+                                        source = source == entry.name ? nil : entry.name
+                                    }
+                                }
+                            }
+                        }
+                        ScrollView(.horizontal) {
+                            HStack(spacing: 8) {
+                                ForEach(topics) { entry in
+                                    Chip(title: Text(entry.title), symbol: entry.symbol, isOn: topic == entry) {
+                                        topic = topic == entry ? nil : entry
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    .scrollIndicators(.hidden)
+                    .scrollClipDisabled()
+                }
+
+                if results.isEmpty {
+                    ContentUnavailableView.search(text: query)
+                        .padding(.top, 40)
+                } else {
+                    NewsTimeline(items: results)
+                }
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 12)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .background(Color(.canvas))
+    }
+
+    private var matches: [NewsItem] {
+        let terms = query.split(whereSeparator: \.isWhitespace)
+        guard !terms.isEmpty else { return [] }
+        return items.filter { item in
+            let text = [item.title, item.source, item.company ?? ""].joined(separator: " ")
+            return terms.allSatisfy { text.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
         }
     }
 }
@@ -402,6 +466,109 @@ private struct NewsCard: View {
     }
 }
 
+private struct SourcePicker: View {
+    let counts: [String: Int]
+    @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        let hidden = NewsSource.hidden(in: hiddenSources)
+
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 28) {
+                    Text("Choose the sources you want in News and on Today.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 4)
+                    group("Danish media", sources: NewsSource.all.filter { !$0.international }, hidden: hidden)
+                    group("International media", sources: NewsSource.all.filter(\.international), hidden: hidden)
+                }
+                .padding()
+            }
+            .background(Color(.canvas))
+            .navigationTitle("Sources")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Select all") {
+                        hiddenSources = ""
+                    }
+                    .disabled(hidden.isEmpty)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(role: .close) {
+                        dismiss()
+                    }
+                }
+            }
+        }
+    }
+
+    private func group(_ title: LocalizedStringKey, sources: [NewsSource], hidden: Set<String>) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(title)
+                .font(.footnote.weight(.semibold))
+                .textCase(.uppercase)
+                .foregroundStyle(.secondary)
+                .padding(.leading, 4)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: 2), alignment: .leading, spacing: 18) {
+                ForEach(sources) { source in
+                    let isOn = !hidden.contains(source.name)
+                    Button {
+                        var updated = hidden
+                        if isOn {
+                            updated.insert(source.name)
+                        } else {
+                            updated.remove(source.name)
+                        }
+                        hiddenSources = updated.sorted().joined(separator: "\n")
+                    } label: {
+                        SourceCard(source: source, count: counts[source.name] ?? 0, isOn: isOn)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(isOn ? .isSelected : [])
+                }
+            }
+        }
+    }
+}
+
+private struct SourceCard: View {
+    let source: NewsSource
+    let count: Int
+    let isOn: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            LogoTile(logo: source.logo, color: source.color)
+                .aspectRatio(16 / 9, contentMode: .fit)
+                .clipShape(.rect(cornerRadius: 14))
+                .saturation(isOn ? 1 : 0)
+                .opacity(isOn ? 1 : 0.4)
+                .overlay(alignment: .topTrailing) {
+                    Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+                        .font(.title3.weight(.semibold))
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(.white, Color.accentColor)
+                        .shadow(color: .black.opacity(0.25), radius: 3)
+                        .padding(8)
+                }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: source.name)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                Text("\(count) stories")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 2)
+        }
+        .animation(.snappy, value: isOn)
+        .contentShape(.rect)
+    }
+}
+
 private struct SourceTile: View {
     let source: NewsSource
     let count: Int
@@ -426,16 +593,18 @@ private struct SourceTile: View {
 }
 
 private struct Chip: View {
-    let title: LocalizedStringKey
-    let symbol: String
+    let title: Text
+    var symbol: String?
     let isOn: Bool
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Image(systemName: symbol)
-                Text(title)
+                if let symbol {
+                    Image(systemName: symbol)
+                }
+                title
             }
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(isOn ? AnyShapeStyle(Color(.canvas)) : AnyShapeStyle(.primary))
