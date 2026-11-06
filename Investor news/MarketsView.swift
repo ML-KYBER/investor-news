@@ -39,7 +39,7 @@ struct MarketsView: View {
             .refreshable {
                 await desk.load(language: language)
             }
-            .pageTitle(Text("Markets"))
+            .pageTitle(Text("The market"))
             .searchPage {
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink(value: MarketRoute.tools) {

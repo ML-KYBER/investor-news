@@ -21,7 +21,7 @@ struct ContentView: View {
             Tab("HCA", systemImage: "play.rectangle.on.rectangle", value: .hca) {
                 HCAView()
             }
-            Tab(title("Markets"), systemImage: "chart.line.uptrend.xyaxis", value: .markets) {
+            Tab(title("The market"), systemImage: "chart.line.uptrend.xyaxis", value: .markets) {
                 MarketsView()
             }
             Tab(title("Radar"), systemImage: "dot.radiowaves.left.and.right", value: .radar) {
