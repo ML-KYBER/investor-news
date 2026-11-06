@@ -10,7 +10,6 @@ final class MarketDesk {
     private(set) var events: [MarketEvent] = []
     private(set) var quotes: [MarketQuote] = []
     private(set) var macro: [MacroEvent] = []
-    private(set) var news: [Headline] = []
     private(set) var hasLoaded = false
 
     func load(language: String) async {
@@ -21,7 +20,6 @@ final class MarketDesk {
         async let shorts = try? InderesAPI.shortedStocks()
         async let quotes = OpenMarketData.all()
         async let macro = MacroCalendar.events()
-        async let news = MarketNews.latest(country: .denmark)
         if let value = await indexes { self.indexes = value }
         if let value = await stocks { self.stocks = value }
         if let value = await events { self.events = value }
@@ -31,8 +29,6 @@ final class MarketDesk {
         if !quoteValues.isEmpty { self.quotes = quoteValues }
         let macroValues = await macro
         if !macroValues.isEmpty { self.macro = macroValues }
-        let headlines = await news
-        if !headlines.isEmpty { self.news = headlines }
         hasLoaded = true
     }
 

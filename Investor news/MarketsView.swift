@@ -22,7 +22,6 @@ struct MarketsView: View {
                     TodayEventsSection(events: desk.events, hasLoaded: desk.hasLoaded)
                     QuotesSection(quotes: desk.quotes)
                     MacroSection(events: desk.macro)
-                    MarketNewsSection(headlines: desk.news)
                     ToolsSection()
                 }
                 .padding(.horizontal)
@@ -388,40 +387,6 @@ private struct MacroSection: View {
                 }
                 DividedRows(items: upcoming) { event in
                     MacroRow(event: event)
-                }
-                .panel()
-            }
-        }
-    }
-}
-
-private struct MarketNewsSection: View {
-    let headlines: [Headline]
-    @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
-    @Environment(\.selectTab) private var selectTab
-
-    private static let topics: Set<NewsTopic> = [.economy, .business, .announcements, .banking, .shipping, .energy, .health, .realEstate, .tech, .crypto]
-
-    var body: some View {
-        let items = NewsItem.visible(headlines.map(NewsItem.external), hiddenSources: hiddenSources, hiddenTopics: "")
-            .filter { Self.topics.contains($0.topic) }
-        let top = NewsItem.topStories(items, count: 3)
-        if !top.isEmpty {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("Market news")
-                        .font(.title3.weight(.bold))
-                    Spacer()
-                    Button {
-                        selectTab(.news)
-                    } label: {
-                        Text("Show all")
-                            .font(.subheadline.weight(.semibold))
-                    }
-                }
-                .padding(.horizontal, 4)
-                DividedRows(items: top) { item in
-                    NewsRow(item: item)
                 }
                 .panel()
             }

@@ -724,7 +724,7 @@ struct AnnouncementRow: View {
             ReportDetailView(report: report, showsImage: false)
         } label: {
             HStack(alignment: .top, spacing: 12) {
-                CompanyAvatar(company: company ?? Company(name: report.title, slug: nil, squareLogoUrl: nil), size: 36)
+                CompanyAvatar(company: company ?? Company(name: report.title, slug: nil, squareLogoUrl: nil), size: 48)
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {
                         if let company {
