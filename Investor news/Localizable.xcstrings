@@ -852,6 +852,16 @@
         }
       }
     },
+    "Latest" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seneste"
+          }
+        }
+      }
+    },
     "Light" : {
       "localizations" : {
         "da" : {

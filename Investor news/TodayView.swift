@@ -180,9 +180,7 @@ struct TodayView: View {
 
         CalendarSection(events: events, isToday: isToday)
 
-        NewsSection(comments: comments)
-
-        MarketNewsSection(headlines: news)
+        NewsSection(items: (comments.map(NewsItem.hca) + news.map(NewsItem.external)).sorted { $0.date > $1.date })
 
         ShortcutsSection()
 
@@ -254,20 +252,6 @@ private final class DayContent {
     }
 }
 
-private struct NewsSection: View {
-    let comments: [Report]
-
-    var body: some View {
-        if !comments.isEmpty {
-            TodayCard(title: "HCA news", showsAll: comments.count > 5) {
-                RowsPage(title: "HCA news", items: comments) { NewsLink(comment: $0) }
-            } content: {
-                DividedRows(items: Array(comments.prefix(5))) { NewsLink(comment: $0) }
-            }
-        }
-    }
-}
-
 private struct CalendarSection: View {
     let events: [MarketEvent]
     let isToday: Bool
@@ -294,43 +278,17 @@ private struct CalendarSection: View {
     }
 }
 
-private struct MarketNewsSection: View {
-    let headlines: [Headline]
+private struct NewsSection: View {
+    let items: [NewsItem]
 
     var body: some View {
-        if !headlines.isEmpty {
-            TodayCard(title: "News", showsAll: headlines.count > 5) {
-                NewsPage(headlines: headlines)
+        if !items.isEmpty {
+            TodayCard(title: "News", showsAll: items.count > 5) {
+                NewsPage(items: items)
             } content: {
-                DividedRows(items: Array(headlines.prefix(5))) { HeadlineRow(headline: $0) }
+                DividedRows(items: Array(items.prefix(5))) { NewsRow(item: $0) }
             }
         }
-    }
-}
-
-private struct HeadlineRow: View {
-    let headline: Headline
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        Link(destination: headline.url) {
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text(headline.date.formatted(.dateTime.hour().minute().locale(locale)))
-                        .foregroundStyle(.secondary)
-                    Text(verbatim: headline.source)
-                        .foregroundStyle(.tint)
-                }
-                .font(.caption.weight(.semibold))
-                Text(headline.title)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(3)
-                    .multilineTextAlignment(.leading)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
     }
 }
 
@@ -378,19 +336,6 @@ private struct RowsPage<Item: Identifiable, Row: View>: View {
         }
         .background(Color(.canvas))
         .pageTitle(Text(title))
-    }
-}
-
-private struct NewsLink: View {
-    let comment: Report
-
-    var body: some View {
-        NavigationLink {
-            ReportDetailView(report: comment, showsImage: false)
-        } label: {
-            NewsRow(comment: comment)
-        }
-        .buttonStyle(.plain)
     }
 }
 
@@ -547,31 +492,6 @@ private struct ProgrammeRow: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
-    }
-}
-
-private struct NewsRow: View {
-    let comment: Report
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        let time = comment.createdAt.formatted(.dateTime.hour().minute().locale(locale))
-        HStack(alignment: .center, spacing: 12) {
-            if let company = comment.company {
-                CompanyLogoLink(company: company, size: 44)
-            }
-            VStack(alignment: .leading, spacing: 3) {
-                Text(verbatim: [time, comment.company?.name].compactMap { $0 }.joined(separator: " · "))
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                Text(comment.title.trimmingCharacters(in: .whitespaces))
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(3)
-                    .multilineTextAlignment(.leading)
-            }
-            Spacer(minLength: 0)
-        }
-        .contentShape(.rect)
     }
 }
 
