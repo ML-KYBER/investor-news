@@ -170,33 +170,20 @@ struct NewsPage: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 32) {
                 VStack(alignment: .leading, spacing: 18) {
-                    ScrollView(.horizontal) {
-                        HStack(spacing: 8) {
-                            Chip(title: Text("All"), symbol: "square.grid.2x2", isOn: topics.isEmpty) {
-                                hiddenTopics = ""
-                            }
-                            ForEach(NewsTopic.allCases) { topic in
-                                Chip(title: Text(topic.title), symbol: topic.symbol, isOn: !topics.isEmpty && !topics.contains(topic)) {
-                                    toggle(topic, hidden: topics)
+                    let filters = activeFilters(topics: topics)
+                    if !filters.isEmpty {
+                        ScrollView(.horizontal) {
+                            HStack(spacing: 8) {
+                                ForEach(filters) { filter in
+                                    FilterPill(filter: filter) {
+                                        isPickingSources = true
+                                    }
                                 }
                             }
                         }
+                        .scrollIndicators(.hidden)
+                        .scrollClipDisabled()
                     }
-                    .scrollIndicators(.hidden)
-                    .scrollClipDisabled()
-
-                    ScrollView(.horizontal) {
-                        HStack(spacing: 8) {
-                            ForEach(NewsCountry.allCases) { entry in
-                                Chip(title: Text(entry.title), isOn: country == entry) {
-                                    country = entry
-                                }
-                            }
-                        }
-                    }
-                    .scrollIndicators(.hidden)
-                    .scrollClipDisabled()
-                    .padding(.top, -8)
 
                     if let lead = top.first {
                         NewsLink(item: lead) {
@@ -311,41 +298,76 @@ struct NewsPage: View {
         }
         .pageTitle(day.map { newsDayTitle($0, locale: locale) } ?? Text("News"))
         .expandingSearch(text: $query, prompt: "Search news") {
-            if day != nil {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Latest") {
-                        day = nil
-                    }
-                }
-                ToolbarSpacer(.fixed, placement: .topBarTrailing)
-            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     isPickingSources = true
                 } label: {
-                    Image(systemName: hiddenSources.isEmpty && day == nil ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill")
+                    Image(systemName: hiddenSources.isEmpty && hiddenTopics.isEmpty && day == nil && country == .denmark ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill")
                 }
                 .accessibilityLabel("Filter")
             }
         }
         .sheet(isPresented: $isPickingSources) {
-            FilterSheet(counts: Dictionary(grouping: items, by: \.source).mapValues(\.count), day: $day)
+            FilterSheet(items: items, day: $day)
         }
     }
 
-    private func toggle(_ topic: NewsTopic, hidden: Set<NewsTopic>) {
-        var hidden = hidden
-        if hidden.isEmpty {
-            hidden = Set(NewsTopic.allCases).subtracting([topic])
-        } else if hidden.contains(topic) {
-            hidden.remove(topic)
-        } else {
-            hidden.insert(topic)
-            if hidden.count == NewsTopic.allCases.count {
-                hidden = []
-            }
+    private func activeFilters(topics: Set<NewsTopic>) -> [ActiveFilter] {
+        var filters: [ActiveFilter] = []
+        if country != .denmark {
+            filters.append(ActiveFilter(id: "country", symbol: "globe.europe.africa", title: Text(country.title)) { country = .denmark })
         }
-        hiddenTopics = hidden.map(\.rawValue).sorted().joined(separator: "\n")
+        if !topics.isEmpty {
+            let shown = NewsTopic.allCases.filter { !topics.contains($0) }
+            let title = shown.count == 1 ? Text(shown[0].title) : Text("\(shown.count) topics")
+            filters.append(ActiveFilter(id: "topics", symbol: shown.count == 1 ? shown[0].symbol : "square.grid.2x2", title: title) { hiddenTopics = "" })
+        }
+        if let day {
+            filters.append(ActiveFilter(id: "day", symbol: "calendar", title: newsDayTitle(day, locale: locale)) { self.day = nil })
+        }
+        if !hiddenSources.isEmpty {
+            filters.append(ActiveFilter(id: "sources", symbol: "newspaper", title: Text("Custom sources")) { hiddenSources = "" })
+        }
+        return filters
+    }
+}
+
+private struct ActiveFilter: Identifiable {
+    let id: String
+    let symbol: String
+    let title: Text
+    let clear: () -> Void
+}
+
+private struct FilterPill: View {
+    let filter: ActiveFilter
+    let open: () -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Button(action: open) {
+                HStack(spacing: 6) {
+                    Image(systemName: filter.symbol)
+                    filter.title
+                }
+            }
+            Button {
+                withAnimation(.snappy) {
+                    filter.clear()
+                }
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.caption2.weight(.bold))
+            }
+            .accessibilityLabel("Remove")
+        }
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(.tint)
+        .buttonStyle(.plain)
+        .padding(.leading, 12)
+        .padding(.trailing, 10)
+        .padding(.vertical, 8)
+        .background(.tint.opacity(0.12), in: .capsule)
     }
 }
 
@@ -531,9 +553,10 @@ private struct NewsCard: View {
 }
 
 private struct FilterSheet: View {
-    let counts: [String: Int]
+    let items: [NewsItem]
     @Binding var day: Date?
     @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
+    @AppStorage(NewsTopic.hiddenKey) private var hiddenTopics = ""
     @AppStorage(NewsCountry.storageKey) private var country = NewsCountry.denmark
     @State private var isPickingOther = false
     @Environment(\.locale) private var locale
@@ -541,39 +564,98 @@ private struct FilterSheet: View {
 
     var body: some View {
         let hidden = NewsSource.hidden(in: hiddenSources)
+        let topics = NewsTopic.hidden(in: hiddenTopics)
+        let counts = Dictionary(grouping: items, by: \.source).mapValues(\.count)
+        let dayItems = day.map { day in items.filter { Calendar.current.isDate($0.date, inSameDayAs: day) } } ?? items
+        let matching = NewsItem.visible(dayItems, hiddenSources: hiddenSources, hiddenTopics: hiddenTopics).count
+        let isDefault = hiddenSources.isEmpty && hiddenTopics.isEmpty && day == nil && country == .denmark
 
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
+                VStack(alignment: .leading, spacing: 30) {
+                    section("Country") {
+                        ScrollView(.horizontal) {
+                            HStack(spacing: 12) {
+                                ForEach(NewsCountry.allCases) { entry in
+                                    Button {
+                                        withAnimation(.snappy) {
+                                            country = entry
+                                        }
+                                    } label: {
+                                        CountryCard(country: entry, isOn: country == entry)
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityAddTraits(country == entry ? .isSelected : [])
+                                }
+                            }
+                        }
+                        .scrollIndicators(.hidden)
+                        .scrollClipDisabled()
+                    }
+
                     dateSection
-                    Text("Choose the sources you want in News and on Today.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 4)
+
+                    section("Topics") {
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
+                            FilterTile(title: Text("All"), symbol: "square.grid.2x2", isOn: topics.isEmpty) {
+                                hiddenTopics = ""
+                            }
+                            ForEach(NewsTopic.allCases) { topic in
+                                FilterTile(title: Text(topic.title), symbol: topic.symbol, isOn: !topics.isEmpty && !topics.contains(topic)) {
+                                    toggle(topic, hidden: topics)
+                                }
+                            }
+                        }
+                    }
+
                     let sources = NewsSource.all.filter { $0.country == country }
                     if country == .denmark {
-                        group("Danish media", sources: sources.filter { !$0.isTrade }, hidden: hidden)
-                        group("Trade media", sources: sources.filter(\.isTrade), hidden: hidden)
+                        group("Danish media", sources: sources.filter { !$0.isTrade }, hidden: hidden, counts: counts)
+                        group("Trade media", sources: sources.filter(\.isTrade), hidden: hidden, counts: counts)
                     } else {
                         let local = sources.filter { $0.language != nil }
                         if !local.isEmpty {
-                            group("In the local language", sources: local, hidden: hidden)
+                            group("In the local language", sources: local, hidden: hidden, counts: counts)
                         }
-                        group("In English", sources: sources.filter { $0.language == nil }, hidden: hidden)
+                        group("In English", sources: sources.filter { $0.language == nil }, hidden: hidden, counts: counts)
                     }
                 }
                 .padding()
             }
             .background(Color(.canvas))
+            .safeAreaInset(edge: .bottom) {
+                Button {
+                    dismiss()
+                } label: {
+                    Group {
+                        if items.isEmpty {
+                            Text("Show stories")
+                        } else {
+                            Text("Show \(matching) stories")
+                        }
+                    }
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 6)
+                }
+                .buttonStyle(.glassProminent)
+                .padding(.horizontal)
+                .padding(.bottom, 8)
+            }
             .navigationTitle("Filter")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Reset") {
-                        hiddenSources = ""
-                        day = nil
+                        withAnimation(.snappy) {
+                            hiddenSources = ""
+                            hiddenTopics = ""
+                            day = nil
+                            country = .denmark
+                            isPickingOther = false
+                        }
                     }
-                    .disabled(hiddenSources.isEmpty && day == nil)
+                    .disabled(isDefault)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(role: .close) {
@@ -590,27 +672,22 @@ private struct FilterSheet: View {
         let isYesterday = day.map(calendar.isDateInYesterday) ?? false
         let isOther = day != nil && !isToday && !isYesterday
 
-        return VStack(alignment: .leading, spacing: 12) {
-            Text("Date")
-                .font(.footnote.weight(.semibold))
-                .textCase(.uppercase)
-                .foregroundStyle(.secondary)
-                .padding(.leading, 4)
-            ScrollView(.horizontal) {
-                HStack(spacing: 8) {
-                    Chip(title: Text("Latest"), isOn: day == nil) {
+        return section("Date") {
+            VStack(spacing: 10) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4), spacing: 10) {
+                    FilterTile(title: Text("Latest"), symbol: "sparkles", isOn: day == nil && !isPickingOther) {
                         day = nil
                         isPickingOther = false
                     }
-                    Chip(title: Text("Today"), isOn: isToday) {
+                    FilterTile(title: Text("Today"), symbol: "sun.max", isOn: isToday && !isPickingOther) {
                         day = calendar.startOfDay(for: .now)
                         isPickingOther = false
                     }
-                    Chip(title: Text("Yesterday"), isOn: isYesterday) {
+                    FilterTile(title: Text("Yesterday"), symbol: "moon", isOn: isYesterday && !isPickingOther) {
                         day = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: .now))
                         isPickingOther = false
                     }
-                    Chip(
+                    FilterTile(
                         title: isOther ? Text(day?.formatted(.dateTime.day().month(.abbreviated).locale(locale)) ?? "") : Text("Other date"),
                         symbol: "calendar",
                         isOn: isOther || isPickingOther
@@ -618,35 +695,39 @@ private struct FilterSheet: View {
                         isPickingOther.toggle()
                     }
                 }
+                if isPickingOther {
+                    DatePicker(
+                        "Date",
+                        selection: Binding(
+                            get: { day ?? .now },
+                            set: { day = calendar.startOfDay(for: $0) }
+                        ),
+                        in: ...Date.now,
+                        displayedComponents: .date
+                    )
+                    .datePickerStyle(.graphical)
+                    .labelsHidden()
+                    .panel()
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+                }
             }
-            .scrollIndicators(.hidden)
-            .scrollClipDisabled()
-            if isPickingOther {
-                DatePicker(
-                    "Date",
-                    selection: Binding(
-                        get: { day ?? .now },
-                        set: { day = calendar.startOfDay(for: $0) }
-                    ),
-                    in: ...Date.now,
-                    displayedComponents: .date
-                )
-                .datePickerStyle(.graphical)
-                .labelsHidden()
-                .panel()
-                .transition(.opacity.combined(with: .move(edge: .top)))
-            }
+            .animation(.snappy, value: isPickingOther)
         }
-        .animation(.snappy, value: isPickingOther)
     }
 
-    private func group(_ title: LocalizedStringKey, sources: [NewsSource], hidden: Set<String>) -> some View {
+    private func section<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title)
                 .font(.footnote.weight(.semibold))
                 .textCase(.uppercase)
                 .foregroundStyle(.secondary)
                 .padding(.leading, 4)
+            content()
+        }
+    }
+
+    private func group(_ title: LocalizedStringKey, sources: [NewsSource], hidden: Set<String>, counts: [String: Int]) -> some View {
+        section(title) {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: 2), alignment: .leading, spacing: 18) {
                 ForEach(sources) { source in
                     let isOn = !hidden.contains(source.name)
@@ -666,6 +747,105 @@ private struct FilterSheet: View {
                 }
             }
         }
+    }
+
+    private func toggle(_ topic: NewsTopic, hidden: Set<NewsTopic>) {
+        var hidden = hidden
+        if hidden.isEmpty {
+            hidden = Set(NewsTopic.allCases).subtracting([topic])
+        } else if hidden.contains(topic) {
+            hidden.remove(topic)
+        } else {
+            hidden.insert(topic)
+            if hidden.count == NewsTopic.allCases.count {
+                hidden = []
+            }
+        }
+        hiddenTopics = hidden.map(\.rawValue).sorted().joined(separator: "\n")
+    }
+}
+
+private struct FilterTile: View {
+    let title: Text
+    let symbol: String
+    let isOn: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 8) {
+                Image(systemName: symbol)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(isOn ? AnyShapeStyle(Color(.canvas)) : AnyShapeStyle(.tint))
+                    .frame(width: 38, height: 38)
+                    .background(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.tint.opacity(0.12)), in: .circle)
+                title
+                    .font(.caption.weight(.semibold))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2, reservesSpace: true)
+                    .minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .padding(.horizontal, 4)
+            .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 16))
+            .overlay {
+                RoundedRectangle(cornerRadius: 16)
+                    .strokeBorder(isOn ? Color.accentColor : .clear, lineWidth: 2)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+        .animation(.snappy, value: isOn)
+    }
+}
+
+private struct CountryCard: View {
+    let country: NewsCountry
+    let isOn: Bool
+
+    var body: some View {
+        let sources = NewsSource.all.filter { $0.country == country && $0.feed != nil }
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: -10) {
+                ForEach(Array(sources.prefix(3))) { source in
+                    LogoTile(logo: source.logo, color: source.color)
+                        .frame(width: 38, height: 38)
+                        .clipShape(.rect(cornerRadius: 10))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 10)
+                                .strokeBorder(Color(uiColor: .secondarySystemGroupedBackground), lineWidth: 2)
+                        }
+                }
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(country.title)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                Text("\(sources.count) sources")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(12)
+        .frame(width: 136, alignment: .leading)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 18))
+        .overlay {
+            RoundedRectangle(cornerRadius: 18)
+                .strokeBorder(isOn ? Color.accentColor : .clear, lineWidth: 2)
+        }
+        .overlay(alignment: .topTrailing) {
+            if isOn {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.title3)
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(.white, Color.accentColor)
+                    .padding(8)
+            }
+        }
+        .contentShape(.rect)
+        .animation(.snappy, value: isOn)
     }
 }
 
