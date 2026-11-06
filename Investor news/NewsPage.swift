@@ -188,7 +188,7 @@ struct NewsPage: View {
                     ScrollView(.horizontal) {
                         HStack(spacing: 8) {
                             ForEach(NewsCountry.allCases) { entry in
-                                Chip(title: Text(verbatim: entry.flag + " ") + Text(entry.title), isOn: country == entry) {
+                                Chip(title: Text(entry.title), isOn: country == entry) {
                                     country = entry
                                 }
                             }
@@ -924,7 +924,7 @@ private struct NewsThumbnail: View {
     }
 }
 
-private struct LogoTile: View {
+struct LogoTile: View {
     let logo: String
     let color: Color
 

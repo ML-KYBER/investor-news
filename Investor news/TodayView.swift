@@ -180,6 +180,12 @@ struct TodayView: View {
 
         NewsSection(items: (comments.map(NewsItem.hca) + news.map(NewsItem.external)).sorted { ($0.date, $1.rank) > ($1.date, $0.rank) })
 
+        if isToday {
+            TodayCard(title: "Live TV") {
+                LiveTVShelf()
+            }
+        }
+
         if !reports.isEmpty {
             TodayCard(title: "Research") {
                 DividedRows(items: reports) { report in

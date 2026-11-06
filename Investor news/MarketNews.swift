@@ -54,25 +54,25 @@ struct NewsSource: Identifiable {
         NewsSource(name: "Jyllands-Posten", feed: URL(string: "https://feeds.jp.dk/jp/seneste"), logo: "NewsLogoJP", color: Color(red: 0.133, green: 0.149, blue: 0.169), topic: .denmark),
         NewsSource(name: "BT", feed: URL(string: "https://www.bt.dk/bt/seneste/rss"), logo: "NewsLogoBT", color: Color(red: 0.941, green: 0.196, blue: 0.157), topic: .denmark),
         NewsSource(name: "DR Nyheder", feed: URL(string: "https://www.dr.dk/nyheder/service/feeds/indland"), logo: "NewsLogoDR", color: .black, topic: .denmark, sections: [section("https://www.dr.dk/nyheder/service/feeds/udland", .world), section("https://www.dr.dk/nyheder/service/feeds/politik", .politics)], isDefault: false),
-        NewsSource(name: "Politiken", feed: URL(string: "https://politiken.dk/rss/senestenyt.rss"), logo: "NewsLogoPolitiken", color: .white, topic: .denmark, isDefault: false),
-        NewsSource(name: "ShippingWatch", feed: URL(string: "https://shippingwatch.dk/rss/seneste.rss"), logo: "NewsLogoShippingWatch", color: .white, topic: .shipping, isTrade: true),
-        NewsSource(name: "FinansWatch", feed: URL(string: "https://finanswatch.dk/rss/seneste.rss"), logo: "NewsLogoFinansWatch", color: .white, topic: .banking, isTrade: true),
-        NewsSource(name: "EnergiWatch", feed: URL(string: "https://energiwatch.dk/rss/seneste.rss"), logo: "NewsLogoEnergiWatch", color: .white, topic: .energy, isTrade: true),
-        NewsSource(name: "MedWatch", feed: URL(string: "https://medwatch.dk/rss/seneste.rss"), logo: "NewsLogoMedWatch", color: .white, topic: .health, isTrade: true),
-        NewsSource(name: "EjendomsWatch", feed: URL(string: "https://ejendomswatch.dk/rss/seneste.rss"), logo: "NewsLogoEjendomsWatch", color: .white, topic: .realEstate, isTrade: true, isDefault: false),
-        NewsSource(name: "ITWatch", feed: URL(string: "https://itwatch.dk/rss/seneste.rss"), logo: "NewsLogoITWatch", color: .white, topic: .tech, isTrade: true, isDefault: false),
+        NewsSource(name: "Politiken", feed: URL(string: "https://politiken.dk/rss/senestenyt.rss"), logo: "NewsLogoPolitiken", color: Color(white: 0.95), topic: .denmark, isDefault: false),
+        NewsSource(name: "ShippingWatch", feed: URL(string: "https://shippingwatch.dk/rss/seneste.rss"), logo: "NewsLogoShippingWatch", color: Color(white: 0.95), topic: .shipping, isTrade: true),
+        NewsSource(name: "FinansWatch", feed: URL(string: "https://finanswatch.dk/rss/seneste.rss"), logo: "NewsLogoFinansWatch", color: Color(white: 0.95), topic: .banking, isTrade: true),
+        NewsSource(name: "EnergiWatch", feed: URL(string: "https://energiwatch.dk/rss/seneste.rss"), logo: "NewsLogoEnergiWatch", color: Color(white: 0.95), topic: .energy, isTrade: true),
+        NewsSource(name: "MedWatch", feed: URL(string: "https://medwatch.dk/rss/seneste.rss"), logo: "NewsLogoMedWatch", color: Color(white: 0.95), topic: .health, isTrade: true),
+        NewsSource(name: "EjendomsWatch", feed: URL(string: "https://ejendomswatch.dk/rss/seneste.rss"), logo: "NewsLogoEjendomsWatch", color: Color(white: 0.95), topic: .realEstate, isTrade: true, isDefault: false),
+        NewsSource(name: "ITWatch", feed: URL(string: "https://itwatch.dk/rss/seneste.rss"), logo: "NewsLogoITWatch", color: Color(white: 0.95), topic: .tech, isTrade: true, isDefault: false),
         NewsSource(name: "Altinget", feed: URL(string: "https://www.altinget.dk/rss"), logo: "NewsLogoAltinget", color: Color(red: 44 / 255, green: 44 / 255, blue: 164 / 255), topic: .politics, isTrade: true, isDefault: false),
         NewsSource(name: "CNBC", feed: URL(string: "https://www.cnbc.com/id/10000664/device/rss/rss.html"), logo: "NewsLogoCNBC", color: Color(red: 0, green: 0.333, blue: 0.58), topic: .economy, country: .us),
         NewsSource(name: "BBC", feed: URL(string: "https://feeds.bbci.co.uk/news/business/rss.xml"), logo: "NewsLogoBBC", color: .black, topic: .business, country: .uk),
-        NewsSource(name: "Sky News", feed: URL(string: "https://feeds.skynews.com/feeds/rss/business.xml"), logo: "NewsLogoSkyNews", color: .white, topic: .business, country: .uk),
+        NewsSource(name: "Sky News", feed: URL(string: "https://feeds.skynews.com/feeds/rss/business.xml"), logo: "NewsLogoSkyNews", color: Color(white: 0.95), topic: .business, country: .uk),
         NewsSource(name: "Tagesschau", feed: URL(string: "https://www.tagesschau.de/wirtschaft/index~rss2.xml"), logo: "NewsLogoTagesschau", color: Color(red: 0 / 255, green: 90 / 255, blue: 180 / 255), topic: .economy, country: .germany, language: "de"),
         NewsSource(name: "DW", feed: URL(string: "https://rss.dw.com/rdf/rss-en-bus"), logo: "NewsLogoDW", color: Color(red: 5 / 255, green: 178 / 255, blue: 252 / 255), topic: .economy, country: .germany),
         NewsSource(name: "Le Monde", feed: URL(string: "https://www.lemonde.fr/economie/rss_full.xml"), logo: "NewsLogoLeMonde", color: .black, topic: .economy, country: .france, language: "fr"),
-        NewsSource(name: "Le Figaro", feed: URL(string: "https://www.lefigaro.fr/rss/figaro_economie.xml"), logo: "NewsLogoLeFigaro", color: .white, topic: .economy, country: .france, language: "fr"),
-        NewsSource(name: "ANSA", feed: URL(string: "https://www.ansa.it/sito/notizie/economia/economia_rss.xml"), logo: "NewsLogoANSA", color: .white, topic: .economy, country: .italy, language: "it"),
-        NewsSource(name: "ANSA English", feed: URL(string: "https://www.ansa.it/english/english_rss.xml"), logo: "NewsLogoANSA", color: .white, topic: .world, country: .italy),
-        NewsSource(name: "The Local Sweden", feed: URL(string: "https://feeds.thelocal.com/rss/se"), logo: "NewsLogoTheLocalSE", color: .white, topic: .world, country: .sweden),
-        NewsSource(name: "The Local Norway", feed: URL(string: "https://feeds.thelocal.com/rss/no"), logo: "NewsLogoTheLocalNO", color: .white, topic: .world, country: .norway),
+        NewsSource(name: "Le Figaro", feed: URL(string: "https://www.lefigaro.fr/rss/figaro_economie.xml"), logo: "NewsLogoLeFigaro", color: Color(white: 0.95), topic: .economy, country: .france, language: "fr"),
+        NewsSource(name: "ANSA", feed: URL(string: "https://www.ansa.it/sito/notizie/economia/economia_rss.xml"), logo: "NewsLogoANSA", color: Color(white: 0.95), topic: .economy, country: .italy, language: "it"),
+        NewsSource(name: "ANSA English", feed: URL(string: "https://www.ansa.it/english/english_rss.xml"), logo: "NewsLogoANSA", color: Color(white: 0.95), topic: .world, country: .italy),
+        NewsSource(name: "The Local Sweden", feed: URL(string: "https://feeds.thelocal.com/rss/se"), logo: "NewsLogoTheLocalSE", color: Color(white: 0.95), topic: .world, country: .sweden),
+        NewsSource(name: "The Local Norway", feed: URL(string: "https://feeds.thelocal.com/rss/no"), logo: "NewsLogoTheLocalNO", color: Color(white: 0.95), topic: .world, country: .norway),
     ]
 
     private static func section(_ string: String, _ topic: NewsTopic) -> NewsFeed {
@@ -120,22 +120,6 @@ enum NewsCountry: String, CaseIterable, Identifiable {
         case .sweden: "Sweden"
         case .norway: "Norway"
         case .china: "China"
-        }
-    }
-
-    var flag: String {
-        switch self {
-        case .denmark: "🇩🇰"
-        case .us: "🇺🇸"
-        case .uk: "🇬🇧"
-        case .germany: "🇩🇪"
-        case .france: "🇫🇷"
-        case .italy: "🇮🇹"
-        case .spain: "🇪🇸"
-        case .netherlands: "🇳🇱"
-        case .sweden: "🇸🇪"
-        case .norway: "🇳🇴"
-        case .china: "🇨🇳"
         }
     }
 }
