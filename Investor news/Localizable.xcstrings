@@ -11,6 +11,16 @@
         }
       }
     },
+    "%lld companies, %lld facts from %lld sources" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld selskaber, %2$lld fakta fra %3$lld kilder"
+          }
+        }
+      }
+    },
     "%lld minutes, %lld segments" : {
       "localizations" : {
         "da" : {
@@ -47,6 +57,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "(%lld tilmeldte)"
+          }
+        }
+      }
+    },
+    "%lld up and %lld down today, %@ on average" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld op og %2$lld ned i dag, i snit %3$@"
+          }
+        }
+      }
+    },
+    "%lld up and %lld down today, %@ on average against C25 %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld op og %2$lld ned i dag, i snit %3$@ mod C25 %4$@"
           }
         }
       }
@@ -2572,16 +2602,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bygget"
-          }
-        }
-      }
-    },
-    "Built from %lld facts from %lld sources" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bygget af %1$lld fakta fra %2$lld kilder"
           }
         }
       }
@@ -8451,6 +8471,16 @@
         }
       }
     },
+    "Your %lld companies across %lld sectors. The sector move covers all Danish stocks in the sector." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dine %1$lld selskaber fordelt på %2$lld sektorer. Sektorens bevægelse dækker alle danske aktier i sektoren."
+          }
+        }
+      }
+    },
     "Your companies" : {
       "localizations" : {
         "da" : {
@@ -8487,6 +8517,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dine aktier først, i et enkelt sprog: kurser, årsager og hvad der kommer."
+          }
+        }
+      }
+    },
+    "Your universe" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit univers"
           }
         }
       }

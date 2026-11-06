@@ -426,7 +426,7 @@ struct AskRadarSection: View {
 }
 
 struct AskRadarSheet: View {
-    let company: Company
+    let company: Company?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {

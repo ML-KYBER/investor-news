@@ -24,20 +24,22 @@ enum BriefingFormat {
     }
 }
 
-struct BriefingCard: View {
+struct BriefingPane: View {
+    let scrollToContent: () -> Void
     @State private var store = BriefingStore.shared
     @State private var speaker = BriefingSpeaker.shared
+    @State private var watchlist = Watchlist.shared
     @AppStorage(RadarProfile.key) private var profile = RadarProfile.investor
     @Environment(\.locale) private var locale
 
     var body: some View {
         let shown = store.shown
         let isWorking = store.phase != .idle
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(shown?.variant.title ?? BriefingVariant.current().title)
-                        .font(.title2.weight(.bold))
+                        .font(.largeTitle.weight(.bold))
                     Text(verbatim: BriefingFormat.dateLine(shown?.createdAt ?? .now, locale: locale))
                         .font(.subheadline)
                         .opacity(0.75)
@@ -45,15 +47,18 @@ struct BriefingCard: View {
                 Spacer(minLength: 12)
                 if shown?.isWritten == true || store.phase == .writing {
                     Image(systemName: "apple.intelligence")
-                        .font(.title3)
+                        .font(.title2)
                         .symbolEffect(.pulse, isActive: store.phase == .writing)
                         .accessibilityLabel(Text("Written by Apple Intelligence on your iPhone"))
                 }
             }
+            Spacer(minLength: 20)
             if let shown {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 18) {
                     Text(verbatim: shown.headline)
-                        .font(.title3.weight(.semibold))
+                        .font(.title.weight(.semibold))
+                        .lineLimit(3)
+                        .minimumScaleFactor(0.8)
                     ForEach(shown.points.prefix(3)) { point in
                         PointRow(point: point, onNavy: true, showsSources: false)
                             .transition(.opacity.combined(with: .move(edge: .bottom)))
@@ -81,67 +86,88 @@ struct BriefingCard: View {
                     content.opacity(opacity)
                 }
             }
-            if store.phase == .writing, store.steps > 0 {
-                Text("Writing \(store.step) of \(store.steps)")
-                    .font(.caption)
-                    .opacity(0.75)
-            } else if let note = store.note, !isWorking {
-                Text(note)
-                    .font(.caption)
-                    .opacity(0.75)
-            }
-            HStack(spacing: 12) {
-                if let briefing = store.briefing, !isWorking {
-                    let listen: LocalizedStringKey = speaker.isSpeaking ? "Stop" : "Listen"
-                    Button {
-                        speaker.toggle(briefing.spoken, locale: locale)
-                    } label: {
-                        Label(listen, systemImage: speaker.isSpeaking ? "stop.fill" : "play.fill")
-                            .font(.subheadline.weight(.semibold))
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 9)
-                            .foregroundStyle(Color.accentColor)
-                            .background(.white, in: .capsule)
-                            .contentTransition(.symbolEffect(.replace))
-                    }
-                    .buttonStyle(.plain)
+            Spacer(minLength: 20)
+            VStack(alignment: .leading, spacing: 14) {
+                if store.phase == .writing, store.steps > 0 {
+                    Text("Writing \(store.step) of \(store.steps)")
+                        .font(.caption)
+                        .opacity(0.75)
+                } else if let note = store.note, !isWorking {
+                    Text(note)
+                        .font(.caption)
+                        .opacity(0.75)
+                } else if let shown {
+                    Text("\(watchlist.companies.count) companies, \(shown.factCount) facts from \(shown.sourceCount) sources")
+                        .font(.caption)
+                        .opacity(0.75)
                 }
-                Spacer(minLength: 0)
-                if shown != nil {
-                    NavigationLink {
-                        BriefingPage()
-                    } label: {
-                        HStack(spacing: 6) {
-                            Text("Read all")
+                HStack(spacing: 10) {
+                    if let briefing = store.briefing, !isWorking {
+                        let listen: LocalizedStringKey = speaker.isSpeaking ? "Stop" : "Listen"
+                        Button {
+                            speaker.toggle(briefing.spoken, locale: locale)
+                        } label: {
+                            Label(listen, systemImage: speaker.isSpeaking ? "stop.fill" : "play.fill")
                                 .font(.subheadline.weight(.semibold))
-                            Image(systemName: "chevron.right")
-                                .font(.caption.weight(.bold))
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 9)
+                                .foregroundStyle(Color.accentColor)
+                                .background(.white, in: .capsule)
+                                .contentTransition(.symbolEffect(.replace))
                         }
+                        .buttonStyle(.plain)
+                    }
+                    if shown != nil {
+                        NavigationLink {
+                            BriefingPage()
+                        } label: {
+                            Label("Read all", systemImage: "text.alignleft")
+                                .font(.subheadline.weight(.semibold))
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 9)
+                                .background(.white.opacity(0.18), in: .capsule)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    Spacer(minLength: 0)
+                    Button {
+                        store.start(locale: locale, force: true)
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(width: 36, height: 36)
+                            .background(.white.opacity(0.16), in: .circle)
+                            .rotationEffect(.degrees(isWorking ? 360 : 0))
+                            .animation(isWorking ? .linear(duration: 1).repeatForever(autoreverses: false) : .default, value: isWorking)
                     }
                     .buttonStyle(.plain)
+                    .disabled(isWorking)
+                    .accessibilityLabel(Text("New briefing"))
                 }
-                Button {
-                    store.start(locale: locale, force: true)
-                } label: {
-                    Image(systemName: "arrow.clockwise")
-                        .font(.subheadline.weight(.semibold))
-                        .frame(width: 36, height: 36)
-                        .background(.white.opacity(0.16), in: .circle)
-                        .rotationEffect(.degrees(isWorking ? 360 : 0))
-                        .animation(isWorking ? .linear(duration: 1).repeatForever(autoreverses: false) : .default, value: isWorking)
+                Button(action: scrollToContent) {
+                    VStack(spacing: 4) {
+                        Text(watchlist.companies.isEmpty ? LocalizedStringKey("Build your radar") : LocalizedStringKey("Your stocks"))
+                            .font(.caption.weight(.semibold))
+                        Image(systemName: "chevron.down")
+                            .font(.body.weight(.semibold))
+                    }
+                    .frame(maxWidth: .infinity)
+                    .opacity(0.8)
+                    .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .disabled(isWorking)
-                .accessibilityLabel(Text("New briefing"))
+                .padding(.top, 4)
             }
         }
         .foregroundStyle(.white)
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            LinearGradient(colors: [Color.accentColor, Color.accentColor.mix(with: .blue, by: 0.3)], startPoint: .topLeading, endPoint: .bottomTrailing),
-            in: .rect(cornerRadius: 28)
-        )
+        .padding(.horizontal, 20)
+        .padding(.top, 12)
+        .padding(.bottom, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background {
+            LinearGradient(colors: [Color.accentColor, Color.accentColor.mix(with: .blue, by: 0.55)], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea()
+        }
         .onAppear {
             store.start(locale: locale, force: false)
         }

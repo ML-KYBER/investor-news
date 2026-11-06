@@ -6,6 +6,7 @@ struct RadarView: View {
     @State private var news = NewsStore.shared
     @State private var radar = RadarStore.shared
     @State private var isAdding = false
+    @State private var isPaneOnScreen = true
     @Environment(\.locale) private var locale
     @Environment(\.scenePhase) private var scenePhase
 
@@ -15,28 +16,48 @@ struct RadarView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 36) {
-                    BriefingCard()
-                    if watchlist.companies.isEmpty {
-                        RadarIntro {
-                            isAdding = true
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        BriefingPane {
+                            withAnimation(.smooth) {
+                                proxy.scrollTo("radar-content", anchor: .top)
+                            }
                         }
-                    } else {
-                        WatchlistSection()
-                        RadarFeedSection()
-                        RadarUpcomingSection()
+                        .containerRelativeFrame(.vertical)
+                        LazyVStack(alignment: .leading, spacing: 36) {
+                            if watchlist.companies.isEmpty {
+                                RadarIntro {
+                                    isAdding = true
+                                }
+                            } else {
+                                WatchlistSection()
+                                AskRadarField()
+                                UniverseSection()
+                                RadarFeedSection()
+                                RadarUpcomingSection()
+                            }
+                            RadarAlertsCard()
+                        }
+                        .padding(.horizontal)
+                        .padding(.top, 24)
+                        .padding(.bottom, 12)
+                        .id("radar-content")
                     }
-                    RadarAlertsCard()
                 }
-                .padding(.horizontal)
-                .padding(.vertical, 12)
+                .scrollTargetBehavior(PaneSnap())
+                .onScrollGeometryChange(for: Bool.self) { geometry in
+                    geometry.contentOffset.y + geometry.contentInsets.top < geometry.containerSize.height * 0.6
+                } action: { _, isTop in
+                    isPaneOnScreen = isTop
+                }
             }
             .background(Color(.canvas))
             .refreshable {
                 await refresh(force: true)
             }
             .pageTitle(Text(verbatim: "Radar"))
+            .toolbarColorScheme(isPaneOnScreen ? .dark : nil, for: .navigationBar)
             .searchPage {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -202,6 +223,7 @@ private struct WatchlistSection: View {
                 }
             }
             .padding(.horizontal, 4)
+            WatchlistVerdict(stocks: stocks)
             VStack(alignment: .leading, spacing: 14) {
                 ForEach(Array(watchlist.companies.enumerated()), id: \.element.id) { index, company in
                     if index > 0 {
@@ -619,6 +641,169 @@ private struct RadarAlertsCard: View {
         } else {
             RadarAlerts.disable()
             isOn = false
+        }
+    }
+}
+
+private struct PaneSnap: ScrollTargetBehavior {
+    func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
+        let height = context.containerSize.height
+        let y = target.rect.origin.y
+        guard height > 0, y > 0, y < height else { return }
+        let down = context.velocity.dy > 0 || (context.velocity.dy == 0 && y > height * 0.4)
+        target.rect.origin.y = down ? height : 0
+    }
+}
+
+private struct WatchlistVerdict: View {
+    let stocks: [String: DanishStock]
+    @State private var watchlist = Watchlist.shared
+    @State private var radar = RadarStore.shared
+    @Environment(MarketDesk.self) private var desk
+    @Environment(\.locale) private var locale
+
+    private struct Verdict {
+        let text: String
+        let moves: [FactMove]
+        let symbol: String
+        let tint: Color
+    }
+
+    var body: some View {
+        if let verdict = verdict() {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Image(systemName: verdict.symbol)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(verdict.tint)
+                Text(FactStyle.styled(verdict.text, names: [], moves: verdict.moves))
+                    .font(.subheadline)
+            }
+            .padding(.horizontal, 4)
+        }
+    }
+
+    private func verdict() -> Verdict? {
+        let changes = watchlist.companies.compactMap { company -> Double? in
+            guard let slug = company.slug else { return nil }
+            return stocks[slug]?.priceData?.diff1dPercentage ?? radar.details[slug]?.defaultInstrument?.priceData?.diff1dPercentage
+        }
+        guard changes.count >= 2 else { return nil }
+        let L = Localizer(locale: locale)
+        let up = changes.filter { $0 > 0 }.count
+        let down = changes.filter { $0 < 0 }.count
+        let average = changes.reduce(0, +) / Double(changes.count)
+        let averageText = L.signed(average)
+        var moves = [FactMove(text: averageText, value: average)]
+        let text: String
+        if let index = desk.indexes.first(where: { $0.symbol == "OMXC25" })?.priceData?.diff1dprc {
+            let indexText = L.signed(index)
+            moves.append(FactMove(text: indexText, value: index))
+            text = L("\(up) up and \(down) down today, \(averageText) on average against C25 \(indexText)")
+        } else {
+            text = L("\(up) up and \(down) down today, \(averageText) on average")
+        }
+        let symbol = up > down ? "arrow.up.circle.fill" : down > up ? "arrow.down.circle.fill" : "circle.lefthalf.filled"
+        let tint: Color = up > down ? .green : down > up ? .red : .secondary
+        return Verdict(text: text, moves: moves, symbol: symbol, tint: tint)
+    }
+}
+
+private struct UniverseSection: View {
+    @State private var watchlist = Watchlist.shared
+    @Environment(MarketDesk.self) private var desk
+
+    private struct Group: Identifiable {
+        let sector: String
+        let companies: [Company]
+        let change: Double?
+
+        var id: String { sector }
+    }
+
+    var body: some View {
+        let groups = groups()
+        if !groups.isEmpty {
+            let total = groups.reduce(0) { $0 + $1.companies.count }
+            VStack(alignment: .leading, spacing: 14) {
+                SectionTitle(title: "Your universe")
+                BarRows(items: groups) { group in
+                    NavigationLink {
+                        SectorView(sector: group.sector)
+                    } label: {
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 5) {
+                                Text(LocalizedStringKey(group.sector))
+                                    .font(.headline)
+                                    .lineLimit(1)
+                                HStack(spacing: -6) {
+                                    ForEach(group.companies.prefix(5)) { company in
+                                        CompanyAvatar(company: company, size: 22)
+                                            .overlay(Circle().strokeBorder(Color(.secondarySystemGroupedBackground), lineWidth: 1.5))
+                                    }
+                                }
+                            }
+                            Spacer(minLength: 8)
+                            if let change = group.change {
+                                PercentChange(percent: change)
+                                    .font(.subheadline)
+                            }
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .modifier(DataBar(ratio: Double(group.companies.count) / Double(max(total, 1)), color: .accentColor))
+                }
+                Text("Your \(total) companies across \(groups.count) sectors. The sector move covers all Danish stocks in the sector.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 4)
+            }
+        }
+    }
+
+    private func groups() -> [Group] {
+        let stocks = MediaBarometer.stocks(desk.stocks)
+        let sectors = Dictionary(SectorSummary.make(from: desk.stocks).map { ($0.name, $0.change) }, uniquingKeysWith: { first, _ in first })
+        var grouped: [String: [Company]] = [:]
+        for company in watchlist.companies {
+            guard let slug = company.slug, let sector = stocks[slug]?.sector else { continue }
+            grouped[sector, default: []].append(company)
+        }
+        return grouped.map { Group(sector: $0.key, companies: $0.value, change: sectors[$0.key]) }
+            .sorted { ($0.companies.count, $1.sector) > ($1.companies.count, $0.sector) }
+    }
+}
+
+private struct AskRadarField: View {
+    @State private var isAsking = false
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        if OnDeviceAI.isAvailable(locale: locale) {
+            Button {
+                isAsking = true
+            } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: "apple.intelligence")
+                        .foregroundStyle(.tint)
+                    Text("Ask about your stocks, the market or HCA")
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .font(.subheadline)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 14)
+                .background(Color(.secondarySystemGroupedBackground), in: .capsule)
+                .contentShape(.capsule)
+            }
+            .buttonStyle(.plain)
+            .sheet(isPresented: $isAsking) {
+                AskRadarSheet(company: nil)
+            }
         }
     }
 }
