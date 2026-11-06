@@ -91,7 +91,8 @@ enum NewsItem: Identifiable {
 }
 
 struct NewsView: View {
-    @State private var headlines: [Headline] = []
+    @State private var headlines: [NewsCountry: [Headline]] = [:]
+    @AppStorage(NewsCountry.storageKey) private var country = NewsCountry.denmark
     @State private var comments = Feed(fetch: { cursor in try await InderesAPI.comments(after: cursor) })
     @State private var hasLoaded = false
     @State private var day: Date?
@@ -101,8 +102,8 @@ struct NewsView: View {
     var body: some View {
         NavigationStack {
             NewsPage(
-                items: (comments.items.map(NewsItem.hca) + headlines.map(NewsItem.external)).sorted { ($0.date, $1.rank) > ($1.date, $0.rank) },
-                isLoading: !hasLoaded || isLoadingDay,
+                items: ((country == .denmark ? comments.items.map(NewsItem.hca) : []) + (headlines[country] ?? []).map(NewsItem.external)).sorted { ($0.date, $1.rank) > ($1.date, $0.rank) },
+                isLoading: !hasLoaded || headlines[country] == nil || isLoadingDay,
                 day: $day
             )
             .refreshable {
@@ -114,7 +115,7 @@ struct NewsView: View {
                 await loadComments(until: day)
                 isLoadingDay = false
             }
-            .task(id: hiddenSources) {
+            .task(id: country.rawValue + "\n" + hiddenSources) {
                 while !Task.isCancelled {
                     await load()
                     try? await Task.sleep(for: .seconds(120))
@@ -124,9 +125,10 @@ struct NewsView: View {
     }
 
     private func load() async {
-        async let latest = MarketNews.latest()
+        let country = country
+        async let latest = MarketNews.latest(country: country)
         async let commentsLoad: Void = comments.reload()
-        headlines = await latest
+        headlines[country] = await latest
         await commentsLoad
         hasLoaded = true
         if let day {
@@ -150,6 +152,7 @@ struct NewsPage: View {
     @Environment(\.locale) private var locale
     @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
     @AppStorage(NewsTopic.hiddenKey) private var hiddenTopics = ""
+    @AppStorage(NewsCountry.storageKey) private var country = NewsCountry.denmark
     @State private var query = ""
     @State private var isPickingSources = false
 
@@ -181,6 +184,19 @@ struct NewsPage: View {
                     }
                     .scrollIndicators(.hidden)
                     .scrollClipDisabled()
+
+                    ScrollView(.horizontal) {
+                        HStack(spacing: 8) {
+                            ForEach(NewsCountry.allCases) { entry in
+                                Chip(title: Text(verbatim: entry.flag + " ") + Text(entry.title), isOn: country == entry) {
+                                    country = entry
+                                }
+                            }
+                        }
+                    }
+                    .scrollIndicators(.hidden)
+                    .scrollClipDisabled()
+                    .padding(.top, -8)
 
                     if let lead = top.first {
                         NewsLink(item: lead) {
@@ -518,6 +534,7 @@ private struct FilterSheet: View {
     let counts: [String: Int]
     @Binding var day: Date?
     @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
+    @AppStorage(NewsCountry.storageKey) private var country = NewsCountry.denmark
     @State private var isPickingOther = false
     @Environment(\.locale) private var locale
     @Environment(\.dismiss) private var dismiss
@@ -533,8 +550,16 @@ private struct FilterSheet: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 4)
-                    ForEach(NewsSource.Region.allCases, id: \.self) { region in
-                        group(region.title, sources: NewsSource.all.filter { $0.region == region }, hidden: hidden)
+                    let sources = NewsSource.all.filter { $0.country == country }
+                    if country == .denmark {
+                        group("Danish media", sources: sources.filter { !$0.isTrade }, hidden: hidden)
+                        group("Trade media", sources: sources.filter(\.isTrade), hidden: hidden)
+                    } else {
+                        let local = sources.filter { $0.language != nil }
+                        if !local.isEmpty {
+                            group("In the local language", sources: local, hidden: hidden)
+                        }
+                        group("In English", sources: sources.filter { $0.language == nil }, hidden: hidden)
                     }
                 }
                 .padding()
@@ -656,6 +681,12 @@ private struct SourceCard: View {
                 .clipShape(.rect(cornerRadius: 14))
                 .saturation(isOn ? 1 : 0)
                 .opacity(isOn ? 1 : 0.4)
+                .overlay(alignment: .bottomLeading) {
+                    if let language = source.language {
+                        LanguageBadge(code: language)
+                            .padding(8)
+                    }
+                }
                 .overlay(alignment: .topTrailing) {
                     Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
                         .font(.title3.weight(.semibold))
@@ -676,6 +707,20 @@ private struct SourceCard: View {
         }
         .animation(.snappy, value: isOn)
         .contentShape(.rect)
+    }
+}
+
+private struct LanguageBadge: View {
+    let code: String
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        Text(verbatim: (locale.localizedString(forLanguageCode: code) ?? code).capitalized(with: locale))
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 3)
+            .background(.black.opacity(0.55), in: .capsule)
     }
 }
 
@@ -848,6 +893,14 @@ private struct NewsCaption: View {
                     .fontWeight(.semibold)
                     .foregroundStyle(.tint)
                     .lineLimit(1)
+                if let language = NewsSource.named(headline.source)?.language {
+                    Text(verbatim: language.uppercased())
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 1)
+                        .overlay(Capsule().strokeBorder(.tertiary))
+                }
             }
             Text(verbatim: item.date.formatted(.dateTime.hour().minute().locale(locale)))
                 .foregroundStyle(.secondary)

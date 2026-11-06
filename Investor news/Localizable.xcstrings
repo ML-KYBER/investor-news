@@ -829,6 +829,16 @@
         }
       }
     },
+    "China" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kina"
+          }
+        }
+      }
+    },
     "Close search" : {
       "localizations" : {
         "da" : {
@@ -1049,6 +1059,16 @@
         }
       }
     },
+    "France" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frankrig"
+          }
+        }
+      }
+    },
     "From HCA" : {
       "localizations" : {
         "da" : {
@@ -1065,6 +1085,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Generalforsamlinger"
+          }
+        }
+      }
+    },
+    "Germany" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tyskland"
           }
         }
       }
@@ -1088,6 +1118,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Timer"
+          }
+        }
+      }
+    },
+    "In English" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På engelsk"
+          }
+        }
+      }
+    },
+    "In the local language" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På lokalsproget"
           }
         }
       }
@@ -1118,6 +1168,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Investorside"
+          }
+        }
+      }
+    },
+    "Italy" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Italien"
           }
         }
       }
@@ -1272,6 +1332,16 @@
         }
       }
     },
+    "Netherlands" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holland"
+          }
+        }
+      }
+    },
     "News" : {
       "localizations" : {
         "da" : {
@@ -1378,6 +1448,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingen kommende præsentationer"
+          }
+        }
+      }
+    },
+    "Norway" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Norge"
           }
         }
       }
@@ -1825,6 +1905,16 @@
         }
       }
     },
+    "Spain" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spanien"
+          }
+        }
+      }
+    },
     "Sport and culture" : {
       "localizations" : {
         "da" : {
@@ -1881,6 +1971,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Børskalender"
+          }
+        }
+      }
+    },
+    "Sweden" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sverige"
           }
         }
       }
@@ -1995,6 +2095,16 @@
         }
       }
     },
+    "UK" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storbritannien"
+          }
+        }
+      }
+    },
     "Upcoming" : {
       "localizations" : {
         "da" : {
@@ -2021,6 +2131,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opdateret %@"
+          }
+        }
+      }
+    },
+    "USA" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "USA"
           }
         }
       }

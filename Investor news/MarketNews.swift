@@ -22,25 +22,14 @@ struct NewsFeed {
 }
 
 struct NewsSource: Identifiable {
-    enum Region: CaseIterable {
-        case danish, trade, nordic, international
-
-        var title: LocalizedStringKey {
-            switch self {
-            case .danish: "Danish media"
-            case .trade: "Trade media"
-            case .nordic: "Nordic media"
-            case .international: "International media"
-            }
-        }
-    }
-
     let name: String
     let feed: URL?
     let logo: String
     let color: Color
     let topic: NewsTopic
-    var region = Region.danish
+    var country = NewsCountry.denmark
+    var language: String?
+    var isTrade = false
     var sections: [NewsFeed] = []
     var frontPage: URL?
     var isDefault = true
@@ -66,15 +55,24 @@ struct NewsSource: Identifiable {
         NewsSource(name: "BT", feed: URL(string: "https://www.bt.dk/bt/seneste/rss"), logo: "NewsLogoBT", color: Color(red: 0.941, green: 0.196, blue: 0.157), topic: .denmark),
         NewsSource(name: "DR Nyheder", feed: URL(string: "https://www.dr.dk/nyheder/service/feeds/indland"), logo: "NewsLogoDR", color: .black, topic: .denmark, sections: [section("https://www.dr.dk/nyheder/service/feeds/udland", .world), section("https://www.dr.dk/nyheder/service/feeds/politik", .politics)], isDefault: false),
         NewsSource(name: "Politiken", feed: URL(string: "https://politiken.dk/rss/senestenyt.rss"), logo: "NewsLogoPolitiken", color: .white, topic: .denmark, isDefault: false),
-        NewsSource(name: "ShippingWatch", feed: URL(string: "https://shippingwatch.dk/rss/seneste.rss"), logo: "NewsLogoShippingWatch", color: .white, topic: .shipping, region: .trade),
-        NewsSource(name: "FinansWatch", feed: URL(string: "https://finanswatch.dk/rss/seneste.rss"), logo: "NewsLogoFinansWatch", color: .white, topic: .banking, region: .trade),
-        NewsSource(name: "EnergiWatch", feed: URL(string: "https://energiwatch.dk/rss/seneste.rss"), logo: "NewsLogoEnergiWatch", color: .white, topic: .energy, region: .trade),
-        NewsSource(name: "MedWatch", feed: URL(string: "https://medwatch.dk/rss/seneste.rss"), logo: "NewsLogoMedWatch", color: .white, topic: .health, region: .trade),
-        NewsSource(name: "EjendomsWatch", feed: URL(string: "https://ejendomswatch.dk/rss/seneste.rss"), logo: "NewsLogoEjendomsWatch", color: .white, topic: .realEstate, region: .trade, isDefault: false),
-        NewsSource(name: "ITWatch", feed: URL(string: "https://itwatch.dk/rss/seneste.rss"), logo: "NewsLogoITWatch", color: .white, topic: .tech, region: .trade, isDefault: false),
-        NewsSource(name: "Altinget", feed: URL(string: "https://www.altinget.dk/rss"), logo: "NewsLogoAltinget", color: Color(red: 44 / 255, green: 44 / 255, blue: 164 / 255), topic: .politics, region: .trade, isDefault: false),
-        NewsSource(name: "CNBC", feed: URL(string: "https://www.cnbc.com/id/10000664/device/rss/rss.html"), logo: "NewsLogoCNBC", color: Color(red: 0, green: 0.333, blue: 0.58), topic: .economy, region: .international),
-        NewsSource(name: "BBC", feed: URL(string: "https://feeds.bbci.co.uk/news/business/rss.xml"), logo: "NewsLogoBBC", color: .black, topic: .business, region: .international, isDefault: false),
+        NewsSource(name: "ShippingWatch", feed: URL(string: "https://shippingwatch.dk/rss/seneste.rss"), logo: "NewsLogoShippingWatch", color: .white, topic: .shipping, isTrade: true),
+        NewsSource(name: "FinansWatch", feed: URL(string: "https://finanswatch.dk/rss/seneste.rss"), logo: "NewsLogoFinansWatch", color: .white, topic: .banking, isTrade: true),
+        NewsSource(name: "EnergiWatch", feed: URL(string: "https://energiwatch.dk/rss/seneste.rss"), logo: "NewsLogoEnergiWatch", color: .white, topic: .energy, isTrade: true),
+        NewsSource(name: "MedWatch", feed: URL(string: "https://medwatch.dk/rss/seneste.rss"), logo: "NewsLogoMedWatch", color: .white, topic: .health, isTrade: true),
+        NewsSource(name: "EjendomsWatch", feed: URL(string: "https://ejendomswatch.dk/rss/seneste.rss"), logo: "NewsLogoEjendomsWatch", color: .white, topic: .realEstate, isTrade: true, isDefault: false),
+        NewsSource(name: "ITWatch", feed: URL(string: "https://itwatch.dk/rss/seneste.rss"), logo: "NewsLogoITWatch", color: .white, topic: .tech, isTrade: true, isDefault: false),
+        NewsSource(name: "Altinget", feed: URL(string: "https://www.altinget.dk/rss"), logo: "NewsLogoAltinget", color: Color(red: 44 / 255, green: 44 / 255, blue: 164 / 255), topic: .politics, isTrade: true, isDefault: false),
+        NewsSource(name: "CNBC", feed: URL(string: "https://www.cnbc.com/id/10000664/device/rss/rss.html"), logo: "NewsLogoCNBC", color: Color(red: 0, green: 0.333, blue: 0.58), topic: .economy, country: .us),
+        NewsSource(name: "BBC", feed: URL(string: "https://feeds.bbci.co.uk/news/business/rss.xml"), logo: "NewsLogoBBC", color: .black, topic: .business, country: .uk),
+        NewsSource(name: "Sky News", feed: URL(string: "https://feeds.skynews.com/feeds/rss/business.xml"), logo: "NewsLogoSkyNews", color: .white, topic: .business, country: .uk),
+        NewsSource(name: "Tagesschau", feed: URL(string: "https://www.tagesschau.de/wirtschaft/index~rss2.xml"), logo: "NewsLogoTagesschau", color: Color(red: 0 / 255, green: 90 / 255, blue: 180 / 255), topic: .economy, country: .germany, language: "de"),
+        NewsSource(name: "DW", feed: URL(string: "https://rss.dw.com/rdf/rss-en-bus"), logo: "NewsLogoDW", color: Color(red: 5 / 255, green: 178 / 255, blue: 252 / 255), topic: .economy, country: .germany),
+        NewsSource(name: "Le Monde", feed: URL(string: "https://www.lemonde.fr/economie/rss_full.xml"), logo: "NewsLogoLeMonde", color: .black, topic: .economy, country: .france, language: "fr"),
+        NewsSource(name: "Le Figaro", feed: URL(string: "https://www.lefigaro.fr/rss/figaro_economie.xml"), logo: "NewsLogoLeFigaro", color: .white, topic: .economy, country: .france, language: "fr"),
+        NewsSource(name: "ANSA", feed: URL(string: "https://www.ansa.it/sito/notizie/economia/economia_rss.xml"), logo: "NewsLogoANSA", color: .white, topic: .economy, country: .italy, language: "it"),
+        NewsSource(name: "ANSA English", feed: URL(string: "https://www.ansa.it/english/english_rss.xml"), logo: "NewsLogoANSA", color: .white, topic: .world, country: .italy),
+        NewsSource(name: "The Local Sweden", feed: URL(string: "https://feeds.thelocal.com/rss/se"), logo: "NewsLogoTheLocalSE", color: .white, topic: .world, country: .sweden),
+        NewsSource(name: "The Local Norway", feed: URL(string: "https://feeds.thelocal.com/rss/no"), logo: "NewsLogoTheLocalNO", color: .white, topic: .world, country: .norway),
     ]
 
     private static func section(_ string: String, _ topic: NewsTopic) -> NewsFeed {
@@ -99,6 +97,46 @@ struct NewsSource: Identifiable {
         }
         .sorted()
         .joined(separator: "\n")
+    }
+}
+
+enum NewsCountry: String, CaseIterable, Identifiable {
+    case denmark, us, uk, germany, france, italy, spain, netherlands, sweden, norway, china
+
+    static let storageKey = "newsCountry"
+
+    var id: String { rawValue }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .denmark: "Denmark"
+        case .us: "USA"
+        case .uk: "UK"
+        case .germany: "Germany"
+        case .france: "France"
+        case .italy: "Italy"
+        case .spain: "Spain"
+        case .netherlands: "Netherlands"
+        case .sweden: "Sweden"
+        case .norway: "Norway"
+        case .china: "China"
+        }
+    }
+
+    var flag: String {
+        switch self {
+        case .denmark: "🇩🇰"
+        case .us: "🇺🇸"
+        case .uk: "🇬🇧"
+        case .germany: "🇩🇪"
+        case .france: "🇫🇷"
+        case .italy: "🇮🇹"
+        case .spain: "🇪🇸"
+        case .netherlands: "🇳🇱"
+        case .sweden: "🇸🇪"
+        case .norway: "🇳🇴"
+        case .china: "🇨🇳"
+        }
     }
 }
 
@@ -149,19 +187,19 @@ enum NewsTopic: String, CaseIterable, Identifiable {
 
     private var keywords: Set<String> {
         switch self {
-        case .economy: ["økonomi", "okonomi", "investor", "aktier", "finans", "penge", "markets", "markeder", "råvarer", "raavarer", "valuta", "privatøkonomi", "economy", "economics"]
-        case .business: ["erhverv", "business", "virksomheder", "ledelse", "karriere", "companies"]
+        case .economy: ["økonomi", "okonomi", "investor", "aktier", "finans", "penge", "markets", "markeder", "råvarer", "raavarer", "valuta", "privatøkonomi", "economy", "economics", "finanzen", "boerse", "börse", "konjunktur", "economie", "bourse", "marches", "economia", "finanza", "mercati", "mercados", "ekonomi", "borsen", "makro", "borsogfinans"]
+        case .business: ["erhverv", "business", "virksomheder", "ledelse", "karriere", "companies", "unternehmen", "entreprises", "aziende", "empresas", "bedrijven", "naringsliv", "naeringsliv"]
         case .announcements: ["fondsboersmeddelelser", "fondsbørsmeddelelser", "selskabsmeddelelser"]
-        case .banking: ["bank", "banker", "banking", "pension", "forsikring", "realkredit", "finanssektor", "kapitalforvaltning"]
+        case .banking: ["bank", "banker", "banking", "pension", "forsikring", "realkredit", "finanssektor", "kapitalforvaltning", "banken", "banques", "banche", "banca", "banken-versicherungen"]
         case .shipping: ["shipping", "søfart", "soefart", "rederier", "havne", "logistik", "transport", "maritime"]
-        case .energy: ["energi", "energy", "klima", "olie", "gas", "vind", "climate", "oil", "forsyning"]
+        case .energy: ["energi", "energy", "klima", "olie", "gas", "vind", "climate", "oil", "forsyning", "energie", "energia"]
         case .health: ["medicinal", "pharma", "biotek", "biotech", "sundhed", "health", "lifescience", "life-science", "medico"]
-        case .realEstate: ["ejendomme", "ejendom", "bolig", "boliger", "byggeri", "property", "real-estate"]
-        case .tech: ["tech", "teknologi", "technology", "it", "ai", "digital", "software"]
+        case .realEstate: ["ejendomme", "ejendom", "bolig", "boliger", "byggeri", "property", "real-estate", "immobilien", "immobilier", "immobili", "vivienda", "inmobiliario", "bostad", "eiendom"]
+        case .tech: ["tech", "teknologi", "technology", "it", "ai", "digital", "software", "technik", "numerique", "tecnologia", "teknik"]
         case .crypto: ["krypto", "crypto", "bitcoin", "cryptocurrency"]
-        case .politics: ["politik", "politics", "christiansborg", "valg"]
+        case .politics: ["politik", "politics", "christiansborg", "valg", "politique", "politica", "politiek", "politikk"]
         case .denmark: ["indland", "danmark", "samfund", "krimi"]
-        case .world: ["internationalt", "international", "udland", "world"]
+        case .world: ["internationalt", "international", "udland", "world", "ausland", "esteri", "internacional", "buitenland", "utrikes", "utenriks"]
         case .culture: ["sport", "fodbold", "håndbold", "kultur", "litteratur", "underholdning", "danske kendte", "danske-kendte", "musik", "film", "livsstil"]
         }
     }
@@ -178,9 +216,9 @@ enum NewsTopic: String, CaseIterable, Identifiable {
 }
 
 enum MarketNews {
-    static func latest() async -> [Headline] {
+    static func latest(country: NewsCountry = .denmark) async -> [Headline] {
         let hidden = NewsSource.hidden(in: UserDefaults.standard.string(forKey: NewsSource.hiddenKey) ?? "")
-        let sources = NewsSource.all.filter { !hidden.contains($0.name) }
+        let sources = NewsSource.all.filter { $0.country == country && !hidden.contains($0.name) }
         let fronts = sources.filter { $0.frontPage != nil }
         var merged: [Headline] = []
         var frontLists = [[Headline]](repeating: [], count: fronts.count)
@@ -230,7 +268,7 @@ enum MarketNews {
         return reader.items.compactMap { item in
             guard let title = (item["title"] ?? item["news:title"])?.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty,
                   let link = (item["link"] ?? item["loc"]).flatMap({ URL(string: $0.trimmingCharacters(in: .whitespacesAndNewlines)) }),
-                  let date = (item["pubDate"] ?? item["news:publication_date"]).flatMap(date(from:)),
+                  let date = (item["pubDate"] ?? item["news:publication_date"] ?? item["dc:date"]).flatMap(date(from:)),
                   date > cutoff
             else {
                 return nil
