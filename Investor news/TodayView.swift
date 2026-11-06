@@ -282,8 +282,7 @@ private struct NewsSection: View {
 
     var body: some View {
         let shown = NewsItem.visible(items, hiddenSources: hiddenSources, hiddenTopics: hiddenTopics)
-        let covered = shown.filter { $0.imageURL != nil }
-        let top = Array((covered.isEmpty ? shown : covered).prefix(4))
+        let top = NewsItem.topStories(shown, count: 4)
         if !items.isEmpty {
             TodayCard(title: "Top stories", showsAll: true, onShowAll: { selectTab(.news) }) {
                 EmptyView()

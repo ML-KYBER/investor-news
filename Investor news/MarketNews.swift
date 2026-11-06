@@ -7,8 +7,13 @@ struct Headline: Identifiable {
     let date: Date
     let imageURL: URL?
     let topic: NewsTopic
+    var frontPage: Int?
 
     var id: URL { url }
+
+    var key: String {
+        title.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
 }
 
 struct NewsSource: Identifiable {
@@ -18,6 +23,7 @@ struct NewsSource: Identifiable {
     let color: Color
     let topic: NewsTopic
     var international = false
+    var frontPage: URL?
 
     var id: String { name }
 
@@ -27,8 +33,8 @@ struct NewsSource: Identifiable {
 
     static let all = [
         hca,
-        NewsSource(name: "Børsen", feed: URL(string: "https://borsen.dk/rss/investor"), logo: "NewsLogoBorsen", color: Color(red: 1, green: 0.314, blue: 0.451), topic: .economy),
-        NewsSource(name: "Finans", feed: URL(string: "https://feeds.finans.dk/seneste"), logo: "NewsLogoFinans", color: Color(red: 0.937, green: 0.91, blue: 0.863), topic: .business),
+        NewsSource(name: "Børsen", feed: URL(string: "https://borsen.dk/rss/investor"), logo: "NewsLogoBorsen", color: Color(red: 1, green: 0.314, blue: 0.451), topic: .economy, frontPage: URL(string: "https://borsen.dk/rss")),
+        NewsSource(name: "Finans", feed: URL(string: "https://feeds.finans.dk/seneste"), logo: "NewsLogoFinans", color: Color(red: 0.937, green: 0.91, blue: 0.863), topic: .business, frontPage: URL(string: "https://feeds.finans.dk/topnyheder")),
         NewsSource(name: "DR Penge", feed: URL(string: "https://www.dr.dk/nyheder/service/feeds/penge"), logo: "NewsLogoDR", color: .black, topic: .economy),
         NewsSource(name: "Euroinvestor", feed: URL(string: "https://www.euroinvestor.dk/news-sitemap.xml"), logo: "NewsLogoEuroinvestor", color: Color(red: 1, green: 0.863, blue: 0.592), topic: .economy),
         NewsSource(name: "Berlingske", feed: URL(string: "https://www.berlingske.dk/content/rss"), logo: "NewsLogoBerlingske", color: Color(red: 0.059, green: 0.165, blue: 0.278), topic: .denmark),
@@ -98,18 +104,40 @@ enum NewsTopic: String, CaseIterable, Identifiable {
 
 enum MarketNews {
     static func latest() async -> [Headline] {
-        await withTaskGroup(of: [Headline].self) { group in
+        let fronts = NewsSource.all.filter { $0.frontPage != nil }
+        var merged: [Headline] = []
+        var frontLists = [[Headline]](repeating: [], count: fronts.count)
+        await withTaskGroup(of: (Int?, [Headline]).self) { group in
             for source in NewsSource.all {
                 guard let feed = source.feed else { continue }
-                group.addTask { await headlines(from: feed, source: source) }
+                group.addTask { (nil, await headlines(from: feed, source: source)) }
             }
-            var merged: [Headline] = []
-            for await items in group {
-                merged += items
+            for (index, source) in fronts.enumerated() {
+                guard let feed = source.frontPage else { continue }
+                group.addTask { (index, await headlines(from: feed, source: source)) }
             }
-            let rank = Dictionary(uniqueKeysWithValues: NewsSource.all.enumerated().map { ($1.name, $0) })
-            return merged.sorted { ($0.date, rank[$1.source] ?? 0) > ($1.date, rank[$0.source] ?? 0) }
+            for await (index, items) in group {
+                if let index {
+                    frontLists[index] = items
+                } else {
+                    merged += items
+                }
+            }
         }
+        for (index, list) in frontLists.enumerated() {
+            for (position, headline) in list.enumerated() {
+                let rank = position * fronts.count + index
+                if let existing = merged.firstIndex(where: { $0.url == headline.url || $0.key == headline.key }) {
+                    merged[existing].frontPage = rank
+                } else {
+                    var headline = headline
+                    headline.frontPage = rank
+                    merged.append(headline)
+                }
+            }
+        }
+        let rank = Dictionary(uniqueKeysWithValues: NewsSource.all.enumerated().map { ($1.name, $0) })
+        return merged.sorted { ($0.date, rank[$1.source] ?? 0) > ($1.date, rank[$0.source] ?? 0) }
     }
 
     private static func headlines(from url: URL, source: NewsSource) async -> [Headline] {

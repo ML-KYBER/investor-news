@@ -53,12 +53,30 @@ enum NewsItem: Identifiable {
         }
     }
 
+    var frontPage: Int? {
+        switch self {
+        case .hca: nil
+        case .external(let headline): headline.frontPage
+        }
+    }
+
     var isHCA: Bool {
         if case .hca = self { true } else { false }
     }
 
     var rank: Int {
         NewsSource.all.firstIndex { $0.name == source } ?? 0
+    }
+
+    static func topStories(_ items: [NewsItem], count: Int) -> [NewsItem] {
+        let since = Date.now.addingTimeInterval(-86_400)
+        var picked = Array(items.filter { $0.frontPage != nil && $0.date > since }.sorted { ($0.frontPage ?? 0) < ($1.frontPage ?? 0) }.prefix(count))
+        let ids = Set(picked.map(\.id))
+        picked += items.filter { $0.imageURL != nil && !ids.contains($0.id) }.prefix(count - picked.count)
+        if let lead = picked.firstIndex(where: { $0.imageURL != nil }), lead > 0 {
+            picked.insert(picked.remove(at: lead), at: 0)
+        }
+        return picked
     }
 
     static func visible(_ items: [NewsItem], hiddenSources: String, hiddenTopics: String) -> [NewsItem] {
@@ -138,7 +156,7 @@ struct NewsPage: View {
     var body: some View {
         let dayItems = day.map { day in items.filter { Calendar.current.isDate($0.date, inSameDayAs: day) } } ?? items
         let shown = NewsItem.visible(dayItems, hiddenSources: hiddenSources, hiddenTopics: hiddenTopics)
-        let top = Array(shown.filter { $0.imageURL != nil }.prefix(5))
+        let top = NewsItem.topStories(shown, count: 5)
         let topIDs = Set(top.map(\.id))
         let rest = shown.filter { !topIDs.contains($0.id) }
         let hca = rest.filter(\.isHCA)
