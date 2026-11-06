@@ -1314,6 +1314,22 @@
         }
       }
     },
+    "Cancel" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuller"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
     "Capital markets" : {
       "localizations" : {
         "da" : {
@@ -2938,12 +2954,44 @@
         }
       }
     },
+    "Notifications are off" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifikationer er slået fra"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are off"
+          }
+        }
+      }
+    },
     "Open in Safari" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Åbn i Safari"
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn Indstillinger"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
           }
         }
       }
@@ -3302,6 +3350,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Påmind mig"
+          }
+        }
+      }
+    },
+    "Reminder removed" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Påmindelse fjernet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminder removed"
           }
         }
       }
@@ -3771,6 +3835,38 @@
         }
       }
     },
+    "Starting any moment" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starter om et øjeblik"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting any moment"
+          }
+        }
+      }
+    },
+    "Starting now" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starter nu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting now"
+          }
+        }
+      }
+    },
     "Starts in" : {
       "localizations" : {
         "da" : {
@@ -4085,6 +4181,22 @@
         }
       }
     },
+    "Turn on notifications for the app in Settings to get reminders." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå notifikationer til for appen i Indstillinger for at få påmindelser."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on notifications for the app in Settings to get reminders."
+          }
+        }
+      }
+    },
     "UK" : {
       "localizations" : {
         "da" : {
@@ -4269,6 +4381,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I går"
+          }
+        }
+      }
+    },
+    "You won't get a notification for this presentation." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du får ikke en notifikation om denne præsentation."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You won't get a notification for this presentation."
+          }
+        }
+      }
+    },
+    "You'll get a notification at %@, 5 minutes before the start." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du får en notifikation kl. %@, 5 minutter før start."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You'll get a notification at %@, 5 minutes before the start."
+          }
+        }
+      }
+    },
+    "You'll get a notification at %@, when it starts." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du får en notifikation kl. %@, når den starter."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You'll get a notification at %@, when it starts."
           }
         }
       }

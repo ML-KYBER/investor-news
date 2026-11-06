@@ -12,6 +12,8 @@ struct PresentationDetailView: View {
     @State private var isAddingToCalendar = false
     @State private var hasReminder = false
     @State private var hasLoadedEvent = false
+    @State private var notice: ReminderNotice?
+    @State private var isShowingNotificationsOff = false
 
     init(presentation: Presentation) {
         self.presentation = presentation
@@ -69,6 +71,31 @@ struct PresentationDetailView: View {
             .padding()
         }
         .background(Color(.canvas))
+        .overlay(alignment: .top) {
+            if let notice {
+                ReminderToast(notice: notice)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .task(id: notice) {
+            guard notice != nil else { return }
+            try? await Task.sleep(for: .seconds(3.5))
+            if !Task.isCancelled {
+                withAnimation(.snappy) {
+                    notice = nil
+                }
+            }
+        }
+        .alert("Notifications are off", isPresented: $isShowingNotificationsOff) {
+            Button("Open Settings") {
+                if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+                    UIApplication.shared.open(url)
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Turn on notifications for the app in Settings to get reminders.")
+        }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if !hasStarted, offersSignUp {
@@ -221,10 +248,90 @@ struct PresentationDetailView: View {
         Task {
             if hasReminder {
                 Reminders.cancel(for: presentation)
-                hasReminder = false
-            } else {
-                hasReminder = await Reminders.schedule(for: presentation, locale: locale)
+                withAnimation(.snappy) {
+                    hasReminder = false
+                    notice = .removed
+                }
+                return
             }
+            switch await Reminders.schedule(for: presentation, locale: locale) {
+            case .scheduled(let date, let beforeStart):
+                withAnimation(.snappy) {
+                    hasReminder = true
+                    notice = .set(date, beforeStart: beforeStart)
+                }
+            case .denied:
+                isShowingNotificationsOff = true
+            case .tooLate:
+                withAnimation(.snappy) {
+                    notice = .tooLate
+                }
+            case .failed:
+                break
+            }
+        }
+    }
+}
+
+private enum ReminderNotice: Equatable {
+    case set(Date, beforeStart: Bool)
+    case removed
+    case tooLate
+}
+
+private struct ReminderToast: View {
+    let notice: ReminderNotice
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol)
+                .font(.headline)
+                .foregroundStyle(.white)
+                .frame(width: 38, height: 38)
+                .background(.tint, in: .circle)
+            VStack(alignment: .leading, spacing: 2) {
+                title
+                    .font(.subheadline.weight(.semibold))
+                if let detail {
+                    detail
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+        .padding(.horizontal)
+        .padding(.top, 8)
+    }
+
+    private var symbol: String {
+        switch notice {
+        case .set: "bell.badge.fill"
+        case .removed: "bell.slash.fill"
+        case .tooLate: "clock.fill"
+        }
+    }
+
+    private var title: Text {
+        switch notice {
+        case .set: Text("Reminder set")
+        case .removed: Text("Reminder removed")
+        case .tooLate: Text("Starting any moment")
+        }
+    }
+
+    private var detail: Text? {
+        switch notice {
+        case .set(let date, let beforeStart):
+            let time = date.formatted(.dateTime.hour().minute().locale(locale))
+            return beforeStart ? Text("You'll get a notification at \(time), 5 minutes before the start.") : Text("You'll get a notification at \(time), when it starts.")
+        case .removed:
+            return Text("You won't get a notification for this presentation.")
+        case .tooLate:
+            return nil
         }
     }
 }

@@ -1,5 +1,13 @@
 import Foundation
+import Observation
 import UserNotifications
+
+enum ReminderResult {
+    case scheduled(Date, beforeStart: Bool)
+    case denied
+    case tooLate
+    case failed
+}
 
 enum Reminders {
     static func isScheduled(for presentation: Presentation) async -> Bool {
@@ -7,19 +15,35 @@ enum Reminders {
         return requests.contains { $0.identifier == identifier(for: presentation) }
     }
 
-    static func schedule(for presentation: Presentation, locale: Locale) async -> Bool {
+    static func schedule(for presentation: Presentation, locale: Locale) async -> ReminderResult {
         let center = UNUserNotificationCenter.current()
-        guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return false }
-        let fireDate = presentation.liveTime.addingTimeInterval(-5 * 60)
-        guard fireDate > .now else { return false }
+        switch await center.notificationSettings().authorizationStatus {
+        case .denied:
+            return .denied
+        case .notDetermined:
+            guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return .denied }
+        default:
+            break
+        }
+        let early = presentation.liveTime.addingTimeInterval(-5 * 60)
+        let beforeStart = early > .now.addingTimeInterval(10)
+        let fireDate = beforeStart ? early : presentation.liveTime
+        guard fireDate > .now.addingTimeInterval(10) else { return .tooLate }
 
         let content = UNMutableNotificationContent()
         content.title = presentation.title
-        content.body = String(localized: LocalizedStringResource("Starts in 5 minutes", locale: locale))
+        content.body = String(localized: beforeStart ? LocalizedStringResource("Starts in 5 minutes", locale: locale) : LocalizedStringResource("Starting now", locale: locale))
         content.sound = .default
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: fireDate.timeIntervalSinceNow, repeats: false)
+        content.userInfo = ["contentID": presentation.id]
+        let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: fireDate)
+        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
         let request = UNNotificationRequest(identifier: identifier(for: presentation), content: content, trigger: trigger)
-        return (try? await center.add(request)) != nil
+        do {
+            try await center.add(request)
+            return .scheduled(fireDate, beforeStart: beforeStart)
+        } catch {
+            return .failed
+        }
     }
 
     static func cancel(for presentation: Presentation) {
@@ -28,5 +52,27 @@ enum Reminders {
 
     private static func identifier(for presentation: Presentation) -> String {
         "reminder-" + presentation.id
+    }
+}
+
+@Observable
+final class ReminderRouter {
+    static let shared = ReminderRouter()
+
+    var contentID: String?
+}
+
+final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = NotificationDelegate()
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        [.banner, .list, .sound]
+    }
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        guard let id = response.notification.request.content.userInfo["contentID"] as? String else { return }
+        await MainActor.run {
+            ReminderRouter.shared.contentID = id
+        }
     }
 }

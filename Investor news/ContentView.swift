@@ -9,6 +9,7 @@ struct ContentView: View {
     @State private var opened: SearchHit?
     @State private var tab = AppTab.news
     @State private var live = LiveChannelPlayer.shared
+    @State private var reminders = ReminderRouter.shared
 
     var body: some View {
         TabView(selection: $tab) {
@@ -27,6 +28,13 @@ struct ContentView: View {
         }
         .sheet(isPresented: $live.isExpanded) {
             LiveTVView()
+        }
+        .onChange(of: reminders.contentID, initial: true) {
+            guard let id = reminders.contentID else { return }
+            reminders.contentID = nil
+            Task {
+                opened = try? await InderesAPI.content(id: id)
+            }
         }
         .onOpenURL { url in
             guard url.scheme == "hca", url.host() == "content", let id = url.pathComponents.dropFirst().first else { return }
