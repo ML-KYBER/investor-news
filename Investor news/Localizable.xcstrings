@@ -1172,6 +1172,16 @@
         }
       }
     },
+    "Open in Safari" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn i Safari"
+          }
+        }
+      }
+    },
     "Past 3 months" : {
       "localizations" : {
         "da" : {

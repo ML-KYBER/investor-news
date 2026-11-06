@@ -388,12 +388,34 @@ private struct NewsLink<Label: View>: View {
             }
             .buttonStyle(.plain)
         case .external(let headline):
-            Link(destination: headline.url) {
+            NavigationLink {
+                ArticleView(headline: headline)
+            } label: {
                 label()
                     .contentShape(.rect)
             }
             .buttonStyle(.plain)
         }
+    }
+}
+
+private struct ArticleView: View {
+    let headline: Headline
+
+    var body: some View {
+        WebContainer(url: headline.url)
+            .ignoresSafeArea(edges: .bottom)
+            .navigationTitle(Text(verbatim: headline.source))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    ShareLink(item: headline.url)
+                    Link(destination: headline.url) {
+                        Image(systemName: "safari")
+                    }
+                    .accessibilityLabel("Open in Safari")
+                }
+            }
     }
 }
 
