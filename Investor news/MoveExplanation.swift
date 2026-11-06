@@ -124,9 +124,12 @@ struct MoveExplanation {
     }
 
     func facts(locale: Locale) -> [String] {
+        func text(_ value: String.LocalizationValue) -> String {
+            String(localized: LocalizedStringResource(value, locale: locale))
+        }
         var facts: [String] = []
         for announcement in announcements.prefix(2) {
-            facts.append(String(localized: "Company announcement: \(announcement.report.title)", locale: locale))
+            facts.append(text("Company announcement: \(announcement.report.title)"))
         }
         for headline in headlines.prefix(4) {
             facts.append("\(headline.source): \(headline.title)")
@@ -135,13 +138,13 @@ struct MoveExplanation {
             facts.append("HC Andersen Capital: \(post.title)")
         }
         for event in events {
-            facts.append(String(localized: "Today: \(event.event.title(locale: locale))", locale: locale))
+            facts.append(text("Today: \(event.event.title(locale: locale))"))
         }
         if let sectorChange {
-            facts.append(String(localized: "Sector today: \(Self.signed(sectorChange, locale: locale))", locale: locale))
+            facts.append(text("Sector today: \(Self.signed(sectorChange, locale: locale))"))
         }
         if let indexChange {
-            facts.append(String(localized: "C25 today: \(Self.signed(indexChange, locale: locale))", locale: locale))
+            facts.append(text("C25 today: \(Self.signed(indexChange, locale: locale))"))
         }
         return facts
     }
@@ -356,7 +359,7 @@ enum OnDeviceAI {
             ? "Du forklarer kort, hvorfor en aktie bevæger sig. Brug kun de fakta, du får. Gæt ikke på årsager, der ikke står i faktaene. Skriv på dansk i en til to korte sætninger uden tankestreger."
             : "You briefly explain why a share price is moving. Use only the facts you are given. Do not guess at causes that are not in the facts. Write in English in one or two short sentences without dashes."
         let prompt = (danish ? "Selskab: \(company)\nKursudvikling i dag: \(change)\nFakta:\n" : "Company: \(company)\nShare price today: \(change)\nFacts:\n") + facts.map { "- " + $0 }.joined(separator: "\n")
-        let session = LanguageModelSession(instructions: instructions)
+        let session = LanguageModelSession(model: SystemLanguageModel(guardrails: .permissiveContentTransformations), instructions: instructions)
         guard let response = try? await session.respond(to: prompt, generating: MoveSummaryDraft.self, includeSchemaInPrompt: true, options: GenerationOptions(temperature: 0.2)) else { return nil }
         let text = clean(response.content.text)
         moves[key] = text

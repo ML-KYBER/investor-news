@@ -18,6 +18,7 @@ struct MarketsView: View {
                     MarketPulse()
                     ClientBoard()
                     MoversSection(stocks: desk.stocks)
+                    MediaBarometerSection()
                     ExchangeDay()
                     AnnouncementsSection(announcements: desk.announcements)
                     CapitalMarketsSection()

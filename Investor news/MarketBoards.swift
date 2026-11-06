@@ -553,12 +553,17 @@ struct MoverEntry: View {
     let stock: DanishStock
     var value: StockValue = .change
     let reason: Announcement?
+    @State private var desk = MarketDesk.shared
+    @State private var news = NewsStore.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             StockRow(stock: stock, value: value)
             if let reason {
                 MoveReason(announcement: reason)
+                    .padding(.leading, 48)
+            } else if let hint = MoveExplanation.reason(for: stock, desk: desk, news: news), abs(stock.priceData?.diff1dPercentage ?? 0) >= 1 {
+                MoveHint(reason: hint)
                     .padding(.leading, 48)
             }
         }

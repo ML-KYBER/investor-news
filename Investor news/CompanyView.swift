@@ -35,6 +35,7 @@ struct CompanyView: View {
                 }
 
                 if let profile {
+                    MoveCard(company: company, change: profile.defaultInstrument?.priceData?.diff1dPercentage, sector: profile.sector?.sectorname, announcements: feeds?.announcements.items ?? [])
                     ReturnsSection(profile: profile)
                     KeyFactsSection(profile: profile) {
                         showsNumbers = true
@@ -52,6 +53,8 @@ struct CompanyView: View {
                     ProgressView()
                         .frame(maxWidth: .infinity, minHeight: 200)
                 }
+
+                CompanyMediaSection(company: company)
 
                 if let feeds {
                     CompanyContent(company: company, feeds: feeds, hidden: hero?.id)
@@ -200,6 +203,8 @@ private struct CompanyHeader: View {
                     CoverageBadge(isClient: isClient)
                 }
             }
+            Spacer(minLength: 8)
+            FollowButton(company: company)
         }
         .padding(.horizontal, 4)
     }

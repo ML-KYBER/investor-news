@@ -60,6 +60,7 @@ final class ReminderRouter {
     static let shared = ReminderRouter()
 
     var contentID: String?
+    var radarSlug: String?
 }
 
 final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
@@ -70,6 +71,12 @@ final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
     }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        if let slug = response.notification.request.content.userInfo["radarSlug"] as? String, !slug.isEmpty {
+            await MainActor.run {
+                ReminderRouter.shared.radarSlug = slug
+            }
+            return
+        }
         guard let id = response.notification.request.content.userInfo["contentID"] as? String else { return }
         await MainActor.run {
             ReminderRouter.shared.contentID = id

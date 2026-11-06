@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum AppTab: Hashable {
-    case hca, news, markets
+    case hca, news, markets, radar
 }
 
 struct ContentView: View {
@@ -11,6 +11,7 @@ struct ContentView: View {
     @State private var live = LiveChannelPlayer.shared
     @State private var reminders = ReminderRouter.shared
     @State private var play = NewsPlay.shared
+    @State private var radarCompany: Company?
 
     var body: some View {
         TabView(selection: $tab) {
@@ -22,6 +23,9 @@ struct ContentView: View {
             }
             Tab(title("Markets"), systemImage: "chart.line.uptrend.xyaxis", value: .markets) {
                 MarketsView()
+            }
+            Tab(title("Radar"), systemImage: "dot.radiowaves.left.and.right", value: .radar) {
+                RadarView()
             }
         }
         .background(TabBarHook())
@@ -43,6 +47,25 @@ struct ContentView: View {
             Task {
                 opened = try? await InderesAPI.content(id: id)
             }
+        }
+        .onChange(of: reminders.radarSlug, initial: true) {
+            guard let slug = reminders.radarSlug else { return }
+            reminders.radarSlug = nil
+            tab = .radar
+            radarCompany = Watchlist.shared.company(slug)
+        }
+        .sheet(item: $radarCompany) { company in
+            NavigationStack {
+                CompanyView(company: company)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(role: .close) {
+                                radarCompany = nil
+                            }
+                        }
+                    }
+            }
+            .environment(MarketDesk.shared)
         }
         .onOpenURL { url in
             guard url.scheme == "hca", url.host() == "content", let id = url.pathComponents.dropFirst().first else { return }

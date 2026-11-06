@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "(%lld outlets)" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(%lld medier)"
+          }
+        }
+      }
+    },
     "Add Restream's client ID and secret to Secrets.swift to turn this on." : {
       "localizations" : {
         "da" : {
@@ -127,12 +137,62 @@
         }
       }
     },
+    "Biggest falls: %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Største fald: %@"
+          }
+        }
+      }
+    },
+    "Biggest gains: %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Største stigninger: %@"
+          }
+        }
+      }
+    },
     "By platform" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pr. platform"
+          }
+        }
+      }
+    },
+    "C25 %@ on the latest trading day. %lld stocks up and %lld down." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C25 %@ på seneste handelsdag. %lld aktier steg og %lld faldt."
+          }
+        }
+      }
+    },
+    "C25 on the latest trading day: %@. %lld stocks up and %lld down." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C25 på seneste handelsdag: %@. %lld aktier steg og %lld faldt."
+          }
+        }
+      }
+    },
+    "C25 today: %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C25 i dag: %@"
           }
         }
       }
@@ -163,6 +223,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vælg hvilke kilder der vises under Nyheder i I dag."
+          }
+        }
+      }
+    },
+    "Company announcement: %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selskabsmeddelelse: %@"
           }
         }
       }
@@ -247,6 +317,16 @@
         }
       }
     },
+    "Follow the companies you care about. The Radar gathers their moves and why, company announcements, media coverage, HCA's posts, insider trades and upcoming dates in one place." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Følg de virksomheder, du interesserer dig for. Radaren samler deres kursbevægelser og hvorfor, selskabsmeddelelser, omtale i medierne, HCA's indlæg, insiderhandler og kommende datoer ét sted."
+          }
+        }
+      }
+    },
     "From the front pages of Børsen and Finans" : {
       "localizations" : {
         "da" : {
@@ -257,12 +337,32 @@
         }
       }
     },
+    "Get a notification when one of your stocks moves 5 % or more, publishes a company announcement or reports results. They arrive when iOS gives the app time, so they can be a few minutes late." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Få besked, når en af dine aktier bevæger sig 5 % eller mere, sender en selskabsmeddelelse eller aflægger regnskab. Beskederne kommer, når iOS giver appen tid, så de kan være et par minutter forsinkede."
+          }
+        }
+      }
+    },
     "Gives access to statistics and registrations for HCA's events." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Giver adgang til statistik og tilmeldinger for HCA's events."
+          }
+        }
+      }
+    },
+    "HC Andersen Capital today: %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HC Andersen Capital i dag: %@"
           }
         }
       }
@@ -299,6 +399,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Internationale medier"
+          }
+        }
+      }
+    },
+    "Largest companies" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Største virksomheder"
+          }
+        }
+      }
+    },
+    "Listen" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyt"
           }
         }
       }
@@ -393,6 +513,16 @@
         }
       }
     },
+    "No news found" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen nyheder fundet"
+          }
+        }
+      }
+    },
     "Nordic media" : {
       "localizations" : {
         "da" : {
@@ -415,6 +545,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "On the exchange today"
+          }
+        }
+      }
+    },
+    "On your radar" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På din radar"
           }
         }
       }
@@ -478,6 +618,26 @@
         }
       }
     },
+    "Reports and events today: %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regnskaber og begivenheder i dag: %@"
+          }
+        }
+      }
+    },
+    "Sector today: %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sektoren i dag: %@"
+          }
+        }
+      }
+    },
     "Shortcuts" : {
       "localizations" : {
         "da" : {
@@ -508,6 +668,26 @@
         }
       }
     },
+    "Stop" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
+          }
+        }
+      }
+    },
+    "The briefing is built from these stories and today's market data." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Briefingen bygger på disse historier og dagens markedsdata."
+          }
+        }
+      }
+    },
     "The newest stories with a picture" : {
       "localizations" : {
         "da" : {
@@ -518,12 +698,52 @@
         }
       }
     },
+    "The reader's stocks: %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Læserens aktier: %@"
+          }
+        }
+      }
+    },
+    "Time: %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidspunkt: %@"
+          }
+        }
+      }
+    },
     "Today's stock calendar" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Børskalender i dag"
+          }
+        }
+      }
+    },
+    "Today: %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I dag: %@"
+          }
+        }
+      }
+    },
+    "Top stories:" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tophistorier:"
           }
         }
       }
@@ -591,6 +811,16 @@
         }
       }
     },
+    "Write the briefing." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriv briefingen."
+          }
+        }
+      }
+    },
     "%@" : {
 
     },
@@ -620,6 +850,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ klarede sig %2$@ procentpoint dårligere end C25"
+          }
+        }
+      }
+    },
+    "%@ holds %@ short" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ har %2$@ short"
           }
         }
       }
@@ -710,6 +950,16 @@
         }
       }
     },
+    "%@ today" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ i dag"
+          }
+        }
+      }
+    },
     "%@ weighs most at %@ after %@." : {
       "localizations" : {
         "da" : {
@@ -742,6 +992,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, tilmelding senest %2$@"
+          }
+        }
+      }
+    },
+    "%@: %@, %@ shares" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@, %3$@ aktier"
           }
         }
       }
@@ -782,6 +1042,146 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld announcements since the close."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld articles from %lld outlets" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@articles@ fra %#@outlets@"
+          },
+          "substitutions" : {
+            "articles" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg artikel"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg artikler"
+                    }
+                  }
+                }
+              }
+            },
+            "outlets" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg medie"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg medier"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@articles@ from %#@outlets@"
+          },
+          "substitutions" : {
+            "articles" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg article"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg articles"
+                    }
+                  }
+                }
+              }
+            },
+            "outlets" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg outlet"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg outlets"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld articles in 7 days" : {
+      "localizations" : {
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld artikel på 7 dage"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld artikler på 7 dage"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld article in 7 days"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld articles in 7 days"
                 }
               }
             }
@@ -1404,12 +1804,72 @@
         }
       }
     },
+    "Add companies" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilføj virksomheder"
+          }
+        }
+      }
+    },
     "Add to calendar" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Føj til kalender"
+          }
+        }
+      }
+    },
+    "After a company announcement" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efter selskabsmeddelelse"
+          }
+        }
+      }
+    },
+    "After lowering its outlook" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efter nedjustering"
+          }
+        }
+      }
+    },
+    "After new guidance" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efter ny guidance"
+          }
+        }
+      }
+    },
+    "After raising its outlook" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efter opjustering"
+          }
+        }
+      }
+    },
+    "After results" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efter regnskab"
           }
         }
       }
@@ -1430,6 +1890,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mod markedet"
+          }
+        }
+      }
+    },
+    "Alerts" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varsler"
           }
         }
       }
@@ -1572,6 +2042,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Udseende"
+          }
+        }
+      }
+    },
+    "Apple Intelligence can't write in this language yet, so the briefing is put together from the data." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence kan endnu ikke skrive på dette sprog, så briefingen er sat sammen ud fra data."
+          }
+        }
+      }
+    },
+    "Apple Intelligence is still getting ready. Until then the briefing is put together from the data." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence er ved at blive klar. Indtil da er briefingen sat sammen ud fra data."
+          }
+        }
+      }
+    },
+    "Articles about listed companies in your Danish news sources over the last 24 hours." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artikler om børsnoterede selskaber i dine danske nyhedskilder det seneste døgn."
+          }
+        }
+      }
+    },
+    "Articles in the last 24 hours" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artikler det seneste døgn"
           }
         }
       }
@@ -1732,6 +2242,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Broad sell-off: %1$lld of %2$lld stocks down."
+          }
+        }
+      }
+    },
+    "Build your radar" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Byg din radar"
           }
         }
       }
@@ -1951,6 +2471,16 @@
         }
       }
     },
+    "Company announcement" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selskabsmeddelelse"
+          }
+        }
+      }
+    },
     "Company announcements" : {
       "localizations" : {
         "da" : {
@@ -2049,6 +2579,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Land"
+          }
+        }
+      }
+    },
+    "Coverage and share price" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omtale og aktiekurs"
           }
         }
       }
@@ -2319,6 +2859,16 @@
         }
       }
     },
+    "Down %@ today" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ned %@ i dag"
+          }
+        }
+      }
+    },
     "Each country shows its own media. Local language outlets are marked." : {
       "localizations" : {
         "da" : {
@@ -2407,6 +2957,16 @@
         }
       }
     },
+    "Edit" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rediger"
+          }
+        }
+      }
+    },
     "Energy" : {
       "localizations" : {
         "da" : {
@@ -2483,6 +3043,16 @@
         }
       }
     },
+    "Evening briefing" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aftenbriefing"
+          }
+        }
+      }
+    },
     "Extraordinary general meeting" : {
       "localizations" : {
         "da" : {
@@ -2535,6 +3105,16 @@
         }
       }
     },
+    "Find companies" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find virksomheder"
+          }
+        }
+      }
+    },
     "First trading day" : {
       "localizations" : {
         "da" : {
@@ -2563,6 +3143,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "First trading day %@"
+          }
+        }
+      }
+    },
+    "Follow" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Følg"
+          }
+        }
+      }
+    },
+    "Following" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Følger"
           }
         }
       }
@@ -2838,12 +3438,62 @@
         }
       }
     },
+    "How much the Danish media write about each listed company, counted in your news sources. Compare it with the share price to spot moves without news and news without moves." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor meget de danske medier skriver om hvert børsnoteret selskab, talt i dine nyhedskilder. Sammenlign med aktiekursen for at finde bevægelser uden nyheder og nyheder uden bevægelse."
+          }
+        }
+      }
+    },
     "If you had invested" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hvis du havde investeret"
+          }
+        }
+      }
+    },
+    "In %lld articles today" : {
+      "localizations" : {
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Omtalt i %lld artikel i dag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Omtalt i %lld artikler i dag"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In %lld article today"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In %lld articles today"
+                }
+              }
+            }
           }
         }
       }
@@ -2864,6 +3514,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "På lokalsproget"
+          }
+        }
+      }
+    },
+    "In the media" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I medierne"
           }
         }
       }
@@ -2900,6 +3560,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Branche"
+          }
+        }
+      }
+    },
+    "Insider trade" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insiderhandel"
           }
         }
       }
@@ -3094,6 +3764,16 @@
         }
       }
     },
+    "Last 7 days" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seneste 7 dage"
+          }
+        }
+      }
+    },
     "Last 12 months" : {
       "localizations" : {
         "da" : {
@@ -3106,6 +3786,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Last 12 months"
+          }
+        }
+      }
+    },
+    "Last 24 hours, with the past week beside it" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seneste døgn, med ugen ved siden af"
           }
         }
       }
@@ -3472,6 +4162,16 @@
         }
       }
     },
+    "Media barometer" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mediebarometer"
+          }
+        }
+      }
+    },
     "Mid cap" : {
       "localizations" : {
         "da" : {
@@ -3484,6 +4184,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mid cap"
+          }
+        }
+      }
+    },
+    "Midday briefing" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Middagsbriefing"
           }
         }
       }
@@ -3556,6 +4266,16 @@
         }
       }
     },
+    "Morning briefing" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgenbriefing"
+          }
+        }
+      }
+    },
     "Most shorted" : {
       "localizations" : {
         "da" : {
@@ -3568,6 +4288,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Most shorted"
+          }
+        }
+      }
+    },
+    "Most talked about" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mest omtalt"
           }
         }
       }
@@ -3616,6 +4346,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Movers"
+          }
+        }
+      }
+    },
+    "Moves with its sector" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Følger sektoren"
+          }
+        }
+      }
+    },
+    "Moving without news" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bevæger sig uden nyheder"
+          }
+        }
+      }
+    },
+    "Much coverage, calm share price" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meget omtale, rolig kurs"
           }
         }
       }
@@ -3686,6 +4446,16 @@
         }
       }
     },
+    "New briefing" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ny briefing"
+          }
+        }
+      }
+    },
     "new guidance" : {
       "localizations" : {
         "da" : {
@@ -3732,6 +4502,16 @@
         }
       }
     },
+    "No companies yet" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen virksomheder endnu"
+          }
+        }
+      }
+    },
     "No company events this day" : {
       "localizations" : {
         "da" : {
@@ -3760,6 +4540,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No company events today"
+          }
+        }
+      }
+    },
+    "No coverage yet" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen omtale endnu"
           }
         }
       }
@@ -4036,6 +4826,16 @@
         }
       }
     },
+    "Nothing new about your companies in the last week." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet nyt om dine virksomheder den seneste uge."
+          }
+        }
+      }
+    },
     "Nothing scheduled" : {
       "localizations" : {
         "da" : {
@@ -4058,6 +4858,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notifications are off"
+          }
+        }
+      }
+    },
+    "Notifications are off for the app. Turn them on in Settings." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifikationer er slået fra for appen. Slå dem til i Indstillinger."
           }
         }
       }
@@ -4444,6 +5254,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kursudvikling uden udbytte. C25 rummer de 25 mest handlede aktier i København."
+          }
+        }
+      }
+    },
+    "Radar" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radar"
           }
         }
       }
@@ -4860,6 +5680,16 @@
         }
       }
     },
+    "Search companies" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Søg efter virksomheder"
+          }
+        }
+      }
+    },
     "Search companies and content" : {
       "localizations" : {
         "da" : {
@@ -5044,6 +5874,16 @@
         }
       }
     },
+    "Share price today" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurs i dag"
+          }
+        }
+      }
+    },
     "Shareholders" : {
       "localizations" : {
         "da" : {
@@ -5086,6 +5926,16 @@
     },
     "Short" : {
 
+    },
+    "Short position" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortposition"
+          }
+        }
+      }
     },
     "Short positions" : {
       "localizations" : {
@@ -5599,6 +6449,26 @@
         }
       }
     },
+    "The barometer fills up as the news loads." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barometeret fyldes op, når nyhederne er hentet."
+          }
+        }
+      }
+    },
+    "The briefing couldn't be written this time, so it is put together from the data." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Briefingen kunne ikke skrives denne gang, så den er sat sammen ud fra data."
+          }
+        }
+      }
+    },
     "The broadcast has ended. The recording starts here as soon as it is ready." : {
       "localizations" : {
         "da" : {
@@ -5661,6 +6531,16 @@
         }
       }
     },
+    "The market" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markedet"
+          }
+        }
+      }
+    },
     "The news feeds only keep the last day or two. HCA's own posts go further back." : {
       "localizations" : {
         "da" : {
@@ -5677,6 +6557,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aktien"
+          }
+        }
+      }
+    },
+    "This iPhone can't run Apple Intelligence, so the briefing is put together from the data." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne iPhone kan ikke køre Apple Intelligence, så briefingen er sat sammen ud fra data."
           }
         }
       }
@@ -5727,6 +6617,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I dag"
+          }
+        }
+      }
+    },
+    "Today's market" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagens marked"
           }
         }
       }
@@ -5843,6 +6743,26 @@
         }
       }
     },
+    "Trades without dividend today" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handles uden udbytte i dag"
+          }
+        }
+      }
+    },
+    "Turn on Apple Intelligence in Settings to have the briefing written for you." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå Apple Intelligence til i Indstillinger for at få briefingen skrevet til dig."
+          }
+        }
+      }
+    },
     "Turn on notifications for the app in Settings to get reminders." : {
       "localizations" : {
         "da" : {
@@ -5891,6 +6811,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Storbritannien"
+          }
+        }
+      }
+    },
+    "Unusually much coverage" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usædvanligt meget omtale"
+          }
+        }
+      }
+    },
+    "Up %@ today" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op %@ i dag"
           }
         }
       }
@@ -6063,6 +7003,16 @@
         }
       }
     },
+    "Why is the stock moving?" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvorfor bevæger aktien sig?"
+          }
+        }
+      }
+    },
     "World" : {
       "localizations" : {
         "da" : {
@@ -6079,6 +7029,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Værdi i dag"
+          }
+        }
+      }
+    },
+    "Written by Apple Intelligence on your iPhone" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrevet af Apple Intelligence på din iPhone"
           }
         }
       }
@@ -6187,6 +7147,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You'll get a notification at %@, when it starts."
+          }
+        }
+      }
+    },
+    "Your stocks" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dine aktier"
           }
         }
       }
