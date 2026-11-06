@@ -2,102 +2,235 @@ import SwiftUI
 
 struct PresentationsView: View {
     @Environment(\.locale) private var locale
-    enum Segment: String, CaseIterable, Identifiable {
-        case past = "Past"
-        case upcoming = "Upcoming"
-        case morgenbors = "Morgenbørs"
-
-        var id: Self { self }
-
-        var title: LocalizedStringKey {
-            switch self {
-            case .past: "All"
-            case .upcoming: "Upcoming"
-            case .morgenbors: "Morgenbørs"
-            }
-        }
-
-        var emptyTitle: LocalizedStringKey {
-            switch self {
-            case .upcoming: "No upcoming presentations"
-            case .past: "No past presentations"
-            case .morgenbors: "No episodes yet"
-            }
-        }
-    }
-
-    @State private var segment = Segment.upcoming
     @State private var upcoming = Feed(fetch: { cursor in try await InderesAPI.presentations(upcoming: true, after: cursor) })
     @State private var past = Feed(fetch: { cursor in try await InderesAPI.presentations(upcoming: false, after: cursor) })
     @State private var morgenbors = Feed(fetch: { cursor in try await InderesAPI.morgenborsEpisodes(after: cursor) })
     @State private var search = GlobalSearch()
 
-    private var feed: Feed<Presentation> {
-        switch segment {
-        case .upcoming: upcoming
-        case .past: past
-        case .morgenbors: morgenbors
-        }
+    private var next: [Presentation] {
+        var seen = Set<String>()
+        return (past.items.filter { $0.isLive == true } + upcoming.items).filter { seen.insert($0.id).inserted }
+    }
+
+    private var earlier: [Presentation] {
+        past.items.filter { $0.isLive != true }
     }
 
     var body: some View {
         NavigationStack {
-            FeedList(feed: feed, emptyTitle: segment.emptyTitle) {
-                SegmentSwitch(selection: $segment)
-            } row: { presentation in
-                NavigationLink {
-                    PresentationDetailView(presentation: presentation)
-                } label: {
-                    if segment == .morgenbors {
-                        ContentCard(
-                            imageURL: presentation.imgUrl,
-                            title: presentation.title,
-                            caption: presentation.liveTime.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(locale))
-                        )
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 24) {
+                    let next = next
+                    let earlier = earlier
+
+                    if !next.isEmpty || !earlier.isEmpty {
+                        VStack(alignment: .leading, spacing: 12) {
+                            SectionTitle(title: "Upcoming")
+                            if let lead = next.first {
+                                PresentationLink(presentation: lead) {
+                                    card(lead)
+                                }
+                            } else {
+                                Text("No upcoming presentations")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                                    .padding(.leading, 4)
+                            }
+                            if next.count > 1 {
+                                Shelf(fraction: 4) {
+                                    ForEach(next.dropFirst()) { presentation in
+                                        PresentationLink(presentation: presentation) {
+                                            card(presentation)
+                                                .lineLimit(2)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if !morgenbors.items.isEmpty {
+                        VStack(alignment: .leading, spacing: 12) {
+                            SectionTitle(title: "Morgenbørs") {
+                                MorgenborsPage(feed: morgenbors)
+                            }
+                            Shelf(fraction: 2) {
+                                ForEach(morgenbors.items.prefix(10)) { episode in
+                                    PresentationLink(presentation: episode) {
+                                        SmallCard(imageURL: episode.imgUrl, company: nil, date: day(episode), title: episode.title)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if !earlier.isEmpty {
+                        SectionTitle(title: "Past")
+                            .padding(.bottom, -12)
+                        MonthGroups(items: earlier, date: \.liveTime) { presentation in
+                            PresentationLink(presentation: presentation) {
+                                CompactRow(imageURL: presentation.imgUrl, company: presentation.company?.name, date: day(presentation), title: presentation.title)
+                            }
+                        }
+                    }
+
+                    if past.canLoadMore && !earlier.isEmpty {
+                        ProgressView()
+                            .frame(maxWidth: .infinity)
+                            .task(id: past.items.count) {
+                                await past.loadMore()
+                            }
+                    }
+                }
+                .padding(.horizontal)
+                .padding(.vertical, 12)
+            }
+            .background(Color(.canvas))
+            .overlay {
+                if next.isEmpty && earlier.isEmpty {
+                    if let error = past.error ?? upcoming.error {
+                        ContentUnavailableView("Couldn't load", systemImage: "wifi.exclamationmark", description: Text(error.localizedDescription))
+                    } else if past.hasLoaded && upcoming.hasLoaded {
+                        ContentUnavailableView("No upcoming presentations", systemImage: "tray")
                     } else {
-                        ContentCard(
-                            imageURL: presentation.imgUrl,
-                            title: presentation.title,
-                            caption: presentation.liveTime.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute().locale(locale)),
-                            isLive: presentation.isLive == true,
-                            isSignedUp: SignUps.shared.isUpcoming(presentation),
-                            isToday: Calendar.current.isDateInToday(presentation.liveTime),
-                            company: presentation.company
-                        )
+                        ProgressView()
                     }
                 }
             }
-            .id(ObjectIdentifier(feed))
+            .refreshable {
+                await load()
+            }
+            .task {
+                if !past.hasLoaded {
+                    await load()
+                }
+            }
             .searchResults(search)
-            .pageTitle(Text("Presentations"))
+            .pageTitle(Text("Live"))
             .expandingSearch(text: $search.query, prompt: "Search companies and content")
             .task(id: search.query) {
                 await search.update()
             }
         }
     }
+
+    private func load() async {
+        async let upcomingLoad: Void = upcoming.reload()
+        async let pastLoad: Void = past.reload()
+        async let episodesLoad: Void = morgenbors.reload()
+        _ = await (upcomingLoad, pastLoad, episodesLoad)
+    }
+
+    private func card(_ presentation: Presentation) -> some View {
+        ContentCard(
+            imageURL: presentation.imgUrl,
+            title: presentation.title,
+            caption: presentation.liveTime.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute().locale(locale)),
+            isLive: presentation.isLive == true,
+            isSignedUp: SignUps.shared.isUpcoming(presentation),
+            isToday: Calendar.current.isDateInToday(presentation.liveTime),
+            company: presentation.company
+        )
+    }
+
+    private func day(_ presentation: Presentation) -> String {
+        presentation.liveTime.formatted(.dateTime.day().month(.abbreviated).locale(locale))
+    }
 }
 
-private struct SegmentSwitch: View {
-    @Binding var selection: PresentationsView.Segment
+private struct SectionTitle<Destination: View>: View {
+    let title: LocalizedStringKey
+    @ViewBuilder let destination: () -> Destination
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 18) {
-                ForEach(PresentationsView.Segment.allCases) { option in
-                    Button {
-                        selection = option
-                    } label: {
-                        Text(option.title)
-                            .font(.title3.weight(.semibold))
-                            .foregroundStyle(option == selection ? .primary : .tertiary)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(option == selection ? .isSelected : [])
+        HStack(alignment: .firstTextBaseline) {
+            Text(title)
+                .font(.title3.weight(.bold))
+            Spacer()
+            if Destination.self != EmptyView.self {
+                NavigationLink {
+                    destination()
+                } label: {
+                    Text("Show all")
+                        .font(.subheadline.weight(.semibold))
                 }
             }
         }
+        .padding(.horizontal, 4)
+    }
+}
+
+extension SectionTitle where Destination == EmptyView {
+    init(title: LocalizedStringKey) {
+        self.init(title: title, destination: { EmptyView() })
+    }
+}
+
+private struct Shelf<Content: View>: View {
+    let fraction: Int
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        ScrollView(.horizontal) {
+            LazyHStack(alignment: .top, spacing: 12) {
+                content()
+                    .containerRelativeFrame(.horizontal, count: 5, span: fraction, spacing: 12)
+            }
+            .scrollTargetLayout()
+        }
+        .scrollIndicators(.hidden)
+        .scrollTargetBehavior(.viewAligned)
         .scrollClipDisabled()
+    }
+}
+
+private struct PresentationLink<Label: View>: View {
+    let presentation: Presentation
+    @ViewBuilder let label: () -> Label
+
+    var body: some View {
+        NavigationLink {
+            PresentationDetailView(presentation: presentation)
+        } label: {
+            label()
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct MorgenborsPage: View {
+    let feed: Feed<Presentation>
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 24) {
+                MonthGroups(items: feed.items, date: \.liveTime) { episode in
+                    PresentationLink(presentation: episode) {
+                        CompactRow(
+                            imageURL: episode.imgUrl,
+                            company: nil,
+                            date: episode.liveTime.formatted(.dateTime.weekday(.wide).day().month(.abbreviated).locale(locale)),
+                            title: episode.title
+                        )
+                    }
+                }
+                if feed.canLoadMore {
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                        .task(id: feed.items.count) {
+                            await feed.loadMore()
+                        }
+                }
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 12)
+        }
+        .background(Color(.canvas))
+        .refreshable {
+            await feed.reload()
+        }
+        .pageTitle(Text("Morgenbørs"))
     }
 }
 

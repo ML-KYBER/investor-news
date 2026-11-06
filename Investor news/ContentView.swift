@@ -9,7 +9,7 @@ struct ContentView: View {
             Tab(title("Today"), systemImage: "calendar") {
                 TodayView()
             }
-            Tab(title("Presentations"), systemImage: "tv") {
+            Tab(title("Live"), systemImage: "tv") {
                 PresentationsView()
             }
             Tab(title("Research"), systemImage: "doc.text.magnifyingglass") {

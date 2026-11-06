@@ -26,7 +26,7 @@ struct ResearchView: View {
                         HStack(alignment: .top, spacing: 12) {
                             ForEach(pair) { report in
                                 link(report) {
-                                    HalfCard(report: report)
+                                    SmallCard(imageURL: report.imgUrl, company: report.company?.name, date: short(report), title: report.title)
                                 }
                             }
                             if pair.count == 1 {
@@ -36,24 +36,9 @@ struct ResearchView: View {
                         }
                     }
 
-                    ForEach(months(Array(items.dropFirst(3))), id: \.month) { group in
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text(group.month.formatted(.dateTime.month(.wide).year().locale(locale)))
-                                .font(.footnote.weight(.semibold))
-                                .textCase(.uppercase)
-                                .foregroundStyle(.secondary)
-                                .padding(.leading, 4)
-                            VStack(alignment: .leading, spacing: 12) {
-                                ForEach(Array(group.reports.enumerated()), id: \.element.id) { index, report in
-                                    if index > 0 {
-                                        Divider()
-                                    }
-                                    link(report) {
-                                        CompactRow(report: report)
-                                    }
-                                }
-                            }
-                            .panel()
+                    MonthGroups(items: Array(items.dropFirst(3)), date: \.createdAt) { report in
+                        link(report) {
+                            CompactRow(imageURL: report.imgUrl, company: report.company?.name, date: short(report), title: report.title)
                         }
                     }
 
@@ -106,81 +91,8 @@ struct ResearchView: View {
         .buttonStyle(.plain)
     }
 
-    private func months(_ reports: [Report]) -> [(month: Date, reports: [Report])] {
-        var groups: [(month: Date, reports: [Report])] = []
-        for report in reports {
-            let month = Calendar.current.dateInterval(of: .month, for: report.createdAt)?.start ?? report.createdAt
-            if groups.last?.month == month {
-                groups[groups.count - 1].reports.append(report)
-            } else {
-                groups.append((month, [report]))
-            }
-        }
-        return groups
-    }
-}
-
-private struct HalfCard: View {
-    let report: Report
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ContentImage(url: report.imgUrl)
-                .aspectRatio(16 / 9, contentMode: .fit)
-                .clipShape(.rect(cornerRadius: 12))
-            VStack(alignment: .leading, spacing: 3) {
-                ReportCaption(report: report, date: report.createdAt.formatted(.dateTime.day().month(.abbreviated).locale(locale)))
-                Text(report.title)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(3)
-                    .multilineTextAlignment(.leading)
-            }
-            .padding(.horizontal, 2)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(.rect)
-    }
-}
-
-private struct CompactRow: View {
-    let report: Report
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        HStack(spacing: 12) {
-            ContentImage(url: report.imgUrl)
-                .frame(width: 104, height: 58)
-                .clipShape(.rect(cornerRadius: 8))
-            VStack(alignment: .leading, spacing: 3) {
-                ReportCaption(report: report, date: report.createdAt.formatted(.dateTime.day().month(.abbreviated).locale(locale)))
-                Text(report.title)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-            }
-            Spacer(minLength: 0)
-        }
-        .contentShape(.rect)
-    }
-}
-
-private struct ReportCaption: View {
-    let report: Report
-    let date: String
-
-    var body: some View {
-        HStack(spacing: 6) {
-            if let name = report.company?.name {
-                Text(verbatim: name)
-                    .fontWeight(.semibold)
-                    .lineLimit(1)
-            }
-            Text(verbatim: date)
-                .foregroundStyle(.secondary)
-                .fixedSize()
-        }
-        .font(.caption)
+    private func short(_ report: Report) -> String {
+        report.createdAt.formatted(.dateTime.day().month(.abbreviated).locale(locale))
     }
 }
 
