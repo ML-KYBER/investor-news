@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 
 struct Headline: Identifiable {
     let source: String
@@ -27,19 +27,25 @@ struct Outlet: Identifiable {
 struct NewsSource: Identifiable {
     let name: String
     let feed: URL
+    let logo: String
+    let color: Color
 
     var id: String { name }
 
     static let hiddenKey = "hiddenNewsSources"
 
     static let all = [
-        NewsSource(name: "Børsen", feed: URL(string: "https://borsen.dk/rss/investor")!),
-        NewsSource(name: "Finans", feed: URL(string: "https://feeds.finans.dk/seneste")!),
-        NewsSource(name: "DR Penge", feed: URL(string: "https://www.dr.dk/nyheder/service/feeds/penge")!),
-        NewsSource(name: "Berlingske", feed: URL(string: "https://www.berlingske.dk/content/rss")!),
-        NewsSource(name: "Jyllands-Posten", feed: URL(string: "https://feeds.jp.dk/jp/seneste")!),
-        NewsSource(name: "BT", feed: URL(string: "https://www.bt.dk/bt/seneste/rss")!),
+        NewsSource(name: "Børsen", feed: URL(string: "https://borsen.dk/rss/investor")!, logo: "NewsLogoBorsen", color: Color(red: 1, green: 0.314, blue: 0.451)),
+        NewsSource(name: "Finans", feed: URL(string: "https://feeds.finans.dk/seneste")!, logo: "NewsLogoFinans", color: Color(red: 0.937, green: 0.91, blue: 0.863)),
+        NewsSource(name: "DR Penge", feed: URL(string: "https://www.dr.dk/nyheder/service/feeds/penge")!, logo: "NewsLogoDR", color: .black),
+        NewsSource(name: "Berlingske", feed: URL(string: "https://www.berlingske.dk/content/rss")!, logo: "NewsLogoBerlingske", color: Color(red: 0.059, green: 0.165, blue: 0.278)),
+        NewsSource(name: "Jyllands-Posten", feed: URL(string: "https://feeds.jp.dk/jp/seneste")!, logo: "NewsLogoJP", color: Color(red: 0.133, green: 0.149, blue: 0.169)),
+        NewsSource(name: "BT", feed: URL(string: "https://www.bt.dk/bt/seneste/rss")!, logo: "NewsLogoBT", color: Color(red: 0.941, green: 0.196, blue: 0.157)),
     ]
+
+    static func named(_ name: String) -> NewsSource? {
+        all.first { $0.name == name }
+    }
 
     static func hidden(in stored: String) -> Set<String> {
         Set(stored.split(separator: "\n").map(String.init))
@@ -56,8 +62,14 @@ enum MarketNews {
             for await items in group {
                 merged += items
             }
-            return merged.sorted { $0.date > $1.date }
+            let rank = Dictionary(uniqueKeysWithValues: NewsSource.all.enumerated().map { ($1.name, $0) })
+            return merged.sorted { ($0.date, rank[$1.source] ?? 0) > ($1.date, rank[$0.source] ?? 0) }
         }
+    }
+
+    static func unique(_ headlines: [Headline]) -> [Headline] {
+        var seen = Set<String>()
+        return headlines.filter { seen.insert($0.title.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")).inserted }
     }
 
     private static func headlines(from url: URL, source: String) async -> [Headline] {

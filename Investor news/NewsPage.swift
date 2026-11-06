@@ -211,36 +211,30 @@ private struct NewsThumbnail: View {
             ContentImage(url: item.imageURL)
         } else {
             switch item {
-            case .hca(let report):
-                if let logo = report.company?.squareLogoUrl {
-                    Color(.secondarySystemFill)
-                        .overlay {
-                            CompanyLogo(url: logo, size: 40)
-                        }
-                } else {
-                    SourceTile(name: "HCA")
-                }
+            case .hca:
+                LogoTile(logo: "NewsLogoHCA", color: .accentColor)
             case .external(let headline):
-                SourceTile(name: headline.source)
+                if let source = NewsSource.named(headline.source) {
+                    LogoTile(logo: source.logo, color: source.color)
+                } else {
+                    Color.accentColor
+                }
             }
         }
     }
 }
 
-private struct SourceTile: View {
-    let name: String
+private struct LogoTile: View {
+    let logo: String
+    let color: Color
 
     var body: some View {
-        Rectangle()
-            .fill(Color.accentColor.gradient)
+        color
             .overlay {
-                Text(verbatim: name)
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(.white)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
-                    .padding(6)
+                Image(logo)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: 66, maxHeight: 30)
             }
     }
 }

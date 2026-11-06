@@ -139,7 +139,7 @@ struct TodayView: View {
         let reports = content.reports.items(on: interval)
         let events = calendarEvents[day] ?? []
         let hidden = NewsSource.hidden(in: hiddenSources)
-        let news = isToday ? headlines.filter { Calendar.current.isDateInToday($0.date) && !hidden.contains($0.source) } : []
+        let news = isToday ? MarketNews.unique(headlines.filter { Calendar.current.isDateInToday($0.date) && !hidden.contains($0.source) }) : []
 
         Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(locale)))
             .font(.subheadline.weight(.semibold))
