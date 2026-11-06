@@ -72,6 +72,13 @@ enum NewsItem: Identifiable {
         if case .hca = self { true } else { false }
     }
 
+    var isPaywalled: Bool {
+        switch self {
+        case .hca: false
+        case .external(let headline): headline.paywalled ?? (NewsSource.named(headline.source)?.access ?? .free != .free)
+        }
+    }
+
     var rank: Int {
         NewsSource.all.firstIndex { $0.name == source } ?? 0
     }
@@ -86,15 +93,24 @@ enum NewsItem: Identifiable {
         return picked
     }
 
-    static func visible(_ items: [NewsItem], hiddenSources: String, hiddenTopics: String) -> [NewsItem] {
+    static func visible(_ items: [NewsItem], hiddenSources: String, hiddenTopics: String, freeOnly: Bool = false) -> [NewsItem] {
         let sources = NewsSource.hidden(in: hiddenSources)
         let topics = NewsTopic.hidden(in: hiddenTopics)
+        var locked: [Int: Set<String>] = [:]
+        if freeOnly {
+            for item in items where item.isPaywalled {
+                if case .external(let headline) = item, let story = headline.story {
+                    locked[story, default: []].insert(headline.source)
+                }
+            }
+        }
         var seen = Set<String>()
         return items.compactMap { item in
-            guard !sources.contains(item.source), !topics.contains(item.topic) else { return nil }
+            guard !sources.contains(item.source), !topics.contains(item.topic), !(freeOnly && item.isPaywalled) else { return nil }
             var item = item
             if case .external(var headline) = item, !headline.outlets.isEmpty {
-                headline.outlets.removeAll { sources.contains($0) }
+                let blocked = headline.story.flatMap { locked[$0] } ?? []
+                headline.outlets.removeAll { sources.contains($0) || blocked.contains($0) }
                 guard headline.outlets.first == headline.source else { return nil }
                 item = .external(headline)
             }
@@ -170,12 +186,13 @@ struct NewsPage: View {
     @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
     @AppStorage(NewsTopic.hiddenKey) private var hiddenTopics = ""
     @AppStorage(NewsCountry.storageKey) private var country = NewsCountry.denmark
+    @AppStorage(NewsSource.freeOnlyKey) private var freeOnly = false
     @State private var query = ""
     @State private var isPickingSources = false
 
     var body: some View {
         let dayItems = day.map { day in items.filter { Calendar.current.isDate($0.date, inSameDayAs: day) } } ?? items
-        let shown = NewsItem.visible(dayItems, hiddenSources: hiddenSources, hiddenTopics: hiddenTopics)
+        let shown = NewsItem.visible(dayItems, hiddenSources: hiddenSources, hiddenTopics: hiddenTopics, freeOnly: freeOnly)
         let top = NewsItem.topStories(shown, count: 5)
         let topIDs = Set(top.map(\.id))
         let rest = shown.filter { !topIDs.contains($0.id) }
@@ -311,7 +328,7 @@ struct NewsPage: View {
         }
         .overlay {
             let isSearching = !query.trimmingCharacters(in: .whitespaces).isEmpty
-            NewsSearchResults(items: NewsItem.visible(items, hiddenSources: hiddenSources, hiddenTopics: ""), query: query)
+            NewsSearchResults(items: NewsItem.visible(items, hiddenSources: hiddenSources, hiddenTopics: "", freeOnly: freeOnly), query: query)
                 .opacity(isSearching ? 1 : 0)
                 .allowsHitTesting(isSearching)
                 .accessibilityHidden(!isSearching)
@@ -347,6 +364,9 @@ struct NewsPage: View {
         }
         if !hiddenSources.isEmpty {
             filters.append(ActiveFilter(id: "sources", symbol: "newspaper", title: Text("Custom sources")) { hiddenSources = "" })
+        }
+        if freeOnly {
+            filters.append(ActiveFilter(id: "free", symbol: "lock.open", title: Text("Free articles only")) { freeOnly = false })
         }
         return filters
     }
@@ -696,6 +716,7 @@ private struct FilterSheet: View {
     @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
     @AppStorage(NewsTopic.hiddenKey) private var hiddenTopics = ""
     @AppStorage(NewsCountry.storageKey) private var country = NewsCountry.denmark
+    @AppStorage(NewsSource.freeOnlyKey) private var freeOnly = false
     @State private var isPickingOther = false
     @Environment(\.locale) private var locale
     @Environment(\.dismiss) private var dismiss
@@ -709,14 +730,27 @@ private struct FilterSheet: View {
         let topics = NewsTopic.hidden(in: hiddenTopics)
         let counts = Dictionary(grouping: items, by: \.source).mapValues(\.count)
         let dayItems = day.map { day in items.filter { Calendar.current.isDate($0.date, inSameDayAs: day) } } ?? items
-        let unfiltered = NewsItem.visible(dayItems, hiddenSources: hiddenSources, hiddenTopics: "")
+        let unfiltered = NewsItem.visible(dayItems, hiddenSources: hiddenSources, hiddenTopics: "", freeOnly: freeOnly)
         let topicCounts = Dictionary(grouping: unfiltered, by: \.topic).mapValues(\.count)
-        let matching = NewsItem.visible(dayItems, hiddenSources: hiddenSources, hiddenTopics: hiddenTopics).count
-        let isDefault = hiddenSources.isEmpty && hiddenTopics.isEmpty && day == nil && country == .denmark
+        let matching = NewsItem.visible(dayItems, hiddenSources: hiddenSources, hiddenTopics: hiddenTopics, freeOnly: freeOnly).count
+        let isDefault = hiddenSources.isEmpty && hiddenTopics.isEmpty && day == nil && country == .denmark && !freeOnly
 
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 44) {
+                    section("Paywalls") {
+                        Toggle(isOn: $freeOnly.animation(.snappy)) {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Label("Free articles only", systemImage: "lock.open")
+                                    .font(.body.weight(.semibold))
+                                Text("Hides articles behind a paywall. A story from a paid outlet shows from a free one when it also covers it.")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .padding(16)
+                        .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 22))
+                    }
                     section("Categories") {
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 2), spacing: 12) {
                             CategoryTile(title: Text("All"), symbol: "square.grid.2x2", count: items.isEmpty ? nil : unfiltered.count, isOn: topics.isEmpty) {
@@ -805,6 +839,7 @@ private struct FilterSheet: View {
                             hiddenTopics = ""
                             day = nil
                             country = .denmark
+                            freeOnly = false
                             isPickingOther = false
                         }
                     }
@@ -1063,9 +1098,17 @@ private struct SourceCard: View {
                         .padding(8)
                 }
             VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: source.name)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
+                HStack(spacing: 4) {
+                    Text(verbatim: source.name)
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                    if source.access != .free {
+                        Image(systemName: source.access == .paid ? "lock.fill" : "lock.open.fill")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .accessibilityLabel(Text(source.access == .paid ? "Paywall" : "Partly behind a paywall"))
+                    }
+                }
                 Text(isOn ? "\(count) stories" : "Tap to add")
                     .font(.caption)
                     .foregroundStyle(.secondary)

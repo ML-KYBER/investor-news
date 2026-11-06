@@ -419,6 +419,16 @@
         }
       }
     },
+    "Paywalls" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betalingsmure"
+          }
+        }
+      }
+    },
     "Peak %@ · %@ chat messages" : {
       "localizations" : {
         "da" : {
@@ -2577,6 +2587,16 @@
         }
       }
     },
+    "Free articles only" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun gratis artikler"
+          }
+        }
+      }
+    },
     "From HCA" : {
       "localizations" : {
         "da" : {
@@ -2784,6 +2804,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Health Care"
+          }
+        }
+      }
+    },
+    "Hides articles behind a paywall. A story from a paid outlet shows from a free one when it also covers it." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skjuler artikler bag betalingsmur. En historie fra et betalingsmedie vises fra et gratis medie, når det også dækker den."
           }
         }
       }
@@ -4192,6 +4222,16 @@
         }
       }
     },
+    "Partly behind a paywall" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delvist bag betalingsmur"
+          }
+        }
+      }
+    },
     "Past 3 months" : {
       "localizations" : {
         "da" : {
@@ -4248,6 +4288,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Udbyttegrad"
+          }
+        }
+      }
+    },
+    "Paywall" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betalingsmur"
           }
         }
       }
