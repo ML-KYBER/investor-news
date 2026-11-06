@@ -180,7 +180,7 @@ struct NewsPage: View {
         let topIDs = Set(top.map(\.id))
         let rest = shown.filter { !topIDs.contains($0.id) }
         let hca = rest.filter(\.isHCA)
-        let latest = Array(rest.filter { !$0.isHCA }.prefix(12))
+        let latest = Array(rest.filter { !$0.isHCA }.prefix(8))
         let usedIDs = topIDs.union(latest.map(\.id))
         let topics = NewsTopic.hidden(in: hiddenTopics)
 
@@ -238,7 +238,7 @@ struct NewsPage: View {
                         SectionTitle(title: "From HCA") {
                             NewsListPage(title: Text("From HCA"), items: shown.filter(\.isHCA), leadsWithCompany: true)
                         }
-                        Shelf(fraction: 2) {
+                        Shelf(fraction: 3) {
                             ForEach(hca.prefix(10)) { item in
                                 NewsCard(item: item)
                             }
