@@ -176,7 +176,7 @@ struct NewsPage: View {
     var body: some View {
         let dayItems = day.map { day in items.filter { Calendar.current.isDate($0.date, inSameDayAs: day) } } ?? items
         let shown = NewsItem.visible(dayItems, hiddenSources: hiddenSources, hiddenTopics: hiddenTopics)
-        let top = NewsItem.topStories(shown, count: 7)
+        let top = NewsItem.topStories(shown, count: 5)
         let topIDs = Set(top.map(\.id))
         let rest = shown.filter { !topIDs.contains($0.id) }
         let hca = rest.filter(\.isHCA)
@@ -426,7 +426,7 @@ private struct NewsDay: View {
                 NewsCard(item: lead, isLarge: true)
             }
             if !rest.isEmpty {
-                LatestTimeline(items: rest, leadsWithCompany: leadsWithCompany)
+                LatestTimeline(items: rest, leadsWithCompany: leadsWithCompany, showsDay: false)
             }
         }
     }
@@ -548,39 +548,13 @@ private struct NewsSearchResults: View {
 private struct LatestTimeline: View {
     let items: [NewsItem]
     var leadsWithCompany = false
+    var showsDay = true
     @Environment(\.locale) private var locale
 
     var body: some View {
         DividedRows(items: items) { item in
             NewsLink(item: item) {
-                HStack(alignment: .top, spacing: 12) {
-                    if let company = company(of: item) {
-                        CompanyAvatar(company: company, size: 30)
-                    } else {
-                        let source = NewsSource.named(item.source)
-                        LogoTile(logo: source?.logo ?? "NewsLogoHCA", color: source?.color ?? .accentColor)
-                            .frame(width: 30, height: 30)
-                            .clipShape(.rect(cornerRadius: 8))
-                    }
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(spacing: 6) {
-                            Text(verbatim: company(of: item)?.name ?? item.source)
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.tint)
-                                .lineLimit(1)
-                            Text(verbatim: stamp(item.date))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .fixedSize()
-                        }
-                        Text(item.title)
-                            .font(.subheadline.weight(.semibold))
-                            .lineLimit(3)
-                            .multilineTextAlignment(.leading)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
+                WireRow(item: item, company: company(of: item), showsDay: showsDay)
             }
         }
         .panel()
@@ -590,12 +564,73 @@ private struct LatestTimeline: View {
         guard leadsWithCompany, case .hca(let report) = item else { return nil }
         return report.company
     }
+}
 
-    private func stamp(_ date: Date) -> String {
-        if Date.now.timeIntervalSince(date) < 6 * 3_600 {
-            return date.formatted(.relative(presentation: .named, unitsStyle: .abbreviated).locale(locale))
+private struct WireRow: View {
+    let item: NewsItem
+    let company: Company?
+    let showsDay: Bool
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let isFresh = Date.now.timeIntervalSince(item.date) < 30 * 60
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: item.date.formatted(.dateTime.hour().minute().locale(locale)))
+                    .font(.subheadline.weight(.bold))
+                    .monospacedDigit()
+                    .foregroundStyle(isFresh ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+                if showsDay, !Calendar.current.isDateInToday(item.date) {
+                    Text(verbatim: Browse.weekday(item.date, locale: locale))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+            }
+            .frame(width: 46, alignment: .leading)
+
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(spacing: 6) {
+                    if let company {
+                        CompanyAvatar(company: company, size: 18)
+                        Text(verbatim: company.name)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.tint)
+                            .lineLimit(1)
+                    } else {
+                        let source = NewsSource.named(item.source)
+                        LogoTile(logo: source?.logo ?? "NewsLogoHCA", color: source?.color ?? .accentColor)
+                            .frame(width: 18, height: 18)
+                            .clipShape(.rect(cornerRadius: 5))
+                        Text(verbatim: item.source)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.tint)
+                            .lineLimit(1)
+                    }
+                    Text(item.topic.title)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    Spacer(minLength: 4)
+                    if isFresh {
+                        Text("New")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(Color(.canvas))
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(.tint, in: .capsule)
+                    }
+                }
+                Text(item.title)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(3)
+                    .multilineTextAlignment(.leading)
+                Coverage(item: item)
+                    .padding(.top, 1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        return date.formatted(.dateTime.hour().minute().locale(locale))
     }
 }
 

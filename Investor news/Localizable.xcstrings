@@ -2562,7 +2562,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stigere"
+            "value" : "Stiger"
           }
         },
         "en" : {
@@ -3187,7 +3187,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faldere"
+            "value" : "Falder"
           }
         },
         "en" : {
@@ -3538,6 +3538,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Holland"
+          }
+        }
+      }
+    },
+    "New" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ny"
           }
         }
       }
