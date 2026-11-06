@@ -166,13 +166,6 @@ extension InderesAPI {
         return payload.calendarEvents.page
     }
 
-    static func calendarEvents(on day: Date) async throws -> [MarketEvent] {
-        let date = day.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
-        let variables = CalendarVariables(after: nil, filter: .init(regions: ["DENMARK"], date_gte: date, type: eventTypes + dividendTypes, date_lte: date))
-        let payload: CalendarPayload = try await send(query: calendarQuery, variables: variables)
-        return payload.calendarEvents.page.items
-    }
-
     static func calendarEvents(from start: Date, through end: Date) async throws -> [MarketEvent] {
         let style = Date.ISO8601FormatStyle(timeZone: .current).year().month().day()
         var items: [MarketEvent] = []

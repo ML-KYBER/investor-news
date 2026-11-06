@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 
 enum NewsItem: Identifiable {
     case hca(Report)
@@ -138,10 +139,14 @@ struct NewsView: View {
 
     private func load() async {
         let country = country
+        let newest = comments.items.first?.id
         async let latest = MarketNews.latest(country: country)
         async let commentsLoad: Void = comments.reload()
         headlines[country] = await latest
         await commentsLoad
+        if comments.items.first?.id != newest {
+            WidgetCenter.shared.reloadTimelines(ofKind: "Latest")
+        }
         hasLoaded = true
         if let day {
             await loadComments(until: day)
@@ -1096,37 +1101,6 @@ struct Chip: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
-    }
-}
-
-struct NewsPreview: View {
-    let items: [NewsItem]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            if let lead = items.first {
-                NewsLink(item: lead) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        NewsThumbnail(item: lead)
-                            .aspectRatio(16 / 9, contentMode: .fit)
-                            .clipShape(.rect(cornerRadius: 12))
-                        VStack(alignment: .leading, spacing: 3) {
-                            NewsCaption(item: lead)
-                            Text(lead.title)
-                                .font(.headline)
-                                .multilineTextAlignment(.leading)
-                            Coverage(item: lead)
-                                .padding(.top, 2)
-                        }
-                        .padding(.horizontal, 2)
-                    }
-                }
-            }
-            ForEach(items.dropFirst()) { item in
-                Divider()
-                NewsRow(item: item)
-            }
-        }
     }
 }
 

@@ -248,7 +248,6 @@ private enum HCAMode: String, CaseIterable, Identifiable {
 
 private struct ModeSwitch: View {
     @Binding var mode: HCAMode
-    @Namespace private var namespace
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 20) {
@@ -263,15 +262,6 @@ private struct ModeSwitch: View {
                         .foregroundStyle(mode == entry ? AnyShapeStyle(.primary) : AnyShapeStyle(.tertiary))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
-                        .padding(.bottom, 7)
-                        .overlay(alignment: .bottom) {
-                            if mode == entry {
-                                Capsule()
-                                    .fill(.tint)
-                                    .frame(height: 3)
-                                    .matchedGeometryEffect(id: "indicator", in: namespace)
-                            }
-                        }
                         .contentShape(.rect)
                 }
                 .buttonStyle(.plain)

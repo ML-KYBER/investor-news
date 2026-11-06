@@ -89,3 +89,19 @@ struct Shelf<Content: View>: View {
         .scrollClipDisabled()
     }
 }
+
+struct DividedRows<Item: Identifiable, Row: View>: View {
+    let items: [Item]
+    @ViewBuilder let row: (Item) -> Row
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                if index > 0 {
+                    Divider()
+                }
+                row(item)
+            }
+        }
+    }
+}
