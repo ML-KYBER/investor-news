@@ -81,6 +81,46 @@
         }
       }
     },
+    "%lld reports" : {
+      "localizations" : {
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld regnskab"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld regnskaber"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld report"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reports"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Add Restream's client ID and secret to Secrets.swift to turn this on." : {
       "localizations" : {
         "da" : {
@@ -327,6 +367,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Giver adgang til statistik og tilmeldinger for HCA's events."
+          }
+        }
+      }
+    },
+    "HCA clients today" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA-kunder i dag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA clients today"
           }
         }
       }
@@ -642,8 +698,80 @@
     "%@" : {
 
     },
+    "%@ on the exchange" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ på børsen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ on the exchange"
+          }
+        }
+      }
+    },
+    "%@ weighs most at %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ vejer tungest med %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ weighs most at %2$@."
+          }
+        }
+      }
+    },
     "%lld" : {
 
+    },
+    "%lld announcements since the close." : {
+      "localizations" : {
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld selskabsmeddelelse siden lukning."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld selskabsmeddelelser siden lukning."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld announcement since the close."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld announcements since the close."
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld falling" : {
       "localizations" : {
@@ -1200,6 +1328,22 @@
         }
       }
     },
+    "Average %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gennemsnit %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average %@"
+          }
+        }
+      }
+    },
     "Banking and finance" : {
       "localizations" : {
         "da" : {
@@ -1242,6 +1386,38 @@
         }
       }
     },
+    "Broad rally: %lld of %lld stocks up." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bredt løft: %1$lld af %2$lld aktier op."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Broad rally: %1$lld of %2$lld stocks up."
+          }
+        }
+      }
+    },
+    "Broad sell-off: %lld of %lld stocks down." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bredt fald: %1$lld af %2$lld aktier ned."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Broad sell-off: %1$lld of %2$lld stocks down."
+          }
+        }
+      }
+    },
     "Business" : {
       "localizations" : {
         "da" : {
@@ -1264,6 +1440,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buyback"
+          }
+        }
+      }
+    },
+    "Capital markets" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapitalmarkedet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capital markets"
           }
         }
       }
@@ -1829,6 +2021,22 @@
         }
       }
     },
+    "First trading day %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Første handelsdag %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First trading day %@"
+          }
+        }
+      }
+    },
     "France" : {
       "localizations" : {
         "da" : {
@@ -1958,6 +2166,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "HCA-kunde"
+          }
+        }
+      }
+    },
+    "HCA clients" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA-kunder"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA clients"
+          }
+        }
+      }
+    },
+    "HCA webcast at %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA-webcast kl. %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA webcast at %@"
           }
         }
       }
@@ -2262,6 +2502,22 @@
         }
       }
     },
+    "Listing" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Børsnotering"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listing"
+          }
+        }
+      }
+    },
     "Listings" : {
       "localizations" : {
         "da" : {
@@ -2460,6 +2716,22 @@
         }
       }
     },
+    "Mixed: %lld up and %lld down." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blandet: %1$lld op og %2$lld ned."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mixed: %1$lld up and %2$lld down."
+          }
+        }
+      }
+    },
     "Morgenbørs" : {
       "localizations" : {
         "da" : {
@@ -2550,6 +2822,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No announcements"
+          }
+        }
+      }
+    },
+    "No company events this day" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen selskabsbegivenheder denne dag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No company events this day"
           }
         }
       }
@@ -3326,6 +3614,22 @@
         }
       }
     },
+    "Share issue" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emission"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share issue"
+          }
+        }
+      }
+    },
     "Shares" : {
       "localizations" : {
         "da" : {
@@ -3647,6 +3951,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "System"
+          }
+        }
+      }
+    },
+    "Takeover offer" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Købstilbud"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takeover offer"
           }
         }
       }
