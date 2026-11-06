@@ -2,21 +2,12 @@ import AVKit
 import SwiftUI
 
 struct LiveChannel: Identifiable, Equatable {
-    enum Kind: Equatable {
-        case stream(URL)
-        case app(URL)
-    }
-
     let name: String
-    let kind: Kind
+    let stream: URL
     let logo: String
     let color: Color
 
     var id: String { name }
-
-    var stream: URL? {
-        if case .stream(let url) = kind { url } else { nil }
-    }
 
     static let all = [
     ]
@@ -42,20 +33,12 @@ private struct ChannelLink: View {
     let channel: LiveChannel
 
     var body: some View {
-        switch channel.kind {
-        case .stream:
-            NavigationLink {
-                LiveTVView(channel: channel)
-            } label: {
-                LiveChannelTile(channel: channel)
-            }
-            .buttonStyle(.plain)
-        case .app(let url):
-            Link(destination: url) {
-                LiveChannelTile(channel: channel)
-            }
-            .buttonStyle(.plain)
+        NavigationLink {
+            LiveTVView(channel: channel)
+        } label: {
+            LiveChannelTile(channel: channel)
         }
+        .buttonStyle(.plain)
     }
 }
 
@@ -65,13 +48,11 @@ struct LiveTVView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                if let stream = channel.stream {
-                    StreamPlayer(url: stream)
-                        .id(channel.id)
-                        .aspectRatio(16 / 9, contentMode: .fit)
-                        .background(.black)
-                        .clipShape(.rect(cornerRadius: 16))
-                }
+                StreamPlayer(url: channel.stream)
+                    .id(channel.id)
+                    .aspectRatio(16 / 9, contentMode: .fit)
+                    .background(.black)
+                    .clipShape(.rect(cornerRadius: 16))
 
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Other channels")
@@ -80,7 +61,7 @@ struct LiveTVView: View {
                         .foregroundStyle(.secondary)
                         .padding(.leading, 4)
                     VStack(spacing: 12) {
-                        ForEach(Array(LiveChannel.all.filter { $0 != channel && $0.stream != nil }.enumerated()), id: \.element.id) { index, other in
+                        ForEach(Array(LiveChannel.all.filter { $0 != channel }.enumerated()), id: \.element.id) { index, other in
                             if index > 0 {
                                 Divider()
                             }
@@ -124,21 +105,10 @@ private struct LiveChannelTile: View {
                     LiveBadge()
                         .padding(6)
                 }
-            VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: channel.name)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
-                if case .app = channel.kind {
-                    Label {
-                        Text(verbatim: "DRTV")
-                    } icon: {
-                        Image(systemName: "arrow.up.right")
-                    }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                }
-            }
-            .padding(.horizontal, 2)
+            Text(verbatim: channel.name)
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .padding(.horizontal, 2)
         }
         .contentShape(.rect)
     }
