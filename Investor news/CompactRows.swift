@@ -30,12 +30,19 @@ struct CompactRow: View {
     let company: String?
     let date: String
     let title: String
+    var fallback: String?
 
     var body: some View {
         HStack(spacing: 12) {
-            ContentImage(url: imageURL)
-                .frame(width: 104, height: 58)
-                .clipShape(.rect(cornerRadius: 8))
+            Group {
+                if imageURL == nil, let fallback {
+                    SourceTile(name: fallback)
+                } else {
+                    ContentImage(url: imageURL)
+                }
+            }
+            .frame(width: 104, height: 58)
+            .clipShape(.rect(cornerRadius: 8))
             VStack(alignment: .leading, spacing: 3) {
                 RowCaption(company: company, date: date)
                 Text(title)
@@ -46,6 +53,25 @@ struct CompactRow: View {
             Spacer(minLength: 0)
         }
         .contentShape(.rect)
+    }
+}
+
+struct SourceTile: View {
+    let name: String
+    var font = Font.caption.weight(.bold)
+
+    var body: some View {
+        Rectangle()
+            .fill(Color.accentColor.gradient)
+            .overlay {
+                Text(verbatim: name)
+                    .font(font)
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                    .padding(6)
+            }
     }
 }
 

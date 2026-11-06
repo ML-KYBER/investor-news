@@ -5,6 +5,7 @@ struct Headline: Identifiable {
     let title: String
     let url: URL
     let date: Date
+    let imageURL: URL?
 
     var id: URL { url }
 }
@@ -72,7 +73,7 @@ enum MarketNews {
             else {
                 return nil
             }
-            return Headline(source: source, title: title, url: link, date: date)
+            return Headline(source: source, title: title, url: link, date: date, imageURL: item["image"].flatMap { URL(string: $0) })
         }
     }
 
@@ -102,6 +103,11 @@ private nonisolated final class RSSReader: NSObject, XMLParserDelegate {
     func parser(_ parser: XMLParser, didStartElement elementName: String, namespaceURI: String?, qualifiedName qName: String?, attributes attributeDict: [String: String] = [:]) {
         if elementName == "item" {
             item = [:]
+        } else if ["media:thumbnail", "media:content", "enclosure"].contains(elementName),
+                  item != nil, item?["image"] == nil,
+                  let url = attributeDict["url"],
+                  attributeDict["type"].map({ $0.hasPrefix("image") }) ?? true {
+            item?["image"] = url
         }
         text = ""
     }

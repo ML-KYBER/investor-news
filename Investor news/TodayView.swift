@@ -300,7 +300,7 @@ private struct MarketNewsSection: View {
     var body: some View {
         if !headlines.isEmpty {
             TodayCard(title: "News", showsAll: headlines.count > 5) {
-                RowsPage(title: "News", items: headlines) { HeadlineRow(headline: $0) }
+                NewsPage(headlines: headlines)
             } content: {
                 DividedRows(items: Array(headlines.prefix(5))) { HeadlineRow(headline: $0) }
             }
