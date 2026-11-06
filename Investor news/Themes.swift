@@ -1,155 +1,145 @@
-import FoundationModels
 import SwiftUI
 
-nonisolated enum Theme: String, CaseIterable, Codable, Sendable {
-    case interestRates = "interest rates"
-    case inflation
-    case energy
-    case healthCare = "health care"
-    case shipping
-    case consumer
-    case technology
-    case realEstate = "real estate"
-    case geopolitics
-    case defense
-    case danishEconomy = "danish economy"
-    case crypto
-    case labour = "labour market"
-
-    static let names = allCases.map(\.rawValue)
+enum Theme: String, CaseIterable {
+    case earnings, rates, inflation, ai, energy, pharma, shipping, trade, property, defence, crypto, deals, jobs
 
     var title: LocalizedStringResource {
         switch self {
-        case .interestRates: "Interest rates"
+        case .earnings: "Earnings"
+        case .rates: "Interest rates"
         case .inflation: "Inflation"
+        case .ai: "AI and tech"
         case .energy: "Energy"
-        case .healthCare: "Health care"
-        case .shipping: "Shipping"
-        case .consumer: "Consumers"
-        case .technology: "Tech"
-        case .realEstate: "Real estate"
-        case .geopolitics: "Geopolitics"
-        case .defense: "Defence"
-        case .danishEconomy: "Danish economy"
+        case .pharma: "Pharma"
+        case .shipping: "Shipping and freight"
+        case .trade: "Tariffs and trade"
+        case .property: "Housing and property"
+        case .defence: "Defence"
         case .crypto: "Crypto"
-        case .labour: "Labour market"
+        case .deals: "Deals"
+        case .jobs: "Jobs and layoffs"
         }
     }
 
-    var sectors: [String] {
+    var symbol: String {
         switch self {
-        case .interestRates: ["Financials", "Real Estate"]
-        case .inflation: ["Consumer Goods & Services", "Financials"]
-        case .energy: ["Energy", "Industrials"]
-        case .healthCare: ["Health Care"]
-        case .shipping: ["Industrials"]
-        case .consumer: ["Consumer Goods & Services"]
-        case .technology: ["Technology"]
-        case .realEstate: ["Real Estate"]
-        case .geopolitics: ["Industrials", "Energy"]
-        case .defense: ["Industrials"]
-        case .danishEconomy: ["Financials", "Consumer Goods & Services", "Real Estate"]
+        case .earnings: "doc.text.magnifyingglass"
+        case .rates: "percent"
+        case .inflation: "cart"
+        case .ai: "cpu"
+        case .energy: "bolt"
+        case .pharma: "cross.vial"
+        case .shipping: "ferry"
+        case .trade: "globe.europe.africa"
+        case .property: "house"
+        case .defence: "shield"
+        case .crypto: "bitcoinsign.circle"
+        case .deals: "arrow.triangle.merge"
+        case .jobs: "person.2"
+        }
+    }
+
+    private var words: Set<String> {
+        switch self {
+        case .earnings: ["q1", "q2", "q3", "q4", "eps"]
+        case .rates: ["ecb", "fed"]
+        case .inflation: []
+        case .ai: ["ai", "chip", "chips"]
+        case .energy: ["gas", "olie", "el", "opec"]
+        case .pharma: ["glp", "fda"]
+        case .shipping: []
+        case .trade: ["told"]
+        case .property: []
+        case .defence: ["nato"]
         case .crypto: []
-        case .labour: ["Industrials", "Consumer Goods & Services"]
+        case .deals: ["bud"]
+        case .jobs: []
+        }
+    }
+
+    private var stems: [String] {
+        switch self {
+        case .earnings: ["regnskab", "kvartalsregnskab", "kvartalsrapport", "delårsrapport", "årsrapport", "halvårsrapport", "earnings", "opjuster", "nedjuster", "overskud", "underskud", "indtjening"]
+        case .rates: ["rente", "boligrente", "nationalbank", "centralbank", "obligation", "statsobligation", "realkredit"]
+        case .inflation: ["inflation", "forbrugerpris", "prisstigning", "prisindeks", "deflation"]
+        case .ai: ["kunstig", "nvidia", "openai", "chatgpt", "datacenter", "halvleder", "software", "techaktie", "techselskab", "techgigant"]
+        case .energy: ["oliepris", "gaspris", "elpris", "strømpris", "energi", "vindmølle", "havvind", "solcelle", "atomkraft", "brent"]
+        case .pharma: ["medicin", "lægemiddel", "fedme", "vægttab", "wegovy", "ozempic", "semaglutid", "biotek", "pharma", "vaccine"]
+        case .shipping: ["fragt", "container", "rederi", "shipping", "skibsfart", "tankskib", "tankrederi"]
+        case .trade: ["toldsats", "toldmur", "tarif", "handelskrig", "handelsaftale", "importtold", "frihandel"]
+        case .property: ["bolig", "huspris", "ejendom", "byggeri", "lejlighed", "andelsbolig"]
+        case .defence: ["forsvar", "militær", "oprustning", "våben", "kampfly", "ammunition"]
+        case .crypto: ["krypto", "bitcoin", "ethereum", "stablecoin"]
+        case .deals: ["opkøb", "overtagelse", "fusion", "frasalg", "milliardsalg", "milliardopkøb", "købstilbud", "takeover", "acquisition", "merger"]
+        case .jobs: ["fyring", "fyrer", "nedskæring", "afskedig", "massefyring", "arbejdsløs", "ledighed", "layoff"]
+        }
+    }
+
+    func matches(_ tokens: [String]) -> Bool {
+        tokens.contains { token in
+            words.contains(token) || stems.contains { token.hasPrefix($0) }
         }
     }
 }
 
 struct ThemeCount: Identifiable {
     let theme: Theme
-    let count: Int
-    let example: Headline?
+    let headlines: [Headline]
 
     var id: String { theme.rawValue }
+
+    var count: Int { headlines.count }
 }
 
-@Generable
-nonisolated struct ThemeTags {
-    @Guide(description: "The theme that fits the headline best.", .anyOf(Theme.names + ["none"]))
-    var primary: String
-    @Guide(description: "A second theme that also fits, or none.", .anyOf(Theme.names + ["none"]))
-    var secondary: String
-}
+enum Themes {
+    private static let topics: Set<NewsTopic> = [.economy, .business, .announcements, .banking, .shipping, .energy, .health, .realEstate, .tech, .crypto]
 
-@Observable
-final class ThemeTagger {
-    static let shared = ThemeTagger()
-    private static let storageKey = "themeTags"
-    private static let perLoad = 24
-
-    private struct Entry: Codable {
-        let date: Date
-        let themes: [String]
+    static func tokens(_ text: String) -> [String] {
+        text.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init)
     }
 
-    private(set) var tags: [String: [Theme]] = [:]
-    private var entries: [String: Entry] = [:]
-    private var isTagging = false
-
-    init() {
-        if let data = UserDefaults.standard.data(forKey: Self.storageKey), let stored = try? JSONDecoder().decode([String: Entry].self, from: data) {
-            let cutoff = Date.now.addingTimeInterval(-2 * 86_400)
-            entries = stored.filter { $0.value.date > cutoff }
-            tags = entries.mapValues { $0.themes.compactMap(Theme.init(rawValue:)) }
-        }
-    }
-
-    func themes(in headlines: [Headline], now: Date = .now) -> [ThemeCount] {
+    static func count(_ headlines: [Headline], now: Date = .now) -> [ThemeCount] {
         let dayAgo = now.addingTimeInterval(-86_400)
-        var counts: [Theme: Int] = [:]
-        var examples: [Theme: Headline] = [:]
         var stories = Set<Int>()
-        for headline in headlines where headline.date > dayAgo {
+        var grouped: [Theme: [Headline]] = [:]
+        let candidates = headlines
+            .filter { $0.date > dayAgo && (topics.contains($0.topic) || $0.isStock) }
+            .sorted { ($0.outlets.count, $0.date) > ($1.outlets.count, $1.date) }
+        for headline in candidates {
             if let story = headline.story, !stories.insert(story).inserted {
                 continue
             }
-            for theme in tags[headline.url.absoluteString] ?? [] {
-                counts[theme, default: 0] += 1
-                if let current = examples[theme], current.outlets.count >= headline.outlets.count {
-                    continue
-                }
-                examples[theme] = headline
+            let words = tokens(headline.title)
+            for theme in Theme.allCases where theme.matches(words) {
+                grouped[theme, default: []].append(headline)
             }
         }
-        return counts.map { ThemeCount(theme: $0.key, count: $0.value, example: examples[$0.key]) }
+        return grouped.map { ThemeCount(theme: $0.key, headlines: $0.value) }
             .sorted { ($0.count, $1.theme.rawValue) > ($1.count, $0.theme.rawValue) }
     }
+}
 
-    func tag(_ headlines: [Headline], locale: Locale, now: Date = .now) async {
-        guard !isTagging, OnDeviceAI.isAvailable(locale: locale) else { return }
-        isTagging = true
-        defer { isTagging = false }
-        let dayAgo = now.addingTimeInterval(-86_400)
-        var stories = Set<Int>()
-        let candidates = headlines
-            .filter { $0.date > dayAgo && $0.topic != .culture && tags[$0.url.absoluteString] == nil }
-            .sorted { ($0.outlets.count, $0.score, $0.date) > ($1.outlets.count, $1.score, $1.date) }
-            .filter { headline in
-                guard let story = headline.story else { return true }
-                return stories.insert(story).inserted
+struct ThemeHeadlinesPage: View {
+    let title: String
+    let headlines: [Headline]
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("\(headlines.count) articles in your Danish news sources in the last 24 hours.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 4)
+                DividedRows(items: headlines) { headline in
+                    MentionRow(headline: headline)
+                }
+                .panel()
             }
-            .prefix(Self.perLoad)
-        guard !candidates.isEmpty else { return }
-        let danish = locale.language.languageCode?.identifier == "da"
-        let instructions = danish
-            ? "Du tildeler en nyhedsoverskrift fra dansk erhvervspresse et eller to temaer fra listen. Vælg none, hvis intet tema passer."
-            : "You assign one or two themes from the list to a headline from the Danish business press. Choose none if no theme fits."
-        let session = LanguageModelSession(model: SystemLanguageModel(useCase: .contentTagging), instructions: instructions)
-        for headline in candidates {
-            guard let response = try? await session.respond(to: headline.title, generating: ThemeTags.self, includeSchemaInPrompt: true, options: GenerationOptions(temperature: 0)) else { continue }
-            let themes = [response.content.primary, response.content.secondary].compactMap(Theme.init(rawValue:))
-            var unique: [Theme] = []
-            for theme in themes where !unique.contains(theme) {
-                unique.append(theme)
-            }
-            tags[headline.url.absoluteString] = unique
-            entries[headline.url.absoluteString] = Entry(date: headline.date, themes: unique.map(\.rawValue))
-            if Task.isCancelled {
-                break
-            }
+            .padding(.horizontal)
+            .padding(.vertical, 12)
         }
-        if let data = try? JSONEncoder().encode(entries) {
-            UserDefaults.standard.set(data, forKey: Self.storageKey)
-        }
+        .background(Color(.canvas))
+        .pageTitle(Text(verbatim: title))
     }
 }

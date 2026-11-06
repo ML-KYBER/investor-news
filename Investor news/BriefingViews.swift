@@ -266,12 +266,21 @@ struct BriefingPage: View {
                             PointRow(point: point, onNavy: true)
                         }
                         if let watch = shown.watch, !watch.isEmpty {
-                            Label {
-                                Text(verbatim: watch)
-                            } icon: {
-                                Image(systemName: "eye")
+                            NavigationLink {
+                                if let ref = shown.watchRef {
+                                    FactDestination(ref: ref)
+                                }
+                            } label: {
+                                Label {
+                                    Text(verbatim: watch)
+                                        .multilineTextAlignment(.leading)
+                                } icon: {
+                                    Image(systemName: "eye")
+                                }
+                                .font(.subheadline.weight(.medium))
                             }
-                            .font(.subheadline.weight(.medium))
+                            .buttonStyle(.plain)
+                            .disabled(shown.watchRef == nil)
                         }
                         if store.phase == .writing, store.steps > 0 {
                             Text("Writing \(store.step) of \(store.steps)")
@@ -383,22 +392,49 @@ struct BriefingSectionBlock: View {
     }
 }
 
-struct SummaryLine: View {
-    let point: Briefing.Point
-    @State private var universe = Universe.shared
+struct DigestView: View {
+    let digest: Briefing.Digest
+    @Environment(\.locale) private var locale
 
     var body: some View {
-        let facts = point.sources.compactMap { universe.fact($0.id) }
-        let names = (facts.flatMap(\.names) + point.sources.compactMap(\.company)).uniqued()
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "apple.intelligence")
-                .font(.subheadline)
-                .foregroundStyle(.tint)
-                .padding(.top, 1)
-            Text(FactStyle.styled(point.text, names: names, moves: facts.flatMap(\.moves)))
-                .font(.subheadline)
+        NavigationLink {
+            FactDestination(ref: digest.ref)
+        } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 6) {
+                    Image(systemName: "apple.intelligence")
+                        .foregroundStyle(.tint)
+                    Text("In short")
+                        .fontWeight(.semibold)
+                    Text(verbatim: digest.ref.kind == .announcement ? String(localized: LocalizedStringResource("Company announcement", locale: locale)) : digest.ref.source)
+                        .foregroundStyle(.secondary)
+                    Text(verbatim: BriefingFormat.when(digest.ref.date, locale: locale))
+                        .foregroundStyle(.secondary)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+                .font(.caption)
+                .lineLimit(1)
+                ForEach(digest.points, id: \.self) { point in
+                    HStack(alignment: .top, spacing: 10) {
+                        Circle()
+                            .fill(.tint)
+                            .frame(width: 5, height: 5)
+                            .padding(.top, 7)
+                        Text(verbatim: point)
+                            .font(.subheadline)
+                            .multilineTextAlignment(.leading)
+                    }
+                }
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.tint.opacity(0.07), in: .rect(cornerRadius: 16))
+            .contentShape(.rect)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .buttonStyle(.plain)
     }
 }
 
@@ -453,7 +489,7 @@ struct FactGlyph: View {
         } else if case .company(let company)? = fact?.payload, company.squareLogoUrl != nil {
             CompanyAvatar(company: company, size: size)
         } else {
-            Image(systemName: ref.kind.symbol)
+            Image(systemName: fact?.detailSymbol ?? ref.kind.symbol)
                 .font(.system(size: size * 0.42, weight: .semibold))
                 .foregroundStyle(.tint)
                 .frame(width: size, height: size)
@@ -465,15 +501,14 @@ struct FactGlyph: View {
 private struct CompanyFactsPanel: View {
     let section: Briefing.Section
     @State private var universe = Universe.shared
-    @Environment(\.locale) private var locale
-
-    private static let quietKinds: Set<FactKind> = [.move, .figure, .sector]
 
     var body: some View {
         let order = section.facts.compactMap(\.slug).uniqued()
         let grouped = Dictionary(grouping: section.facts, by: { $0.slug ?? "" })
         let blocks = order.filter { slug in
-            (grouped[slug] ?? []).contains { !Self.quietKinds.contains($0.kind) } || section.statuses[slug] != nil
+            section.digests[slug] != nil || (grouped[slug] ?? []).contains { ref in
+                !BriefingPlanner.quietKinds.contains(ref.kind) && universe.fact(ref.id)?.isRoutine != true
+            }
         }
         let quiet = order.filter { !blocks.contains($0) }.compactMap { slug in grouped[slug]?.first { $0.kind == .move } }
         VStack(alignment: .leading, spacing: 14) {
@@ -481,7 +516,7 @@ private struct CompanyFactsPanel: View {
                 if index > 0 {
                     Divider()
                 }
-                CompanyBlock(refs: grouped[slug] ?? [], status: section.statuses[slug])
+                CompanyBlock(refs: grouped[slug] ?? [], digest: section.digests[slug])
             }
             if !quiet.isEmpty {
                 if !blocks.isEmpty {
@@ -496,11 +531,8 @@ private struct CompanyFactsPanel: View {
 
 private struct CompanyBlock: View {
     let refs: [FactRef]
-    let status: Briefing.Point?
+    let digest: Briefing.Digest?
     @State private var universe = Universe.shared
-    @Environment(\.locale) private var locale
-
-    private static let quietKinds: Set<FactKind> = [.move, .figure, .sector]
 
     var body: some View {
         let moveRef = refs.first { $0.kind == .move }
@@ -512,7 +544,7 @@ private struct CompanyBlock: View {
             }
             return Company(name: first?.company ?? first?.slug ?? "", slug: first?.slug, squareLogoUrl: nil)
         }()
-        let others = refs.filter { !Self.quietKinds.contains($0.kind) }
+        let others = refs.filter { $0.kind != .move && $0.id != digest?.ref.id && !BriefingPlanner.quietKinds.contains($0.kind) }
         let figures = refs.filter { [.figure, .sector].contains($0.kind) }
         VStack(alignment: .leading, spacing: 10) {
             NavigationLink {
@@ -558,11 +590,11 @@ private struct CompanyBlock: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            if let status {
-                SummaryLine(point: status)
+            if let digest {
+                DigestView(digest: digest)
                     .padding(.leading, 52)
             }
-            ForEach(others.prefix(4)) { ref in
+            ForEach(others.prefix(digest == nil ? 4 : 3)) { ref in
                 FactLine(ref: ref, strip: company.name)
                     .padding(.leading, 52)
             }
@@ -603,48 +635,57 @@ private struct MarketPanel: View {
     let section: Briefing.Section
     @State private var universe = Universe.shared
     @State private var desk = MarketDesk.shared
+    @Environment(\.locale) private var locale
 
     var body: some View {
         let refs = section.facts
-        let index = refs.first { $0.kind == .index }
-        let breadth = refs.first { $0.kind == .breadth }
+        let index = desk.indexes.first { $0.symbol == "OMXC25" }
         let movers = refs.filter { $0.kind == .move }
-        let rest = refs.filter { ![.index, .breadth, .move].contains($0.kind) }
+        let rest = refs.filter { ![.index, .breadth, .sector, .move].contains($0.kind) }
+        let lines = index.map { MarketExplainer(desk: desk, index: $0, locale: locale).lines } ?? []
         VStack(alignment: .leading, spacing: 14) {
-            if let index, let fact = universe.fact(index.id), let change = fact.moves.first {
-                let market = desk.indexes.first { $0.symbol == "OMXC25" }
+            if let index, let change = index.priceData?.diff1dprc {
                 NavigationLink {
-                    if let market {
-                        IndexOverview(index: market)
-                    }
+                    IndexOverview(index: index)
                 } label: {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(verbatim: "C25")
                                 .font(.headline)
-                            if let breadth, let text = universe.fact(breadth.id)?.line ?? Optional(breadth.title) {
-                                Text(verbatim: text)
-                                    .font(.footnote)
+                            if let value = index.priceData?.livePrice {
+                                Text(verbatim: value.formatted(.number.precision(.fractionLength(2)).locale(locale)))
+                                    .font(.subheadline)
                                     .foregroundStyle(.secondary)
+                                    .monospacedDigit()
                             }
                         }
                         Spacer(minLength: 8)
-                        PercentChange(percent: change.value)
+                        PercentChange(percent: change)
                             .font(.title3)
-                        if market != nil {
-                            Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.tertiary)
-                        }
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.tertiary)
                     }
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .disabled(market == nil)
             }
-            if let summary = section.summary {
+            if !lines.isEmpty {
                 Divider()
-                SummaryLine(point: summary)
+                VStack(alignment: .leading, spacing: 11) {
+                    ForEach(lines) { line in
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            Image(systemName: line.symbol)
+                                .font(.footnote.weight(.bold))
+                                .foregroundStyle(line.tint)
+                                .frame(width: 18)
+                            Text(line.text)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
             }
             if !movers.isEmpty {
                 Divider()
@@ -709,16 +750,10 @@ struct StockLine: View {
 
 private struct AgendaPanel: View {
     let section: Briefing.Section
-    @State private var universe = Universe.shared
-    @Environment(\.locale) private var locale
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            if let summary = section.summary {
-                SummaryLine(point: summary)
-                Divider()
-            }
-            ForEach(Array(section.facts.sorted { $0.date < $1.date }.enumerated()), id: \.element.id) { index, ref in
+            ForEach(Array(section.facts.enumerated()), id: \.element.id) { index, ref in
                 if index > 0 {
                     Divider()
                 }
@@ -744,9 +779,17 @@ private struct AgendaLine: View {
             HStack(spacing: 14) {
                 DateTile(date: ref.date, showsMonth: true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: primary)
-                        .font(.headline)
-                        .lineLimit(1)
+                    HStack(spacing: 6) {
+                        Text(verbatim: primary)
+                            .font(.headline)
+                            .lineLimit(1)
+                        if fact?.ring == .own {
+                            Image(systemName: "star.fill")
+                                .font(.caption2)
+                                .foregroundStyle(.tint)
+                                .accessibilityLabel(Text("Your stocks"))
+                        }
+                    }
                     Text(verbatim: BriefingFormat.stripped(fact?.line ?? ref.title, of: ref.company))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
@@ -768,30 +811,28 @@ private struct AgendaLine: View {
 private struct MediaPanel: View {
     let section: Briefing.Section
     @State private var universe = Universe.shared
-    @Environment(\.locale) private var locale
 
     var body: some View {
         let mentions = section.facts.filter { $0.kind == .mention }
         let buzz = section.facts.filter { $0.kind == .buzz }
-        let themes = section.facts.filter { $0.kind == .theme && $0.slug == nil }
-        let links = section.facts.filter { $0.kind == .theme && $0.slug != nil }
+        let themes = section.facts.filter { $0.kind == .theme }
         VStack(alignment: .leading, spacing: 14) {
-            if let summary = section.summary {
-                SummaryLine(point: summary)
-                Divider()
-            }
             if !themes.isEmpty {
                 ScrollView(.horizontal) {
                     HStack(spacing: 8) {
                         ForEach(themes) { ref in
                             let fact = universe.fact(ref.id)
-                            let label = (fact?.names.first ?? ref.title) + (fact?.value.map { " " + $0 } ?? "")
                             NavigationLink {
                                 FactDestination(ref: ref)
                             } label: {
                                 HStack(spacing: 6) {
-                                    Image(systemName: "tag")
-                                    Text(verbatim: label)
+                                    Image(systemName: fact?.detailSymbol ?? "tag")
+                                    Text(verbatim: fact?.names.first ?? ref.title)
+                                    if let count = fact?.value {
+                                        Text(verbatim: count)
+                                            .foregroundStyle(.secondary)
+                                            .monospacedDigit()
+                                    }
                                 }
                                 .font(.subheadline.weight(.semibold))
                                 .padding(.horizontal, 14)
@@ -804,7 +845,7 @@ private struct MediaPanel: View {
                 }
                 .scrollIndicators(.hidden)
                 .scrollClipDisabled()
-                if !mentions.isEmpty || !buzz.isEmpty || !links.isEmpty {
+                if !mentions.isEmpty || !buzz.isEmpty {
                     Divider()
                 }
             }
@@ -826,12 +867,6 @@ private struct MediaPanel: View {
                     StockLine(ref: ref)
                 }
             }
-            if !links.isEmpty {
-                Divider()
-                ForEach(links) { ref in
-                    FactLine(ref: ref)
-                }
-            }
         }
         .panel()
     }
@@ -840,15 +875,21 @@ private struct MediaPanel: View {
 private struct HCAPanel: View {
     let section: Briefing.Section
     @State private var universe = Universe.shared
-    @Environment(\.locale) private var locale
 
     var body: some View {
+        let roundup = section.digests[Briefing.roundup]
         let events = section.facts.filter { [.webcast, .morgenbors].contains($0.kind) }.sorted { $0.date < $1.date }
-        let texts = section.facts.filter { [.hcaPost, .hcaReport].contains($0.kind) }
+        let texts = section.facts.filter { [.hcaPost, .hcaReport].contains($0.kind) && $0.id != roundup?.ref.id }
         VStack(alignment: .leading, spacing: 14) {
-            if let summary = section.summary {
-                SummaryLine(point: summary)
-                Divider()
+            if let roundup {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(verbatim: roundup.ref.title)
+                        .font(.subheadline.weight(.semibold))
+                    DigestView(digest: roundup)
+                }
+                if !events.isEmpty || !texts.isEmpty {
+                    Divider()
+                }
             }
             ForEach(Array(events.enumerated()), id: \.element.id) { index, ref in
                 if index > 0 {
@@ -926,10 +967,6 @@ private struct FactsPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            if let summary = section.summary {
-                SummaryLine(point: summary)
-                Divider()
-            }
             ForEach(Array(section.facts.enumerated()), id: \.element.id) { index, ref in
                 if index > 0 {
                     Divider()
@@ -1123,6 +1160,8 @@ struct FactDestination: View {
             } else {
                 FactPage(ref: ref)
             }
+        case .headlines(let headlines):
+            ThemeHeadlinesPage(title: universe.fact(ref.id)?.names.first ?? ref.title, headlines: headlines)
         case .some(.none), nil:
             if ref.kind == .mention, let url = ref.url {
                 ArticleView(headline: Headline(source: ref.source, title: ref.title, url: url, date: ref.date, imageURL: nil, topic: .economy))

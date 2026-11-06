@@ -371,9 +371,16 @@ enum OnDeviceAI {
     }
 
     static func clean(_ text: String) -> String {
-        text.replacingOccurrences(of: " \u{2014} ", with: ", ")
+        var text = text.replacingOccurrences(of: " \u{2014} ", with: ", ")
             .replacingOccurrences(of: "\u{2014}", with: ", ")
             .replacingOccurrences(of: " \u{2013} ", with: ", ")
+            .replacingOccurrences(of: "**", with: "")
+            .replacingOccurrences(of: "__", with: "")
+            .replacingOccurrences(of: "`", with: "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
+        for prefix in ["- ", "• ", "* ", "# "] where text.hasPrefix(prefix) {
+            text = String(text.dropFirst(prefix.count))
+        }
+        return text
     }
 }
