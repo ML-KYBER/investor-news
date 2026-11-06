@@ -1,6 +1,6 @@
 import Foundation
 
-enum StockNews {
+nonisolated enum StockNews {
     static func matches(title: String, topic: NewsTopic) -> Bool {
         switch topic {
         case .culture:

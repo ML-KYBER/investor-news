@@ -87,7 +87,7 @@ enum NewsItem: Identifiable {
     }
 
     var rank: Int {
-        NewsSource.all.firstIndex { $0.name == source } ?? 0
+        NewsSource.ranks[source] ?? 0
     }
 
     static func topStories(_ items: [NewsItem], count: Int) -> [NewsItem] {
@@ -133,6 +133,7 @@ final class NewsStore {
     var headlines: [NewsCountry: [Headline]] = [:]
     let comments = Feed(fetch: { cursor in try await InderesAPI.comments(after: cursor) })
     var hasLoaded = false
+    var loadedAt: [String: Date] = [:]
 
     func items(for country: NewsCountry) -> [NewsItem] {
         ((country == .denmark ? comments.items.map(NewsItem.hca) : []) + (headlines[country] ?? []).map(NewsItem.external)).sorted { ($0.date, $1.rank) > ($1.date, $0.rank) }
@@ -163,6 +164,9 @@ struct NewsView: View {
                 isLoadingDay = false
             }
             .task(id: country.rawValue + "\n" + hiddenSources) {
+                if let last = store.loadedAt[country.rawValue + "\n" + hiddenSources] {
+                    try? await Task.sleep(for: .seconds(max(0, 120 + last.timeIntervalSinceNow)))
+                }
                 while !Task.isCancelled {
                     await load()
                     try? await Task.sleep(for: .seconds(120))
@@ -173,6 +177,7 @@ struct NewsView: View {
 
     private func load() async {
         let country = country
+        let key = country.rawValue + "\n" + hiddenSources
         let newest = store.comments.items.first?.id
         async let latest = MarketNews.latest(country: country)
         async let commentsLoad: Void = store.comments.reload()
@@ -182,6 +187,7 @@ struct NewsView: View {
             WidgetCenter.shared.reloadTimelines(ofKind: "Latest")
         }
         store.hasLoaded = true
+        store.loadedAt[key] = .now
         if let day {
             await loadComments(until: day)
         }
@@ -310,8 +316,9 @@ struct NewsPage: View {
                     }
                 }
 
+                let bySource = Dictionary(grouping: shown, by: \.source)
                 let sources = NewsSource.all.compactMap { source -> (source: NewsSource, items: [NewsItem])? in
-                    let items = shown.filter { $0.source == source.name }
+                    let items = bySource[source.name] ?? []
                     return items.isEmpty ? nil : (source, items)
                 }
                 if !sources.isEmpty {

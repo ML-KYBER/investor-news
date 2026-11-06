@@ -1,6 +1,7 @@
 import SwiftUI
+import Synchronization
 
-struct Headline: Identifiable, Codable {
+nonisolated struct Headline: Identifiable, Codable {
     let source: String
     let title: String
     let url: URL
@@ -25,16 +26,16 @@ struct Headline: Identifiable, Codable {
     }
 }
 
-enum NewsAccess {
+nonisolated enum NewsAccess {
     case free, paid, mixed
 }
 
-struct NewsFeed {
+nonisolated struct NewsFeed {
     let url: URL
     let topic: NewsTopic
 }
 
-struct NewsSource: Identifiable {
+nonisolated struct NewsSource: Identifiable {
     let name: String
     let feed: URL?
     let logo: String
@@ -135,8 +136,11 @@ struct NewsSource: Identifiable {
         NewsFeed(url: URL(string: string)!, topic: topic)
     }
 
+    static let ranks = Dictionary(all.enumerated().map { ($1.name, $0) }, uniquingKeysWith: { first, _ in first })
+    private static let byName = Dictionary(all.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
+
     static func named(_ name: String) -> NewsSource? {
-        all.first { $0.name == name }
+        byName[name]
     }
 
     static func hidden(in stored: String) -> Set<String> {
@@ -156,7 +160,7 @@ struct NewsSource: Identifiable {
     }
 }
 
-enum NewsCountry: String, CaseIterable, Identifiable {
+nonisolated enum NewsCountry: String, CaseIterable, Identifiable {
     case denmark, us, uk, germany, france, italy, spain, netherlands, sweden, norway, china
 
     static let storageKey = "newsCountry"
@@ -180,7 +184,7 @@ enum NewsCountry: String, CaseIterable, Identifiable {
     }
 }
 
-enum NewsTopic: String, CaseIterable, Identifiable, Codable {
+nonisolated enum NewsTopic: String, CaseIterable, Identifiable, Codable {
     case economy, business, announcements, banking, shipping, energy, health, realEstate, tech, crypto, politics, denmark, world, culture
 
     static let hiddenKey = "hiddenNewsTopics"
@@ -255,8 +259,8 @@ enum NewsTopic: String, CaseIterable, Identifiable, Codable {
     }
 }
 
-enum MarketNews {
-    static func latest(country: NewsCountry = .denmark) async -> [Headline] {
+nonisolated enum MarketNews {
+    @concurrent static func latest(country: NewsCountry = .denmark) async -> [Headline] {
         let hidden = NewsSource.hidden(in: UserDefaults.standard.string(forKey: NewsSource.hiddenKey) ?? "")
         let sources = NewsSource.all.filter { $0.country == country && !hidden.contains($0.name) }
         var merged: [Headline] = []
@@ -296,7 +300,7 @@ enum MarketNews {
         for index in merged.indices {
             merged[index].isStock = stock[index] || merged[index].story.map(stockStories.contains) == true
         }
-        let rank = Dictionary(uniqueKeysWithValues: NewsSource.all.enumerated().map { ($1.name, $0) })
+        let rank = NewsSource.ranks
         return merged.sorted { ($0.date, rank[$1.source] ?? 0) > ($1.date, rank[$0.source] ?? 0) }
     }
 
@@ -318,10 +322,29 @@ enum MarketNews {
         return all
     }
 
+    private struct Parsed {
+        let fingerprint: Int
+        let headlines: [Headline]
+    }
+
+    private static let parsed = Mutex<[URL: Parsed]>([:])
+
     private static func headlines(from url: URL, source: NewsSource, topic: NewsTopic) async -> [Headline] {
         guard let data = try? await URLSession.shared.data(from: url).0 else { return [] }
         let cutoff = Date.now.addingTimeInterval(-days * 86_400)
-        return items(in: data).compactMap { item in
+        var hasher = Hasher()
+        data.withUnsafeBytes { hasher.combine(bytes: $0) }
+        let fingerprint = hasher.finalize()
+        if let cached = parsed.withLock({ $0[url] }), cached.fingerprint == fingerprint {
+            return cached.headlines.filter { $0.date > cutoff }
+        }
+        let headlines = parse(data, source: source, topic: topic, cutoff: cutoff)
+        parsed.withLock { $0[url] = Parsed(fingerprint: fingerprint, headlines: headlines) }
+        return headlines
+    }
+
+    private static func parse(_ data: Data, source: NewsSource, topic: NewsTopic, cutoff: Date) -> [Headline] {
+        items(in: data).compactMap { item in
             guard let title = (item["title"] ?? item["news:title"]).map({ $0.split(whereSeparator: \.isWhitespace).joined(separator: " ") }), !title.isEmpty,
                   let link = (item["link"] ?? item["loc"]).flatMap({ URL(string: $0.trimmingCharacters(in: .whitespacesAndNewlines)) }),
                   let date = (item["pubDate"] ?? item["news:publication_date"] ?? item["dc:date"]).flatMap(date(from:)),
@@ -358,20 +381,20 @@ enum MarketNews {
 
     private static func date(from string: String) -> Date? {
         let trimmed = string.trimmingCharacters(in: .whitespacesAndNewlines)
-        for format in ["EEE, dd MMM yyyy HH:mm:ss Z", "EEE, dd MMM yyyy HH:mm:ss zzz", "yyyy-MM-dd'T'HH:mm:ss.SSSXXXXX", "yyyy-MM-dd'T'HH:mm:ssXXXXX"] {
-            dateFormatter.dateFormat = format
-            if let date = dateFormatter.date(from: trimmed) {
+        for formatter in dateFormatters {
+            if let date = formatter.date(from: trimmed) {
                 return date
             }
         }
         return nil
     }
 
-    private static let dateFormatter: DateFormatter = {
+    nonisolated(unsafe) private static let dateFormatters = ["EEE, dd MMM yyyy HH:mm:ss Z", "EEE, dd MMM yyyy HH:mm:ss zzz", "yyyy-MM-dd'T'HH:mm:ss.SSSXXXXX", "yyyy-MM-dd'T'HH:mm:ssXXXXX"].map { format in
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = format
         return formatter
-    }()
+    }
 }
 
 private nonisolated final class RSSReader: NSObject, XMLParserDelegate {

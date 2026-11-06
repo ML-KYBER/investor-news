@@ -1,6 +1,6 @@
 import Foundation
 
-enum Stories {
+nonisolated enum Stories {
     private struct Title {
         var tokens: Set<String> = []
         var names: Set<String> = []
