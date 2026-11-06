@@ -31,7 +31,7 @@ struct CompanyNumbersView: View {
                 if !years.isEmpty {
                     FinancialChart(years: Array(years.suffix(6)))
                     let recent = Array(years.suffix(4))
-                    FigureTable(title: "Income statement", years: recent, rows: incomeRows)
+                    FigureTable(title: "Income statement", years: recent, rows: incomeRows, unit: Text("Millions of \(years.last?.currency ?? "DKK")"))
                     FigureTable(title: "Balance sheet", years: recent, rows: balanceRows)
                     FigureTable(title: "Multiples at year end", years: recent, rows: multipleRows)
                     Text("Full-year figures in \(years.last?.currency ?? "DKK"). Source: Inderes.")
@@ -157,13 +157,16 @@ struct CompanyNumbersView: View {
             FigureRow(id: "evSales", label: "EV/Sales") { multiple($0.evSales) },
             FigureRow(id: "pb", label: "P/B") { multiple($0.pb) },
             FigureRow(id: "yield", label: "Dividend yield") { share($0.dividendYield) },
-            FigureRow(id: "cap", label: "Market value") { amount($0.marketCap) },
+            FigureRow(id: "cap", label: "Market value, millions") { amount($0.marketCap) },
             FigureRow(id: "price", label: "Share price") { decimal($0.sharePrice) },
         ]
     }
 
     private func amount(_ value: Double?) -> FigureValue? {
-        value.map { FigureValue(text: CompanyFormat.compact($0, locale: locale), isNegative: $0 < 0) }
+        value.map { value in
+            let millions = value / 1_000_000
+            return FigureValue(text: millions.formatted(.number.precision(.fractionLength(abs(millions) < 100 ? 1 : 0)).locale(locale)), isNegative: value < 0)
+        }
     }
 
     private func share(_ value: Double?) -> FigureValue? {
@@ -383,6 +386,7 @@ struct FigureTable: View {
     let title: LocalizedStringKey
     let years: [FinancialYear]
     let rows: [FigureRow]
+    var unit: Text?
 
     var body: some View {
         let rows = rows.filter { row in years.contains { row.value($0) != nil } }
@@ -391,8 +395,13 @@ struct FigureTable: View {
                 SectionTitle(title: title)
                 Grid(alignment: .trailing, horizontalSpacing: 10, verticalSpacing: 11) {
                     GridRow {
-                        Color.clear
-                            .gridCellUnsizedAxes([.horizontal, .vertical])
+                        (unit ?? Text(verbatim: ""))
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .frame(width: 112, alignment: .leading)
+                            .gridColumnAlignment(.leading)
                         ForEach(years) { year in
                             Text(verbatim: year.year.map(String.init) ?? "")
                                 .font(.caption.weight(.bold))
@@ -406,8 +415,8 @@ struct FigureTable: View {
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                                 .lineLimit(2)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .gridColumnAlignment(.leading)
+                                .minimumScaleFactor(0.85)
+                                .frame(width: 112, alignment: .leading)
                             ForEach(years) { year in
                                 let value = row.value(year)
                                 Text(verbatim: value?.text ?? "–")
@@ -415,7 +424,8 @@ struct FigureTable: View {
                                     .monospacedDigit()
                                     .foregroundStyle(value?.isNegative == true ? AnyShapeStyle(.red) : value == nil ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.primary))
                                     .lineLimit(1)
-                                    .fixedSize()
+                                    .minimumScaleFactor(0.7)
+                                    .frame(maxWidth: .infinity, alignment: .trailing)
                             }
                         }
                     }

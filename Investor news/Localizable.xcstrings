@@ -805,6 +805,68 @@
         }
       }
     },
+    "%lld more announcements" : {
+      "localizations" : {
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld meddelelse mere"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld flere meddelelser"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more announcement"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more announcements"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld more today" : {
+      "localizations" : {
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mere i dag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld flere i dag"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld position holders" : {
       "localizations" : {
         "da" : {
@@ -1368,6 +1430,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alle"
+          }
+        }
+      }
+    },
+    "All company announcements" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle selskabsmeddelelser"
           }
         }
       }
@@ -3334,6 +3406,22 @@
         }
       }
     },
+    "Market value, millions" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markedsværdi, mio."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Market value, m"
+          }
+        }
+      }
+    },
     "Markets" : {
       "localizations" : {
         "da" : {
@@ -3366,6 +3454,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mid cap"
+          }
+        }
+      }
+    },
+    "Millions of %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mio. %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ m"
           }
         }
       }

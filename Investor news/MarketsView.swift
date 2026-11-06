@@ -261,13 +261,35 @@ private struct AnnouncementsSection: View {
     let announcements: [Announcement]
 
     var body: some View {
-        if !announcements.isEmpty {
+        if let newest = announcements.first?.report.createdAt {
+            let shown = Array(announcements.prefix(4))
+            let calendar = Calendar.current
+            let sameDay = announcements.filter { calendar.isDate($0.report.createdAt, inSameDayAs: newest) }.count
+            let more = sameDay - shown.filter { calendar.isDate($0.report.createdAt, inSameDayAs: newest) }.count
+            let label: LocalizedStringKey = more == 0 ? "All company announcements" : calendar.isDateInToday(newest) ? "\(more) more today" : "\(more) more announcements"
             VStack(alignment: .leading, spacing: 14) {
                 SectionTitle(title: "Company announcements") {
                     AnnouncementsView()
                 }
-                DividedRows(items: Array(announcements.prefix(5))) { announcement in
-                    AnnouncementRow(announcement: announcement)
+                VStack(alignment: .leading, spacing: 14) {
+                    DividedRows(items: shown) { announcement in
+                        AnnouncementRow(announcement: announcement)
+                    }
+                    Divider()
+                    NavigationLink {
+                        AnnouncementsView()
+                    } label: {
+                        HStack(spacing: 6) {
+                            Text(label)
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.semibold))
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.tint)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
                 }
                 .panel()
             }
