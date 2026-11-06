@@ -5,7 +5,6 @@ struct ReportDetailView: View {
     let report: Report
     var showsImage = true
     @State private var isReading = false
-    @State private var showsActions = false
 
     private var authors: String {
         let formatter = ListFormatter()
@@ -46,7 +45,7 @@ struct ReportDetailView: View {
         .background(Color(.canvas))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if showsActions, report.reportUrl != nil {
+            if report.reportUrl != nil {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         isReading = true
@@ -58,12 +57,6 @@ struct ReportDetailView: View {
                     }
                     .buttonStyle(.glassProminent)
                 }
-            }
-        }
-        .task {
-            try? await Task.sleep(for: .milliseconds(250))
-            withAnimation(.smooth) {
-                showsActions = true
             }
         }
         .sheet(isPresented: $isReading) {
