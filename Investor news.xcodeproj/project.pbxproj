@@ -45,6 +45,13 @@
 			);
 			target = 000000000000000200000000 /* Investor news widgets */;
 		};
+		000000000000000000000212 /* Exceptions for "Investor news widgets" folder in "Investor news" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				LiveEventAttributes.swift,
+			);
+			target = 000000000000000100000000 /* Investor news */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -57,6 +64,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				000000000000000000000211 /* Exceptions for "Investor news widgets" folder in "Investor news widgets" target */,
+				000000000000000000000212 /* Exceptions for "Investor news widgets" folder in "Investor news" target */,
 			);
 			path = "Investor news widgets";
 			sourceTree = "<group>";

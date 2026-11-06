@@ -8,6 +8,9 @@ struct SettingsView: View {
     @State private var isLoggingInToInderes = false
     @AppStorage("appearance") private var appearance = Appearance.system
     @AppStorage("language") private var language = AppLanguage.preferred
+    @AppStorage(LiveActivities.key) private var liveActivities = false
+    @State private var isLiveActivitiesBlocked = false
+    @Environment(\.openURL) private var openURL
 
     private var version: String {
         let info = Bundle.main.infoDictionary
@@ -30,6 +33,23 @@ struct SettingsView: View {
                             Text(verbatim: option.name).tag(option)
                         }
                     }
+                }
+                Section {
+                    Toggle("Live Activities", isOn: Binding(get: { liveActivities }, set: { value in
+                        Task {
+                            await changeLiveActivities(to: value)
+                        }
+                    }))
+                    if isLiveActivitiesBlocked {
+                        Button("Live Activities are off for the app. Turn them on in Settings.") {
+                            if let url = URL(string: UIApplication.openSettingsURLString) {
+                                openURL(url)
+                            }
+                        }
+                        .font(.footnote)
+                    }
+                } footer: {
+                    Text("Follow HCA's presentations and Morgenbørs on the Lock Screen and in the Dynamic Island while they're live.")
                 }
                 Section {
                     if inderes.isLoggedIn {
@@ -115,6 +135,17 @@ struct SettingsView: View {
                     }
                 }
             }
+        }
+    }
+
+    private func changeLiveActivities(to value: Bool) async {
+        if value {
+            isLiveActivitiesBlocked = !LiveActivities.isAllowed
+            liveActivities = !isLiveActivitiesBlocked
+        } else {
+            liveActivities = false
+            isLiveActivitiesBlocked = false
+            await LiveActivities.disable()
         }
     }
 }

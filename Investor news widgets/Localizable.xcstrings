@@ -121,6 +121,16 @@
         }
       }
     },
+    "Started %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startede %@"
+          }
+        }
+      }
+    },
     "Starts in %@" : {
       "localizations" : {
         "da" : {

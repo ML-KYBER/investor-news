@@ -247,6 +247,16 @@
         }
       }
     },
+    "Follow HCA's presentations and Morgenbørs on the Lock Screen and in the Dynamic Island while they're live." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Følg HCA's præsentationer og Morgenbørs på låseskærmen og i Dynamic Island, mens de er live."
+          }
+        }
+      }
+    },
     "Follow the companies you care about. The Radar gathers their moves and why, company announcements, media coverage, HCA's posts, insider trades and upcoming dates in one place." : {
       "localizations" : {
         "da" : {
@@ -1113,6 +1123,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld outlets cover this story" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld medier dækker historien"
           }
         }
       }
@@ -2499,6 +2519,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Land"
+          }
+        }
+      }
+    },
+    "Coverage" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dækning"
           }
         }
       }
@@ -3928,6 +3958,26 @@
         }
       }
     },
+    "Live Activities" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-aktiviteter"
+          }
+        }
+      }
+    },
+    "Live Activities are off for the app. Turn them on in Settings." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-aktiviteter er slået fra for appen. Slå dem til i Indstillinger."
+          }
+        }
+      }
+    },
     "Live finance" : {
       "localizations" : {
         "da" : {
@@ -3940,6 +3990,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Live finance"
+          }
+        }
+      }
+    },
+    "Live now" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live nu"
           }
         }
       }
@@ -4432,16 +4492,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Holland"
-          }
-        }
-      }
-    },
-    "New" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ny"
           }
         }
       }

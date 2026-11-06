@@ -160,6 +160,14 @@ final class NewsStore {
         await refresh(country: country, hiddenSources: hidden)
     }
 
+    func coverage(of headline: Headline) -> [Headline] {
+        guard let story = headline.story, let batch = headlines.values.first(where: { $0.contains { $0.url == headline.url } }) else { return [headline] }
+        let members = headline.outlets.compactMap { outlet in
+            batch.first { $0.story == story && $0.source == outlet }
+        }
+        return members.isEmpty ? [headline] : members
+    }
+
     func items(for country: NewsCountry) -> [NewsItem] {
         ((country == .denmark ? comments.items.map(NewsItem.hca) : []) + (headlines[country] ?? []).map(NewsItem.external)).sorted { ($0.date, $1.rank) > ($1.date, $0.rank) }
     }
@@ -726,15 +734,6 @@ private struct WireRow: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
-                    Spacer(minLength: 4)
-                    if isFresh {
-                        Text("New")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(Color(.canvas))
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(.tint, in: .capsule)
-                    }
                 }
                 Text(item.title)
                     .font(.subheadline.weight(.semibold))
@@ -1346,26 +1345,139 @@ struct ArticleView: View {
 
 struct Coverage: View {
     let item: NewsItem
+    @State private var isShowingSources = false
 
     var body: some View {
         let others = item.outlets.dropFirst().compactMap(NewsSource.named)
-        if !others.isEmpty {
-            HStack(spacing: 6) {
-                HStack(spacing: 3) {
-                    ForEach(others.prefix(4)) { source in
-                        LogoTile(logo: source.logo, color: source.color)
-                            .frame(width: 18, height: 18)
-                            .clipShape(.circle)
-                            .overlay(Circle().strokeBorder(.quaternary, lineWidth: 0.5))
+        if case .external(let headline) = item, !others.isEmpty {
+            Button {
+                isShowingSources = true
+            } label: {
+                HStack(spacing: 6) {
+                    HStack(spacing: 3) {
+                        ForEach(others.prefix(4)) { source in
+                            LogoTile(logo: source.logo, color: source.color)
+                                .frame(width: 18, height: 18)
+                                .clipShape(.circle)
+                                .overlay(Circle().strokeBorder(.quaternary, lineWidth: 0.5))
+                        }
+                    }
+                    Text("Also covered by \(others.count) outlets")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    Image(systemName: "chevron.right")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .sheet(isPresented: $isShowingSources) {
+                CoverageSheet(headlines: NewsStore.shared.coverage(of: headline))
+            }
+        }
+    }
+}
+
+private struct CoverageSheet: View {
+    let headlines: [Headline]
+    @Environment(\.dismiss) private var dismiss
+    @State private var path: [URL] = []
+    @State private var detent = PresentationDetent.medium
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("\(headlines.count) outlets cover this story")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 4)
+                    DividedRows(items: headlines) { headline in
+                        NavigationLink(value: headline.url) {
+                            CoverageRow(headline: headline)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .panel()
+                }
+                .padding(.horizontal)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
+            }
+            .background(Color(.canvas))
+            .navigationTitle("Coverage")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(role: .close) {
+                        dismiss()
                     }
                 }
-                Text("Also covered by \(others.count) outlets")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
             }
-            .accessibilityElement(children: .combine)
+            .navigationDestination(for: URL.self) { url in
+                if let headline = headlines.first(where: { $0.url == url }) {
+                    ArticleView(headline: headline)
+                }
+            }
         }
+        .presentationDetents([.medium, .large], selection: $detent)
+        .onChange(of: path) {
+            if !path.isEmpty {
+                detent = .large
+            }
+        }
+    }
+}
+
+private struct CoverageRow: View {
+    let headline: Headline
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let source = NewsSource.named(headline.source)
+        HStack(alignment: .top, spacing: 12) {
+            LogoTile(logo: source?.logo ?? "NewsLogoHCA", color: source?.color ?? .accentColor)
+                .frame(width: 40, height: 40)
+                .clipShape(.rect(cornerRadius: 10))
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Text(verbatim: headline.source)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.tint)
+                        .lineLimit(1)
+                    if let language = source?.language {
+                        Text(verbatim: language.uppercased())
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1)
+                            .overlay(Capsule().strokeBorder(.tertiary))
+                    }
+                    if NewsItem.external(headline).isPaywalled {
+                        Image(systemName: "lock.fill")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 4)
+                    Text(verbatim: time)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+                Text(headline.title)
+                    .font(.body.weight(.semibold))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .contentShape(.rect)
+    }
+
+    private var time: String {
+        let style: Date.FormatStyle = Calendar.current.isDateInToday(headline.date) ? .dateTime.hour().minute() : .dateTime.weekday(.abbreviated).hour().minute()
+        return headline.date.formatted(style.locale(locale))
     }
 }
 
