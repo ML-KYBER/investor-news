@@ -61,26 +61,6 @@
         }
       }
     },
-    "%lld up and %lld down today, %@ on average" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld op og %2$lld ned i dag, i snit %3$@"
-          }
-        }
-      }
-    },
-    "%lld up and %lld down today, %@ on average against C25 %@" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld op og %2$lld ned i dag, i snit %3$@ mod C25 %4$@"
-          }
-        }
-      }
-    },
     "All earlier" : {
       "localizations" : {
         "da" : {
@@ -2120,6 +2100,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "mod %@"
+          }
+        }
+      }
+    },
+    "Against C25" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mod C25"
           }
         }
       }
@@ -6188,6 +6178,16 @@
         }
       }
     },
+    "pp" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "procentpoint"
+          }
+        }
+      }
+    },
     "Pre-tax profit" : {
       "localizations" : {
         "da" : {
@@ -8527,6 +8527,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dine aktier først, i et enkelt sprog: kurser, årsager og hvad der kommer."
+          }
+        }
+      }
+    },
+    "Your stocks on average" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dine aktier i snit"
           }
         }
       }

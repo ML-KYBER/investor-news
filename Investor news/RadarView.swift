@@ -651,49 +651,83 @@ private struct WatchlistVerdict: View {
     @Environment(MarketDesk.self) private var desk
     @Environment(\.locale) private var locale
 
-    private struct Verdict {
-        let text: String
-        let moves: [FactMove]
-        let symbol: String
-        let tint: Color
-    }
-
     var body: some View {
-        if let verdict = verdict() {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Image(systemName: verdict.symbol)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(verdict.tint)
-                Text(FactStyle.styled(verdict.text, names: [], moves: verdict.moves))
-                    .font(.subheadline)
-            }
-            .padding(.horizontal, 4)
-        }
-    }
-
-    private func verdict() -> Verdict? {
         let changes = watchlist.companies.compactMap { company -> Double? in
             guard let slug = company.slug else { return nil }
             return stocks[slug]?.priceData?.diff1dPercentage ?? radar.details[slug]?.defaultInstrument?.priceData?.diff1dPercentage
         }
-        guard changes.count >= 2 else { return nil }
-        let L = Localizer(locale: locale)
-        let up = changes.filter { $0 > 0 }.count
-        let down = changes.filter { $0 < 0 }.count
-        let average = changes.reduce(0, +) / Double(changes.count)
-        let averageText = L.signed(average)
-        var moves = [FactMove(text: averageText, value: average)]
-        let text: String
-        if let index = desk.indexes.first(where: { $0.symbol == "OMXC25" })?.priceData?.diff1dprc {
-            let indexText = L.signed(index)
-            moves.append(FactMove(text: indexText, value: index))
-            text = L("\(up) up and \(down) down today, \(averageText) on average against C25 \(indexText)")
-        } else {
-            text = L("\(up) up and \(down) down today, \(averageText) on average")
+        if changes.count >= 2 {
+            let up = changes.filter { $0 > 0 }.count
+            let down = changes.filter { $0 < 0 }.count
+            let average = changes.reduce(0, +) / Double(changes.count)
+            let index = desk.indexes.first { $0.symbol == "OMXC25" }?.priceData?.diff1dprc
+            LazyVGrid(columns: Browse.columns, spacing: 12) {
+                FactTile(title: Text("Your stocks on average"), symbol: "square.stack.3d.up") {
+                    figure(percent(average), value: average)
+                } detail: {
+                    HStack(spacing: 6) {
+                        MiniBreadth(up: up, flat: changes.count - up - down, down: down)
+                        Text("\(up) up, \(down) down")
+                    }
+                }
+                if let index {
+                    let gap = average - index
+                    FactTile(title: Text("Against C25"), symbol: "chart.xyaxis.line") {
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                            figure(gap.formatted(.number.sign(strategy: .always()).precision(.fractionLength(2)).locale(locale)), value: gap)
+                            Text("pp")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+                    } detail: {
+                        HStack(spacing: 4) {
+                            Text(verbatim: "C25")
+                            Text(verbatim: percent(index))
+                                .fontWeight(.semibold)
+                                .foregroundStyle(tint(index))
+                        }
+                    }
+                }
+            }
         }
-        let symbol = up > down ? "arrow.up.circle.fill" : down > up ? "arrow.down.circle.fill" : "circle.lefthalf.filled"
-        let tint: Color = up > down ? .green : down > up ? .red : .secondary
-        return Verdict(text: text, moves: moves, symbol: symbol, tint: tint)
+    }
+
+    private func percent(_ value: Double) -> String {
+        (value / 100).formatted(.percent.sign(strategy: .always()).precision(.fractionLength(2)).locale(locale))
+    }
+
+    private func tint(_ value: Double) -> Color {
+        value > 0 ? .green : value < 0 ? .red : .primary
+    }
+
+    private func figure(_ text: String, value: Double) -> some View {
+        Text(verbatim: text)
+            .font(.system(.title2, design: .rounded).weight(.bold))
+            .monospacedDigit()
+            .foregroundStyle(tint(value))
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+    }
+}
+
+private struct MiniBreadth: View {
+    let up: Int
+    let flat: Int
+    let down: Int
+
+    var body: some View {
+        let total = CGFloat(max(up + flat + down, 1))
+        let segments = [(count: up, style: AnyShapeStyle(.green)), (count: flat, style: AnyShapeStyle(.quaternary)), (count: down, style: AnyShapeStyle(.red))].filter { $0.count > 0 }
+        HStack(spacing: 2) {
+            ForEach(segments.indices, id: \.self) { index in
+                Capsule()
+                    .fill(segments[index].style)
+                    .frame(width: max(4, 40 * CGFloat(segments[index].count) / total))
+            }
+        }
+        .frame(height: 6)
+        .accessibilityHidden(true)
     }
 }
 
