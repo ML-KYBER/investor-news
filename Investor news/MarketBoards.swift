@@ -523,7 +523,7 @@ struct ExchangeDay: View {
                     }
                 }
                 .padding(.horizontal, 4)
-                DanishFacts(day: day)
+                DanishFacts()
                 Group {
                     if listed.isEmpty {
                         Text(Calendar.current.isDateInToday(day) ? LocalizedStringKey("No company events today") : LocalizedStringKey("No company events this day"))
@@ -546,7 +546,6 @@ struct ExchangeDay: View {
 }
 
 private struct DanishFacts: View {
-    let day: Date
     @Environment(MarketDesk.self) private var desk
     @Environment(\.locale) private var locale
 
@@ -556,24 +555,29 @@ private struct DanishFacts: View {
         let mostTraded = kroner.max { ($0.priceData?.dailyTurnover ?? 0) < ($1.priceData?.dailyTurnover ?? 0) }
         let small = Self.average(desk.stocks.filter { $0.segment == "SMALL_CAP" })
         let firstNorth = Self.average(desk.stocks.filter(\.isFirstNorth))
-        let announcements = desk.announcements.filter { Calendar.current.isDateInToday($0.report.createdAt) }.count
-        let reports = desk.dayEvents.filter { $0.company != nil && EventGroup(type: $0.type) == .reports }.count
         let shorted = desk.shorts.max { ($0.shortInterest ?? 0) < ($1.shortInterest ?? 0) }
-        LazyVGrid(columns: Browse.columns, spacing: 12) {
-            ForEach(["OMXC25", "OMXCPI"], id: \.self) { symbol in
-                if let index = desk.indexes.first(where: { $0.symbol == symbol }), let price = index.priceData?.livePrice {
-                    NavigationLink {
-                        IndexesView()
-                    } label: {
-                        FactTile(title: symbol == "OMXC25" ? Text(verbatim: "C25") : Text("All shares"), symbol: "chart.xyaxis.line") {
-                            figure(price.formatted(.number.precision(.fractionLength(2)).locale(locale)))
-                        } detail: {
-                            PercentChange(percent: index.priceData?.diff1dprc ?? 0)
-                                .font(.footnote)
-                        }
-                    }
-                    .buttonStyle(.plain)
+        VStack(spacing: 12) {
+            if let c25 = desk.indexes.first(where: { $0.symbol == "OMXC25" }), let price = c25.priceData?.livePrice {
+                NavigationLink {
+                    IndexesView()
+                } label: {
+                    TickerTile(index: c25, price: price)
                 }
+                .buttonStyle(.plain)
+            }
+            LazyVGrid(columns: Browse.columns, spacing: 12) {
+            if let all = desk.indexes.first(where: { $0.symbol == "OMXCPI" }), let price = all.priceData?.livePrice {
+                NavigationLink {
+                    IndexesView()
+                } label: {
+                    FactTile(title: Text("All shares"), symbol: "chart.xyaxis.line") {
+                        figure(price.formatted(.number.precision(.fractionLength(2)).locale(locale)))
+                    } detail: {
+                        PercentChange(percent: all.priceData?.diff1dprc ?? 0)
+                            .font(.footnote)
+                    }
+                }
+                .buttonStyle(.plain)
             }
             if turnover > 0 {
                 NavigationLink {
@@ -603,20 +607,6 @@ private struct DanishFacts: View {
                 }
                 .buttonStyle(.plain)
             }
-            if announcements > 0 {
-                NavigationLink {
-                    AnnouncementsView()
-                } label: {
-                    FactTile(title: Text("Announcements today"), symbol: "megaphone.fill") {
-                        figure("\(announcements)")
-                    } detail: {
-                        if reports > 0 && Calendar.current.isDateInToday(day) {
-                            Text("\(reports) reports")
-                        }
-                    }
-                }
-                .buttonStyle(.plain)
-            }
             if let shorted, let share = shorted.shortInterest {
                 NavigationLink {
                     ShortsView()
@@ -628,6 +618,7 @@ private struct DanishFacts: View {
                     }
                 }
                 .buttonStyle(.plain)
+            }
             }
         }
     }
@@ -648,6 +639,43 @@ private struct DanishFacts: View {
     private static func average(_ stocks: [DanishStock]) -> Double? {
         let changes = stocks.compactMap { $0.priceData?.diff1dPercentage }
         return changes.isEmpty ? nil : changes.reduce(0, +) / Double(changes.count)
+    }
+}
+
+private struct TickerTile: View {
+    let index: MarketIndex
+    let price: Double
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let change = index.priceData?.diff1dprc ?? 0
+        HStack(alignment: .center, spacing: 14) {
+            VStack(alignment: .leading, spacing: 6) {
+                Label {
+                    Text(verbatim: "C25")
+                } icon: {
+                    Image(systemName: "chart.xyaxis.line")
+                }
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+                Text(verbatim: price.formatted(.number.precision(.fractionLength(2)).locale(locale)))
+                    .font(.system(.title, design: .rounded).weight(.bold))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .contentTransition(.numericText(value: price))
+                    .animation(.snappy, value: price)
+                PercentChange(percent: change)
+                    .font(.subheadline)
+            }
+            Spacer(minLength: 8)
+            Sparkline(points: index.session, isUp: change >= 0)
+                .frame(width: 130, height: 56)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 22))
+        .contentShape(.rect)
     }
 }
 
