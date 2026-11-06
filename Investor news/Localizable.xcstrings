@@ -1,6 +1,46 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld reports" : {
+      "localizations" : {
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld regnskab"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld regnskaber"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld report"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reports"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Add Restream's client ID and secret to Secrets.swift to turn this on." : {
       "localizations" : {
         "da" : {
@@ -27,6 +67,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alle tidligere"
+          }
+        }
+      }
+    },
+    "All shares" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle aktier"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All shares"
           }
         }
       }
@@ -87,6 +143,22 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Announcements today" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meddelelser i dag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Announcements today"
           }
         }
       }
@@ -2676,6 +2748,22 @@
         }
       }
     },
+    "Most shorted" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mest shortet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most shorted"
+          }
+        }
+      }
+    },
     "Most traded" : {
       "localizations" : {
         "da" : {
@@ -2688,6 +2776,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Most traded"
+          }
+        }
+      }
+    },
+    "Most traded: %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mest handlet: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most traded: %@"
           }
         }
       }
@@ -4193,6 +4297,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn on notifications for the app in Settings to get reminders."
+          }
+        }
+      }
+    },
+    "Turnover" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omsætning"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turnover"
           }
         }
       }

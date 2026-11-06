@@ -523,6 +523,7 @@ struct ExchangeDay: View {
                     }
                 }
                 .padding(.horizontal, 4)
+                DanishFacts(day: day)
                 Group {
                     if listed.isEmpty {
                         Text(Calendar.current.isDateInToday(day) ? LocalizedStringKey("No company events today") : LocalizedStringKey("No company events this day"))
@@ -541,6 +542,141 @@ struct ExchangeDay: View {
                 .panel()
             }
         }
+    }
+}
+
+private struct DanishFacts: View {
+    let day: Date
+    @Environment(MarketDesk.self) private var desk
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let kroner = desk.stocks.filter { $0.priceData?.tradeCurrency == "DKK" }
+        let turnover = kroner.compactMap { $0.priceData?.dailyTurnover }.reduce(0, +)
+        let mostTraded = kroner.max { ($0.priceData?.dailyTurnover ?? 0) < ($1.priceData?.dailyTurnover ?? 0) }
+        let small = Self.average(desk.stocks.filter { $0.segment == "SMALL_CAP" })
+        let firstNorth = Self.average(desk.stocks.filter(\.isFirstNorth))
+        let announcements = desk.announcements.filter { Calendar.current.isDateInToday($0.report.createdAt) }.count
+        let reports = desk.dayEvents.filter { $0.company != nil && EventGroup(type: $0.type) == .reports }.count
+        let shorted = desk.shorts.max { ($0.shortInterest ?? 0) < ($1.shortInterest ?? 0) }
+        LazyVGrid(columns: Browse.columns, spacing: 12) {
+            ForEach(["OMXC25", "OMXCPI"], id: \.self) { symbol in
+                if let index = desk.indexes.first(where: { $0.symbol == symbol }), let price = index.priceData?.livePrice {
+                    NavigationLink {
+                        IndexesView()
+                    } label: {
+                        FactTile(title: symbol == "OMXC25" ? Text(verbatim: "C25") : Text("All shares"), symbol: "chart.xyaxis.line") {
+                            figure(price.formatted(.number.precision(.fractionLength(2)).locale(locale)))
+                        } detail: {
+                            PercentChange(percent: index.priceData?.diff1dprc ?? 0)
+                                .font(.footnote)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            if turnover > 0 {
+                NavigationLink {
+                    MoversView(ranking: .mostTraded, segment: .all)
+                } label: {
+                    FactTile(title: Text("Turnover"), symbol: "arrow.left.arrow.right") {
+                        figure(MarketFormat.compact(turnover, locale: locale))
+                    } detail: {
+                        if let mostTraded {
+                            Text("Most traded: \(mostTraded.title)")
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+            if let small {
+                NavigationLink {
+                    MoversView(ranking: .gainers, segment: .small)
+                } label: {
+                    FactTile(title: Text("Small cap"), symbol: "square.grid.3x3.fill") {
+                        figure(percent(small), color: small >= 0 ? .green : .red)
+                    } detail: {
+                        if let firstNorth {
+                            Text(verbatim: "First North " + percent(firstNorth))
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+            if announcements > 0 {
+                NavigationLink {
+                    AnnouncementsView()
+                } label: {
+                    FactTile(title: Text("Announcements today"), symbol: "megaphone.fill") {
+                        figure("\(announcements)")
+                    } detail: {
+                        if reports > 0 && Calendar.current.isDateInToday(day) {
+                            Text("\(reports) reports")
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+            if let shorted, let share = shorted.shortInterest {
+                NavigationLink {
+                    ShortsView()
+                } label: {
+                    FactTile(title: Text("Most shorted"), symbol: "chart.line.downtrend.xyaxis") {
+                        figure((share / 100).formatted(.percent.precision(.fractionLength(1)).locale(locale)))
+                    } detail: {
+                        Text(verbatim: shorted.title)
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private func figure(_ text: String, color: Color = .primary) -> some View {
+        Text(verbatim: text)
+            .font(.system(.title2, design: .rounded).weight(.bold))
+            .monospacedDigit()
+            .foregroundStyle(color)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+    }
+
+    private func percent(_ value: Double) -> String {
+        (value / 100).formatted(.percent.sign(strategy: .always()).precision(.fractionLength(2)).locale(locale))
+    }
+
+    private static func average(_ stocks: [DanishStock]) -> Double? {
+        let changes = stocks.compactMap { $0.priceData?.diff1dPercentage }
+        return changes.isEmpty ? nil : changes.reduce(0, +) / Double(changes.count)
+    }
+}
+
+private struct FactTile<Value: View, Detail: View>: View {
+    let title: Text
+    let symbol: String
+    @ViewBuilder let value: () -> Value
+    @ViewBuilder let detail: () -> Detail
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label {
+                title
+            } icon: {
+                Image(systemName: symbol)
+            }
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            value()
+            detail()
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, minHeight: 100, alignment: .topLeading)
+        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 22))
+        .contentShape(.rect)
     }
 }
 
