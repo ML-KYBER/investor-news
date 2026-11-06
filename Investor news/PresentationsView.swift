@@ -3,16 +3,16 @@ import SwiftUI
 struct PresentationsView: View {
     @Environment(\.locale) private var locale
     enum Segment: String, CaseIterable, Identifiable {
-        case upcoming = "Upcoming"
         case past = "Past"
+        case upcoming = "Upcoming"
         case morgenbors = "Morgenbørs"
 
         var id: Self { self }
 
         var title: LocalizedStringKey {
             switch self {
+            case .past: "All"
             case .upcoming: "Upcoming"
-            case .past: "Past"
             case .morgenbors: "Morgenbørs"
             }
         }

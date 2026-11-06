@@ -8,6 +8,8 @@ struct TodayView: View {
     @State private var content = DayContent()
     @State private var isPickingDate = false
     @State private var search = GlobalSearch()
+    @State private var calendarEvents: [Date: [MarketEvent]] = [:]
+    @State private var headlines: [Headline] = []
 
     private var interval: DateInterval {
         DateInterval(start: day, end: Calendar.current.date(byAdding: .day, value: 1, to: day) ?? day)
@@ -83,7 +85,9 @@ struct TodayView: View {
                 if content.loadedDays.contains(interval.start) {
                     await refresh()
                 } else {
+                    async let market: Void = loadMarket()
                     await content.load(interval)
+                    await market
                 }
                 while isToday {
                     try? await Task.sleep(for: .seconds(60))
@@ -99,7 +103,21 @@ struct TodayView: View {
         }
     }
 
+    private func loadMarket() async {
+        let day = day
+        if let events = try? await InderesAPI.calendarEvents(on: day) {
+            calendarEvents[day] = events
+        }
+        if Calendar.current.isDateInToday(day) {
+            let latest = await MarketNews.latest()
+            if !latest.isEmpty {
+                headlines = latest
+            }
+        }
+    }
+
     private func refresh() async {
+        await loadMarket()
         let fresh = DayContent()
         await fresh.load(interval)
         guard fresh.error == nil else { return }
@@ -118,12 +136,19 @@ struct TodayView: View {
         let episodes = content.morgenbors.items(on: interval)
         let comments = content.comments.items(on: interval)
         let reports = content.reports.items(on: interval)
+        let events = calendarEvents[day] ?? []
+        let news = isToday ? headlines.filter { Calendar.current.isDateInToday($0.date) } : []
+
+        Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(locale)))
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .padding(.leading, 4)
 
         if let hero {
             HeroCard(presentation: hero)
         }
 
-        if hero == nil && presentations.isEmpty && episodes.isEmpty && comments.isEmpty && reports.isEmpty {
+        if hero == nil && presentations.isEmpty && episodes.isEmpty && comments.isEmpty && reports.isEmpty && events.isEmpty && news.isEmpty {
             Group {
                 if let error = content.error, !content.isLoading {
                     ContentUnavailableView("Couldn't load", systemImage: "wifi.exclamationmark", description: Text(error.localizedDescription))
@@ -135,8 +160,6 @@ struct TodayView: View {
             }
             .frame(maxWidth: .infinity, minHeight: 300)
         }
-
-        NewsSection(comments: comments)
 
         let programme = (presentations + episodes).sorted { $0.liveTime < $1.liveTime }
         if !programme.isEmpty {
@@ -152,6 +175,14 @@ struct TodayView: View {
                 }
             }
         }
+
+        CalendarSection(events: events, isToday: isToday)
+
+        NewsSection(comments: comments)
+
+        MarketNewsSection(headlines: news)
+
+        ShortcutsSection()
 
         if !reports.isEmpty {
             TodayCard(title: "Research") {
@@ -226,19 +257,125 @@ private struct NewsSection: View {
 
     var body: some View {
         if !comments.isEmpty {
-            TodayCard(title: "News", showsAll: comments.count > 5) {
-                ScrollView {
-                    DividedRows(items: comments) { NewsLink(comment: $0) }
-                        .panel()
-                        .padding(.horizontal)
-                        .padding(.vertical, 12)
-                }
-                .background(Color(.canvas))
-                .pageTitle(Text("News"))
+            TodayCard(title: "HCA news", showsAll: comments.count > 5) {
+                RowsPage(title: "HCA news", items: comments) { NewsLink(comment: $0) }
             } content: {
                 DividedRows(items: Array(comments.prefix(5))) { NewsLink(comment: $0) }
             }
         }
+    }
+}
+
+private struct CalendarSection: View {
+    let events: [MarketEvent]
+    let isToday: Bool
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let listed = events.filter { $0.company != nil }
+        if !listed.isEmpty {
+            TodayCard(title: isToday ? "Today's stock calendar" : "Stock calendar", showsAll: listed.count > 5) {
+                RowsPage(title: "Stock calendar", items: listed) { row($0) }
+            } content: {
+                DividedRows(items: Array(listed.prefix(5))) { row($0) }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func row(_ event: MarketEvent) -> some View {
+        if let company = event.company {
+            CompanyRow(summary: company) {
+                Text(event.event.title(locale: locale))
+            }
+        }
+    }
+}
+
+private struct MarketNewsSection: View {
+    let headlines: [Headline]
+
+    var body: some View {
+        if !headlines.isEmpty {
+            TodayCard(title: "Market news", showsAll: headlines.count > 5) {
+                RowsPage(title: "Market news", items: headlines) { HeadlineRow(headline: $0) }
+            } content: {
+                DividedRows(items: Array(headlines.prefix(5))) { HeadlineRow(headline: $0) }
+            }
+        }
+    }
+}
+
+private struct HeadlineRow: View {
+    let headline: Headline
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        Link(destination: headline.url) {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    Text(headline.date.formatted(.dateTime.hour().minute().locale(locale)))
+                        .foregroundStyle(.secondary)
+                    Text(verbatim: headline.source)
+                        .foregroundStyle(.tint)
+                }
+                .font(.caption.weight(.semibold))
+                Text(headline.title)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(3)
+                    .multilineTextAlignment(.leading)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct ShortcutsSection: View {
+    var body: some View {
+        TodayCard(title: "Shortcuts") {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 10)], spacing: 10) {
+                ForEach(Outlet.all) { outlet in
+                    Link(destination: outlet.url) {
+                        HStack(spacing: 8) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbatim: outlet.name)
+                                    .font(.subheadline.weight(.semibold))
+                                Text(verbatim: outlet.domain)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "arrow.up.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                        .padding(12)
+                        .background(.quaternary.opacity(0.6), in: .rect(cornerRadius: 12))
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+}
+
+private struct RowsPage<Item: Identifiable, Row: View>: View {
+    let title: LocalizedStringKey
+    let items: [Item]
+    @ViewBuilder let row: (Item) -> Row
+
+    var body: some View {
+        ScrollView {
+            DividedRows(items: items, row: row)
+                .panel()
+                .padding(.horizontal)
+                .padding(.vertical, 12)
+        }
+        .background(Color(.canvas))
+        .pageTitle(Text(title))
     }
 }
 

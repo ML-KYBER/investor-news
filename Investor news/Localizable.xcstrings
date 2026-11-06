@@ -191,6 +191,16 @@
         }
       }
     },
+    "HCA news" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA nyheder"
+          }
+        }
+      }
+    },
     "Live on social media" : {
       "localizations" : {
         "da" : {
@@ -241,6 +251,16 @@
         }
       }
     },
+    "Market news" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markedsnyheder"
+          }
+        }
+      }
+    },
     "No Restream broadcast found around this presentation's start time." : {
       "localizations" : {
         "da" : {
@@ -284,6 +304,16 @@
     "Registrations come from HCA's Videosync account." : {
 
     },
+    "Shortcuts" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genveje"
+          }
+        }
+      }
+    },
     "Social media viewers" : {
       "localizations" : {
         "da" : {
@@ -300,6 +330,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Visninger på sociale medier via Restream plus seere på Videosync."
+          }
+        }
+      }
+    },
+    "Today's stock calendar" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Børskalender i dag"
           }
         }
       }

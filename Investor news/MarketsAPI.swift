@@ -115,19 +115,27 @@ extension InderesAPI {
         return Movers(gainers: payload.gainers.edges.map(\.node), losers: payload.losers.edges.map(\.node))
     }
 
+    private static let calendarQuery = """
+        query($after: String, $filter: CalendarEventFilter) {
+          calendarEvents(first: 30, after: $after, filter: $filter) {
+            pageInfo { hasNextPage endCursor }
+            edges { node { id date type period dividend paymentDate instrument { priceData { tradeCurrency } company { \(companyFields) } } } }
+          }
+        }
+        """
+
     static func calendar(dividends: Bool, after cursor: String?) async throws -> Page<MarketEvent> {
-        let query = """
-            query($after: String, $filter: CalendarEventFilter) {
-              calendarEvents(first: 30, after: $after, filter: $filter) {
-                pageInfo { hasNextPage endCursor }
-                edges { node { id date type period dividend paymentDate instrument { priceData { tradeCurrency } company { \(companyFields) } } } }
-              }
-            }
-            """
         let today = Date.now.formatted(.iso8601.year().month().day())
         let variables = CalendarVariables(after: cursor, filter: .init(regions: ["DENMARK"], date_gte: today, type: dividends ? dividendTypes : eventTypes))
-        let payload: CalendarPayload = try await send(query: query, variables: variables)
+        let payload: CalendarPayload = try await send(query: calendarQuery, variables: variables)
         return payload.calendarEvents.page
+    }
+
+    static func calendarEvents(on day: Date) async throws -> [MarketEvent] {
+        let date = day.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
+        let variables = CalendarVariables(after: nil, filter: .init(regions: ["DENMARK"], date_gte: date, type: eventTypes + dividendTypes, date_lte: date))
+        let payload: CalendarPayload = try await send(query: calendarQuery, variables: variables)
+        return payload.calendarEvents.page.items
     }
 
     static func generalMeetings(after cursor: String?) async throws -> Page<GeneralMeeting> {
@@ -159,6 +167,7 @@ extension InderesAPI {
             let regions: [String]
             let date_gte: String
             let type: [String]
+            var date_lte: String?
         }
 
         let after: String?
