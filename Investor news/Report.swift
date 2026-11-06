@@ -1,6 +1,6 @@
 import Foundation
 
-struct Company: Decodable {
+struct Company: Codable, Hashable {
     let name: String
     let slug: String?
     let squareLogoUrl: URL?

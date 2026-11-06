@@ -1,26 +1,36 @@
 import Foundation
 
 nonisolated enum StockNews {
-    static func matches(title: String, topic: NewsTopic) -> Bool {
-        switch topic {
-        case .culture:
-            return false
-        case .announcements:
-            return true
-        default:
-            break
-        }
+    struct Analysis {
+        var isStock = false
+        var companies: [String] = []
+    }
+
+    static func analyze(title: String, topic: NewsTopic) -> Analysis {
+        guard topic != .culture else { return Analysis() }
         let words = words(in: title)
         let lower = words.map { $0.lowercased() }
-        if let company = company(in: words, lower: lower), !company.isGlobal || ![.denmark, .world, .politics].contains(topic) {
-            return true
+        var analysis = Analysis()
+        var namesGlobal = false
+        for company in companies(in: words, lower: lower) {
+            if let slug = company.slug {
+                if !analysis.companies.contains(slug) {
+                    analysis.companies.append(slug)
+                }
+            } else {
+                namesGlobal = true
+            }
         }
-        return mentionsMarket(lower)
+        analysis.isStock = topic == .announcements
+            || !analysis.companies.isEmpty
+            || (namesGlobal && ![.denmark, .world, .politics].contains(topic))
+            || mentionsMarket(lower)
+        return analysis
     }
 
     private struct Company {
         let words: [String]
-        let isGlobal: Bool
+        let slug: String?
         let isCapitalized: Bool
     }
 
@@ -46,12 +56,13 @@ nonisolated enum StockNews {
         return words
     }
 
-    private static func company(in words: [String], lower: [String]) -> Company? {
+    private static func companies(in words: [String], lower: [String]) -> [Company] {
+        var found: [Company] = []
         for start in lower.indices {
             let word = lower[start]
-            var candidates = companies[word] ?? []
+            var candidates = index[word] ?? []
             if word.hasSuffix("s") {
-                candidates += companies[String(word.dropLast())] ?? []
+                candidates += index[String(word.dropLast())] ?? []
             }
             for company in candidates where start + company.words.count <= lower.count {
                 let isMatch = company.words.indices.allSatisfy { offset in
@@ -59,11 +70,11 @@ nonisolated enum StockNews {
                     return word == company.words[offset] || (offset == company.words.count - 1 && word == company.words[offset] + "s")
                 }
                 if isMatch, !company.isCapitalized || words[start].unicodeScalars.first?.properties.isUppercase == true {
-                    return company
+                    found.append(company)
                 }
             }
         }
-        return nil
+        return found
     }
 
     private static func mentionsMarket(_ words: [String]) -> Bool {
@@ -113,33 +124,56 @@ nonisolated enum StockNews {
         return true
     }
 
-    private static let companies: [String: [Company]] = {
+    private static let index: [String: [Company]] = {
         var index: [String: [Company]] = [:]
-        for (names, isGlobal) in [(danish, false), (global, true)] {
+        func add(_ name: String, slug: String?) {
+            let parts = words(in: name).map { $0.lowercased() }
+            guard let first = parts.first else { return }
+            index[first, default: []].append(Company(words: parts, slug: slug, isCapitalized: name.first?.isUppercase == true))
+        }
+        for (slug, names) in danish {
             for name in names {
-                let parts = words(in: name).map { $0.lowercased() }
-                guard let first = parts.first else { continue }
-                index[first, default: []].append(Company(words: parts, isGlobal: isGlobal, isCapitalized: name.first?.isUppercase == true))
+                add(name, slug: slug)
             }
+        }
+        for name in global {
+            add(name, slug: nil)
         }
         return index
     }()
 
-    private static let danish = [
-        "Novo", "Nordea", "DSV", "Danske Bank", "Genmab", "Vestas", "Ørsted", "Mærsk", "Maersk", "A.P. Møller", "Sampo", "Novonesis", "Novozymes",
-        "Coloplast", "Carlsberg", "Tryg", "Demant", "Pandora", "Jyske Bank", "Sydbank", "ALK", "ISS", "NKT", "Lundbeck", "Københavns Lufthavne",
-        "Ringkjøbing Landbobank", "FLSmidth", "Alm. Brand", "Torm", "Rockwool", "Royal Unibrew", "Schouw", "Ambu", "Bavarian Nordic", "GN",
-        "Zealand Pharma", "Netcompany", "Aarsleff", "ChemoMetec", "BioMar", "UIE", "Embla Medical", "Jeudan", "D/S Norden", "DFDS", "SJF Bank", "NTG",
-        "Boozt", "Scandinavian Tobacco", "SP Group", "Gubra", "Lån & Spar", "Lån og Spar", "InstallatørGruppen", "Skjern Bank", "Tivoli",
-        "Andelskassers Bank", "Djurslands Bank", "Matas", "Føroya Banki", "Better Collective", "Grønlandsbanken", "Parken Sport", "AO Johansen",
-        "A&O Johansen", "cBrain", "MT Højgaard", "Trifork", "Kreditbanken", "H+H", "Bang & Olufsen", "B&O", "Fynske Bank", "NNIT", "North Media",
-        "Lollands Bank", "Flügger", "Prime Office", "RTX", "FirstFarms", "Møns Bank", "TCM Group", "Harboe", "Gyldendal", "Investeringsselskabet Luxor",
-        "HusCompagniet", "BioPorto", "Gabriel Holding", "Copenhagen Capital", "GreenMobility", "Trophy Games", "Donkey Republic", "EgnsINVEST",
-        "Hvidbjerg Bank", "Papirfabrikken", "German High Street", "Swiss Properties", "Cemat", "Scandinavian Investment Group", "Dataproces",
-        "Agat Ejendomme", "Glunz & Jensen", "Roblon", "Brødrene Klee", "Brdr. Klee", "Newcap", "BactiQuant", "WindowMaster", "Konsolidator", "Erria",
-        "Pharma Equity", "Dantax", "Scandinavian Medical Solutions", "Ennogie", "Q-Interline", "Agillic", "Nexcom", "Virogates", "Østasiatisk Kompagni",
-        "FastPassCorp", "Danish Aerospace", "Alefarm", "Rovsing", "Unlimit", "Stenocare", "Wirtek", "Mdundo", "Bar Djus", "Movinn", "Monsenso",
-        "FOM Technologies", "Atlantic Petroleum",
+    private static let danish: [(slug: String, names: [String])] = [
+        ("Novo-Nordisk", ["Novo"]), ("Nordea", ["Nordea"]), ("DSV", ["DSV"]), ("Danske-Bank", ["Danske Bank"]), ("Genmab", ["Genmab"]),
+        ("Vestas-Wind-Systems", ["Vestas"]), ("Orsted", ["Ørsted"]), ("A.P.-Moller-Maersk", ["Mærsk", "Maersk", "A.P. Møller"]), ("Sampo", ["Sampo"]),
+        ("Novonesis", ["Novonesis", "Novozymes"]), ("Coloplast", ["Coloplast"]), ("Carlsberg", ["Carlsberg"]), ("Tryg", ["Tryg"]), ("Demant", ["Demant"]),
+        ("Pandora", ["Pandora"]), ("Jyske-Bank", ["Jyske Bank"]), ("AL-Sydbank", ["Sydbank"]), ("ALK-Abello", ["ALK"]), ("ISS", ["ISS"]), ("NKT", ["NKT"]),
+        ("Lundbeck", ["Lundbeck"]), ("Kobenhavns-Lufthavne", ["Københavns Lufthavne"]), ("Ringkjobing-Landbobank", ["Ringkjøbing Landbobank"]),
+        ("FLSmidth-and-Co.", ["FLSmidth"]), ("Alm.-Brand", ["Alm. Brand"]), ("Torm", ["Torm"]), ("Rockwool", ["Rockwool"]), ("Royal-Unibrew", ["Royal Unibrew"]),
+        ("Schouw-and-Co", ["Schouw"]), ("Ambu", ["Ambu"]), ("Bavarian-Nordic", ["Bavarian Nordic"]), ("GN-Store-Nord", ["GN"]), ("Zealand-Pharma", ["Zealand Pharma"]),
+        ("Netcompany-Group", ["Netcompany"]), ("Per-Aarsleff-Holding", ["Aarsleff"]), ("ChemoMetec", ["ChemoMetec"]), ("BioMar-Group", ["BioMar"]), ("UIE", ["UIE"]),
+        ("Embla-Medical", ["Embla Medical"]), ("Jeudan", ["Jeudan"]), ("DS-Norden", ["D/S Norden"]), ("DFDS", ["DFDS"]), ("SJF-Bank", ["SJF Bank"]),
+        ("NTG-Nordic-Transport-Group", ["NTG"]), ("Boozt", ["Boozt"]), ("Scandinavian-Tobacco-Group", ["Scandinavian Tobacco"]), ("SP-Group", ["SP Group"]),
+        ("Gubra", ["Gubra"]), ("Lan-og-Spar-Bank", ["Lån & Spar", "Lån og Spar"]), ("InstallatorGruppen", ["InstallatørGruppen"]), ("Skjern-Bank", ["Skjern Bank"]),
+        ("Tivoli", ["Tivoli"]), ("Danske-Andelskassers-Bank", ["Andelskassers Bank"]), ("Djurslands-Bank", ["Djurslands Bank"]), ("Matas", ["Matas"]),
+        ("Foroya-Banki", ["Føroya Banki"]), ("Better-Collective", ["Better Collective"]), ("Gronlandsbanken", ["Grønlandsbanken"]),
+        ("Parken-Sport-and-Entertainment", ["Parken Sport"]), ("Brodrene-AandO-Johansen", ["AO Johansen", "A&O Johansen"]), ("cBrain", ["cBrain"]),
+        ("MT-Hojgaard-Holding", ["MT Højgaard"]), ("Trifork-Group", ["Trifork"]), ("Kreditbanken", ["Kreditbanken"]), ("H+H-International", ["H+H"]),
+        ("Bang-and-Olufsen", ["Bang & Olufsen", "B&O"]), ("Fynske-Bank", ["Fynske Bank"]), ("NNIT", ["NNIT"]), ("North-Media", ["North Media"]),
+        ("Lollands-Bank", ["Lollands Bank"]), ("Flugger-Group", ["Flügger"]), ("Prime-Office", ["Prime Office"]), ("RTX", ["RTX"]), ("FirstFarms", ["FirstFarms"]),
+        ("Mons-Bank", ["Møns Bank"]), ("TCM-Group", ["TCM Group"]), ("Harboes-Bryggeri", ["Harboe"]), ("Gyldendalske-Boghandel", ["Gyldendal"]),
+        ("Luxor", ["Investeringsselskabet Luxor"]), ("HusCompagniet", ["HusCompagniet"]), ("BioPorto", ["BioPorto"]), ("Gabriel-Holding", ["Gabriel Holding"]),
+        ("Copenhagen-Capital", ["Copenhagen Capital"]), ("GreenMobility", ["GreenMobility"]), ("Trophy-Games-Development", ["Trophy Games"]),
+        ("Donkey-Republic", ["Donkey Republic"]), ("EgnsINVEST-Ejendomme-Tyskland", ["EgnsINVEST"]), ("Hvidbjerg-Bank", ["Hvidbjerg Bank"]),
+        ("Papirfabrikken-Invest", ["Papirfabrikken"]), ("German-High-Street-Properties", ["German High Street"]), ("Swiss-Properties-Invest", ["Swiss Properties"]),
+        ("Cemat", ["Cemat"]), ("Scandinavian-Investment-Group", ["Scandinavian Investment Group"]), ("Dataproces-Group", ["Dataproces"]),
+        ("Agat-Ejendomme", ["Agat Ejendomme"]), ("Glunz-and-Jensen-Holding", ["Glunz & Jensen"]), ("Roblon", ["Roblon"]), ("Brodrene-Klee", ["Brødrene Klee", "Brdr. Klee"]),
+        ("Newcap-Holding", ["Newcap"]), ("BactiQuant", ["BactiQuant"]), ("WindowMaster-International", ["WindowMaster"]), ("Konsolidator", ["Konsolidator"]),
+        ("Erria", ["Erria"]), ("Pharma-Equity-Group", ["Pharma Equity"]), ("Dantax", ["Dantax"]), ("Scandinavian-Medical-Solutions", ["Scandinavian Medical Solutions"]),
+        ("Ennogie-Solar-Group", ["Ennogie"]), ("Q-Interline", ["Q-Interline"]), ("Agillic", ["Agillic"]), ("Nexcom", ["Nexcom"]), ("Virogates", ["Virogates"]),
+        ("Ostasiatiske-Kompagni", ["Østasiatisk Kompagni"]), ("FastPassCorp", ["FastPassCorp"]), ("Danish-Aerospace-and-Defence-Company", ["Danish Aerospace"]),
+        ("Alefarm-Brewing", ["Alefarm"]), ("Rovsing", ["Rovsing"]), ("Unlimit-Group", ["Unlimit"]), ("Stenocare", ["Stenocare"]), ("Wirtek", ["Wirtek"]),
+        ("Mdundo.com", ["Mdundo"]), ("Bar-Djus", ["Bar Djus"]), ("Movinn", ["Movinn"]), ("Monsenso", ["Monsenso"]), ("FOM-Technologies", ["FOM Technologies"]),
+        ("Atlantic-Petroleum", ["Atlantic Petroleum"]),
     ]
 
     private static let global = [

@@ -1,0 +1,206 @@
+import SwiftUI
+
+@Observable
+final class Watchlist {
+    static let shared = Watchlist()
+    static let storageKey = "radarCompanies"
+
+    private(set) var companies: [Company]
+
+    init() {
+        companies = Self.stored()
+    }
+
+    static func stored() -> [Company] {
+        guard let data = UserDefaults.standard.data(forKey: storageKey) else { return [] }
+        return (try? JSONDecoder().decode([Company].self, from: data)) ?? []
+    }
+
+    var slugs: [String] {
+        companies.compactMap(\.slug)
+    }
+
+    func contains(_ slug: String?) -> Bool {
+        guard let slug else { return false }
+        return companies.contains { $0.slug == slug }
+    }
+
+    func company(_ slug: String) -> Company? {
+        companies.first { $0.slug == slug }
+    }
+
+    func toggle(_ company: Company) {
+        guard let slug = company.slug else { return }
+        if let index = companies.firstIndex(where: { $0.slug == slug }) {
+            companies.remove(at: index)
+        } else {
+            companies.append(company)
+        }
+        save()
+    }
+
+    func remove(atOffsets offsets: IndexSet) {
+        companies.remove(atOffsets: offsets)
+        save()
+    }
+
+    func move(fromOffsets source: IndexSet, toOffset destination: Int) {
+        companies.move(fromOffsets: source, toOffset: destination)
+        save()
+    }
+
+    private func save() {
+        UserDefaults.standard.set(try? JSONEncoder().encode(companies), forKey: Self.storageKey)
+    }
+}
+
+struct RadarCompany: Decodable {
+    struct Instrument: Decodable {
+        struct PriceData: Decodable {
+            let lastPrice: Double?
+            let diff1dPercentage: Double?
+            let tradeCurrency: String?
+        }
+
+        let priceData: PriceData?
+    }
+
+    let insiderTransactions: CompanyProfile.Insiders?
+    let defaultInstrument: Instrument?
+    let contentFeed: InderesAPI.Connection<Announcement>?
+
+    var insiderTrades: [InsiderTrade] {
+        (insiderTransactions?.edges ?? []).map(\.node)
+    }
+
+    var announcements: [Announcement] {
+        contentFeed?.edges.map(\.node) ?? []
+    }
+}
+
+@Observable
+final class RadarStore {
+    static let shared = RadarStore()
+
+    private(set) var details: [String: RadarCompany] = [:]
+    private(set) var upcoming: [MarketEvent] = []
+    private(set) var loadedAt: Date?
+    private var loadedSlugs: [String] = []
+
+    func load(_ slugs: [String]) async {
+        guard !slugs.isEmpty else {
+            details = [:]
+            return
+        }
+        let today = Calendar.current.startOfDay(for: .now)
+        let end = Calendar.current.date(byAdding: .day, value: 45, to: today) ?? today
+        async let details = try? InderesAPI.radar(slugs)
+        async let upcoming = try? InderesAPI.calendarEvents(from: today, through: end)
+        if let value = await details {
+            self.details = value
+        }
+        if let value = await upcoming {
+            self.upcoming = value
+        }
+        loadedSlugs = slugs
+        loadedAt = .now
+    }
+
+    func loadIfStale(_ slugs: [String]) async {
+        if slugs == loadedSlugs, let loadedAt, loadedAt.timeIntervalSinceNow > -300 {
+            return
+        }
+        await load(slugs)
+    }
+}
+
+extension InderesAPI {
+    static func radar(_ slugs: [String]) async throws -> [String: RadarCompany] {
+        guard !slugs.isEmpty else { return [:] }
+        let content = "... on Content { id title createdAt imgUrl lang htmlBody authors { name } publishers { name } } ... on StockExchangeRelease { reportUrl category guidanceDirection } ... on PressRelease { reportUrl }"
+        let fields = "insiderTransactions { edges { node { id insider position type volume price date } } } defaultInstrument { priceData { lastPrice diff1dPercentage tradeCurrency } } contentFeed(first: 8, filter: $filter) { edges { node { \(content) } } }"
+        let declarations = (["$filter: ContentFeedFilter"] + slugs.indices.map { "$s\($0): String" }).joined(separator: ", ")
+        let body = slugs.indices.map { "c\($0): company(companySlug: $s\($0)) { \(fields) }" }.joined(separator: " ")
+        let payload: [String: RadarCompany?] = try await send(query: "query(\(declarations)) { \(body) }", variables: RadarVariables(slugs: slugs))
+        var result: [String: RadarCompany] = [:]
+        for (index, slug) in slugs.enumerated() {
+            if let company = payload["c\(index)"] ?? nil {
+                result[slug] = company
+            }
+        }
+        return result
+    }
+}
+
+private struct RadarVariables: Encodable {
+    struct Key: CodingKey {
+        let stringValue: String
+
+        init(_ value: String) {
+            stringValue = value
+        }
+
+        init?(stringValue: String) {
+            self.stringValue = stringValue
+        }
+
+        var intValue: Int? {
+            nil
+        }
+
+        init?(intValue: Int) {
+            nil
+        }
+    }
+
+    struct Filter: Encodable {
+        let types: [String]
+    }
+
+    let slugs: [String]
+
+    func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: Key.self)
+        try container.encode(Filter(types: ["STOCK_EXCHANGE_RELEASE", "PRESS_RELEASE"]), forKey: Key("filter"))
+        for (index, slug) in slugs.enumerated() {
+            try container.encode(slug, forKey: Key("s\(index)"))
+        }
+    }
+}
+
+extension Array where Element == Announcement {
+    func preferring(_ language: String) -> [Announcement] {
+        let key = { (item: Announcement) in item.report.createdAt.timeIntervalSince1970 }
+        let preferred = Set(filter { $0.report.lang == language }.map(key))
+        var seen = Set<String>()
+        return filter { ($0.report.lang == language || !preferred.contains(key($0))) && seen.insert($0.id).inserted }
+    }
+}
+
+struct FollowButton: View {
+    let company: Company
+    @State private var watchlist = Watchlist.shared
+
+    var body: some View {
+        let isFollowing = watchlist.contains(company.slug)
+        let title: LocalizedStringKey = isFollowing ? "Following" : "Follow"
+        Button {
+            withAnimation(.snappy) {
+                watchlist.toggle(company)
+            }
+        } label: {
+            Label(title, systemImage: isFollowing ? "checkmark" : "plus")
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .foregroundStyle(isFollowing ? AnyShapeStyle(.tint) : AnyShapeStyle(.white))
+                .background(isFollowing ? AnyShapeStyle(.tint.opacity(0.12)) : AnyShapeStyle(.tint), in: .capsule)
+                .contentTransition(.symbolEffect(.replace))
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+        .sensoryFeedback(.selection, trigger: isFollowing)
+        .disabled(company.slug == nil)
+    }
+}

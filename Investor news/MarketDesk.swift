@@ -3,6 +3,8 @@ import Observation
 
 @Observable
 final class MarketDesk {
+    static let shared = MarketDesk()
+
     private(set) var indexes: [MarketIndex] = []
     private(set) var stocks: [DanishStock] = []
     private(set) var shorts: [ShortedStock] = []

@@ -14,6 +14,7 @@ nonisolated struct Headline: Identifiable, Codable {
     var score = 0.0
     var outlets: [String] = []
     var isStock = false
+    var companies: [String] = []
 
     var id: URL { url }
 
@@ -295,10 +296,11 @@ nonisolated enum MarketNews {
         }
         merged = withArchive(merged, country: country, sources: Set(sources.map(\.name)))
         merged = Stories.group(merged)
-        let stock = merged.map { StockNews.matches(title: $0.title, topic: $0.topic) }
-        let stockStories = Set(merged.indices.compactMap { stock[$0] ? merged[$0].story : nil })
+        let analyses = merged.map { StockNews.analyze(title: $0.title, topic: $0.topic) }
+        let stockStories = Set(merged.indices.compactMap { analyses[$0].isStock ? merged[$0].story : nil })
         for index in merged.indices {
-            merged[index].isStock = stock[index] || merged[index].story.map(stockStories.contains) == true
+            merged[index].isStock = analyses[index].isStock || merged[index].story.map(stockStories.contains) == true
+            merged[index].companies = analyses[index].companies
         }
         let rank = NewsSource.ranks
         return merged.sorted { ($0.date, rank[$1.source] ?? 0) > ($1.date, rank[$0.source] ?? 0) }

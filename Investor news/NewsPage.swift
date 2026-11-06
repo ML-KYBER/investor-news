@@ -135,6 +135,31 @@ final class NewsStore {
     var hasLoaded = false
     var loadedAt: [String: Date] = [:]
 
+    var danish: [Headline] {
+        headlines[.denmark] ?? []
+    }
+
+    func refresh(country: NewsCountry, hiddenSources: String) async {
+        let newest = comments.items.first?.id
+        async let latest = MarketNews.latest(country: country)
+        async let commentsLoad: Void = comments.reload()
+        headlines[country] = await latest
+        await commentsLoad
+        if comments.items.first?.id != newest {
+            WidgetCenter.shared.reloadTimelines(ofKind: "Latest")
+        }
+        hasLoaded = true
+        loadedAt[country.rawValue + "\n" + hiddenSources] = .now
+    }
+
+    func refreshIfStale(country: NewsCountry = .denmark) async {
+        let hidden = UserDefaults.standard.string(forKey: NewsSource.hiddenKey) ?? ""
+        if let last = loadedAt[country.rawValue + "\n" + hidden], last.timeIntervalSinceNow > -300 {
+            return
+        }
+        await refresh(country: country, hiddenSources: hidden)
+    }
+
     func items(for country: NewsCountry) -> [NewsItem] {
         ((country == .denmark ? comments.items.map(NewsItem.hca) : []) + (headlines[country] ?? []).map(NewsItem.external)).sorted { ($0.date, $1.rank) > ($1.date, $0.rank) }
     }
@@ -176,18 +201,7 @@ struct NewsView: View {
     }
 
     private func load() async {
-        let country = country
-        let key = country.rawValue + "\n" + hiddenSources
-        let newest = store.comments.items.first?.id
-        async let latest = MarketNews.latest(country: country)
-        async let commentsLoad: Void = store.comments.reload()
-        store.headlines[country] = await latest
-        await commentsLoad
-        if store.comments.items.first?.id != newest {
-            WidgetCenter.shared.reloadTimelines(ofKind: "Latest")
-        }
-        store.hasLoaded = true
-        store.loadedAt[key] = .now
+        await store.refresh(country: country, hiddenSources: hiddenSources)
         if let day {
             await loadComments(until: day)
         }

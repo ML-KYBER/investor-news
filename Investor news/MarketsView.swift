@@ -2,7 +2,7 @@ import SwiftUI
 
 struct MarketsView: View {
     @State private var search = GlobalSearch()
-    @State private var desk = MarketDesk()
+    @State private var desk = MarketDesk.shared
     @Environment(\.locale) private var locale
     @Environment(\.scenePhase) private var scenePhase
 
