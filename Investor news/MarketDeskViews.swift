@@ -339,8 +339,7 @@ struct MoversView: View {
                 BreadthBar(stocks: pool)
                 if !list.isEmpty {
                     BarRows(items: list) { stock in
-                        MoverEntry(stock: stock, value: ranking.value, reason: desk.reason(for: stock))
-                            .modifier(DataBar(ratio: scale > 0 ? ranking.magnitude(stock) / scale : 0, color: ranking.barColor(stock)))
+                        MoverEntry(stock: stock, value: ranking.value, reason: desk.reason(for: stock), ratio: scale > 0 ? ranking.magnitude(stock) / scale : 0, color: ranking.barColor(stock))
                     }
                 }
             }

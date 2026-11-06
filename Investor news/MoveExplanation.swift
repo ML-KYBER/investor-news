@@ -5,6 +5,10 @@ struct MoveExplanation {
     enum Reason {
         case results, raised, lowered, guidance, announcement, exDividend, media(Int), sector, quiet
 
+        var isQuiet: Bool {
+            if case .quiet = self { true } else { false }
+        }
+
         var symbol: String {
             switch self {
             case .results: "doc.text.magnifyingglass"

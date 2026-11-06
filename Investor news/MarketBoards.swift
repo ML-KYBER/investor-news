@@ -528,8 +528,7 @@ struct ClientsPage: View {
                 if !clients.isEmpty {
                     BarRows(items: clients) { stock in
                         let change = stock.priceData?.diff1dPercentage ?? 0
-                        MoverEntry(stock: stock, reason: desk.reason(for: stock))
-                            .modifier(DataBar(ratio: scale > 0 ? abs(change) / scale : 0, color: change >= 0 ? .green : .red))
+                        MoverEntry(stock: stock, reason: desk.reason(for: stock), ratio: scale > 0 ? abs(change) / scale : 0, color: change >= 0 ? .green : .red)
                     }
                 }
             }
@@ -553,18 +552,25 @@ struct MoverEntry: View {
     let stock: DanishStock
     var value: StockValue = .change
     let reason: Announcement?
+    var ratio: Double = 0
+    var color: Color = .accentColor
     @State private var desk = MarketDesk.shared
     @State private var news = NewsStore.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             StockRow(stock: stock, value: value)
+                .modifier(DataBar(ratio: ratio, color: color))
             if let reason {
                 MoveReason(announcement: reason)
-                    .padding(.leading, 48)
-            } else if let hint = MoveExplanation.reason(for: stock, desk: desk, news: news), abs(stock.priceData?.diff1dPercentage ?? 0) >= 1 {
+                    .padding(.leading, 58)
+                    .padding(.trailing, 10)
+                    .padding(.bottom, 6)
+            } else if let hint = MoveExplanation.reason(for: stock, desk: desk, news: news), !hint.isQuiet, abs(stock.priceData?.diff1dPercentage ?? 0) >= 1 {
                 MoveHint(reason: hint)
-                    .padding(.leading, 48)
+                    .padding(.leading, 58)
+                    .padding(.trailing, 10)
+                    .padding(.bottom, 6)
             }
         }
     }
@@ -572,6 +578,7 @@ struct MoverEntry: View {
 
 struct MoveReason: View {
     let announcement: Announcement
+    @Environment(\.locale) private var locale
 
     var body: some View {
         NavigationLink {
@@ -581,9 +588,8 @@ struct MoveReason: View {
                 Image(systemName: announcement.kind?.symbol ?? "megaphone.fill")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.tint)
-                Text(verbatim: announcement.report.title)
+                Text(label)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
@@ -591,6 +597,17 @@ struct MoveReason: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+    }
+
+    private var label: AttributedString {
+        var kind = announcement.kind?.title ?? "Company announcement"
+        kind.locale = locale
+        var head = AttributedString(String(localized: kind))
+        head.foregroundColor = .accentColor
+        head.inlinePresentationIntent = .stronglyEmphasized
+        var title = AttributedString(" " + announcement.report.title)
+        title.foregroundColor = .secondary
+        return head + title
     }
 }
 
