@@ -113,7 +113,7 @@ enum NewsItem: Identifiable {
         }
         var seen = Set<String>()
         return items.compactMap { item in
-            guard !sources.contains(item.source), !topics.contains(item.topic), !(freeOnly && item.isPaywalled), !(stocksOnly && !item.isStock) else { return nil }
+            guard !sources.contains(item.source), !topics.contains(item.topic), !(freeOnly && item.isPaywalled), stocksOnly ? item.isStock : !item.isHCA else { return nil }
             var item = item
             if case .external(var headline) = item, !headline.outlets.isEmpty {
                 let blocked = headline.story.flatMap { locked[$0] } ?? []
@@ -364,7 +364,7 @@ struct NewsPage: View {
                 Button {
                     isPickingSources = true
                 } label: {
-                    Image(systemName: hiddenSources.isEmpty && hiddenTopics.isEmpty && day == nil && country == .denmark && !freeOnly ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill")
+                    Image(systemName: hiddenSources.isEmpty && hiddenTopics.isEmpty && day == nil && country == .denmark ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill")
                 }
                 .accessibilityLabel("Filter")
             }
@@ -389,9 +389,6 @@ struct NewsPage: View {
         }
         if !hiddenSources.isEmpty {
             filters.append(ActiveFilter(id: "sources", symbol: "newspaper", title: Text("Custom sources")) { hiddenSources = "" })
-        }
-        if freeOnly {
-            filters.append(ActiveFilter(id: "free", symbol: "lock.open", title: Text("Free articles only")) { freeOnly = false })
         }
         return filters
     }
@@ -799,7 +796,7 @@ private struct FilterSheet: View {
         let unfiltered = NewsItem.visible(dayItems, hiddenSources: hiddenSources, hiddenTopics: "", freeOnly: freeOnly, stocksOnly: stocksOnly)
         let topicCounts = Dictionary(grouping: unfiltered, by: \.topic).mapValues(\.count)
         let matching = NewsItem.visible(dayItems, hiddenSources: hiddenSources, hiddenTopics: hiddenTopics, freeOnly: freeOnly, stocksOnly: stocksOnly).count
-        let isDefault = hiddenSources.isEmpty && hiddenTopics.isEmpty && day == nil && country == .denmark && !freeOnly
+        let isDefault = hiddenSources.isEmpty && hiddenTopics.isEmpty && day == nil && country == .denmark
 
         NavigationStack {
             ScrollView {
@@ -859,7 +856,7 @@ private struct FilterSheet: View {
 
                             let sources = NewsSource.all.filter { $0.country == country }
                             if country == .denmark {
-                                group("Danish media", sources: sources.filter { !$0.isTrade }, hidden: hidden, counts: counts)
+                                group("Danish media", sources: sources.filter { !$0.isTrade && (stocksOnly || $0.id != NewsSource.hca.id) }, hidden: hidden, counts: counts)
                                 group("Trade media", sources: sources.filter(\.isTrade), hidden: hidden, counts: counts)
                             } else {
                                 let local = sources.filter { $0.language != nil }
@@ -905,7 +902,6 @@ private struct FilterSheet: View {
                             hiddenTopics = ""
                             day = nil
                             country = .denmark
-                            freeOnly = false
                             isPickingOther = false
                         }
                     }
