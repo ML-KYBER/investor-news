@@ -71,6 +71,9 @@ nonisolated struct NewsSource: Identifiable {
             if item["ekstra"]?.trimmingCharacters(in: .whitespacesAndNewlines) == "true" || item["content:encoded"]?.contains("pluss_loginform") == true {
                 return true
             }
+            if link.host()?.hasSuffix("ugebrev.dk") == true {
+                return !link.path.hasPrefix("/flashnews/")
+            }
             return link.path.contains("/pro/") || link.path.contains("/plus/")
         }
     }
@@ -91,12 +94,15 @@ nonisolated struct NewsSource: Identifiable {
         NewsSource(name: "Finans", feed: URL(string: "https://feeds.finans.dk/seneste"), logo: "NewsLogoFinans", color: Color(red: 0.937, green: 0.91, blue: 0.863), topic: .business, frontPage: URL(string: "https://feeds.finans.dk/topnyheder"), access: .mixed),
         NewsSource(name: "DR Penge", feed: URL(string: "https://www.dr.dk/nyheder/service/feeds/penge"), logo: "NewsLogoDR", color: .black, topic: .economy),
         NewsSource(name: "Euroinvestor", feed: URL(string: "https://www.euroinvestor.dk/news-sitemap.xml"), logo: "NewsLogoEuroinvestor", color: Color(red: 1, green: 0.863, blue: 0.592), topic: .economy, access: .mixed),
+        NewsSource(name: "ProInvestor", feed: URL(string: "https://proinvestor.com/sitemap/news.xml"), logo: "NewsLogoProInvestor", color: Color(white: 0.95), topic: .economy),
+        NewsSource(name: "NPinvestor", feed: URL(string: "https://npinvestor.dk/feed/"), logo: "NewsLogoNPinvestor", color: Color(red: 15 / 255, green: 38 / 255, blue: 67 / 255), topic: .economy),
+        NewsSource(name: "Økonomisk Ugebrev", feed: URL(string: "https://ugebrev.dk/feed/"), logo: "NewsLogoUgebrev", color: Color(red: 195 / 255, green: 10 / 255, blue: 31 / 255), topic: .economy, access: .mixed),
         NewsSource(name: "Berlingske", feed: URL(string: "https://www.berlingske.dk/content/rss"), logo: "NewsLogoBerlingske", color: Color(red: 0.059, green: 0.165, blue: 0.278), topic: .denmark, access: .paid),
         NewsSource(name: "Jyllands-Posten", feed: URL(string: "https://feeds.jp.dk/jp/seneste"), logo: "NewsLogoJP", color: Color(red: 0.133, green: 0.149, blue: 0.169), topic: .denmark, frontPage: URL(string: "https://feeds.jp.dk/jp/topnyheder"), access: .mixed),
         NewsSource(name: "BT", feed: URL(string: "https://www.bt.dk/bt/seneste/rss"), logo: "NewsLogoBT", color: Color(red: 0.941, green: 0.196, blue: 0.157), topic: .denmark),
         NewsSource(name: "DR Nyheder", feed: URL(string: "https://www.dr.dk/nyheder/service/feeds/indland"), logo: "NewsLogoDR", color: .black, topic: .denmark, sections: [section("https://www.dr.dk/nyheder/service/feeds/udland", .world), section("https://www.dr.dk/nyheder/service/feeds/politik", .politics)]),
         NewsSource(name: "Politiken", feed: URL(string: "https://politiken.dk/rss/senestenyt.rss"), logo: "NewsLogoPolitiken", color: Color(white: 0.95), topic: .denmark, sections: [section("https://politiken.dk/rss/oekonomi.rss", .economy)], access: .paid),
-        NewsSource(name: "TV 2", feed: URL(string: "https://feeds.services.tv2.dk/api/feeds/nyheder/rss"), logo: "NewsLogoTV2", color: Color(red: 1, green: 0, blue: 0), topic: .denmark),
+        NewsSource(name: "TV 2", feed: URL(string: "https://feeds.services.tv2.dk/api/feeds/nyheder/rss"), logo: "NewsLogoTV2", color: Color(red: 1, green: 0, blue: 0), topic: .denmark, sections: [section("https://feeds.services.tv2.dk/api/feeds/business/rss", .business)]),
         NewsSource(name: "Ekstra Bladet", feed: URL(string: "https://ekstrabladet.dk/rssfeed/all/"), logo: "NewsLogoEkstraBladet", color: Color(red: 1, green: 0, blue: 0), topic: .denmark, access: .mixed),
         NewsSource(name: "Information", feed: URL(string: "https://www.information.dk/feed"), logo: "NewsLogoInformation", color: Color(white: 0.95), topic: .denmark, access: .paid),
         NewsSource(name: "The Copenhagen Post", feed: URL(string: "https://cphpost.dk/feed/"), logo: "NewsLogoCPHPost", color: Color(white: 0.95), topic: .denmark, access: .mixed),
@@ -110,6 +116,7 @@ nonisolated struct NewsSource: Identifiable {
         NewsSource(name: "AMWatch", feed: URL(string: "https://amwatch.dk/rss/seneste.rss"), logo: "NewsLogoAMWatch", color: Color(white: 0.95), topic: .banking, isTrade: true, access: .paid),
         NewsSource(name: "KapitalWatch", feed: URL(string: "https://kapwatch.dk/rss/seneste.rss"), logo: "NewsLogoKapitalWatch", color: Color(white: 0.95), topic: .business, isTrade: true, access: .paid),
         NewsSource(name: "DetailWatch", feed: URL(string: "https://detailwatch.dk/rss/seneste.rss"), logo: "NewsLogoDetailWatch", color: Color(white: 0.95), topic: .business, isTrade: true, access: .paid),
+        NewsSource(name: "FødevareWatch", feed: URL(string: "https://fodevarewatch.dk/rss/seneste.rss"), logo: "NewsLogoFodevareWatch", color: Color(white: 0.95), topic: .business, isTrade: true, access: .paid),
         NewsSource(name: "AgriWatch", feed: URL(string: "https://agriwatch.dk/rss/seneste.rss"), logo: "NewsLogoAgriWatch", color: Color(white: 0.95), topic: .business, isTrade: true, access: .paid),
         NewsSource(name: "MobilityWatch", feed: URL(string: "https://mobilitywatch.dk/rss/seneste.rss"), logo: "NewsLogoMobilityWatch", color: Color(white: 0.95), topic: .business, isTrade: true, access: .paid),
         NewsSource(name: "MediaWatch", feed: URL(string: "https://mediawatch.dk/rss/seneste.rss"), logo: "NewsLogoMediaWatch", color: Color(white: 0.95), topic: .business, isTrade: true, access: .paid),
