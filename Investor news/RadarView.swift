@@ -72,7 +72,16 @@ struct RadarView: View {
         async let deskLoad: Void = loadDesk(force: force)
         async let newsLoad: Void = loadNews(force: force)
         async let radarLoad: Void = loadRadar(force: force)
-        _ = await (deskLoad, newsLoad, radarLoad)
+        async let inderesSync: Void = syncInderes(force: force)
+        _ = await (deskLoad, newsLoad, radarLoad, inderesSync)
+    }
+
+    private func syncInderes(force: Bool) async {
+        if force {
+            await InderesAccount.shared.sync()
+        } else {
+            await InderesAccount.shared.syncIfStale()
+        }
     }
 
     private func loadDesk(force: Bool) async {
@@ -104,6 +113,8 @@ private struct RadarIntro: View {
     let add: () -> Void
     @Environment(MarketDesk.self) private var desk
     @State private var watchlist = Watchlist.shared
+    @State private var inderes = InderesAccount.shared
+    @State private var isLoggingIn = false
 
     var body: some View {
         let suggestions = MediaBarometer.stocks(desk.stocks).values
@@ -143,14 +154,38 @@ private struct RadarIntro: View {
                     .padding(.vertical, 4)
             }
             .buttonStyle(.glassProminent)
+            if !inderes.isLoggedIn {
+                Divider()
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: "person.crop.circle.badge.checkmark")
+                        .font(.title3)
+                        .foregroundStyle(.tint)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Do you already follow companies on Inderes? Log in, and they join your radar.")
+                            .font(.subheadline)
+                        Button("Log in with Inderes") {
+                            isLoggingIn = true
+                        }
+                        .font(.subheadline.weight(.semibold))
+                    }
+                }
+            } else if inderes.following.isEmpty, !inderes.isSyncing {
+                Text("You don't follow any companies on Inderes yet.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
         }
         .panel()
+        .sheet(isPresented: $isLoggingIn) {
+            InderesLoginView()
+        }
     }
 }
 
 private struct WatchlistSection: View {
     @State private var watchlist = Watchlist.shared
     @State private var radar = RadarStore.shared
+    @State private var inderes = InderesAccount.shared
     @Environment(MarketDesk.self) private var desk
 
     var body: some View {
@@ -177,6 +212,12 @@ private struct WatchlistSection: View {
                 }
             }
             .panel()
+            if inderes.isLoggedIn {
+                Text("Companies you follow on Inderes join your radar automatically.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 4)
+            }
         }
     }
 }
@@ -675,8 +716,15 @@ private struct WatchlistEditor: View {
             ForEach(watchlist.companies) { company in
                 HStack(spacing: 12) {
                     CompanyAvatar(company: company, size: 32)
-                    Text(verbatim: company.name)
-                        .lineLimit(1)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: company.name)
+                            .lineLimit(1)
+                        if company.slug.map(watchlist.fromInderes.contains) == true {
+                            Text("From Inderes")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
                 }
             }
             .onDelete { offsets in

@@ -6,6 +6,8 @@ struct SettingsView: View {
     @Environment(VideosyncAccount.self) private var account
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
     @State private var isLoggingIn = false
+    @State private var inderes = InderesAccount.shared
+    @State private var isLoggingInToInderes = false
     @State private var restreamError: String?
     private let restream = RestreamAccount.shared
     @AppStorage("appearance") private var appearance = Appearance.system
@@ -32,6 +34,45 @@ struct SettingsView: View {
                             Text(verbatim: option.name).tag(option)
                         }
                     }
+                }
+                Section {
+                    if inderes.isLoggedIn {
+                        LabeledContent("Logged in", value: inderes.name ?? inderes.email ?? "Inderes")
+                        if let email = inderes.email, inderes.name != nil {
+                            LabeledContent("Email", value: email)
+                        }
+                        LabeledContent("Followed companies", value: "\(inderes.following.count)")
+                        Button {
+                            Task {
+                                await inderes.sync()
+                            }
+                        } label: {
+                            HStack {
+                                Text("Sync now")
+                                if inderes.isSyncing {
+                                    Spacer()
+                                    ProgressView()
+                                }
+                            }
+                        }
+                        .disabled(inderes.isSyncing)
+                        Button("Log out", role: .destructive) {
+                            inderes.signOut()
+                        }
+                    } else {
+                        Button("Log in with Inderes") {
+                            isLoggingInToInderes = true
+                        }
+                    }
+                    if let problem = inderes.problem {
+                        Text(problem.message)
+                            .font(.footnote)
+                            .foregroundStyle(.red)
+                    }
+                } header: {
+                    Text(verbatim: "Inderes")
+                } footer: {
+                    Text("Brings the companies you follow on inderes.dk into your Radar. You stay logged in on this iPhone until you log out.")
                 }
                 Section {
                     if account.isLoggedIn {
@@ -88,6 +129,9 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $isLoggingIn) {
                 VideosyncLoginView()
+            }
+            .sheet(isPresented: $isLoggingInToInderes) {
+                InderesLoginView()
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)

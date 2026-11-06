@@ -4,11 +4,17 @@ import SwiftUI
 final class Watchlist {
     static let shared = Watchlist()
     static let storageKey = "radarCompanies"
+    private static let importedKey = "radarFromInderes"
+    private static let dismissedKey = "radarDismissedInderes"
 
     private(set) var companies: [Company]
+    private(set) var fromInderes: Set<String>
+    private var dismissed: Set<String>
 
     init() {
         companies = Self.stored()
+        fromInderes = Set(UserDefaults.standard.stringArray(forKey: Self.importedKey) ?? [])
+        dismissed = Set(UserDefaults.standard.stringArray(forKey: Self.dismissedKey) ?? [])
     }
 
     static func stored() -> [Company] {
@@ -33,15 +39,42 @@ final class Watchlist {
         guard let slug = company.slug else { return }
         if let index = companies.firstIndex(where: { $0.slug == slug }) {
             companies.remove(at: index)
+            forget(slug)
         } else {
             companies.append(company)
+            dismissed.remove(slug)
         }
         save()
     }
 
     func remove(atOffsets offsets: IndexSet) {
+        for slug in offsets.compactMap({ companies[$0].slug }) {
+            forget(slug)
+        }
         companies.remove(atOffsets: offsets)
         save()
+    }
+
+    func sync(inderes following: [Company]) {
+        let followed = Set(following.compactMap(\.slug))
+        companies.removeAll { company in
+            guard let slug = company.slug else { return false }
+            return fromInderes.contains(slug) && !followed.contains(slug)
+        }
+        fromInderes.formIntersection(followed)
+        dismissed.formIntersection(followed)
+        for company in following {
+            guard let slug = company.slug, !dismissed.contains(slug), !contains(slug) else { continue }
+            companies.append(company)
+            fromInderes.insert(slug)
+        }
+        save()
+    }
+
+    private func forget(_ slug: String) {
+        if fromInderes.remove(slug) != nil {
+            dismissed.insert(slug)
+        }
     }
 
     func move(fromOffsets source: IndexSet, toOffset destination: Int) {
@@ -51,6 +84,8 @@ final class Watchlist {
 
     private func save() {
         UserDefaults.standard.set(try? JSONEncoder().encode(companies), forKey: Self.storageKey)
+        UserDefaults.standard.set(Array(fromInderes), forKey: Self.importedKey)
+        UserDefaults.standard.set(Array(dismissed), forKey: Self.dismissedKey)
     }
 }
 

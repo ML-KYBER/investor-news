@@ -277,6 +277,16 @@
         }
       }
     },
+    "Do you already follow companies on Inderes? Log in, and they join your radar." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Følger du allerede virksomheder på Inderes? Log ind, så kommer de med i din radar."
+          }
+        }
+      }
+    },
     "Earlier company presentations" : {
       "localizations" : {
         "da" : {
@@ -459,6 +469,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Log ind på Videosync"
+          }
+        }
+      }
+    },
+    "Log in with your Inderes email and password. Logging in with Google may not work inside the app." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log ind med din e-mail og adgangskode fra Inderes. Login med Google virker måske ikke inde i appen."
           }
         }
       }
@@ -684,6 +704,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Briefingen bygger på disse historier og dagens markedsdata."
+          }
+        }
+      }
+    },
+    "The login worked, but Inderes didn't return your account. Try again." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Login lykkedes, men Inderes sendte ikke din konto med. Prøv igen."
           }
         }
       }
@@ -2214,6 +2244,16 @@
         }
       }
     },
+    "Brings the companies you follow on inderes.dk into your Radar. You stay logged in on this iPhone until you log out." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henter de virksomheder, du følger på inderes.dk, ind i din Radar. Du forbliver logget ind på denne iPhone, til du logger ud."
+          }
+        }
+      }
+    },
     "Broad rally: %lld of %lld stocks up." : {
       "localizations" : {
         "da" : {
@@ -2461,6 +2501,16 @@
         }
       }
     },
+    "Companies you follow on Inderes join your radar automatically." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Virksomheder, du følger på Inderes, kommer automatisk med i din radar."
+          }
+        }
+      }
+    },
     "Company" : {
       "localizations" : {
         "da" : {
@@ -2569,6 +2619,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kunne ikke indlæse"
+          }
+        }
+      }
+    },
+    "Couldn't log in" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke logge ind"
+          }
+        }
+      }
+    },
+    "Couldn't reach Inderes." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke få forbindelse til Inderes."
           }
         }
       }
@@ -2967,6 +3037,16 @@
         }
       }
     },
+    "Email" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-mail"
+          }
+        }
+      }
+    },
     "Energy" : {
       "localizations" : {
         "da" : {
@@ -3079,6 +3159,16 @@
         }
       }
     },
+    "Fetching your companies" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henter dine virksomheder"
+          }
+        }
+      }
+    },
     "Filter" : {
       "localizations" : {
         "da" : {
@@ -3157,6 +3247,16 @@
         }
       }
     },
+    "Followed companies" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fulgte virksomheder"
+          }
+        }
+      }
+    },
     "Following" : {
       "localizations" : {
         "da" : {
@@ -3203,6 +3303,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fra HCA"
+          }
+        }
+      }
+    },
+    "From Inderes" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra Inderes"
           }
         }
       }
@@ -3960,6 +4070,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Live finance"
+          }
+        }
+      }
+    },
+    "Log in with Inderes" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log ind med Inderes"
           }
         }
       }
@@ -4868,6 +4988,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notifikationer er slået fra for appen. Slå dem til i Indstillinger."
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         }
       }
@@ -6351,6 +6481,16 @@
         }
       }
     },
+    "Sync now" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synkroniser nu"
+          }
+        }
+      }
+    },
     "System" : {
       "localizations" : {
         "da" : {
@@ -7103,6 +7243,16 @@
         }
       }
     },
+    "You don't follow any companies on Inderes yet." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du følger ingen virksomheder på Inderes endnu."
+          }
+        }
+      }
+    },
     "You won't get a notification for this presentation." : {
       "localizations" : {
         "da" : {
@@ -7147,6 +7297,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You'll get a notification at %@, when it starts."
+          }
+        }
+      }
+    },
+    "Your Inderes login has expired. Log in again." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit Inderes-login er udløbet. Log ind igen."
           }
         }
       }
