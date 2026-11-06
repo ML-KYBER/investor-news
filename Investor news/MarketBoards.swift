@@ -32,18 +32,13 @@ enum TradingDay {
         return end <= now ? end : close(on: previousWeekday(before: session))
     }
 
-    static func week(now: Date = .now) -> [Date] {
+    static func displayDay(now: Date = .now) -> Date {
         let calendar = Calendar.current
-        var start = calendar.startOfDay(for: now)
-        if calendar.isDateInWeekend(start) {
-            for _ in 0..<3 where calendar.isDateInWeekend(start) {
-                start = calendar.date(byAdding: .day, value: 1, to: start) ?? start
-            }
-        } else {
-            let offset = (calendar.component(.weekday, from: start) + 5) % 7
-            start = calendar.date(byAdding: .day, value: -offset, to: start) ?? start
+        var day = calendar.startOfDay(for: now)
+        for _ in 0..<3 where calendar.isDateInWeekend(day) {
+            day = calendar.date(byAdding: .day, value: 1, to: day) ?? day
         }
-        return (0..<5).compactMap { calendar.date(byAdding: .day, value: $0, to: start) }
+        return day
     }
 }
 
@@ -503,18 +498,16 @@ private struct DivergingBar: View {
     }
 }
 
-struct ExchangeWeek: View {
+struct ExchangeDay: View {
     @Environment(MarketDesk.self) private var desk
     @Environment(\.locale) private var locale
-    @State private var selected: Date?
 
     var body: some View {
-        let days = TradingDay.week()
-        let events = desk.week.filter { $0.company != nil }
-        if desk.hasLoaded || !events.isEmpty {
-            let day = selected ?? days.first { Calendar.current.isDateInToday($0) } ?? days.first ?? Calendar.current.startOfDay(for: .now)
-            let counts = Dictionary(grouping: events) { Calendar.current.startOfDay(for: $0.event.day ?? .distantPast) }.mapValues(\.count)
-            let listed = events.filter { $0.event.day.map { Calendar.current.isDate($0, inSameDayAs: day) } == true }.clientsFirst
+        let day = TradingDay.displayDay()
+        let listed = desk.dayEvents.filter { event in
+            event.company != nil && event.event.day.map { Calendar.current.isDate($0, inSameDayAs: day) } == true
+        }.clientsFirst
+        if desk.hasLoaded || !listed.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("\(Browse.weekday(day, locale: locale)) on the exchange")
@@ -530,7 +523,6 @@ struct ExchangeWeek: View {
                     }
                 }
                 .padding(.horizontal, 4)
-                WeekStrip(days: days, counts: counts, selected: day) { selected = $0 }
                 Group {
                     if listed.isEmpty {
                         Text(Calendar.current.isDateInToday(day) ? LocalizedStringKey("No company events today") : LocalizedStringKey("No company events this day"))
@@ -547,52 +539,6 @@ struct ExchangeWeek: View {
                     }
                 }
                 .panel()
-            }
-        }
-    }
-}
-
-private struct WeekStrip: View {
-    let days: [Date]
-    let counts: [Date: Int]
-    let selected: Date
-    let select: (Date) -> Void
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        HStack(spacing: 8) {
-            ForEach(days, id: \.self) { day in
-                let isSelected = Calendar.current.isDate(day, inSameDayAs: selected)
-                Button {
-                    withAnimation(.snappy) {
-                        select(day)
-                    }
-                } label: {
-                    VStack(spacing: 3) {
-                        Text(verbatim: day.formatted(.dateTime.weekday(.abbreviated).locale(locale)))
-                            .font(.caption2.weight(.semibold))
-                            .textCase(.uppercase)
-                            .foregroundStyle(isSelected ? AnyShapeStyle(.white.opacity(0.85)) : AnyShapeStyle(.secondary))
-                        Text(verbatim: "\(Calendar.current.component(.day, from: day))")
-                            .font(.title3.weight(.bold))
-                            .monospacedDigit()
-                            .foregroundStyle(isSelected ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
-                        Text(verbatim: counts[day].map { "\($0)" } ?? " ")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(isSelected ? AnyShapeStyle(.white) : AnyShapeStyle(.tint))
-                    }
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 70)
-                    .background(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(Color(.secondarySystemGroupedBackground)), in: .rect(cornerRadius: 16))
-                    .overlay {
-                        if Calendar.current.isDateInToday(day) && !isSelected {
-                            RoundedRectangle(cornerRadius: 16)
-                                .strokeBorder(.tint, lineWidth: 1.5)
-                        }
-                    }
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
             }
         }
     }

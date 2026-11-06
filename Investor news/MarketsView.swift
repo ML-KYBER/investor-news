@@ -18,7 +18,7 @@ struct MarketsView: View {
                     MarketPulse()
                     ClientBoard()
                     MoversSection(stocks: desk.stocks)
-                    ExchangeWeek()
+                    ExchangeDay()
                     AnnouncementsSection(announcements: desk.announcements)
                     CapitalMarketsSection()
                     SectorsSection(stocks: desk.stocks)

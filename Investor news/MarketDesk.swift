@@ -7,7 +7,7 @@ final class MarketDesk {
     private(set) var stocks: [DanishStock] = []
     private(set) var shorts: [ShortedStock] = []
     private(set) var announcements: [Announcement] = []
-    private(set) var week: [MarketEvent] = []
+    private(set) var dayEvents: [MarketEvent] = []
     private(set) var presentations: [Presentation] = []
     private(set) var listings: [StockListing] = []
     private(set) var quotes: [MarketQuote] = []
@@ -49,10 +49,10 @@ final class MarketDesk {
     }
 
     func load(language: String) async {
-        let days = TradingDay.week()
+        let day = TradingDay.displayDay()
         async let indexes = try? InderesAPI.marketIndexes()
         async let stocks = try? InderesAPI.danishStocks()
-        async let week = try? InderesAPI.calendarEvents(from: days.first ?? .now, through: days.last ?? .now)
+        async let dayEvents = try? InderesAPI.calendarEvents(from: day, through: day)
         async let announcements = Self.recentAnnouncements(language: language)
         async let shorts = try? InderesAPI.shortedStocks()
         async let quotes = OpenMarketData.all()
@@ -62,7 +62,7 @@ final class MarketDesk {
         async let listings = try? InderesAPI.stockListings()
         if let value = await indexes { self.indexes = value }
         if let value = await stocks { self.stocks = value }
-        if let value = await week { self.week = value }
+        if let value = await dayEvents { self.dayEvents = value }
         if let value = await announcements { self.announcements = value }
         if let value = await shorts { self.shorts = value }
         let quoteValues = await quotes
