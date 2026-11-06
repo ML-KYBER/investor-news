@@ -169,6 +169,10 @@ private struct RadarIntro: View {
                         .font(.subheadline.weight(.semibold))
                     }
                 }
+            } else if let problem = inderes.problem {
+                Text(problem.message)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             } else if inderes.following.isEmpty, !inderes.isSyncing {
                 Text("You don't follow any companies on Inderes yet.")
                     .font(.footnote)

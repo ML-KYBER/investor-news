@@ -267,6 +267,26 @@
         }
       }
     },
+    "Couldn't fetch your companies" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke hente dine virksomheder"
+          }
+        }
+      }
+    },
+    "Details" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaljer"
+          }
+        }
+      }
+    },
     "Disconnect" : {
       "localizations" : {
         "da" : {
@@ -714,16 +734,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Login blev ikke gennemført. Prøv igen."
-          }
-        }
-      }
-    },
-    "The login worked, but Inderes didn't return your account. Try again." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Login lykkedes, men Inderes sendte ikke din konto med. Prøv igen."
           }
         }
       }
@@ -7259,6 +7269,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Du følger ingen virksomheder på Inderes endnu."
+          }
+        }
+      }
+    },
+    "You're logged in, but Inderes didn't send the companies you follow." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du er logget ind, men Inderes sendte ikke de virksomheder, du følger."
           }
         }
       }

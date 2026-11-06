@@ -65,15 +65,14 @@ struct SettingsView: View {
                         }
                     }
                     if let problem = inderes.problem {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(problem.message)
-                                .foregroundStyle(.red)
-                            if let detail = problem.detail {
-                                Text(verbatim: detail)
-                                    .foregroundStyle(.secondary)
+                        Text(problem.message)
+                            .font(.footnote)
+                            .foregroundStyle(.red)
+                        if !inderes.report.isEmpty {
+                            NavigationLink("Details") {
+                                InderesReportView(lines: inderes.report)
                             }
                         }
-                        .font(.footnote)
                     }
                 } header: {
                     Text(verbatim: "Inderes")
