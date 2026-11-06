@@ -109,8 +109,12 @@ struct LatestView: View {
                         .resizable()
                         .scaledToFit()
                         .background(.white)
+                } else if item.kind == .morgenbors {
+                    Image("MorgenborsCover")
+                        .resizable()
+                        .scaledToFill()
                 } else {
-                    Image(systemName: item.kind == .morgenbors || item.kind == .video ? "mic.fill" : "doc.text.fill")
+                    Image(systemName: item.kind == .video ? "mic.fill" : "doc.text.fill")
                         .font(.caption)
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -500,10 +500,11 @@ private struct ProgrammeRow: View {
                 .frame(width: 46, alignment: .leading)
             Group {
                 if isEpisode {
-                    Image(systemName: "mic.fill")
-                        .foregroundStyle(.tint)
+                    Image("MorgenborsCover")
+                        .resizable()
+                        .scaledToFill()
                         .frame(width: 44, height: 44)
-                        .background(.tint.opacity(0.12), in: .rect(cornerRadius: 11))
+                        .clipShape(.rect(cornerRadius: 11))
                 } else if let company = presentation.company {
                     CompanyAvatar(company: company, size: 44)
                 } else {
