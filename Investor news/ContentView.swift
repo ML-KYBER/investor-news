@@ -18,11 +18,11 @@ struct ContentView: View {
             Tab(title("Today"), systemImage: "calendar", value: .today) {
                 TodayView()
             }
-            Tab("HCA", systemImage: "play.rectangle.on.rectangle", value: .hca) {
-                HCAView()
-            }
             Tab(title("News"), systemImage: "newspaper", value: .news) {
                 NewsView()
+            }
+            Tab("HCA", systemImage: "play.rectangle.on.rectangle", value: .hca) {
+                HCAView()
             }
             Tab(title("Markets"), systemImage: "chart.line.uptrend.xyaxis", value: .markets) {
                 MarketsView()
