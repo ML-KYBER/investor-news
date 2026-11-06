@@ -180,8 +180,6 @@ struct TodayView: View {
 
         NewsSection(items: (comments.map(NewsItem.hca) + news.map(NewsItem.external)).sorted { ($0.date, $1.rank) > ($1.date, $0.rank) })
 
-        ShortcutsSection()
-
         if !reports.isEmpty {
             TodayCard(title: "Research") {
                 DividedRows(items: reports) { report in
@@ -284,6 +282,8 @@ private struct NewsSection: View {
 
     var body: some View {
         let shown = NewsItem.visible(items, hiddenSources: hiddenSources, hiddenTopics: hiddenTopics)
+        let covered = shown.filter { $0.imageURL != nil }
+        let top = Array((covered.isEmpty ? shown : covered).prefix(4))
         if !items.isEmpty {
             TodayCard(title: "News", showsAll: true, onShowAll: { selectTab(.news) }) {
                 EmptyView()
@@ -293,37 +293,7 @@ private struct NewsSection: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 } else {
-                    DividedRows(items: Array(shown.prefix(5))) { NewsRow(item: $0) }
-                }
-            }
-        }
-    }
-}
-
-private struct ShortcutsSection: View {
-    var body: some View {
-        TodayCard(title: "Shortcuts") {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 10)], spacing: 10) {
-                ForEach(Outlet.all) { outlet in
-                    Link(destination: outlet.url) {
-                        HStack(spacing: 8) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(verbatim: outlet.name)
-                                    .font(.subheadline.weight(.semibold))
-                                Text(verbatim: outlet.domain)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                            Spacer(minLength: 0)
-                            Image(systemName: "arrow.up.right")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.tertiary)
-                        }
-                        .padding(12)
-                        .background(.quaternary.opacity(0.6), in: .rect(cornerRadius: 12))
-                        .contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
+                    DividedRows(items: top) { NewsRow(item: $0) }
                 }
             }
         }

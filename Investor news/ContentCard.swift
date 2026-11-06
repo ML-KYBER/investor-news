@@ -8,6 +8,7 @@ struct ContentCard: View {
     var isSignedUp = false
     var isToday = false
     var company: Company?
+    var startsAt: Date?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -29,6 +30,12 @@ struct ContentCard: View {
                             }
                         }
                         .padding(10)
+                    }
+                    .overlay(alignment: .bottomLeading) {
+                        if let startsAt, !isLive {
+                            CountdownChip(date: startsAt)
+                                .padding(10)
+                        }
                     }
             }
 
@@ -59,6 +66,33 @@ struct ContentCard: View {
                 .multilineTextAlignment(.leading)
         }
         .padding(.horizontal, 4)
+    }
+}
+
+struct CountdownChip: View {
+    let date: Date
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            let total = Int(date.timeIntervalSince(context.date))
+            if total > 0 {
+                HStack(spacing: 5) {
+                    Image(systemName: "timer")
+                    Text("Starts in \(Self.format(total))")
+                        .monospacedDigit()
+                }
+                .font(.caption.weight(.semibold))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .glassEffect(.regular, in: .capsule)
+                .environment(\.colorScheme, .dark)
+            }
+        }
+    }
+
+    private static func format(_ total: Int) -> String {
+        let clock = String(format: "%02d:%02d:%02d", total % 86_400 / 3_600, total % 3_600 / 60, total % 60)
+        return total >= 86_400 ? "\(total / 86_400)d \(clock)" : clock
     }
 }
 

@@ -11,20 +11,6 @@ struct Headline: Identifiable {
     var id: URL { url }
 }
 
-struct Outlet: Identifiable {
-    let name: String
-    let domain: String
-    let url: URL
-
-    var id: String { name }
-
-    static let all = [
-        Outlet(name: "Nordnet", domain: "nordnet.dk", url: URL(string: "https://www.nordnet.dk/markedet/nyheder")!),
-        Outlet(name: "Saxo", domain: "home.saxo", url: URL(string: "https://www.home.saxo/da-dk/insights")!),
-        Outlet(name: "Avanza", domain: "placera.se", url: URL(string: "https://www.placera.se/")!),
-    ]
-}
-
 struct NewsSource: Identifiable {
     let name: String
     let feed: URL?

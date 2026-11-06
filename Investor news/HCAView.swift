@@ -122,7 +122,7 @@ struct HCAView: View {
 
                     if hasContent {
                         VStack(alignment: .leading, spacing: 14) {
-                            SectionTitle(title: "Archive")
+                            SectionTitle(title: "All earlier")
                             VStack(spacing: 12) {
                                 NavigationLink {
                                     researchArchive
@@ -245,7 +245,8 @@ struct HCAView: View {
             isLive: presentation.isLive == true,
             isSignedUp: SignUps.shared.isUpcoming(presentation),
             isToday: Calendar.current.isDateInToday(presentation.liveTime),
-            company: presentation.company
+            company: presentation.company,
+            startsAt: presentation.liveTime
         )
     }
 

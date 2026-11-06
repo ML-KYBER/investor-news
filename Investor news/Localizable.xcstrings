@@ -101,6 +101,16 @@
         }
       }
     },
+    "All earlier" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle tidligere"
+          }
+        }
+      }
+    },
     "All sources" : {
       "localizations" : {
         "da" : {
