@@ -8,18 +8,51 @@ struct MarketIndex: Identifiable, Decodable {
     }
 
     struct Returns: Decodable {
+        let week: Double?
+        let month: Double?
         let ytd: Double?
         let year: Double?
+    }
+
+    struct History: Decodable {
+        let data: [Point]
+    }
+
+    struct Point: Identifiable, Decodable {
+        let date: Date
+        let value: Double
+
+        var id: Date { date }
     }
 
     let id: String
     let name: String
     let symbol: String?
+    let marketOpen: String?
+    let marketClose: String?
     let priceData: PriceData?
     let returns: Returns?
+    let priceHistory: History?
 
     var isDanish: Bool {
         symbol?.hasPrefix("OMXC") == true
+    }
+
+    var shortName: String {
+        switch symbol {
+        case "OMXC25": "C25"
+        case "OMXCPI": "OMXC PI"
+        case "OMXO20PI": "Oslo 20"
+        case "OMXSPI": "OMXS PI"
+        case "OMXHPI": "OMXH PI"
+        case "OMXHCAPGI": "OMXH Cap"
+        default: symbol ?? name
+        }
+    }
+
+    var session: [Point] {
+        guard let last = priceHistory?.data.last else { return [] }
+        return priceHistory?.data.filter { Calendar.current.isDate($0.date, inSameDayAs: last.date) } ?? []
     }
 }
 
@@ -95,7 +128,8 @@ extension InderesAPI {
     private static let eventTypes = ["INTERIM_REPORT", "ANNUAL_REPORT", "GENERAL_MEETING", "EXTRAORDINARY_GENERAL_MEETING", "CAPITAL_MARKET_DAY", "ANALYST_MEETING", "COMPANY_PRESENTATION", "ROADSHOW", "COMPANY_UPDATE", "BUSINESS_REVIEW", "DELISTING"]
 
     static func marketIndexes() async throws -> [MarketIndex] {
-        let query = "{ marketIndexes { id name symbol priceData { livePrice diff1dprc updatedAt } returns { ytd year } } }"
+        let start = Date.now.addingTimeInterval(-5 * 86_400).formatted(.iso8601.year().month().day())
+        let query = "{ marketIndexes { id name symbol marketOpen marketClose priceData { livePrice diff1dprc updatedAt } returns { week month ytd year } priceHistory(scale: DAY, startDate: \"\(start)\") { data { date value } } } }"
         let payload: IndexesPayload = try await send(query: query, variables: NoVariables())
         let recent = Date.now.addingTimeInterval(-7 * 86_400)
         return payload.marketIndexes

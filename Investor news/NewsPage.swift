@@ -1051,7 +1051,7 @@ private struct SourceTile: View {
     }
 }
 
-private struct Chip: View {
+struct Chip: View {
     let title: Text
     var symbol: String?
     let isOn: Bool

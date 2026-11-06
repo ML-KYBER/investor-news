@@ -409,7 +409,7 @@ extension TodayCard where Destination == EmptyView {
     }
 }
 
-private struct DividedRows<Item: Identifiable, Row: View>: View {
+struct DividedRows<Item: Identifiable, Row: View>: View {
     let items: [Item]
     @ViewBuilder let row: (Item) -> Row
 

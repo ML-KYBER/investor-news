@@ -24,7 +24,9 @@ struct IndexesView: View {
                                             .foregroundStyle(.secondary)
                                     }
                                 }
-                                Spacer()
+                                Spacer(minLength: 8)
+                                Sparkline(points: index.session, isUp: (index.priceData?.diff1dprc ?? 0) >= 0)
+                                    .frame(width: 72, height: 30)
                                 VStack(alignment: .trailing, spacing: 2) {
                                     if let price = index.priceData?.livePrice {
                                         Text(price.formatted(.number.precision(.fractionLength(2)).locale(locale)))
