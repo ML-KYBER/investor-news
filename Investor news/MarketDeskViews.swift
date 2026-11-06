@@ -247,7 +247,7 @@ struct StockRow: View {
     private func figure(_ amount: Double?) -> some View {
         VStack(alignment: .trailing, spacing: 2) {
             if let amount {
-                Text(MarketFormat.compact(amount, locale: locale))
+                Text(CompanyFormat.compactMoney(amount, currency: stock.currency, locale: locale))
                     .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
             }

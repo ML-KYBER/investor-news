@@ -10,8 +10,13 @@ struct MarketIndex: Identifiable, Decodable {
     struct Returns: Decodable {
         let week: Double?
         let month: Double?
+        let threeMonths: Double?
+        let sixMonths: Double?
         let ytd: Double?
         let year: Double?
+        let threeYears: Double?
+        let fiveYears: Double?
+        let tenYears: Double?
     }
 
     struct History: Decodable {

@@ -231,9 +231,13 @@ extension InderesAPI {
     private static let listedCompanyFields = "company { id name slug squareLogoUrl isCoveredBy sector { sectorname } }"
 
     static func danishStocks() async throws -> [DanishStock] {
+        try await stocks(in: "DENMARK")
+    }
+
+    static func stocks(in region: String) async throws -> [DanishStock] {
         let query = """
             {
-              instruments(first: 400, filter: {regions: [DENMARK]}) {
+              instruments(first: 1000, filter: {regions: [\(region.filter(\.isLetter))]}) {
                 edges { node { id name segment marketplace { name } priceData { lastPrice diff1dPercentage diff1mPercentage diff1yPercentage marketCap dailyTurnover tradeCurrency } fundamentalData { eps sales ebit dividend } \(listedCompanyFields) } }
               }
             }

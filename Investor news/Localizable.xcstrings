@@ -1672,6 +1672,16 @@
         }
       }
     },
+    "1D" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1D"
+          }
+        }
+      }
+    },
     "1M" : {
       "localizations" : {
         "da" : {
@@ -1784,6 +1794,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "10 år"
+          }
+        }
+      }
+    },
+    "10Y" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10Å"
           }
         }
       }
@@ -2012,6 +2032,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All sectors"
+          }
+        }
+      }
+    },
+    "All stocks" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle aktier"
           }
         }
       }
@@ -3668,6 +3698,16 @@
         }
       }
     },
+    "Inderes has no prices for these stocks." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inderes har ingen kurser for disse aktier."
+          }
+        }
+      }
+    },
     "Industrials" : {
       "localizations" : {
         "da" : {
@@ -4530,6 +4570,16 @@
         }
       }
     },
+    "Name" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navn"
+          }
+        }
+      }
+    },
     "Nationalbank rate" : {
       "localizations" : {
         "da" : {
@@ -5048,6 +5098,16 @@
         }
       }
     },
+    "Opening hours" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbningstider"
+          }
+        }
+      }
+    },
     "Opens %@ at %@" : {
       "localizations" : {
         "da" : {
@@ -5232,12 +5292,32 @@
         }
       }
     },
+    "Past 10 years" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seneste 10 år"
+          }
+        }
+      }
+    },
     "Past month" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seneste måned"
+          }
+        }
+      }
+    },
+    "Past week" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seneste uge"
           }
         }
       }

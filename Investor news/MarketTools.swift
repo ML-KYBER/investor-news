@@ -41,7 +41,12 @@ struct IndexesView: View {
                 GroupHeading(title: title)
                 LazyVGrid(columns: Browse.columns, spacing: 12) {
                     ForEach(items) { index in
-                        IndexCard(index: index, showsReturns: true)
+                        NavigationLink {
+                            IndexOverview(index: index)
+                        } label: {
+                            IndexCard(index: index, showsReturns: true)
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
             }
