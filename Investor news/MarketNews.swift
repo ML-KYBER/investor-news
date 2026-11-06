@@ -23,28 +23,40 @@ struct Outlet: Identifiable {
     ]
 }
 
-enum MarketNews {
-    private static let feeds = [
-        (source: "Børsen", url: URL(string: "https://borsen.dk/rss/investor")!),
+struct NewsSource: Identifiable {
+    let name: String
+    let feed: URL
+
+    var id: String { name }
+
+    static let hiddenKey = "hiddenNewsSources"
+
+    static let all = [
+        NewsSource(name: "Børsen", feed: URL(string: "https://borsen.dk/rss/investor")!),
+        NewsSource(name: "Finans", feed: URL(string: "https://feeds.finans.dk/seneste")!),
+        NewsSource(name: "DR Penge", feed: URL(string: "https://www.dr.dk/nyheder/service/feeds/penge")!),
+        NewsSource(name: "Berlingske", feed: URL(string: "https://www.berlingske.dk/content/rss")!),
+        NewsSource(name: "Jyllands-Posten", feed: URL(string: "https://feeds.jp.dk/jp/seneste")!),
+        NewsSource(name: "BT", feed: URL(string: "https://www.bt.dk/bt/seneste/rss")!),
     ]
 
+    static func hidden(in stored: String) -> Set<String> {
+        Set(stored.split(separator: "\n").map(String.init))
+    }
+}
+
+enum MarketNews {
     static func latest() async -> [Headline] {
-        var lists = Array(repeating: [Headline](), count: feeds.count)
-        await withTaskGroup(of: (Int, [Headline]).self) { group in
-            for (index, feed) in feeds.enumerated() {
-                group.addTask { (index, await headlines(from: feed.url, source: feed.source).sorted { $0.date > $1.date }) }
+        await withTaskGroup(of: [Headline].self) { group in
+            for source in NewsSource.all {
+                group.addTask { await headlines(from: source.feed, source: source.name) }
             }
-            for await (index, items) in group {
-                lists[index] = items
+            var merged: [Headline] = []
+            for await items in group {
+                merged += items
             }
+            return merged.sorted { $0.date > $1.date }
         }
-        var merged: [Headline] = []
-        for row in 0..<(lists.map(\.count).max() ?? 0) {
-            for list in lists where row < list.count {
-                merged.append(list[row])
-            }
-        }
-        return merged
     }
 
     private static func headlines(from url: URL, source: String) async -> [Headline] {

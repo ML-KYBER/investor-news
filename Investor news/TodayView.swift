@@ -10,6 +10,7 @@ struct TodayView: View {
     @State private var search = GlobalSearch()
     @State private var calendarEvents: [Date: [MarketEvent]] = [:]
     @State private var headlines: [Headline] = []
+    @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
 
     private var interval: DateInterval {
         DateInterval(start: day, end: Calendar.current.date(byAdding: .day, value: 1, to: day) ?? day)
@@ -137,7 +138,8 @@ struct TodayView: View {
         let comments = content.comments.items(on: interval)
         let reports = content.reports.items(on: interval)
         let events = calendarEvents[day] ?? []
-        let news = isToday ? headlines.filter { Calendar.current.isDateInToday($0.date) } : []
+        let hidden = NewsSource.hidden(in: hiddenSources)
+        let news = isToday ? headlines.filter { Calendar.current.isDateInToday($0.date) && !hidden.contains($0.source) } : []
 
         Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(locale)))
             .font(.subheadline.weight(.semibold))
@@ -297,8 +299,8 @@ private struct MarketNewsSection: View {
 
     var body: some View {
         if !headlines.isEmpty {
-            TodayCard(title: "Market news", showsAll: headlines.count > 5) {
-                RowsPage(title: "Market news", items: headlines) { HeadlineRow(headline: $0) }
+            TodayCard(title: "News", showsAll: headlines.count > 5) {
+                RowsPage(title: "News", items: headlines) { HeadlineRow(headline: $0) }
             } content: {
                 DividedRows(items: Array(headlines.prefix(5))) { HeadlineRow(headline: $0) }
             }

@@ -141,6 +141,16 @@
         }
       }
     },
+    "Choose which sources show under News on Today." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg hvilke kilder der vises under Nyheder i I dag."
+          }
+        }
+      }
+    },
     "Connect Restream" : {
       "localizations" : {
         "da" : {
@@ -257,6 +267,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Markedsnyheder"
+          }
+        }
+      }
+    },
+    "News sources" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyhedskilder"
           }
         }
       }
