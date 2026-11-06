@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct Headline: Identifiable {
+struct Headline: Identifiable, Codable {
     let source: String
     let title: String
     let url: URL
@@ -13,6 +13,10 @@ struct Headline: Identifiable {
     var outlets: [String] = []
 
     var id: URL { url }
+
+    private enum CodingKeys: String, CodingKey {
+        case source, title, url, date, imageURL, topic
+    }
 
     var key: String {
         title.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")
@@ -127,7 +131,7 @@ enum NewsCountry: String, CaseIterable, Identifiable {
     }
 }
 
-enum NewsTopic: String, CaseIterable, Identifiable {
+enum NewsTopic: String, CaseIterable, Identifiable, Codable {
     case economy, business, announcements, banking, shipping, energy, health, realEstate, tech, crypto, politics, denmark, world, culture
 
     static let hiddenKey = "hiddenNewsTopics"
@@ -236,14 +240,33 @@ enum MarketNews {
         for index in merged.indices {
             merged[index].frontPage = positions[merged[index].source + "\n" + merged[index].key]
         }
+        merged = withArchive(merged, country: country, sources: Set(sources.map(\.name)))
         merged = Stories.group(merged)
         let rank = Dictionary(uniqueKeysWithValues: NewsSource.all.enumerated().map { ($1.name, $0) })
         return merged.sorted { ($0.date, rank[$1.source] ?? 0) > ($1.date, rank[$0.source] ?? 0) }
     }
 
+    private static let days = 7.0
+
+    private static func withArchive(_ fresh: [Headline], country: NewsCountry, sources: Set<String>) -> [Headline] {
+        let file = URL.cachesDirectory.appending(path: "news-\(country.rawValue).json")
+        let cutoff = Date.now.addingTimeInterval(-days * 86_400)
+        let stored = (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode([Headline].self, from: $0) } ?? []
+        var seen = Set(fresh.flatMap { [$0.url.absoluteString, $0.source + "\n" + $0.key] })
+        let kept = stored.filter {
+            $0.date > cutoff && sources.contains($0.source)
+                && seen.insert($0.url.absoluteString).inserted && seen.insert($0.source + "\n" + $0.key).inserted
+        }
+        let all = fresh + kept
+        if let data = try? JSONEncoder().encode(all) {
+            try? data.write(to: file, options: .atomic)
+        }
+        return all
+    }
+
     private static func headlines(from url: URL, source: NewsSource, topic: NewsTopic) async -> [Headline] {
         guard let data = try? await URLSession.shared.data(from: url).0 else { return [] }
-        let cutoff = Date.now.addingTimeInterval(-4 * 86_400)
+        let cutoff = Date.now.addingTimeInterval(-days * 86_400)
         let reader = RSSReader()
         let parser = XMLParser(data: data)
         parser.delegate = reader
