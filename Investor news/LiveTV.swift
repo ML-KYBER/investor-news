@@ -39,12 +39,70 @@ final class LiveChannelPlayer {
 }
 
 struct LiveTVShelf: View {
+    @State private var morgenbors: Presentation?
+    @State private var isWatching = false
+
     var body: some View {
         Shelf(fraction: 2) {
+            if let morgenbors {
+                Button {
+                    isWatching = true
+                } label: {
+                    MorgenborsLiveTile(episode: morgenbors)
+                }
+                .buttonStyle(.plain)
+            }
             ForEach(LiveChannel.all) { channel in
                 ChannelLink(channel: channel)
             }
         }
+        .task {
+            while !Task.isCancelled {
+                do {
+                    let live = try await InderesAPI.liveMorgenbors()
+                    withAnimation(.snappy) {
+                        morgenbors = live
+                    }
+                } catch {}
+                try? await Task.sleep(for: .seconds(60))
+            }
+        }
+        .fullScreenCover(isPresented: $isWatching) {
+            if let morgenbors {
+                PresentationPlayerView(presentation: morgenbors)
+            }
+        }
+    }
+}
+
+private struct MorgenborsLiveTile: View {
+    let episode: Presentation
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Color.clear
+                .aspectRatio(16 / 9, contentMode: .fit)
+                .overlay {
+                    Image("MorgenborsCover")
+                        .resizable()
+                        .scaledToFill()
+                }
+                .clipShape(.rect(cornerRadius: 12))
+                .overlay(alignment: .topLeading) {
+                    LiveBadge()
+                        .padding(6)
+                }
+                .overlay(alignment: .bottomTrailing) {
+                    PlayBadge()
+                        .padding(6)
+                }
+            Text(verbatim: "Morgenbørs")
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .padding(.horizontal, 2)
+        }
+        .contentShape(.rect)
+        .accessibilityLabel(Text(verbatim: "Morgenbørs " + episode.title))
     }
 }
 

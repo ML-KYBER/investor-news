@@ -16,6 +16,15 @@ struct MarketIndex: Identifiable, Decodable {
 
     struct History: Decodable {
         let data: [Point]
+
+        init(from decoder: any Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            data = try container.decodeIfPresent([Point].self, forKey: .data) ?? []
+        }
+
+        private enum CodingKeys: String, CodingKey {
+            case data
+        }
     }
 
     struct Point: Identifiable, Decodable {

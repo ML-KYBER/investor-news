@@ -37,6 +37,11 @@ enum InderesAPI {
         return Page(items: page.items.filter { $0.isLive != true }, nextCursor: page.nextCursor)
     }
 
+    static func liveMorgenbors() async throws -> Presentation? {
+        let payload: VideosPayload = try await send(query: morgenborsQuery, variables: CursorVariables(after: nil))
+        return payload.videos.page.items.first { $0.isLive == true }
+    }
+
     static func comments(after cursor: String?) async throws -> Page<Report> {
         let payload: FeedPayload<Report> = try await send(query: commentsQuery, variables: CursorVariables(after: cursor))
         return payload.feedContent.page.onlyHCA
@@ -356,11 +361,11 @@ enum InderesAPI {
             let node: Item
         }
 
-        let pageInfo: PageInfo
+        let pageInfo: PageInfo?
         let edges: [Edge]
 
         var page: Page<Item> {
-            Page(items: edges.map(\.node), nextCursor: pageInfo.hasNextPage ? pageInfo.endCursor : nil)
+            Page(items: edges.map(\.node), nextCursor: pageInfo?.hasNextPage == true ? pageInfo?.endCursor : nil)
         }
     }
 }
