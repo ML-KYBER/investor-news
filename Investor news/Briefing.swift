@@ -91,7 +91,7 @@ nonisolated struct Briefing: Codable, Equatable, Sendable {
     }
 }
 
-extension Array where Element: Hashable {
+nonisolated extension Array where Element: Hashable {
     func uniqued() -> [Element] {
         var seen = Set<Element>()
         return filter { seen.insert($0).inserted }
@@ -494,7 +494,7 @@ final class BriefingStore {
     }
 
     private func dataOnly(_ plan: BriefingPlan) -> Briefing {
-        let sections = plan.sections.map(Self.dataSection)
+        let sections = plan.sections.map { Self.dataSection($0) }
         let overview = Self.dataOverview(plan)
         return assemble(plan: plan, sections: sections, headline: overview.headline, points: overview.points, watch: nil)
     }
@@ -546,7 +546,7 @@ final class BriefingStore {
         let units = plan.sections.reduce(0) { $0 + ($1.companies.isEmpty ? 1 : min(6, $1.companies.filter(\.hasNews).count)) } + 1
         steps = units
         step = 0
-        var sections = plan.sections.map(Self.dataSection)
+        var sections = plan.sections.map { Self.dataSection($0) }
         let data = Self.dataOverview(plan)
         draft = assemble(plan: plan, sections: sections, headline: data.headline, points: data.points, watch: nil)
         var reused = 0

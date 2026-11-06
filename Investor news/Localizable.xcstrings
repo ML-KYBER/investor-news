@@ -337,16 +337,6 @@
         }
       }
     },
-    "From the data" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fra data"
-          }
-        }
-      }
-    },
     "From the front pages of Børsen and Finans" : {
       "localizations" : {
         "da" : {
@@ -619,16 +609,6 @@
         }
       }
     },
-    "Overview" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Overblik"
-          }
-        }
-      }
-    },
     "Paywalls" : {
       "localizations" : {
         "da" : {
@@ -831,12 +811,12 @@
         }
       }
     },
-    "Writing section %lld of %lld" : {
+    "Writing %lld of %lld" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skriver afsnit %1$lld af %2$lld"
+            "value" : "Skriver %1$lld af %2$lld"
           }
         }
       }
@@ -6224,6 +6204,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Profil"
+          }
+        }
+      }
+    },
+    "Quiet today: %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roligt i dag: %@"
           }
         }
       }

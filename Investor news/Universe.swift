@@ -141,6 +141,9 @@ struct Fact: Identifiable {
     let ring: FactRing
     let weight: Double
     let payload: Payload
+    var detail: String?
+    var detailSymbol: String?
+    var value: String?
 
     var id: String { ref.id }
 
@@ -448,9 +451,9 @@ struct UniverseBuilder {
         return facts.filter { seen.insert($0.id).inserted }.sorted { $0.weight > $1.weight }
     }
 
-    private func make(id: String, kind: FactKind, title: String, line: String? = nil, source: String, date: Date, ring: FactRing, weight: Double, companies: [String] = [], names: [String] = [], moves: [FactMove] = [], url: URL? = nil, contentID: String? = nil, companyName: String? = nil, payload: Fact.Payload = .none) -> Fact {
+    private func make(id: String, kind: FactKind, title: String, line: String? = nil, source: String, date: Date, ring: FactRing, weight: Double, companies: [String] = [], names: [String] = [], moves: [FactMove] = [], url: URL? = nil, contentID: String? = nil, companyName: String? = nil, payload: Fact.Payload = .none, detail: String? = nil, detailSymbol: String? = nil, value: String? = nil) -> Fact {
         let ref = FactRef(id: id, kind: kind, title: title, source: source, date: date, url: url, contentID: contentID, slug: companies.first, company: companyName)
-        return Fact(ref: ref, line: line ?? title, companies: companies, names: names, moves: moves, ring: ring, weight: weight, payload: payload)
+        return Fact(ref: ref, line: line ?? title, companies: companies, names: names, moves: moves, ring: ring, weight: weight, payload: payload, detail: detail, detailSymbol: detailSymbol, value: value)
     }
 
     private func weight(_ base: Double, change: Double? = nil, date: Date? = nil, ring: FactRing) -> Double {
@@ -487,10 +490,12 @@ struct UniverseBuilder {
             if let reason = explanation.reason {
                 line = L("\(name) \(signed) today (\(reasonText(reason)))")
             }
+            var value: String?
             if let price = stock?.priceData?.lastPrice ?? detail?.defaultInstrument?.priceData?.lastPrice {
-                line += ", " + CompanyFormat.price(price, locale: locale) + " " + (stock?.currency ?? detail?.defaultInstrument?.priceData?.tradeCurrency ?? "DKK")
+                value = CompanyFormat.price(price, locale: locale) + " " + (stock?.currency ?? detail?.defaultInstrument?.priceData?.tradeCurrency ?? "DKK")
+                line += ", " + (value ?? "")
             }
-            facts.append(make(id: "move-\(slug)", kind: .move, title: line, source: Self.inderes, date: now, ring: ring, weight: weight(0.4, change: change, date: now, ring: ring), companies: [slug], names: [name], moves: [FactMove(text: signed, value: change)], companyName: name, payload: .company(company)))
+            facts.append(make(id: "move-\(slug)", kind: .move, title: line, source: Self.inderes, date: now, ring: ring, weight: weight(0.4, change: change, date: now, ring: ring), companies: [slug], names: [name], moves: [FactMove(text: signed, value: change)], companyName: name, payload: .company(company), detail: explanation.reason.map { L.resource($0.text) }, detailSymbol: explanation.reason?.symbol, value: value))
         }
 
         var seenAnnouncements = Set<String>()
@@ -675,10 +680,12 @@ struct UniverseBuilder {
             guard let change = stock.priceData?.diff1dPercentage, let company = stock.company, let slug = company.slug, moverSlugs.insert(slug).inserted else { return nil }
             let signed = L.signed(change)
             var line = "\(stock.title) \(signed)"
-            if let reason = MoveExplanation.reason(for: stock, desk: desk, news: news) {
+            let reason = MoveExplanation.reason(for: stock, desk: desk, news: news)
+            if let reason {
                 line += " (\(reasonText(reason)))"
             }
-            return make(id: id, kind: .move, title: line, source: Self.inderes, date: now, ring: ring, weight: weight(base, change: change, ring: ring), companies: [slug], names: [stock.title], moves: [FactMove(text: signed, value: change)], companyName: stock.title, payload: .company(company.summary.company))
+            let value = stock.priceData?.lastPrice.map { CompanyFormat.price($0, locale: locale) + " " + stock.currency }
+            return make(id: id, kind: .move, title: line, source: Self.inderes, date: now, ring: ring, weight: weight(base, change: change, ring: ring), companies: [slug], names: [stock.title], moves: [FactMove(text: signed, value: change)], companyName: stock.title, payload: .company(company.summary.company), detail: reason.map { L.resource($0.text) }, detailSymbol: reason?.symbol, value: value)
         }
         let gainers = liquid.sorted { ($0.priceData?.diff1dPercentage ?? 0) > ($1.priceData?.diff1dPercentage ?? 0) }.prefix(4)
         let losers = liquid.sorted { ($0.priceData?.diff1dPercentage ?? 0) < ($1.priceData?.diff1dPercentage ?? 0) }.prefix(4)
@@ -887,7 +894,7 @@ struct UniverseBuilder {
         for theme in themes.prefix(4) where theme.count >= 2 {
             let title = L.resource(theme.theme.title)
             let line = L("Theme in the media today: \(title) (\(theme.count) articles)") + (theme.example.map { ", " + L("for example") + " \($0.source): \($0.title)" } ?? "")
-            facts.append(make(id: "theme-\(theme.theme.rawValue)", kind: .theme, title: line, source: L("Media barometer"), date: now, ring: .market, weight: weight(0.4 + 0.08 * Double(theme.count), ring: .market), names: [title], url: theme.example?.url, payload: theme.example.map { .headline($0) } ?? .none))
+            facts.append(make(id: "theme-\(theme.theme.rawValue)", kind: .theme, title: line, source: L("Media barometer"), date: now, ring: .market, weight: weight(0.4 + 0.08 * Double(theme.count), ring: .market), names: [title], url: theme.example?.url, payload: theme.example.map { .headline($0) } ?? .none, detail: theme.example?.title, value: "\(theme.count)"))
             let related = covered.filter { slug in
                 guard let sector = stocks[slug]?.sector else { return false }
                 return theme.theme.sectors.contains(sector)

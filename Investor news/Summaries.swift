@@ -111,13 +111,13 @@ extension OnDeviceAI {
         }
         let danish = locale.language.languageCode?.identifier == "da"
         let instructions = danish
-            ? "Du beskriver kort, hvordan dagen ser ud for et selskab, ud fra fakta fra appen. Brug kun faktaene. Gæt ikke. Skriv på dansk i en til to korte sætninger uden tankestreger."
-            : "You briefly describe how the day looks for a company, from facts in the app. Use only the facts. Do not guess. Write in English in one or two short sentences without dashes."
-        let prompt = (danish ? "Selskab: \(company)\nFakta:\n" : "Company: \(company)\nFacts:\n") + facts.map { "- " + $0 }.joined(separator: "\n")
+            ? "Du beskriver kort, hvordan dagen ser ud for et selskab, ud fra de nummererede fakta fra appen. Gengiv tal ordret fra faktaene, for eksempel -2,7 % eller 152,90 DKK, og nævn selskabets navn. Skriv aldrig en generel sætning uden tal. Opfind intet. Skriv på dansk i en til to korte sætninger uden tankestreger. Eksempel: DFDS faldt 2,7 % til 152,90 DKK uden nyheder, men Børsen skriver om pres på fragtpriserne, og regnskabet kommer 5. februar."
+            : "You briefly describe how the day looks for a company, from the numbered facts in the app. Repeat numbers exactly as in the facts, for example -2.7 % or 152.90 DKK, and name the company. Never write a general sentence without numbers. Invent nothing. Write in English in one or two short sentences without dashes. Example: DFDS fell 2.7 % to 152.90 DKK without news, but Børsen writes about pressure on freight rates, and results are due on 5 February."
+        let prompt = (danish ? "Selskab: \(company)\nFakta:\n" : "Company: \(company)\nFacts:\n") + facts.enumerated().map { "\($0.offset + 1). " + $0.element }.joined(separator: "\n")
         let session = LanguageModelSession(model: SystemLanguageModel(guardrails: .permissiveContentTransformations), instructions: instructions)
         guard let response = try? await session.respond(to: prompt, generating: StatusDraft.self, includeSchemaInPrompt: true, options: GenerationOptions(temperature: 0.2, maximumResponseTokens: 120)) else { return nil }
         let text = clean(response.content.text)
-        guard !text.isEmpty, BriefingVerifier.isConsistent(text, with: facts) else { return nil }
+        guard BriefingVerifier.isSubstantive(text, lines: facts, names: [company]) else { return nil }
         statuses[key] = text
         return text
     }
