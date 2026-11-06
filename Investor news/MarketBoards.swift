@@ -476,7 +476,7 @@ struct SectorBars: View {
     }
 }
 
-private struct DivergingBar: View {
+struct DivergingBar: View {
     let value: Double
     let scale: Double
 
@@ -556,16 +556,7 @@ private struct DanishFacts: View {
         let small = Self.average(desk.stocks.filter { $0.segment == "SMALL_CAP" })
         let firstNorth = Self.average(desk.stocks.filter(\.isFirstNorth))
         let shorted = desk.shorts.max { ($0.shortInterest ?? 0) < ($1.shortInterest ?? 0) }
-        VStack(spacing: 12) {
-            if let c25 = desk.indexes.first(where: { $0.symbol == "OMXC25" }), let price = c25.priceData?.livePrice {
-                NavigationLink {
-                    IndexesView()
-                } label: {
-                    TickerTile(index: c25, price: price)
-                }
-                .buttonStyle(.plain)
-            }
-            LazyVGrid(columns: Browse.columns, spacing: 12) {
+        LazyVGrid(columns: Browse.columns, spacing: 12) {
             if let all = desk.indexes.first(where: { $0.symbol == "OMXCPI" }), let price = all.priceData?.livePrice {
                 NavigationLink {
                     IndexesView()
@@ -619,7 +610,6 @@ private struct DanishFacts: View {
                 }
                 .buttonStyle(.plain)
             }
-            }
         }
     }
 
@@ -642,44 +632,7 @@ private struct DanishFacts: View {
     }
 }
 
-private struct TickerTile: View {
-    let index: MarketIndex
-    let price: Double
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        let change = index.priceData?.diff1dprc ?? 0
-        HStack(alignment: .center, spacing: 14) {
-            VStack(alignment: .leading, spacing: 6) {
-                Label {
-                    Text(verbatim: "C25")
-                } icon: {
-                    Image(systemName: "chart.xyaxis.line")
-                }
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
-                Text(verbatim: price.formatted(.number.precision(.fractionLength(2)).locale(locale)))
-                    .font(.system(.title, design: .rounded).weight(.bold))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .contentTransition(.numericText(value: price))
-                    .animation(.snappy, value: price)
-                PercentChange(percent: change)
-                    .font(.subheadline)
-            }
-            Spacer(minLength: 8)
-            Sparkline(points: index.session, isUp: change >= 0)
-                .frame(width: 130, height: 56)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 22))
-        .contentShape(.rect)
-    }
-}
-
-private struct FactTile<Value: View, Detail: View>: View {
+struct FactTile<Value: View, Detail: View>: View {
     let title: Text
     let symbol: String
     @ViewBuilder let value: () -> Value
