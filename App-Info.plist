@@ -13,5 +13,12 @@
 	<array>
 		<string>fetch</string>
 	</array>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchNavy</string>
+	</dict>
+	<key>UIStatusBarHidden</key>
+	<true/>
 </dict>
 </plist>

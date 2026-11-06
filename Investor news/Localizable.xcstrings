@@ -914,12 +914,32 @@
         }
       }
     },
+    "%@ fell %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ faldt %@"
+          }
+        }
+      }
+    },
     "%@ holds %@ short" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ har %2$@ short"
+          }
+        }
+      }
+    },
+    "%@ is down %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ er faldet %@"
           }
         }
       }
@@ -940,6 +960,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ er omtalt i %2$lld artikler fra %3$lld medier det seneste døgn"
+          }
+        }
+      }
+    },
+    "%@ is unchanged" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ er uændret"
+          }
+        }
+      }
+    },
+    "%@ is up %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ er steget %@"
           }
         }
       }
@@ -1006,6 +1046,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ aflægger regnskab i dag: %2$@"
+          }
+        }
+      }
+    },
+    "%@ rose %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ steg %@"
           }
         }
       }
@@ -1342,6 +1392,46 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld articles in 7 days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld articles in your Danish news sources in the last 24 hours." : {
+      "localizations" : {
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld artikel i dine danske nyhedskilder det seneste døgn."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld artikler i dine danske nyhedskilder det seneste døgn."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld article in your Danish news sources in the last 24 hours."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld articles in your Danish news sources in the last 24 hours."
                 }
               }
             }
@@ -2124,6 +2214,16 @@
         }
       }
     },
+    "AI and tech" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI og tech"
+          }
+        }
+      }
+    },
     "Alerts" : {
       "localizations" : {
         "da" : {
@@ -2602,6 +2702,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bygget"
+          }
+        }
+      }
+    },
+    "Built from %lld facts from %lld sources" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bygget på %lld fakta fra %lld kilder"
           }
         }
       }
@@ -3155,6 +3265,16 @@
         }
       }
     },
+    "Deals" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opkøb og fusioner"
+          }
+        }
+      }
+    },
     "Deeper: key figures, sector peers, short interest, transcripts and research summaries." : {
       "localizations" : {
         "da" : {
@@ -3351,6 +3471,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Each country shows its own media. Local language outlets are marked."
+          }
+        }
+      }
+    },
+    "Earnings" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regnskaber"
           }
         }
       }
@@ -4016,6 +4146,16 @@
         }
       }
     },
+    "HCA today" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA i dag"
+          }
+        }
+      }
+    },
     "HCA webcast at %@" : {
       "localizations" : {
         "da" : {
@@ -4038,6 +4178,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "HCA skrev %1$@: %2$@"
+          }
+        }
+      }
+    },
+    "HCA: %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA: %@"
           }
         }
       }
@@ -4104,6 +4254,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Timer"
+          }
+        }
+      }
+    },
+    "Housing and property" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bolig og ejendomme"
           }
         }
       }
@@ -4416,6 +4576,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Italien"
+          }
+        }
+      }
+    },
+    "Jobs and layoffs" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Job og fyringer"
           }
         }
       }
@@ -6112,6 +6282,16 @@
         }
       }
     },
+    "Pharma" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medicinal"
+          }
+        }
+      }
+    },
     "Pharma and biotech" : {
       "localizations" : {
         "da" : {
@@ -6954,6 +7134,16 @@
         }
       }
     },
+    "Shipping and freight" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shipping og fragt"
+          }
+        }
+      }
+    },
     "Short" : {
 
     },
@@ -7483,6 +7673,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tryk for at tilføje"
+          }
+        }
+      }
+    },
+    "Tariffs and trade" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Told og handel"
           }
         }
       }

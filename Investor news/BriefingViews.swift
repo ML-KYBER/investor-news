@@ -145,10 +145,9 @@ struct BriefingPane: View {
                     } label: {
                         Image(systemName: "arrow.clockwise")
                             .font(.subheadline.weight(.semibold))
+                            .symbolEffect(.rotate, options: .repeat(.continuous), isActive: isWorking)
                             .frame(width: 36, height: 36)
                             .background(.white.opacity(0.16), in: .circle)
-                            .rotationEffect(.degrees(isWorking ? 360 : 0))
-                            .animation(isWorking ? .linear(duration: 1).repeatForever(autoreverses: false) : .default, value: isWorking)
                     }
                     .buttonStyle(.plain)
                     .disabled(isWorking)
@@ -313,10 +312,9 @@ struct BriefingPage: View {
                             } label: {
                                 Image(systemName: "arrow.clockwise")
                                     .font(.subheadline.weight(.semibold))
+                                    .symbolEffect(.rotate, options: .repeat(.continuous), isActive: isWorking)
                                     .frame(width: 36, height: 36)
                                     .background(.white.opacity(0.16), in: .circle)
-                                    .rotationEffect(.degrees(isWorking ? 360 : 0))
-                                    .animation(isWorking ? .linear(duration: 1).repeatForever(autoreverses: false) : .default, value: isWorking)
                             }
                             .buttonStyle(.plain)
                             .disabled(isWorking)

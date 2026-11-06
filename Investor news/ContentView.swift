@@ -12,6 +12,9 @@ struct ContentView: View {
     @State private var reminders = ReminderRouter.shared
     @State private var play = NewsPlay.shared
     @State private var radarCompany: Company?
+    @State private var isLaunching = true
+    @State private var hasEntered = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         TabView(selection: $tab) {
@@ -28,6 +31,7 @@ struct ContentView: View {
                 RadarView()
             }
         }
+        .scaleEffect(hasEntered || reduceMotion ? 1 : 1.06)
         .background(TabBarHook())
         .overlay {
             LiveMiniPlayer()
@@ -88,6 +92,18 @@ struct ContentView: View {
                     }
             }
         }
+        .overlay {
+            if isLaunching {
+                LaunchCurtain {
+                    withAnimation(.smooth(duration: 0.9)) {
+                        hasEntered = true
+                    }
+                } onFinish: {
+                    isLaunching = false
+                }
+            }
+        }
+        .statusBarHidden(!hasEntered)
     }
 }
 
