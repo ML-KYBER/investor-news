@@ -37,7 +37,8 @@ private struct ExpandingSearch<Accessory: ToolbarContent>: ViewModifier {
                     .padding(.horizontal)
                     .padding(.bottom, 8)
                     .transition(.move(edge: .top).combined(with: .opacity))
-                    .onAppear {
+                    .task {
+                        try? await Task.sleep(for: .milliseconds(300))
                         isFocused = true
                     }
                 }
