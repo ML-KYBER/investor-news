@@ -62,7 +62,10 @@ struct NewsSource: Identifiable {
             if let access = item["news:access"]?.trimmingCharacters(in: .whitespacesAndNewlines), !access.isEmpty {
                 return true
             }
-            if item["category"]?.contains("H_PLUS") == true {
+            if item["category"]?.contains("H_PLUS") == true || item["category"]?.split(separator: "\n").contains("Premium") == true {
+                return true
+            }
+            if item["ekstra"]?.trimmingCharacters(in: .whitespacesAndNewlines) == "true" || item["content:encoded"]?.contains("pluss_loginform") == true {
                 return true
             }
             return link.path.contains("/pro/") || link.path.contains("/plus/")
@@ -88,14 +91,31 @@ struct NewsSource: Identifiable {
         NewsSource(name: "Jyllands-Posten", feed: URL(string: "https://feeds.jp.dk/jp/seneste"), logo: "NewsLogoJP", color: Color(red: 0.133, green: 0.149, blue: 0.169), topic: .denmark, frontPage: URL(string: "https://feeds.jp.dk/jp/topnyheder"), access: .mixed),
         NewsSource(name: "BT", feed: URL(string: "https://www.bt.dk/bt/seneste/rss"), logo: "NewsLogoBT", color: Color(red: 0.941, green: 0.196, blue: 0.157), topic: .denmark),
         NewsSource(name: "DR Nyheder", feed: URL(string: "https://www.dr.dk/nyheder/service/feeds/indland"), logo: "NewsLogoDR", color: .black, topic: .denmark, sections: [section("https://www.dr.dk/nyheder/service/feeds/udland", .world), section("https://www.dr.dk/nyheder/service/feeds/politik", .politics)]),
-        NewsSource(name: "Politiken", feed: URL(string: "https://politiken.dk/rss/senestenyt.rss"), logo: "NewsLogoPolitiken", color: Color(white: 0.95), topic: .denmark, access: .paid),
+        NewsSource(name: "Politiken", feed: URL(string: "https://politiken.dk/rss/senestenyt.rss"), logo: "NewsLogoPolitiken", color: Color(white: 0.95), topic: .denmark, sections: [section("https://politiken.dk/rss/oekonomi.rss", .economy)], access: .paid),
+        NewsSource(name: "TV 2", feed: URL(string: "https://feeds.services.tv2.dk/api/feeds/nyheder/rss"), logo: "NewsLogoTV2", color: Color(red: 1, green: 0, blue: 0), topic: .denmark),
+        NewsSource(name: "Ekstra Bladet", feed: URL(string: "https://ekstrabladet.dk/rssfeed/all/"), logo: "NewsLogoEkstraBladet", color: Color(red: 1, green: 0, blue: 0), topic: .denmark, access: .mixed),
+        NewsSource(name: "Information", feed: URL(string: "https://www.information.dk/feed"), logo: "NewsLogoInformation", color: Color(white: 0.95), topic: .denmark, access: .paid),
+        NewsSource(name: "The Copenhagen Post", feed: URL(string: "https://cphpost.dk/feed/"), logo: "NewsLogoCPHPost", color: Color(white: 0.95), topic: .denmark, access: .mixed),
+        NewsSource(name: "The Local Denmark", feed: URL(string: "https://feeds.thelocal.com/rss/dk"), logo: "NewsLogoTheLocalDK", color: Color(white: 0.95), topic: .denmark, access: .paid),
         NewsSource(name: "ShippingWatch", feed: URL(string: "https://shippingwatch.dk/rss/seneste.rss"), logo: "NewsLogoShippingWatch", color: Color(white: 0.95), topic: .shipping, isTrade: true, access: .paid),
         NewsSource(name: "FinansWatch", feed: URL(string: "https://finanswatch.dk/rss/seneste.rss"), logo: "NewsLogoFinansWatch", color: Color(white: 0.95), topic: .banking, isTrade: true, access: .paid),
         NewsSource(name: "EnergiWatch", feed: URL(string: "https://energiwatch.dk/rss/seneste.rss"), logo: "NewsLogoEnergiWatch", color: Color(white: 0.95), topic: .energy, isTrade: true, access: .paid),
         NewsSource(name: "MedWatch", feed: URL(string: "https://medwatch.dk/rss/seneste.rss"), logo: "NewsLogoMedWatch", color: Color(white: 0.95), topic: .health, isTrade: true, access: .paid),
         NewsSource(name: "EjendomsWatch", feed: URL(string: "https://ejendomswatch.dk/rss/seneste.rss"), logo: "NewsLogoEjendomsWatch", color: Color(white: 0.95), topic: .realEstate, isTrade: true, access: .paid),
         NewsSource(name: "ITWatch", feed: URL(string: "https://itwatch.dk/rss/seneste.rss"), logo: "NewsLogoITWatch", color: Color(white: 0.95), topic: .tech, isTrade: true, access: .paid),
+        NewsSource(name: "AMWatch", feed: URL(string: "https://amwatch.dk/rss/seneste.rss"), logo: "NewsLogoAMWatch", color: Color(white: 0.95), topic: .banking, isTrade: true, access: .paid),
+        NewsSource(name: "KapitalWatch", feed: URL(string: "https://kapwatch.dk/rss/seneste.rss"), logo: "NewsLogoKapitalWatch", color: Color(white: 0.95), topic: .business, isTrade: true, access: .paid),
+        NewsSource(name: "DetailWatch", feed: URL(string: "https://detailwatch.dk/rss/seneste.rss"), logo: "NewsLogoDetailWatch", color: Color(white: 0.95), topic: .business, isTrade: true, access: .paid),
+        NewsSource(name: "AgriWatch", feed: URL(string: "https://agriwatch.dk/rss/seneste.rss"), logo: "NewsLogoAgriWatch", color: Color(white: 0.95), topic: .business, isTrade: true, access: .paid),
+        NewsSource(name: "MobilityWatch", feed: URL(string: "https://mobilitywatch.dk/rss/seneste.rss"), logo: "NewsLogoMobilityWatch", color: Color(white: 0.95), topic: .business, isTrade: true, access: .paid),
+        NewsSource(name: "MediaWatch", feed: URL(string: "https://mediawatch.dk/rss/seneste.rss"), logo: "NewsLogoMediaWatch", color: Color(white: 0.95), topic: .business, isTrade: true, access: .paid),
+        NewsSource(name: "AdvokatWatch", feed: URL(string: "https://advokatwatch.dk/rss/seneste.rss"), logo: "NewsLogoAdvokatWatch", color: Color(white: 0.95), topic: .business, isTrade: true, access: .paid),
+        NewsSource(name: "PolicyWatch", feed: URL(string: "https://policywatch.dk/rss/seneste.rss"), logo: "NewsLogoPolicyWatch", color: Color(white: 0.95), topic: .politics, isTrade: true, access: .paid),
         NewsSource(name: "Altinget", feed: URL(string: "https://www.altinget.dk/rss"), logo: "NewsLogoAltinget", color: Color(red: 44 / 255, green: 44 / 255, blue: 164 / 255), topic: .politics, isTrade: true, access: .paid),
+        NewsSource(name: "Kforum", feed: URL(string: "https://rss-feed-api.aws.jyllands-posten.dk/kforum.dk/latest"), logo: "NewsLogoKForum", color: Color(white: 0.95), topic: .business, isTrade: true, access: .paid),
+        NewsSource(name: "Computerworld", feed: URL(string: "https://www.computerworld.dk/rss/all"), logo: "NewsLogoComputerworld", color: Color(red: 1 / 255, green: 47 / 255, blue: 71 / 255), topic: .tech, isTrade: true),
+        NewsSource(name: "Maritime Danmark", feed: URL(string: "https://www.maritimedanmark.dk/feeds/articles"), logo: "NewsLogoMaritimeDanmark", color: Color(white: 0.95), topic: .shipping, isTrade: true),
+        NewsSource(name: "Landbrugsavisen", feed: URL(string: "https://landbrugsavisen.dk/rss/articles/all"), logo: "NewsLogoLandbrugsavisen", color: Color(white: 0.95), topic: .business, isTrade: true, access: .paid),
         NewsSource(name: "CNBC", feed: URL(string: "https://www.cnbc.com/id/10000664/device/rss/rss.html"), logo: "NewsLogoCNBC", color: Color(red: 0, green: 0.333, blue: 0.58), topic: .economy, country: .us, access: .mixed),
         NewsSource(name: "BBC", feed: URL(string: "https://feeds.bbci.co.uk/news/business/rss.xml"), logo: "NewsLogoBBC", color: .black, topic: .business, country: .uk, frontPage: URL(string: "https://feeds.bbci.co.uk/news/business/rss.xml")),
         NewsSource(name: "Sky News", feed: URL(string: "https://feeds.skynews.com/feeds/rss/business.xml"), logo: "NewsLogoSkyNews", color: Color(white: 0.95), topic: .business, country: .uk),
@@ -105,8 +125,8 @@ struct NewsSource: Identifiable {
         NewsSource(name: "Le Figaro", feed: URL(string: "https://www.lefigaro.fr/rss/figaro_economie.xml"), logo: "NewsLogoLeFigaro", color: Color(white: 0.95), topic: .economy, country: .france, language: "fr", frontPage: URL(string: "https://www.lefigaro.fr/rss/figaro_economie.xml"), access: .paid),
         NewsSource(name: "ANSA", feed: URL(string: "https://www.ansa.it/sito/notizie/economia/economia_rss.xml"), logo: "NewsLogoANSA", color: Color(white: 0.95), topic: .economy, country: .italy, language: "it"),
         NewsSource(name: "ANSA English", feed: URL(string: "https://www.ansa.it/english/english_rss.xml"), logo: "NewsLogoANSA", color: Color(white: 0.95), topic: .world, country: .italy),
-        NewsSource(name: "The Local Sweden", feed: URL(string: "https://feeds.thelocal.com/rss/se"), logo: "NewsLogoTheLocalSE", color: Color(white: 0.95), topic: .world, country: .sweden),
-        NewsSource(name: "The Local Norway", feed: URL(string: "https://feeds.thelocal.com/rss/no"), logo: "NewsLogoTheLocalNO", color: Color(white: 0.95), topic: .world, country: .norway),
+        NewsSource(name: "The Local Sweden", feed: URL(string: "https://feeds.thelocal.com/rss/se"), logo: "NewsLogoTheLocalSE", color: Color(white: 0.95), topic: .world, country: .sweden, access: .paid),
+        NewsSource(name: "The Local Norway", feed: URL(string: "https://feeds.thelocal.com/rss/no"), logo: "NewsLogoTheLocalNO", color: Color(white: 0.95), topic: .world, country: .norway, access: .paid),
     ]
 
     private static func section(_ string: String, _ topic: NewsTopic) -> NewsFeed {
@@ -294,12 +314,8 @@ enum MarketNews {
     private static func headlines(from url: URL, source: NewsSource, topic: NewsTopic) async -> [Headline] {
         guard let data = try? await URLSession.shared.data(from: url).0 else { return [] }
         let cutoff = Date.now.addingTimeInterval(-days * 86_400)
-        let reader = RSSReader()
-        let parser = XMLParser(data: data)
-        parser.delegate = reader
-        parser.parse()
-        return reader.items.compactMap { item in
-            guard let title = (item["title"] ?? item["news:title"])?.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty,
+        return items(in: data).compactMap { item in
+            guard let title = (item["title"] ?? item["news:title"]).map({ $0.split(whereSeparator: \.isWhitespace).joined(separator: " ") }), !title.isEmpty,
                   let link = (item["link"] ?? item["loc"]).flatMap({ URL(string: $0.trimmingCharacters(in: .whitespacesAndNewlines)) }),
                   let date = (item["pubDate"] ?? item["news:publication_date"] ?? item["dc:date"]).flatMap(date(from:)),
                   date > cutoff
@@ -311,11 +327,26 @@ enum MarketNews {
                 title: title,
                 url: link,
                 date: date,
-                imageURL: (item["image"] ?? item["image:loc"]).flatMap { URL(string: $0.trimmingCharacters(in: .whitespacesAndNewlines)) },
+                imageURL: (item["image"] ?? item["image:loc"]).flatMap { URL(string: $0.trimmingCharacters(in: .whitespacesAndNewlines).replacing("{representation}", with: "fs_p1334")) },
                 topic: NewsTopic.of(categories: item["category"], url: link, fallback: topic),
                 paywalled: source.isPaywalled(item, link: link)
             )
         }
+    }
+
+    private static func items(in data: Data) -> [[String: String]] {
+        let reader = RSSReader()
+        let parser = XMLParser(data: data)
+        parser.delegate = reader
+        if parser.parse() {
+            return reader.items
+        }
+        let cleaned = String(decoding: data, as: UTF8.self).replacing(#/<(description|content:encoded)>.*?</(description|content:encoded)>/#.dotMatchesNewlines(), with: "")
+        let retry = RSSReader()
+        let second = XMLParser(data: Data(cleaned.utf8))
+        second.delegate = retry
+        second.parse()
+        return retry.items.count > reader.items.count ? retry.items : reader.items
     }
 
     private static func date(from string: String) -> Date? {
