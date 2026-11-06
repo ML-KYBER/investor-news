@@ -11,29 +11,12 @@ struct StatisticsView: View {
     @State private var errorMessage: String?
     @State private var needsLogin = false
     @State private var isLoggingIn = false
-    @State private var audience: LiveAudience?
-    @State private var audienceStatus = AudienceStatus.loading
     @State private var exports: StatisticsExport.Files?
-    private let restream = RestreamAccount.shared
-
-    private enum AudienceStatus: Equatable {
-        case loading
-        case loaded
-        case notFound
-        case failed(String)
-    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
                 StatisticsHeader(presentation: presentation)
-
-                if presentation.hasStarted {
-                    if report != nil || audience != nil {
-                        AllSourcesSummary(report: report, audience: audience)
-                    }
-                    audienceSection
-                }
 
                 if let report {
                     StatisticsSummary(report: report, presentation: presentation, isInteractive: true)
@@ -72,10 +55,8 @@ struct StatisticsView: View {
                         ShareLink(item: exports.pdf) {
                             Label("Report (PDF)", systemImage: "doc.richtext")
                         }
-                        if let csv = exports.csv {
-                            ShareLink(item: csv) {
-                                Label("Registrations (CSV)", systemImage: "tablecells")
-                            }
+                        ShareLink(item: exports.csv) {
+                            Label("Registrations (CSV)", systemImage: "tablecells")
                         }
                     } label: {
                         Image(systemName: "square.and.arrow.up")
@@ -91,64 +72,11 @@ struct StatisticsView: View {
             await load()
             updateExports()
         }
-        .task(id: restream.isConnected) {
-            await loadAudience()
-            updateExports()
-        }
-    }
-
-    @ViewBuilder
-    private var audienceSection: some View {
-        if let audience {
-            LiveAudienceSection(audience: audience, isInteractive: true)
-        } else if !restream.isConnected {
-            VStack(alignment: .leading, spacing: 6) {
-                Label("Social media viewers", systemImage: "dot.radiowaves.left.and.right")
-                    .font(.headline)
-                Text("Connect Restream in Settings to add live viewers from YouTube, Facebook and X.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-            .panel()
-        } else {
-            switch audienceStatus {
-            case .loading:
-                ProgressView()
-                    .frame(maxWidth: .infinity)
-                    .panel()
-            case .notFound:
-                Text("No Restream broadcast found around this presentation's start time.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .panel()
-            case .failed(let message):
-                Text(message)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .panel()
-            case .loaded:
-                EmptyView()
-            }
-        }
-    }
-
-    private func loadAudience() async {
-        guard restream.isConnected, presentation.hasStarted else { return }
-        audienceStatus = .loading
-        do {
-            let token = try await restream.validToken()
-            audience = try await RestreamAPI.audience(for: presentation, token: token)
-            audienceStatus = audience == nil ? .notFound : .loaded
-        } catch is CancellationError {
-        } catch let error as URLError where error.code == .cancelled {
-        } catch {
-            audienceStatus = .failed(error.localizedDescription)
-        }
     }
 
     private func updateExports() {
-        guard report != nil || audience != nil else { return }
-        exports = try? StatisticsExport.files(for: report, audience: audience, presentation: presentation, locale: locale)
+        guard let report else { return }
+        exports = try? StatisticsExport.files(for: report, presentation: presentation, locale: locale)
     }
 
     private func load() async {
@@ -179,6 +107,21 @@ struct StatisticsView: View {
             needsLogin = true
         } catch {
             errorMessage = error.localizedDescription
+        }
+    }
+}
+
+struct StatisticsHeader: View {
+    let presentation: Presentation
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(presentation.liveTime.formatted(.dateTime.weekday(.wide).day().month(.wide).year().hour().minute().locale(locale)))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Text(presentation.title)
+                .font(.title2.weight(.semibold))
         }
     }
 }
@@ -343,10 +286,10 @@ private struct Tag: View {
 enum StatisticsExport {
     struct Files {
         let pdf: URL
-        let csv: URL?
+        let csv: URL
     }
 
-    static func files(for report: RegistrationReport?, audience: LiveAudience?, presentation: Presentation, locale: Locale) throws -> Files {
+    static func files(for report: RegistrationReport, presentation: Presentation, locale: Locale) throws -> Files {
         let base = presentation.title
             .components(separatedBy: CharacterSet.alphanumerics.inverted)
             .filter { !$0.isEmpty }
@@ -355,27 +298,18 @@ enum StatisticsExport {
         let directory = FileManager.default.temporaryDirectory
         let pdf = directory.appendingPathComponent(base + ".pdf")
         let csv = directory.appendingPathComponent(base + ".csv")
-        try writePDF(report: report, audience: audience, presentation: presentation, locale: locale, to: pdf)
-        guard let report else { return Files(pdf: pdf, csv: nil) }
+        try writePDF(report: report, presentation: presentation, locale: locale, to: pdf)
         try Data(csvText(report: report, locale: locale).utf8).write(to: csv)
         return Files(pdf: pdf, csv: csv)
     }
 
-    private static func writePDF(report: RegistrationReport?, audience: LiveAudience?, presentation: Presentation, locale: Locale, to url: URL) throws {
+    private static func writePDF(report: RegistrationReport, presentation: Presentation, locale: Locale, to url: URL) throws {
         let content = VStack(alignment: .leading, spacing: 24) {
             Text(verbatim: "HC Andersen Capital")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.secondary)
             StatisticsHeader(presentation: presentation)
-            if presentation.hasStarted {
-                AllSourcesSummary(report: report, audience: audience)
-            }
-            if let audience {
-                LiveAudienceSection(audience: audience)
-            }
-            if let report {
-                StatisticsSummary(report: report, presentation: presentation)
-            }
+            StatisticsSummary(report: report, presentation: presentation)
         }
         .padding(40)
         .frame(width: 595)

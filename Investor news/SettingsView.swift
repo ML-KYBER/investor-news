@@ -1,15 +1,11 @@
-import AuthenticationServices
 import SwiftUI
 
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(VideosyncAccount.self) private var account
-    @Environment(\.webAuthenticationSession) private var webAuthenticationSession
     @State private var isLoggingIn = false
     @State private var inderes = InderesAccount.shared
     @State private var isLoggingInToInderes = false
-    @State private var restreamError: String?
-    private let restream = RestreamAccount.shared
     @AppStorage("appearance") private var appearance = Appearance.system
     @AppStorage("language") private var language = AppLanguage.preferred
 
@@ -100,34 +96,6 @@ struct SettingsView: View {
                 } footer: {
                     Text("Gives access to statistics and registrations for HCA's events.")
                 }
-                Section {
-                    if restream.isConnected {
-                        LabeledContent("Connected", value: restream.name ?? "Restream")
-                        Button("Disconnect", role: .destructive) {
-                            restream.disconnect()
-                        }
-                    } else {
-                        Button("Connect Restream") {
-                            Task {
-                                await connectRestream()
-                            }
-                        }
-                        .disabled(!restream.isConfigured)
-                    }
-                    if let restreamError {
-                        Text(restreamError)
-                            .font(.footnote)
-                            .foregroundStyle(.red)
-                    }
-                } header: {
-                    Text(verbatim: "Restream")
-                } footer: {
-                    if restream.isConfigured {
-                        Text("Adds live viewers from YouTube, Facebook and X to each event's statistics.")
-                    } else {
-                        Text("Add Restream's client ID and secret to Secrets.swift to turn this on.")
-                    }
-                }
                 Section("About") {
                     LabeledContent("Version", value: version)
                 }
@@ -147,21 +115,6 @@ struct SettingsView: View {
                     }
                 }
             }
-        }
-    }
-}
-
-extension SettingsView {
-    private func connectRestream() async {
-        let state = UUID().uuidString
-        guard let url = restream.authorizationURL(state: state) else { return }
-        do {
-            let callback = try await webAuthenticationSession.authenticate(using: url, callbackURLScheme: "hca", preferredBrowserSession: .shared)
-            try await restream.completeSignIn(callback: callback, state: state)
-            restreamError = nil
-        } catch let error as ASWebAuthenticationSessionError where error.code == .canceledLogin {
-        } catch {
-            restreamError = error.localizedDescription
         }
     }
 }

@@ -11,26 +11,6 @@
         }
       }
     },
-    "Add Restream's client ID and secret to Secrets.swift to turn this on." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tilføj Restreams client ID og secret i Secrets.swift for at slå det til."
-          }
-        }
-      }
-    },
-    "Adds live viewers from YouTube, Facebook and X to each event's statistics." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tilføjer live-seere fra YouTube, Facebook og X til hver begivenheds statistik."
-          }
-        }
-      }
-    },
     "All earlier" : {
       "localizations" : {
         "da" : {
@@ -53,16 +33,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All shares"
-          }
-        }
-      }
-    },
-    "All sources" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle kilder"
           }
         }
       }
@@ -127,16 +97,6 @@
         }
       }
     },
-    "Average viewers" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gennemsnitlige seere"
-          }
-        }
-      }
-    },
     "Biggest falls: %@" : {
       "localizations" : {
         "da" : {
@@ -153,16 +113,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Største stigninger: %@"
-          }
-        }
-      }
-    },
-    "By platform" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pr. platform"
           }
         }
       }
@@ -197,16 +147,6 @@
         }
       }
     },
-    "Chat messages" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chatbeskeder"
-          }
-        }
-      }
-    },
     "Choose the sources you want in News and on Today." : {
       "localizations" : {
         "da" : {
@@ -237,36 +177,6 @@
         }
       }
     },
-    "Connect Restream" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Forbind Restream"
-          }
-        }
-      }
-    },
-    "Connect Restream in Settings to add live viewers from YouTube, Facebook and X." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Forbind Restream under Indstillinger for at se live-seere fra YouTube, Facebook og X."
-          }
-        }
-      }
-    },
-    "Connected" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Forbundet"
-          }
-        }
-      }
-    },
     "Couldn't fetch your companies" : {
       "localizations" : {
         "da" : {
@@ -283,16 +193,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Detaljer"
-          }
-        }
-      }
-    },
-    "Disconnect" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afbryd forbindelse"
           }
         }
       }
@@ -443,22 +343,22 @@
         }
       }
     },
+    "Listed companies and all of HCA's presentations, research, news and videos." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Børsnoterede virksomheder og alle HCA's præsentationer, analyser, nyheder og videoer."
+          }
+        }
+      }
+    },
     "Listen" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lyt"
-          }
-        }
-      }
-    },
-    "Live on social media" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Live på sociale medier"
           }
         }
       }
@@ -543,16 +443,6 @@
         }
       }
     },
-    "No Restream broadcast found around this presentation's start time." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ingen Restream-udsendelse fundet omkring præsentationens starttidspunkt."
-          }
-        }
-      }
-    },
     "No news found" : {
       "localizations" : {
         "da" : {
@@ -609,36 +499,6 @@
         }
       }
     },
-    "Peak %@ · %@ chat messages" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Top %@ · %@ chatbeskeder"
-          }
-        }
-      }
-    },
-    "Peak live viewers" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flest samtidige seere"
-          }
-        }
-      }
-    },
-    "Peak viewers" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flest seere"
-          }
-        }
-      }
-    },
     "Registrations come from HCA's Videosync account." : {
 
     },
@@ -684,26 +544,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Genveje"
-          }
-        }
-      }
-    },
-    "Social media viewers" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seere på sociale medier"
-          }
-        }
-      }
-    },
-    "Social media views via Restream plus Videosync viewers." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Visninger på sociale medier via Restream plus seere på Videosync."
           }
         }
       }
@@ -808,58 +648,8 @@
         }
       }
     },
-    "Total views" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Visninger i alt"
-          }
-        }
-      }
-    },
     "Videosync" : {
 
-    },
-    "Viewers" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seere"
-          }
-        }
-      }
-    },
-    "Viewers during the broadcast" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seere under udsendelsen"
-          }
-        }
-      }
-    },
-    "Views" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Visninger"
-          }
-        }
-      }
-    },
-    "Watch time" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seertid"
-          }
-        }
-      }
     },
     "Write the briefing." : {
       "localizations" : {
@@ -2483,6 +2273,16 @@
         }
       }
     },
+    "Clear" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ryd"
+          }
+        }
+      }
+    },
     "Close" : {
       "localizations" : {
         "da" : {
@@ -3251,6 +3051,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Find virksomheder"
+          }
+        }
+      }
+    },
+    "Find companies and content" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find virksomheder og indhold"
           }
         }
       }
@@ -5606,6 +5416,16 @@
         }
       }
     },
+    "Recent searches" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seneste søgninger"
+          }
+        }
+      }
+    },
     "Recording" : {
       "localizations" : {
         "da" : {
@@ -5936,6 +5756,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Søg i nyheder"
+          }
+        }
+      }
+    },
+    "Search videos" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Søg i videoer"
           }
         }
       }

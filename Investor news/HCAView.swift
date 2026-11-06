@@ -6,7 +6,6 @@ struct HCAView: View {
     @State private var past = Feed(fetch: { cursor in try await InderesAPI.presentations(upcoming: false, after: cursor) })
     @State private var morgenbors = Feed(fetch: { cursor in try await InderesAPI.morgenborsEpisodes(after: cursor) })
     @State private var reports = Feed(fetch: { cursor in try await InderesAPI.reports(after: cursor) })
-    @State private var search = GlobalSearch()
     @AppStorage("hcaMode") private var mode = HCAMode.presentations
 
     private var next: [Presentation] {
@@ -59,12 +58,8 @@ struct HCAView: View {
                     await load()
                 }
             }
-            .searchResults(search)
             .pageTitle(Text(verbatim: "HCA"))
-            .expandingSearch(text: $search.query, prompt: "Search companies and content")
-            .task(id: search.query) {
-                await search.update()
-            }
+            .searchPage()
         }
     }
 

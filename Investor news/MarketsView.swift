@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct MarketsView: View {
-    @State private var search = GlobalSearch()
     @State private var desk = MarketDesk.shared
     @Environment(\.locale) private var locale
     @Environment(\.scenePhase) private var scenePhase
@@ -40,18 +39,14 @@ struct MarketsView: View {
             .refreshable {
                 await desk.load(language: language)
             }
-            .searchResults(search)
             .pageTitle(Text("Markets"))
-            .expandingSearch(text: $search.query, prompt: "Search companies and content") {
+            .searchPage {
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink(value: MarketRoute.tools) {
                         Image(systemName: "wrench.and.screwdriver")
                     }
                     .accessibilityLabel("Tools")
                 }
-            }
-            .task(id: search.query) {
-                await search.update()
             }
             .task {
                 if desk.hasLoaded {

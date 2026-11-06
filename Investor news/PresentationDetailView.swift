@@ -22,7 +22,7 @@ struct PresentationDetailView: View {
     }
 
     private var showsStatistics: Bool {
-        account.isLoggedIn || (RestreamAccount.shared.isConnected && hasStarted)
+        account.isLoggedIn
     }
 
     private var hasActionIcons: Bool {

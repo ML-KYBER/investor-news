@@ -5,7 +5,6 @@ struct RadarView: View {
     @State private var desk = MarketDesk.shared
     @State private var news = NewsStore.shared
     @State private var radar = RadarStore.shared
-    @State private var search = GlobalSearch()
     @State private var isAdding = false
     @Environment(\.locale) private var locale
     @Environment(\.scenePhase) private var scenePhase
@@ -37,9 +36,8 @@ struct RadarView: View {
             .refreshable {
                 await refresh(force: true)
             }
-            .searchResults(search)
             .pageTitle(Text(verbatim: "Radar"))
-            .expandingSearch(text: $search.query, prompt: "Search companies and content") {
+            .searchPage {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         isAdding = true
@@ -48,9 +46,6 @@ struct RadarView: View {
                     }
                     .accessibilityLabel(Text("Add companies"))
                 }
-            }
-            .task(id: search.query) {
-                await search.update()
             }
             .task(id: watchlist.slugs) {
                 await refresh(force: false)

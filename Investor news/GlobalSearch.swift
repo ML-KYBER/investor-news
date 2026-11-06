@@ -18,6 +18,17 @@ final class GlobalSearch {
             case .videos: "Videos"
             }
         }
+
+        var prompt: LocalizedStringKey {
+            switch self {
+            case .all: "Search companies and content"
+            case .companies: "Search companies"
+            case .presentations: "Search presentations"
+            case .research: "Search research"
+            case .comments: "Search news"
+            case .videos: "Search videos"
+            }
+        }
     }
 
     struct Results {
@@ -35,11 +46,14 @@ final class GlobalSearch {
         }
     }
 
+    private static let recentKey = "recentSearches"
+
     var query = ""
     var scope = Scope.all
     private(set) var results: Results?
     private(set) var companies: [CompanySummary] = []
     private(set) var hasLoadedCompanies = false
+    private(set) var recent = UserDefaults.standard.stringArray(forKey: recentKey) ?? []
 
     var term: String {
         query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -59,13 +73,25 @@ final class GlobalSearch {
         return companies.isEmpty && results.isEmpty
     }
 
+    func remember() {
+        let term = term
+        guard !term.isEmpty else { return }
+        let others = recent.filter { $0.compare(term, options: [.caseInsensitive, .diacriticInsensitive]) != .orderedSame }
+        recent = Array(([term] + others).prefix(8))
+        UserDefaults.standard.set(recent, forKey: Self.recentKey)
+    }
+
+    func clearRecent() {
+        recent = []
+        UserDefaults.standard.removeObject(forKey: Self.recentKey)
+    }
+
     func update() async {
         let term = term
         guard !term.isEmpty else {
             results = nil
             companies = []
             hasLoadedCompanies = false
-            scope = .all
             return
         }
         try? await Task.sleep(for: .milliseconds(350))
@@ -95,57 +121,187 @@ final class GlobalSearch {
     }
 }
 
-struct GlobalSearchView: View {
-    @Bindable var search: GlobalSearch
+struct SearchPage: View {
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
+    @State private var search = GlobalSearch()
+    @State private var position = ScrollPosition(edge: .top)
+    @State private var isClosing = false
+    @FocusState private var isFocused: Bool
 
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 16) {
-                ScopePicker(selection: $search.scope)
-
-                if search.isEmpty {
-                    ContentUnavailableView.search(text: search.term)
-                } else if let results = search.results {
-                    switch search.scope {
-                    case .all:
-                        overview(results)
-                    case .companies:
-                        if !search.companies.isEmpty {
-                            divided(search.companies) { CompanyRow(summary: $0) }
-                                .panel()
-                        }
-                    case .presentations:
-                        PagedGrid(feed: results.presentations) { VideoGrid(items: $0) }
-                    case .research:
-                        PagedGrid(feed: results.research) { ReportGrid(items: $0) }
-                    case .comments:
-                        PagedResults(feed: results.comments) { reportRow($0, isComment: true) }
-                    case .videos:
-                        PagedGrid(feed: results.videos) { VideoGrid(items: $0, showsCompany: false) }
+        NavigationStack {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 36) {
+                    if search.isActive {
+                        results
+                    } else {
+                        start
                     }
                 }
-
-                if search.isLoading && !search.isEmpty {
-                    ProgressView()
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 24)
+                .padding(.horizontal)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
+            }
+            .scrollPosition($position)
+            .background(Color(.canvas))
+            .scrollDismissesKeyboard(.interactively)
+            .safeAreaBar(edge: .top) {
+                bar
+            }
+            .toolbar(.hidden, for: .navigationBar)
+            .onDisappear {
+                if !isClosing {
+                    search.remember()
                 }
             }
-            .padding(.horizontal)
-            .padding(.vertical, 12)
         }
-        .background(Color(.canvas))
-        .scrollDismissesKeyboard(.interactively)
+        .environment(MarketDesk.shared)
+        .task(id: search.query) {
+            await search.update()
+        }
+        .task {
+            try? await Task.sleep(for: .milliseconds(350))
+            isFocused = true
+        }
+        .onChange(of: search.scope) {
+            position.scrollTo(edge: .top)
+        }
+        .onChange(of: search.term) {
+            position.scrollTo(edge: .top)
+        }
+    }
+
+    private var bar: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 10) {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(.secondary)
+                    TextField(search.scope.prompt, text: $search.query)
+                        .focused($isFocused)
+                        .submitLabel(.search)
+                        .autocorrectionDisabled()
+                        .onSubmit {
+                            search.remember()
+                        }
+                }
+                .padding(.horizontal, 14)
+                .frame(height: 44)
+                .glassEffect(.regular.interactive(), in: .capsule)
+
+                Button {
+                    isClosing = true
+                    isFocused = false
+                    dismiss()
+                } label: {
+                    Image(systemName: "xmark")
+                        .frame(width: 30, height: 30)
+                }
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .accessibilityLabel("Close search")
+            }
+            .padding(.horizontal)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(GlobalSearch.Scope.allCases) { scope in
+                        Chip(title: Text(scope.title), isOn: scope == search.scope) {
+                            search.scope = scope
+                        }
+                    }
+                }
+            }
+            .contentMargins(.horizontal, 16, for: .scrollContent)
+        }
+        .padding(.top, 8)
+        .padding(.bottom, 12)
+    }
+
+    @ViewBuilder
+    private var start: some View {
+        if search.recent.isEmpty {
+            ContentUnavailableView {
+                Label("Find companies and content", systemImage: "magnifyingglass")
+            } description: {
+                Text("Listed companies and all of HCA's presentations, research, news and videos.")
+            }
+            .padding(.top, 48)
+        } else {
+            SearchSection(title: "Recent searches") {
+                Button("Clear") {
+                    search.clearRecent()
+                }
+                .font(.subheadline.weight(.semibold))
+            } content: {
+                VStack(alignment: .leading, spacing: 14) {
+                    ForEach(Array(search.recent.enumerated()), id: \.element) { index, term in
+                        if index > 0 {
+                            Divider()
+                        }
+                        Button {
+                            search.query = term
+                            isFocused = false
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: "clock.arrow.circlepath")
+                                    .foregroundStyle(.secondary)
+                                Text(verbatim: term)
+                                    .lineLimit(1)
+                                Spacer(minLength: 0)
+                            }
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var results: some View {
+        if search.isEmpty {
+            ContentUnavailableView.search(text: search.term)
+        } else if let results = search.results {
+            switch search.scope {
+            case .all:
+                overview(results)
+            case .companies:
+                if !search.companies.isEmpty {
+                    DividedRows(items: search.companies) { CompanyRow(summary: $0) }
+                        .panel()
+                } else if search.hasLoadedCompanies {
+                    ContentUnavailableView("No results", systemImage: "magnifyingglass")
+                }
+            case .presentations:
+                PagedGrid(feed: results.presentations) { VideoGrid(items: $0) }
+            case .research:
+                PagedGrid(feed: results.research) { ReportGrid(items: $0) }
+            case .comments:
+                PagedResults(feed: results.comments) { reportRow($0, isComment: true) }
+            case .videos:
+                PagedGrid(feed: results.videos) { VideoGrid(items: $0, showsCompany: false) }
+            }
+        }
+
+        if search.isLoading && !search.isEmpty {
+            ProgressView()
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+        }
     }
 
     @ViewBuilder
     private func overview(_ results: GlobalSearch.Results) -> some View {
         if !search.companies.isEmpty {
-            SearchSection(title: "Companies", showsAll: search.companies.count > 4) {
-                search.scope = .companies
+            SearchSection(title: "Companies") {
+                if search.companies.count > 4 {
+                    showAll(.companies)
+                }
             } content: {
-                divided(Array(search.companies.prefix(4))) { CompanyRow(summary: $0) }
+                DividedRows(items: Array(search.companies.prefix(4))) { CompanyRow(summary: $0) }
             }
         }
         overviewSection("Presentations", feed: results.presentations, scope: .presentations) { presentationRow($0) }
@@ -162,23 +318,21 @@ struct GlobalSearchView: View {
         @ViewBuilder row: @escaping (Item) -> Row
     ) -> some View {
         if !feed.items.isEmpty {
-            SearchSection(title: title, showsAll: feed.items.count > 3 || feed.canLoadMore) {
-                search.scope = scope
+            SearchSection(title: title) {
+                if feed.items.count > 3 || feed.canLoadMore {
+                    showAll(scope)
+                }
             } content: {
-                divided(Array(feed.items.prefix(3)), row: row)
+                DividedRows(items: Array(feed.items.prefix(3)), row: row)
             }
         }
     }
 
-    private func divided<Item: Identifiable, Row: View>(_ items: [Item], @ViewBuilder row: @escaping (Item) -> Row) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                if index > 0 {
-                    Divider()
-                }
-                row(item)
-            }
+    private func showAll(_ scope: GlobalSearch.Scope) -> some View {
+        Button("Show all") {
+            search.scope = scope
         }
+        .font(.subheadline.weight(.semibold))
     }
 
     private var day: Date.FormatStyle {
@@ -216,36 +370,9 @@ struct GlobalSearchView: View {
     }
 }
 
-private struct ScopePicker: View {
-    @Binding var selection: GlobalSearch.Scope
-
-    var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(GlobalSearch.Scope.allCases) { scope in
-                    Button {
-                        selection = scope
-                    } label: {
-                        Text(scope.title)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(scope == selection ? AnyShapeStyle(Color(.canvas)) : AnyShapeStyle(.primary))
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
-                            .background(scope == selection ? AnyShapeStyle(.tint) : AnyShapeStyle(.quaternary.opacity(0.6)), in: .capsule)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(scope == selection ? .isSelected : [])
-                }
-            }
-        }
-        .scrollClipDisabled()
-    }
-}
-
-private struct SearchSection<Content: View>: View {
+private struct SearchSection<Accessory: View, Content: View>: View {
     let title: LocalizedStringKey
-    let showsAll: Bool
-    let onShowAll: () -> Void
+    @ViewBuilder let accessory: () -> Accessory
     @ViewBuilder let content: () -> Content
 
     var body: some View {
@@ -254,14 +381,12 @@ private struct SearchSection<Content: View>: View {
                 Text(title)
                     .font(.title3.weight(.bold))
                 Spacer()
-                if showsAll {
-                    Button("Show all", action: onShowAll)
-                        .font(.subheadline.weight(.semibold))
-                }
+                accessory()
             }
+            .padding(.horizontal, 4)
             content()
+                .panel()
         }
-        .panel()
     }
 }
 
@@ -273,15 +398,8 @@ private struct PagedResults<Item: Identifiable, Row: View>: View {
         if feed.items.isEmpty && feed.hasLoaded && !feed.canLoadMore {
             ContentUnavailableView("No results", systemImage: "magnifyingglass")
         } else if !feed.items.isEmpty {
-            VStack(alignment: .leading, spacing: 14) {
-                ForEach(Array(feed.items.enumerated()), id: \.element.id) { index, item in
-                    if index > 0 {
-                        Divider()
-                    }
-                    row(item)
-                }
-            }
-            .panel()
+            DividedRows(items: feed.items, row: row)
+                .panel()
         }
         if feed.canLoadMore {
             ProgressView()
@@ -365,13 +483,43 @@ struct SearchResultRow: View {
     }
 }
 
+private struct SearchButton<Accessory: ToolbarContent>: ViewModifier {
+    let accessory: Accessory?
+    @State private var isSearching = false
+    @Namespace private var namespace
+
+    func body(content: Content) -> some View {
+        content
+            .toolbar {
+                if let accessory {
+                    accessory
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        isSearching = true
+                    } label: {
+                        Image(systemName: "magnifyingglass")
+                    }
+                    .accessibilityLabel("Search")
+                }
+                .matchedTransitionSource(id: "search", in: namespace)
+                ToolbarItem(placement: .topBarTrailing) {
+                    SettingsButton()
+                }
+            }
+            .fullScreenCover(isPresented: $isSearching) {
+                SearchPage()
+                    .navigationTransition(.zoom(sourceID: "search", in: namespace))
+            }
+    }
+}
+
 extension View {
-    func searchResults(_ search: GlobalSearch) -> some View {
-        overlay {
-            GlobalSearchView(search: search)
-                .opacity(search.isActive ? 1 : 0)
-                .allowsHitTesting(search.isActive)
-                .accessibilityHidden(!search.isActive)
-        }
+    func searchPage() -> some View {
+        modifier(SearchButton(accessory: ToolbarItem<Void, EmptyView>?.none))
+    }
+
+    func searchPage<Accessory: ToolbarContent>(@ToolbarContentBuilder accessory: () -> Accessory) -> some View {
+        modifier(SearchButton(accessory: accessory()))
     }
 }
