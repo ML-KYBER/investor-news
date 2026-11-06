@@ -1,6 +1,136 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ after %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ efter %2$@"
+          }
+        }
+      }
+    },
+    "%@ closed down %@, %@ this year." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ lukkede %2$@ lavere og står %3$@ i år."
+          }
+        }
+      }
+    },
+    "%@ closed down %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ lukkede %2$@ lavere."
+          }
+        }
+      }
+    },
+    "%@ closed flat, %@ this year." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ lukkede uændret og står %2$@ i år."
+          }
+        }
+      }
+    },
+    "%@ closed flat." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ lukkede uændret."
+          }
+        }
+      }
+    },
+    "%@ closed up %@, %@ this year." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ lukkede %2$@ højere og står %3$@ i år."
+          }
+        }
+      }
+    },
+    "%@ closed up %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ lukkede %2$@ højere."
+          }
+        }
+      }
+    },
+    "%@ is down %@ today, %@ this year." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ falder %2$@ i dag og står %3$@ i år."
+          }
+        }
+      }
+    },
+    "%@ is down %@ today." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ falder %2$@ i dag."
+          }
+        }
+      }
+    },
+    "%@ is flat today, %@ this year." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ligger fladt i dag og står %2$@ i år."
+          }
+        }
+      }
+    },
+    "%@ is flat today." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ligger fladt i dag."
+          }
+        }
+      }
+    },
+    "%@ is up %@ today, %@ this year." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ stiger %2$@ i dag og står %3$@ i år."
+          }
+        }
+      }
+    },
+    "%@ is up %@ today." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ stiger %2$@ i dag."
+          }
+        }
+      }
+    },
     "Add Restream's client ID and secret to Secrets.swift to turn this on." : {
       "localizations" : {
         "da" : {
@@ -498,6 +628,16 @@
         }
       }
     },
+    "Strongest sector is %@ (%@), weakest %@ (%@)." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stærkeste sektor er %1$@ (%2$@), svageste %3$@ (%4$@)."
+          }
+        }
+      }
+    },
     "The newest stories with a picture" : {
       "localizations" : {
         "da" : {
@@ -514,6 +654,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Børskalender i dag"
+          }
+        }
+      }
+    },
+    "Top gainer is %@ (%@), top loser %@ (%@)." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagens vinder er %1$@ (%2$@), dagens taber %3$@ (%4$@)."
+          }
+        }
+      }
+    },
+    "Top gainer is %@ (%@)." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagens vinder er %1$@ (%2$@)."
+          }
+        }
+      }
+    },
+    "Top loser is %@ (%@)." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagens taber er %1$@ (%2$@)."
           }
         }
       }
@@ -700,6 +870,16 @@
         }
       }
     },
+    "%@ weighs most at %@ after %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ vejer tungest med %2$@ efter %3$@."
+          }
+        }
+      }
+    },
     "%@ weighs most at %@." : {
       "localizations" : {
         "da" : {
@@ -781,6 +961,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld falling"
+          }
+        }
+      }
+    },
+    "%lld more" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld andre"
           }
         }
       }
@@ -3188,6 +3378,16 @@
         }
       }
     },
+    "lowered guidance" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nedjustering"
+          }
+        }
+      }
+    },
     "Lowered guidance" : {
       "localizations" : {
         "da" : {
@@ -3508,6 +3708,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Holland"
+          }
+        }
+      }
+    },
+    "new guidance" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ny forventning"
           }
         }
       }
@@ -4234,6 +4444,16 @@
         }
       }
     },
+    "raised guidance" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "opjustering"
+          }
+        }
+      }
+    },
     "Raised guidance" : {
       "localizations" : {
         "da" : {
@@ -4514,6 +4734,16 @@
         }
       }
     },
+    "results" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "regnskab"
+          }
+        }
+      }
+    },
     "Results" : {
       "localizations" : {
         "da" : {
@@ -4526,6 +4756,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Results"
+          }
+        }
+      }
+    },
+    "Results today from %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regnskab i dag fra %@."
           }
         }
       }

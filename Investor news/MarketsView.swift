@@ -53,7 +53,9 @@ struct MarketsView: View {
                 await search.update()
             }
             .task {
-                if !desk.hasLoaded {
+                if desk.hasLoaded {
+                    await desk.refreshLive(language: language)
+                } else {
                     await desk.load(language: language)
                 }
                 while !Task.isCancelled {
@@ -65,6 +67,13 @@ struct MarketsView: View {
             }
         }
         .environment(desk)
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active, desk.hasLoaded {
+                Task {
+                    await desk.refreshLive(language: language)
+                }
+            }
+        }
     }
 }
 

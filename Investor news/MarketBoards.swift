@@ -102,7 +102,7 @@ struct MarketPulse: View {
                         PulseChart(index: index)
                             .frame(height: 150)
                         if index.isDanish {
-                            PulseSummary(stocks: desk.stocks, announcements: desk.announcements, index: index)
+                            PulseSummary(index: index)
                         }
                     }
                     .contentShape(.rect)
@@ -216,49 +216,176 @@ private struct PulseChart: View {
 }
 
 private struct PulseSummary: View {
-    let stocks: [DanishStock]
-    let announcements: [Announcement]
     let index: MarketIndex
+    @Environment(MarketDesk.self) private var desk
     @Environment(\.locale) private var locale
 
     var body: some View {
+        let sentences = MarketExplainer(desk: desk, index: index, locale: locale).sentences
+        if let lead = sentences.first {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(Self.paragraph(lead: lead, rest: sentences.dropFirst()))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.leading)
+                    .contentTransition(.opacity)
+                    .animation(.smooth, value: sentences)
+                if let updated = index.priceData?.updatedAt {
+                    Text("Updated \(CompanyFormat.when(updated, locale: locale))")
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private static func paragraph(lead: String, rest: ArraySlice<String>) -> AttributedString {
+        var first = AttributedString(lead)
+        first.foregroundColor = .primary
+        first.font = .subheadline.weight(.semibold)
+        return first + AttributedString(rest.isEmpty ? "" : " " + rest.joined(separator: " "))
+    }
+}
+
+struct MarketExplainer {
+    let desk: MarketDesk
+    let index: MarketIndex
+    let locale: Locale
+
+    var sentences: [String] {
+        var sentences: [String] = []
+        let state = ExchangeState(index: index, now: .now)
+        let name = index.shortName
+        let indexChange = index.priceData?.diff1dprc ?? 0
+        let size = percent(abs(indexChange))
+        let flat = abs(indexChange) < 0.05
+        if let ytd = index.returns?.ytd.map(signed) {
+            if flat {
+                sentences.append(text(state.isOpen ? "\(name) is flat today, \(ytd) this year." : "\(name) closed flat, \(ytd) this year."))
+            } else if state.isOpen {
+                sentences.append(text(indexChange > 0 ? "\(name) is up \(size) today, \(ytd) this year." : "\(name) is down \(size) today, \(ytd) this year."))
+            } else {
+                sentences.append(text(indexChange > 0 ? "\(name) closed up \(size), \(ytd) this year." : "\(name) closed down \(size), \(ytd) this year."))
+            }
+        } else if flat {
+            sentences.append(text(state.isOpen ? "\(name) is flat today." : "\(name) closed flat."))
+        } else if state.isOpen {
+            sentences.append(text(indexChange > 0 ? "\(name) is up \(size) today." : "\(name) is down \(size) today."))
+        } else {
+            sentences.append(text(indexChange > 0 ? "\(name) closed up \(size)." : "\(name) closed down \(size)."))
+        }
+
+        let stocks = desk.stocks
         let changes = stocks.compactMap { $0.priceData?.diff1dPercentage }
-        let up = changes.filter { $0 > 0 }.count
-        let down = changes.filter { $0 < 0 }.count
-        let lead = stocks.filter { $0.segment == "LARGE_CAP" }.max { Self.weight($0) < Self.weight($1) }
-        let isOpen = ExchangeState(index: index, now: .now).isOpen
-        let close = TradingDay.lastClose()
-        let overnight = isOpen ? 0 : announcements.filter { $0.report.createdAt > close }.count
-        VStack(alignment: .leading, spacing: 4) {
-            if !changes.isEmpty {
-                breadth(up: up, down: down, total: changes.count)
+        if !changes.isEmpty {
+            let up = changes.filter { $0 > 0 }.count
+            let down = changes.filter { $0 < 0 }.count
+            let total = changes.count
+            if Double(up) >= Double(total) * 0.6 {
+                sentences.append(text("Broad rally: \(up) of \(total) stocks up."))
+            } else if Double(down) >= Double(total) * 0.6 {
+                sentences.append(text("Broad sell-off: \(down) of \(total) stocks down."))
+            } else {
+                sentences.append(text("Mixed: \(up) up and \(down) down."))
             }
-            if let lead, let change = lead.priceData?.diff1dPercentage, change != 0 {
-                let percent = (change / 100).formatted(.percent.sign(strategy: .always()).precision(.fractionLength(1)).locale(locale))
-                Text("\(lead.title) weighs most at \(percent).")
+        }
+
+        let lead = stocks.filter { $0.segment == "LARGE_CAP" }.max { weight($0) < weight($1) }
+        if let lead, dayChange(lead) != 0 {
+            if let reason = reason(for: lead) {
+                sentences.append(text("\(lead.title) weighs most at \(signed(dayChange(lead))) after \(reason)."))
+            } else {
+                sentences.append(text("\(lead.title) weighs most at \(signed(dayChange(lead)))."))
             }
+        }
+
+        let liquid = stocks.filter { ($0.priceData?.dailyTurnover ?? 0) >= 1_000_000 && $0.id != lead?.id }
+        let gainer = liquid.filter { dayChange($0) > 0 }.max { dayChange($0) < dayChange($1) }
+        let loser = liquid.filter { dayChange($0) < 0 }.min { dayChange($0) < dayChange($1) }
+        switch (gainer, loser) {
+        case let (gainer?, loser?):
+            sentences.append(text("Top gainer is \(gainer.title) (\(detail(gainer))), top loser \(loser.title) (\(detail(loser)))."))
+        case let (gainer?, nil):
+            sentences.append(text("Top gainer is \(gainer.title) (\(detail(gainer)))."))
+        case let (nil, loser?):
+            sentences.append(text("Top loser is \(loser.title) (\(detail(loser)))."))
+        default:
+            break
+        }
+
+        let sectors = SectorSummary.make(from: stocks).filter { $0.count >= 3 }
+        if let strongest = sectors.max(by: { $0.change < $1.change }), let weakest = sectors.min(by: { $0.change < $1.change }), strongest.name != weakest.name {
+            sentences.append(text("Strongest sector is \(sector(strongest.name)) (\(signed(strongest.change))), weakest \(sector(weakest.name)) (\(signed(weakest.change)))."))
+        }
+
+        if !state.isOpen {
+            if let opens = state.opens, Calendar.current.isDateInToday(opens) {
+                let reports = desk.dayEvents.filter { event in
+                    (event.type == "INTERIM_REPORT" || event.type == "ANNUAL_REPORT") && event.event.day.map(Calendar.current.isDateInToday) == true
+                }
+                .clientsFirst
+                .compactMap { $0.company?.name }
+                if !reports.isEmpty {
+                    sentences.append(text("Results today from \(list(reports))."))
+                }
+            }
+            let overnight = desk.announcements.filter { $0.report.createdAt > TradingDay.lastClose() }.count
             if overnight > 0 {
-                Text("\(overnight) announcements since the close.")
+                sentences.append(text("\(overnight) announcements since the close."))
             }
         }
-        .font(.subheadline)
-        .foregroundStyle(.secondary)
-        .multilineTextAlignment(.leading)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        return sentences
     }
 
-    private func breadth(up: Int, down: Int, total: Int) -> Text {
-        if Double(up) >= Double(total) * 0.6 {
-            return Text("Broad rally: \(up) of \(total) stocks up.")
-        }
-        if Double(down) >= Double(total) * 0.6 {
-            return Text("Broad sell-off: \(down) of \(total) stocks down.")
-        }
-        return Text("Mixed: \(up) up and \(down) down.")
+    private func text(_ value: String.LocalizationValue) -> String {
+        String(localized: LocalizedStringResource(value, locale: locale))
     }
 
-    private static func weight(_ stock: DanishStock) -> Double {
-        abs((stock.priceData?.marketCap ?? 0) * (stock.priceData?.diff1dPercentage ?? 0))
+    private func percent(_ value: Double) -> String {
+        (value / 100).formatted(.percent.precision(.fractionLength(1)).locale(locale))
+    }
+
+    private func signed(_ value: Double) -> String {
+        (value / 100).formatted(.percent.sign(strategy: .always()).precision(.fractionLength(1)).locale(locale))
+    }
+
+    private func dayChange(_ stock: DanishStock) -> Double {
+        stock.priceData?.diff1dPercentage ?? 0
+    }
+
+    private func weight(_ stock: DanishStock) -> Double {
+        abs((stock.priceData?.marketCap ?? 0) * dayChange(stock))
+    }
+
+    private func reason(for stock: DanishStock) -> String? {
+        switch desk.reason(for: stock)?.kind {
+        case .results: text("results")
+        case .raised: text("raised guidance")
+        case .lowered: text("lowered guidance")
+        case .guidance: text("new guidance")
+        default: nil
+        }
+    }
+
+    private func detail(_ stock: DanishStock) -> String {
+        let value = signed(dayChange(stock))
+        guard let reason = reason(for: stock) else { return value }
+        return text("\(value) after \(reason)")
+    }
+
+    private func sector(_ name: String) -> String {
+        text(String.LocalizationValue(name))
+    }
+
+    private func list(_ names: [String]) -> String {
+        var shown = Array(names.prefix(3))
+        if names.count > 3 {
+            shown.append(text("\(names.count - 3) more"))
+        }
+        let formatter = ListFormatter()
+        formatter.locale = locale
+        return formatter.string(from: shown) ?? shown.joined(separator: ", ")
     }
 }
 
