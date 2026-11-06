@@ -19,6 +19,10 @@ struct PresentationDetailView: View {
         _isRegistered = State(initialValue: SignUps.shared.contains(presentation))
     }
 
+    private var showsStatistics: Bool {
+        account.isLoggedIn || (RestreamAccount.shared.isConnected && hasStarted)
+    }
+
     private var offersSignUp: Bool {
         if let event {
             return event.registration != nil
@@ -63,8 +67,8 @@ struct PresentationDetailView: View {
         .background(Color(.canvas))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if account.isLoggedIn || (RestreamAccount.shared.isConnected && hasStarted), let event {
-                ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if showsStatistics, let event {
                     NavigationLink {
                         StatisticsView(presentation: presentation, eventID: event.id, accountName: event.accountName)
                     } label: {
@@ -72,9 +76,29 @@ struct PresentationDetailView: View {
                     }
                     .accessibilityLabel("Statistics")
                 }
-                if hasStarted || event.registration != nil {
-                    ToolbarSpacer(.fixed, placement: .topBarTrailing)
+                if !hasStarted {
+                    Button {
+                        isAddingToCalendar = true
+                    } label: {
+                        Image(systemName: "calendar.badge.plus")
+                    }
+                    .accessibilityLabel("Calendar")
+                    Button {
+                        toggleReminder()
+                    } label: {
+                        Image(systemName: hasReminder ? "bell.fill" : "bell")
+                    }
+                    .accessibilityLabel(hasReminder ? LocalizedStringKey("Reminder set") : LocalizedStringKey("Remind me"))
                 }
+                if let url = presentation.shareURL {
+                    ShareLink(item: url) {
+                        Image(systemName: "square.and.arrow.up")
+                    }
+                    .accessibilityLabel("Share")
+                }
+            }
+            if hasStarted || offersSignUp {
+                ToolbarSpacer(.fixed, placement: .topBarTrailing)
             }
             if !hasStarted, offersSignUp {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -181,32 +205,11 @@ struct PresentationDetailView: View {
     }
 
     private func waitingRoom(remaining: TimeInterval) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Starts in")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                Countdown(remaining: remaining)
-            }
-
-            HStack(spacing: 12) {
-                Button {
-                    isAddingToCalendar = true
-                } label: {
-                    ActionLabel(title: "Calendar", systemImage: "calendar.badge.plus")
-                }
-                Button {
-                    toggleReminder()
-                } label: {
-                    ActionLabel(title: hasReminder ? "Reminder set" : "Remind me", systemImage: hasReminder ? "bell.fill" : "bell")
-                }
-                if let url = presentation.shareURL {
-                    ShareLink(item: url) {
-                        ActionLabel(title: "Share", systemImage: "square.and.arrow.up")
-                    }
-                }
-            }
-            .buttonStyle(.glass)
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Starts in")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+            Countdown(remaining: remaining)
         }
     }
 
@@ -249,21 +252,5 @@ private struct Countdown: View {
                 .background(.quaternary.opacity(0.6), in: .rect(cornerRadius: 16))
             }
         }
-    }
-}
-
-private struct ActionLabel: View {
-    let title: LocalizedStringKey
-    let systemImage: String
-
-    var body: some View {
-        VStack(spacing: 6) {
-            Image(systemName: systemImage)
-                .font(.title3)
-            Text(title)
-                .font(.caption.weight(.medium))
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 6)
     }
 }
