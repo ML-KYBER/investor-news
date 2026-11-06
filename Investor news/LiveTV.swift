@@ -15,17 +15,11 @@ struct LiveChannel: Identifiable, Equatable {
 
 struct LiveTVShelf: View {
     var body: some View {
-        ScrollView(.horizontal) {
-            LazyHStack(alignment: .top, spacing: 12) {
-                ForEach(LiveChannel.all) { channel in
-                    ChannelLink(channel: channel)
-                        .containerRelativeFrame(.horizontal, count: 5, span: 2, spacing: 12)
-                }
+        Shelf(fraction: 2) {
+            ForEach(LiveChannel.all) { channel in
+                ChannelLink(channel: channel)
             }
-            .scrollTargetLayout()
         }
-        .scrollIndicators(.hidden)
-        .scrollTargetBehavior(.viewAligned)
     }
 }
 

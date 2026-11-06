@@ -14,6 +14,7 @@ struct MarketsView: View {
         NavigationStack {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 36) {
+                    LiveTVSection()
                     IndexStrip(indexes: desk.indexes)
                     MoversSection(stocks: desk.stocks)
                     SectorsSection(stocks: desk.stocks)
@@ -55,6 +56,15 @@ struct MarketsView: View {
             }
         }
         .environment(desk)
+    }
+}
+
+private struct LiveTVSection: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            SectionTitle(title: "Live TV")
+            LiveTVShelf()
+        }
     }
 }
 
