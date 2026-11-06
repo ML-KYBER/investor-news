@@ -76,15 +76,24 @@ struct NewsView: View {
     @State private var headlines: [Headline] = []
     @State private var comments = Feed(fetch: { cursor in try await InderesAPI.comments(after: cursor) })
     @State private var hasLoaded = false
+    @State private var day: Date?
+    @State private var isLoadingDay = false
 
     var body: some View {
         NavigationStack {
             NewsPage(
                 items: (comments.items.map(NewsItem.hca) + headlines.map(NewsItem.external)).sorted { ($0.date, $1.rank) > ($1.date, $0.rank) },
-                isLoading: !hasLoaded
+                isLoading: !hasLoaded || isLoadingDay,
+                day: $day
             )
             .refreshable {
                 await load()
+            }
+            .task(id: day) {
+                guard let day else { return }
+                isLoadingDay = true
+                await loadComments(until: day)
+                isLoadingDay = false
             }
             .task {
                 while !Task.isCancelled {
@@ -101,20 +110,35 @@ struct NewsView: View {
         headlines = await latest
         await commentsLoad
         hasLoaded = true
+        if let day {
+            await loadComments(until: day)
+        }
+    }
+
+    private func loadComments(until day: Date) async {
+        var pages = 0
+        while pages < 12, comments.canLoadMore, let oldest = comments.items.last?.createdAt, oldest >= day {
+            await comments.loadMore()
+            pages += 1
+        }
     }
 }
 
 struct NewsPage: View {
     let items: [NewsItem]
     var isLoading = false
+    @Binding var day: Date?
+    @Environment(\.locale) private var locale
     @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
     @AppStorage(NewsTopic.hiddenKey) private var hiddenTopics = ""
     @State private var query = ""
     @State private var isPickingSources = false
+    @State private var isPickingDate = false
 
     var body: some View {
-        let shown = NewsItem.visible(items, hiddenSources: hiddenSources, hiddenTopics: hiddenTopics)
-        let top = Array(shown.filter { $0.imageURL != nil }.prefix(3))
+        let dayItems = day.map { day in items.filter { Calendar.current.isDate($0.date, inSameDayAs: day) } } ?? items
+        let shown = NewsItem.visible(dayItems, hiddenSources: hiddenSources, hiddenTopics: hiddenTopics)
+        let top = Array(shown.filter { $0.imageURL != nil }.prefix(5))
         let topIDs = Set(top.map(\.id))
         let rest = shown.filter { !topIDs.contains($0.id) }
         let hca = rest.filter(\.isHCA)
@@ -156,15 +180,11 @@ struct NewsPage: View {
                             }
                         }
 
-                        let pair = Array(top.dropFirst())
-                        if !pair.isEmpty {
-                            HStack(alignment: .top, spacing: 12) {
-                                ForEach(pair) { item in
+                        let more = Array(top.dropFirst())
+                        if !more.isEmpty {
+                            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: 2), alignment: .leading, spacing: 18) {
+                                ForEach(more) { item in
                                     NewsCard(item: item)
-                                }
-                                if pair.count == 1 {
-                                    Color.clear
-                                        .frame(maxWidth: .infinity)
                                 }
                             }
                             .padding(.top, 6)
@@ -239,6 +259,8 @@ struct NewsPage: View {
             if shown.isEmpty {
                 if isLoading {
                     ProgressView()
+                } else if day != nil && dayItems.isEmpty {
+                    ContentUnavailableView("No news on this day", systemImage: "calendar", description: Text("The news feeds only keep the last day or two. HCA's own posts go further back."))
                 } else if items.isEmpty {
                     ContentUnavailableView("No news yet", systemImage: "newspaper")
                 } else {
@@ -253,8 +275,24 @@ struct NewsPage: View {
                 .allowsHitTesting(isSearching)
                 .accessibilityHidden(!isSearching)
         }
-        .pageTitle(Text("News"))
+        .pageTitle(day.map { newsDayTitle($0, locale: locale) } ?? Text("News"))
         .expandingSearch(text: $query, prompt: "Search news") {
+            if day != nil {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Latest") {
+                        day = nil
+                    }
+                }
+                ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    isPickingDate = true
+                } label: {
+                    Image(systemName: "calendar")
+                }
+                .accessibilityLabel("Choose date")
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     isPickingSources = true
@@ -263,6 +301,24 @@ struct NewsPage: View {
                 }
                 .accessibilityLabel("Sources")
             }
+        }
+        .sheet(isPresented: $isPickingDate) {
+            DatePicker(
+                "Date",
+                selection: Binding(
+                    get: { day ?? .now },
+                    set: { newValue in
+                        day = Calendar.current.startOfDay(for: newValue)
+                        isPickingDate = false
+                    }
+                ),
+                in: ...Date.now,
+                displayedComponents: .date
+            )
+            .datePickerStyle(.graphical)
+            .labelsHidden()
+            .padding()
+            .presentationDetents([.medium])
         }
         .sheet(isPresented: $isPickingSources) {
             SourcePicker(counts: Dictionary(grouping: items, by: \.source).mapValues(\.count))
@@ -308,7 +364,7 @@ private struct NewsTimeline: View {
         LazyVStack(alignment: .leading, spacing: 24) {
             ForEach(days, id: \.day) { group in
                 VStack(alignment: .leading, spacing: 10) {
-                    dayTitle(group.day)
+                    newsDayTitle(group.day, locale: locale)
                         .font(.footnote.weight(.semibold))
                         .textCase(.uppercase)
                         .foregroundStyle(.secondary)
@@ -331,15 +387,15 @@ private struct NewsTimeline: View {
         }
         return groups
     }
+}
 
-    private func dayTitle(_ day: Date) -> Text {
-        if Calendar.current.isDateInToday(day) {
-            Text("Today")
-        } else if Calendar.current.isDateInYesterday(day) {
-            Text("Yesterday")
-        } else {
-            Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(locale)))
-        }
+private func newsDayTitle(_ day: Date, locale: Locale) -> Text {
+    if Calendar.current.isDateInToday(day) {
+        Text("Today")
+    } else if Calendar.current.isDateInYesterday(day) {
+        Text("Yesterday")
+    } else {
+        Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(locale)))
     }
 }
 

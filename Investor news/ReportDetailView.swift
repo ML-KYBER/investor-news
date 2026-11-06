@@ -36,8 +36,8 @@ struct ReportDetailView: View {
 
                 CompanyChips(companies: report.companies ?? [])
 
-                if let text = report.htmlBody?.htmlPlainText, !text.isEmpty {
-                    Text(text)
+                if let html = report.htmlBody, !html.isEmpty {
+                    HTMLBody(html: html)
                 }
             }
             .padding()
