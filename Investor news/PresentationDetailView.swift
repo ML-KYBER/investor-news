@@ -23,6 +23,10 @@ struct PresentationDetailView: View {
         account.isLoggedIn || (RestreamAccount.shared.isConnected && hasStarted)
     }
 
+    private var hasActionIcons: Bool {
+        (showsStatistics && event != nil) || !hasStarted || presentation.shareURL != nil
+    }
+
     private var offersSignUp: Bool {
         if let event {
             return event.registration != nil
@@ -67,6 +71,36 @@ struct PresentationDetailView: View {
         .background(Color(.canvas))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if !hasStarted, offersSignUp {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        isRegistering = true
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: isRegistered ? "checkmark" : "person.badge.plus")
+                            Text(isRegistered ? LocalizedStringKey("Signed up") : LocalizedStringKey("Sign up"))
+                        }
+                    }
+                    .buttonStyle(.glassProminent)
+                    .disabled(isRegistered)
+                }
+            }
+            if hasStarted {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        isPlaying = true
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "play.fill")
+                            Text(presentation.isLiveOrUpcoming ? LocalizedStringKey("Watch live") : LocalizedStringKey("Play"))
+                        }
+                    }
+                    .buttonStyle(.glassProminent)
+                }
+            }
+            if (hasStarted || offersSignUp) && hasActionIcons {
+                ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            }
             ToolbarItemGroup(placement: .topBarTrailing) {
                 if showsStatistics, let event {
                     NavigationLink {
@@ -95,36 +129,6 @@ struct PresentationDetailView: View {
                         Image(systemName: "square.and.arrow.up")
                     }
                     .accessibilityLabel("Share")
-                }
-            }
-            if hasStarted || offersSignUp {
-                ToolbarSpacer(.fixed, placement: .topBarTrailing)
-            }
-            if !hasStarted, offersSignUp {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        isRegistering = true
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: isRegistered ? "checkmark" : "person.badge.plus")
-                            Text(isRegistered ? LocalizedStringKey("Signed up") : LocalizedStringKey("Sign up"))
-                        }
-                    }
-                    .buttonStyle(.glassProminent)
-                    .disabled(isRegistered)
-                }
-            }
-            if hasStarted {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        isPlaying = true
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: "play.fill")
-                            Text(presentation.isLiveOrUpcoming ? LocalizedStringKey("Watch live") : LocalizedStringKey("Play"))
-                        }
-                    }
-                    .buttonStyle(.glassProminent)
                 }
             }
         }
