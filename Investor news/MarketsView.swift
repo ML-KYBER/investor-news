@@ -70,7 +70,7 @@ struct MarketsView: View {
 private struct LiveTVSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SectionTitle(title: "Live TV")
+            SectionTitle(title: "Live finance")
             LiveTVShelf()
         }
     }

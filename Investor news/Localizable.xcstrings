@@ -407,16 +407,6 @@
         }
       }
     },
-    "Live TV" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Live-tv"
-          }
-        }
-      }
-    },
     "Live on social media" : {
       "localizations" : {
         "da" : {
@@ -2544,6 +2534,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "LIVE"
+          }
+        }
+      }
+    },
+    "Live finance" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live finans"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live finance"
           }
         }
       }
