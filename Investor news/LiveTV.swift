@@ -4,7 +4,6 @@ import SwiftUI
 struct LiveChannel: Identifiable, Equatable {
     enum Kind: Equatable {
         case stream(URL)
-        case page(URL)
         case app(URL)
     }
 
@@ -47,16 +46,6 @@ private struct ChannelLink: View {
         case .stream:
             NavigationLink {
                 LiveTVView(channel: channel)
-            } label: {
-                LiveChannelTile(channel: channel)
-            }
-            .buttonStyle(.plain)
-        case .page(let url):
-            NavigationLink {
-                WebContainer(url: url)
-                    .ignoresSafeArea(edges: .bottom)
-                    .navigationTitle(Text(verbatim: channel.name))
-                    .navigationBarTitleDisplayMode(.inline)
             } label: {
                 LiveChannelTile(channel: channel)
             }
@@ -141,7 +130,7 @@ private struct LiveChannelTile: View {
                     .lineLimit(1)
                 if case .app = channel.kind {
                     Label {
-                        Text(verbatim: "TV 2 Play")
+                        Text(verbatim: "DRTV")
                     } icon: {
                         Image(systemName: "arrow.up.right")
                     }
