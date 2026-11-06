@@ -332,21 +332,22 @@ private struct RadarFeedSection: View {
 
     var body: some View {
         let events = RadarEvent.events(watchlist: watchlist, radar: radar, desk: desk, news: news, language: locale.language.languageCode?.identifier ?? "da")
+        let shown = Array(events.filter { Calendar.current.isDateInToday($0.date) }.prefix(8))
         VStack(alignment: .leading, spacing: 14) {
-            if events.count > 8 {
+            if events.count > shown.count {
                 SectionTitle(title: "On your radar") {
                     RadarFeedPage(events: events)
                 }
             } else {
                 SectionTitle(title: "On your radar")
             }
-            if events.isEmpty {
-                Text("Nothing new about your companies in the last week.")
+            if shown.isEmpty {
+                Text(events.isEmpty ? "Nothing new about your companies in the last week." : "Nothing new about your companies today.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .panel()
             } else {
-                RadarTimeline(events: Array(events.prefix(8)))
+                RadarTimeline(events: shown)
             }
         }
     }

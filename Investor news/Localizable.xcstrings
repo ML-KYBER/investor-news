@@ -583,6 +583,16 @@
         }
       }
     },
+    "Nothing new about your companies today." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet nyt om dine virksomheder i dag."
+          }
+        }
+      }
+    },
     "On the exchange today" : {
       "localizations" : {
         "da" : {
