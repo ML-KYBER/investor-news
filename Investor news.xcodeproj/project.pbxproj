@@ -63,8 +63,8 @@
 		000000000000000000000210 /* Investor news widgets */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				000000000000000000000211 /* Exceptions for "Investor news widgets" folder in "Investor news widgets" target */,
 				000000000000000000000212 /* Exceptions for "Investor news widgets" folder in "Investor news" target */,
+				000000000000000000000211 /* Exceptions for "Investor news widgets" folder in "Investor news widgets" target */,
 			);
 			path = "Investor news widgets";
 			sourceTree = "<group>";

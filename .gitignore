@@ -10,3 +10,4 @@ build/
 *.dSYM.zip
 
 Secrets.swift
+previews/
