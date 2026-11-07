@@ -245,7 +245,13 @@ struct RadarUpcomingSection: View {
             .sorted { ($0.event.day ?? .distantFuture) < ($1.event.day ?? .distantFuture) }
         if !events.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
-                SectionTitle(title: "Upcoming")
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Upcoming")
+                        .font(.title3.weight(.bold))
+                    Spacer()
+                    CalendarSyncButton()
+                }
+                .padding(.horizontal, 4)
                 DividedRows(items: Array(events.prefix(6))) { event in
                     UpcomingRow(event: event)
                 }

@@ -95,8 +95,13 @@ struct RadarCompany: Decodable {
     struct Instrument: Decodable {
         struct PriceData: Decodable {
             let lastPrice: Double?
+            let livePrice: Double?
             let diff1dPercentage: Double?
             let tradeCurrency: String?
+            let yearHighPrice: Double?
+            let yearLowPrice: Double?
+            let dayHighPrice: Double?
+            let dayLowPrice: Double?
         }
 
         let shortInterest: Double?
@@ -142,6 +147,7 @@ final class RadarStore {
         }
         loadedSlugs = slugs
         loadedAt = .now
+        await CalendarSync.shared.syncIfOn()
     }
 
     func loadIfStale(_ slugs: [String]) async {
@@ -156,7 +162,7 @@ extension InderesAPI {
     static func radar(_ slugs: [String]) async throws -> [String: RadarCompany] {
         guard !slugs.isEmpty else { return [:] }
         let content = "... on Content { id title createdAt imgUrl lang htmlBody authors { name } publishers { name } } ... on StockExchangeRelease { reportUrl category guidanceDirection } ... on PressRelease { reportUrl }"
-        let fields = "insiderTransactions { edges { node { id insider position type volume price date } } } defaultInstrument { shortInterest priceData { lastPrice diff1dPercentage tradeCurrency } } contentFeed(first: 8, filter: $filter) { edges { node { \(content) } } }"
+        let fields = "insiderTransactions { edges { node { id insider position type volume price date } } } defaultInstrument { shortInterest priceData { lastPrice livePrice diff1dPercentage tradeCurrency yearHighPrice yearLowPrice dayHighPrice dayLowPrice } } contentFeed(first: 8, filter: $filter) { edges { node { \(content) } } }"
         let declarations = (["$filter: ContentFeedFilter"] + slugs.indices.map { "$s\($0): String" }).joined(separator: ", ")
         let body = slugs.indices.map { "c\($0): company(companySlug: $s\($0)) { \(fields) }" }.joined(separator: " ")
         let payload: [String: RadarCompany?] = try await send(query: "query(\(declarations)) { \(body) }", variables: RadarVariables(slugs: slugs))

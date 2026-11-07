@@ -3,7 +3,7 @@ import SwiftUI
 import UserNotifications
 
 enum AlertKind: String, CaseIterable, Identifiable {
-    case move, announcement, results, resultsEve, insider, short, hca, media
+    case move, announcement, results, resultsEve, insider, short, hca, media, level, yearRange
 
     var id: String { rawValue }
 
@@ -17,6 +17,8 @@ enum AlertKind: String, CaseIterable, Identifiable {
         case .short: "Short interest changes"
         case .hca: "New from HCA"
         case .media: "Unusual media coverage"
+        case .level: "Price levels"
+        case .yearRange: "52-week high or low"
         }
     }
 
@@ -30,6 +32,8 @@ enum AlertKind: String, CaseIterable, Identifiable {
         case .short: "When the shorted share of the company changes by 0.5 percentage points or more."
         case .hca: "When HCA publishes a comment or research about the company."
         case .media: "When the media write about the company far more than usual. Checked while the app is open."
+        case .level: "When the price crosses a level you set on a company page."
+        case .yearRange: "When a followed stock sets a new 52-week high or low."
         }
     }
 
@@ -43,6 +47,8 @@ enum AlertKind: String, CaseIterable, Identifiable {
         case .short: "chart.line.downtrend.xyaxis"
         case .hca: "text.bubble"
         case .media: "flame"
+        case .level: "target"
+        case .yearRange: "arrow.up.and.down.circle"
         }
     }
 }
@@ -103,7 +109,13 @@ enum RadarAlerts {
 
     static func check(notify: Bool = true) async {
         guard isOn else { return }
-        let companies = Watchlist.stored()
+        let followedCompanies = Watchlist.stored()
+        let followed = Set(followedCompanies.compactMap(\.slug))
+        let levels = notify ? PriceLevels.shared.levels.filter { $0.hitAt == nil } : []
+        var companies = followedCompanies
+        for level in levels where !followed.contains(level.slug) && !companies.contains(where: { $0.slug == level.slug }) {
+            companies.append(Company(name: level.companyName, slug: level.slug, squareLogoUrl: nil))
+        }
         let slugs = companies.compactMap(\.slug)
         guard !slugs.isEmpty else { return }
         let kinds = kinds
@@ -126,21 +138,39 @@ enum RadarAlerts {
         var alerts: [RadarAlert] = []
         for company in companies {
             guard let slug = company.slug, let detail = details[slug] else { continue }
-            if kinds.contains(.move), let change = detail.defaultInstrument?.priceData?.diff1dPercentage, abs(change) >= 5 {
+            let isFollowed = followed.contains(slug)
+            let data = detail.defaultInstrument?.priceData
+            if kinds.contains(.level), let current = data?.livePrice ?? data?.lastPrice {
+                for level in levels where level.slug == slug && ((level.isAbove && current >= level.price) || (!level.isAbove && current <= level.price)) {
+                    let shown = CompanyFormat.price(current, locale: locale)
+                    let target = CompanyFormat.price(level.price, locale: locale)
+                    alerts.append(RadarAlert(id: "level-\(level.id)", company: company, subtitle: text("Price alert"), body: level.isAbove ? text("Now \(shown), above your level \(target)") : text("Now \(shown), below your level \(target)")))
+                    PriceLevels.shared.markHit(level.id)
+                }
+            }
+            if isFollowed, kinds.contains(.yearRange), let data, let current = data.livePrice ?? data.lastPrice {
+                if let high = data.yearHighPrice, (data.dayHighPrice ?? current) >= high {
+                    alerts.append(RadarAlert(id: "yearhigh-\(slug)-\(stamp)", company: company, subtitle: text("52-week high"), body: text("New 52-week high at \(CompanyFormat.price(data.dayHighPrice ?? current, locale: locale))")))
+                }
+                if let low = data.yearLowPrice, (data.dayLowPrice ?? current) <= low {
+                    alerts.append(RadarAlert(id: "yearlow-\(slug)-\(stamp)", company: company, subtitle: text("52-week low"), body: text("New 52-week low at \(CompanyFormat.price(data.dayLowPrice ?? current, locale: locale))")))
+                }
+            }
+            if isFollowed, kinds.contains(.move), let change = detail.defaultInstrument?.priceData?.diff1dPercentage, abs(change) >= 5 {
                 let value = (abs(change) / 100).formatted(.percent.precision(.fractionLength(1)).locale(locale))
                 alerts.append(RadarAlert(id: "move-\(slug)-\(stamp)-\(change > 0 ? "up" : "down")", company: company, subtitle: nil, body: change > 0 ? text("Up \(value) today") : text("Down \(value) today")))
             }
-            if kinds.contains(.announcement) {
+            if isFollowed, kinds.contains(.announcement) {
                 for announcement in detail.announcements.preferring(language) where announcement.report.createdAt.timeIntervalSinceNow > -86_400 {
                     alerts.append(RadarAlert(id: "announcement-\(announcement.id)", company: company, subtitle: text("Company announcement"), body: announcement.report.title))
                 }
             }
-            if kinds.contains(.insider) {
+            if isFollowed, kinds.contains(.insider) {
                 for trade in detail.insiderTrades where (trade.day ?? .distantPast) >= yesterday {
                     alerts.append(RadarAlert(id: "insider-\(trade.id)", company: company, subtitle: text("Insider trade"), body: insiderLine(trade, locale: locale, text: text)))
                 }
             }
-            if let short = detail.defaultInstrument?.shortInterest {
+            if isFollowed, let short = detail.defaultInstrument?.shortInterest {
                 if let previous = shorts[slug] {
                     if abs(short - previous) >= 0.5 {
                         if kinds.contains(.short) {
@@ -154,7 +184,7 @@ enum RadarAlerts {
             }
         }
         for event in await events ?? [] where event.type?.hasSuffix("REPORT") == true {
-            guard let slug = event.company?.slug, let company = companies.first(where: { $0.slug == slug }), let day = CalendarEvent.day(from: event.date) else { continue }
+            guard let slug = event.company?.slug, let company = followedCompanies.first(where: { $0.slug == slug }), let day = CalendarEvent.day(from: event.date) else { continue }
             if day == today, kinds.contains(.results) {
                 alerts.append(RadarAlert(id: "event-\(event.id)", company: company, subtitle: nil, body: text("\(event.event.title(locale: locale)) today")))
             } else if day == tomorrow, kinds.contains(.resultsEve) {
@@ -163,13 +193,13 @@ enum RadarAlerts {
         }
         for report in await fresh where report.createdAt.timeIntervalSinceNow > -86_400 {
             for slug in (report.companies ?? []).compactMap(\.slug) {
-                guard let company = companies.first(where: { $0.slug == slug }) else { continue }
+                guard let company = followedCompanies.first(where: { $0.slug == slug }) else { continue }
                 alerts.append(RadarAlert(id: "hca-\(report.id)-\(slug)", company: company, subtitle: text("New from HCA"), body: report.title))
             }
         }
         if kinds.contains(.media) {
             for buzz in MediaBarometer.buzz(NewsStore.shared.danish) where buzz.isUnusual {
-                guard let company = companies.first(where: { $0.slug == buzz.slug }) else { continue }
+                guard let company = followedCompanies.first(where: { $0.slug == buzz.slug }) else { continue }
                 alerts.append(RadarAlert(id: "media-\(buzz.slug)-\(stamp)", company: company, subtitle: text("Media"), body: text("Mentioned in \(buzz.recent.count) articles today")))
             }
         }

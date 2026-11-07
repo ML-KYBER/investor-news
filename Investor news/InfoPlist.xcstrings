@@ -1,0 +1,23 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSCalendarsFullAccessUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen holder regnskaber, generalforsamlinger, udbytter og HCA-præsentationer for dine virksomheder i sin egen kalender og opdaterer dem."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app keeps results, general meetings, dividends and HCA presentations for your companies in a calendar of its own, and updates them."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

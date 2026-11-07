@@ -8,6 +8,8 @@
 		<string>io.github.ml-kyber.investornews.live</string>
 		<string>io.github.ml-kyber.investornews.briefing</string>
 	</array>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>The app keeps results, general meetings, dividends and HCA presentations for your companies in a calendar of its own, and updates them.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIBackgroundModes</key>

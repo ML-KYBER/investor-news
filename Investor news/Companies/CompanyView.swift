@@ -11,6 +11,7 @@ struct CompanyView: View {
     @State private var hasLoaded = false
     @State private var showsNumbers = false
     @State private var showsTools = false
+    @State private var showsAlerts = false
     @State private var isAsking = false
     @State private var earnings = EarningsStore.shared
     @State private var holdings = Holdings.shared
@@ -33,7 +34,7 @@ struct CompanyView: View {
                         HeroCard(presentation: hero)
                     }
                     if let profile, let price = profile.price {
-                        PriceCard(profile: profile, price: price, history: history)
+                        PriceCard(profile: profile, slug: company.slug, price: price, history: history)
                         HoldingRow(company: company, price: price, change: profile.defaultInstrument?.priceData?.diff1dPercentage, currency: profile.currency)
                     }
                 }
@@ -91,6 +92,11 @@ struct CompanyView: View {
         }
         .background(Color(.canvas))
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showsAlerts) {
+            if let profile, let price = profile.price {
+                PriceAlertSheet(company: company, price: price, currency: profile.currency)
+            }
+        }
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button {
@@ -105,6 +111,13 @@ struct CompanyView: View {
                     Image(systemName: "wrench.and.screwdriver")
                 }
                 .accessibilityLabel(Text("Tools"))
+                Button {
+                    showsAlerts = true
+                } label: {
+                    Image(systemName: "bell.badge")
+                }
+                .accessibilityLabel(Text("Price alerts"))
+                .disabled(profile?.price == nil || company.slug == nil)
                 if OnDeviceAI.isAvailable(locale: locale) {
                     Button {
                         isAsking = true
@@ -302,9 +315,11 @@ private enum ChartRange: CaseIterable, Identifiable {
 
 private struct PriceCard: View {
     let profile: CompanyProfile
+    let slug: String?
     let price: Double
     let history: [PricePoint]
     @Environment(\.locale) private var locale
+    @State private var levels = PriceLevels.shared
     @State private var range = ChartRange.year
     @State private var selectedDate: Date?
     @State private var measure: ClosedRange<Date>?
@@ -396,7 +411,7 @@ private struct PriceCard: View {
                     }
                     .font(.subheadline)
 
-                    PriceChart(points: visible, series: series, range: range, isUp: (change ?? 0) >= 0, selected: selected, measure: measured, selectedDate: $selectedDate, measureRange: $measure, format: format)
+                    PriceChart(points: visible, series: series, range: range, isUp: (change ?? 0) >= 0, selected: selected, measure: measured, levels: levels.levels(for: slug), selectedDate: $selectedDate, measureRange: $measure, format: format)
                         .frame(height: 200)
 
                     if tools.isOn, let first = visible.first?.date, let last = visible.last?.date, first < last {
@@ -434,6 +449,7 @@ private struct PriceChart: View {
     let isUp: Bool
     let selected: PricePoint?
     let measure: (Int, Int)?
+    let levels: [PriceLevel]
     @Binding var selectedDate: Date?
     @Binding var measureRange: ClosedRange<Date>?
     let format: (Double) -> String
@@ -473,6 +489,16 @@ private struct PriceChart: View {
             }
             if tools.isOn {
                 ToolMarks(series: series, averages: averages, showsExtremes: tools.showsExtremes, average: tools.showsAverage ? series.average : nil, measure: measure, x: { points[$0].date }, tint: tint, format: format)
+            }
+            ForEach(levels.filter { $0.price >= low - padding && $0.price <= high + padding }) { level in
+                RuleMark(y: .value("Level", level.price))
+                    .foregroundStyle(level.hitAt == nil ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary.opacity(0.5)))
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                    .annotation(position: .top, alignment: .leading, spacing: 2) {
+                        Text(verbatim: format(level.price))
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(level.hitAt == nil ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                    }
             }
         }
         .chartYScale(domain: max(low - padding, tools.isOn && tools.isLog ? low * 0.98 : low - padding)...(high + padding), type: tools.isOn && tools.isLog ? .log : .linear)

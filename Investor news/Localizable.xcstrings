@@ -169,6 +169,22 @@
         }
       }
     },
+    "Calendar puts results, general meetings and dividends for the companies you follow, and the HCA presentations you signed up for, into the Calendar app as \"Investor news\" and keeps them updated when the Radar refreshes." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalender lægger regnskaber, generalforsamlinger og udbytter for de virksomheder, du følger, og de HCA-præsentationer, du er tilmeldt, i Kalender-appen som \"Investor news\" og holder dem opdateret, når Radar opdaterer."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendar puts results, general meetings and dividends for the companies you follow, and the HCA presentations you signed up for, into the Calendar app as \"Investor news\" and keeps them updated when the Radar refreshes."
+          }
+        }
+      }
+    },
     "Consumers" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2720,6 +2736,22 @@
         }
       }
     },
+    "52-week high or low" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "52-ugers høj eller lav"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "52-week high or low"
+          }
+        }
+      }
+    },
     "52-week low" : {
       "localizations" : {
         "da" : {
@@ -2740,6 +2772,38 @@
         }
       }
     },
+    "Above" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Above"
+          }
+        }
+      }
+    },
+    "Above %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Above %@"
+          }
+        }
+      }
+    },
     "Account" : {
       "localizations" : {
         "da" : {
@@ -2756,6 +2820,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tilføj virksomheder"
+          }
+        }
+      }
+    },
+    "Add level" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilføj niveau"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add level"
           }
         }
       }
@@ -2870,12 +2950,44 @@
         }
       }
     },
+    "Alert again" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giv besked igen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alert again"
+          }
+        }
+      }
+    },
     "Alerts" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Varsler"
+          }
+        }
+      }
+    },
+    "Alerts are off, so levels won't notify you yet." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varsler er slået fra, så niveauerne giver ikke besked endnu."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alerts are off, so levels won't notify you yet."
           }
         }
       }
@@ -3346,6 +3458,38 @@
         }
       }
     },
+    "Below" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Below"
+          }
+        }
+      }
+    },
+    "Below %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Below %@"
+          }
+        }
+      }
+    },
     "Best" : {
       "localizations" : {
         "da" : {
@@ -3642,6 +3786,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kalender"
+          }
+        }
+      }
+    },
+    "Calendar access is off for the app. Turn it on in Settings." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalenderadgang er slået fra for appen. Slå den til i Indstillinger."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendar access is off for the app. Turn it on in Settings."
           }
         }
       }
@@ -4066,6 +4226,22 @@
         }
       }
     },
+    "Current price %@ %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktuel kurs %1$@ %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current price %@ %@"
+          }
+        }
+      }
+    },
     "Custom sources" : {
       "localizations" : {
         "da" : {
@@ -4294,6 +4470,22 @@
         }
       }
     },
+    "Direction" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retning"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direction"
+          }
+        }
+      }
+    },
     "Disclosed net short positions of 0.5 % or more, reported to the Danish FSA." : {
       "localizations" : {
         "da" : {
@@ -4326,6 +4518,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Udbyttekalender"
+          }
+        }
+      }
+    },
+    "Dividend of %@ paid" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udbytte på %@ udbetales"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividend of %@ paid"
           }
         }
       }
@@ -4988,6 +5196,22 @@
         }
       }
     },
+    "From Investor news" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra Investor news"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From Investor news"
+          }
+        }
+      }
+    },
     "Full screen" : {
       "localizations" : {
         "da" : {
@@ -5227,6 +5451,22 @@
         }
       }
     },
+    "HCA presentation" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA-præsentation"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA presentation"
+          }
+        }
+      }
+    },
     "HCA research" : {
       "localizations" : {
         "da" : {
@@ -5428,6 +5668,22 @@
         }
       }
     },
+    "Hit %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramt %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hit %@"
+          }
+        }
+      }
+    },
     "Hold and drag across the chart to measure." : {
       "localizations" : {
         "da" : {
@@ -5620,6 +5876,22 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "In your calendar" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I din kalender"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In your calendar"
           }
         }
       }
@@ -5833,6 +6105,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Job og fyringer"
+          }
+        }
+      }
+    },
+    "Keeps results, general meetings, dividends and your HCA sign-ups in the Calendar app." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holder regnskaber, generalforsamlinger, udbytter og dine HCA-tilmeldinger i Kalender-appen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keeps results, general meetings, dividends and your HCA sign-ups in the Calendar app."
           }
         }
       }
@@ -6897,6 +7185,38 @@
         }
       }
     },
+    "New 52-week high at %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ny 52-ugers høj på %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New 52-week high at %@"
+          }
+        }
+      }
+    },
+    "New 52-week low at %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ny 52-ugers lav på %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New 52-week low at %@"
+          }
+        }
+      }
+    },
     "New briefing" : {
       "localizations" : {
         "da" : {
@@ -6923,6 +7243,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ny forventning"
+          }
+        }
+      }
+    },
+    "New level" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyt niveau"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New level"
           }
         }
       }
@@ -7167,6 +7503,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingen insiderhandler"
+          }
+        }
+      }
+    },
+    "No levels yet." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen niveauer endnu."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No levels yet."
           }
         }
       }
@@ -7501,6 +7853,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notifikationer er slået fra for appen. Slå dem til i Indstillinger."
+          }
+        }
+      }
+    },
+    "Now %@, above your level %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu %1$@, over dit niveau %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now %@, above your level %@"
+          }
+        }
+      }
+    },
+    "Now %@, below your level %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu %1$@, under dit niveau %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now %@, below your level %@"
           }
         }
       }
@@ -8031,6 +8415,38 @@
         }
       }
     },
+    "Price alert" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kursalarm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price alert"
+          }
+        }
+      }
+    },
+    "Price alerts" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kursalarmer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price alerts"
+          }
+        }
+      }
+    },
     "Price development only, without dividends, fees and taxes." : {
       "localizations" : {
         "da" : {
@@ -8047,6 +8463,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kursudvikling uden udbytte. C25 rummer de 25 mest handlede aktier i København."
+          }
+        }
+      }
+    },
+    "Price levels" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kursniveauer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price levels"
           }
         }
       }
@@ -8870,6 +9302,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Serie"
+          }
+        }
+      }
+    },
+    "Set %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sat %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set %@"
           }
         }
       }
@@ -10377,6 +10825,22 @@
         }
       }
     },
+    "Turn on alerts" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå varsler til"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on alerts"
+          }
+        }
+      }
+    },
     "Turn on Apple Intelligence in Settings to have the briefing written for you." : {
       "localizations" : {
         "da" : {
@@ -10795,6 +11259,22 @@
         }
       }
     },
+    "When a followed stock sets a new 52-week high or low." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når en fulgt aktie sætter ny 52-ugers høj eller lav."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When a followed stock sets a new 52-week high or low."
+          }
+        }
+      }
+    },
     "When does %@ report next?" : {
       "localizations" : {
         "da" : {
@@ -10831,6 +11311,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Når medierne skriver langt mere om selskabet end normalt. Tjekkes, mens appen er åben."
+          }
+        }
+      }
+    },
+    "When the price crosses a level you set on a company page." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når kursen krydser et niveau, du har sat på en virksomhedsside."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When the price crosses a level you set on a company page."
           }
         }
       }
@@ -11035,6 +11531,22 @@
         }
       }
     },
+    "You get a notification when the price crosses a level. Hit levels stay until you remove them." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du får en notifikation, når kursen krydser et niveau. Ramte niveauer bliver stående, til du fjerner dem."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You get a notification when the price crosses a level. Hit levels stay until you remove them."
+          }
+        }
+      }
+    },
     "You're logged in, but Inderes didn't send the companies you follow." : {
       "localizations" : {
         "da" : {
@@ -11129,6 +11641,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dit Inderes-login er udløbet. Log ind igen."
+          }
+        }
+      }
+    },
+    "Your levels" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dine niveauer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your levels"
           }
         }
       }

@@ -23,17 +23,22 @@ struct SettingsView: View {
                         AccountCard()
                     }
                 }
-                Section("Your stocks") {
+                Section {
                     NavigationLink {
                         WatchlistEditor()
                     } label: {
                         SettingsRow("Followed companies", symbol: "star.fill", value: Text(verbatim: "\(watchlist.companies.count)"))
                     }
+                    CalendarSettings()
                     NavigationLink {
                         UniverseDataPage()
                     } label: {
                         SettingsRow("Data basis", symbol: "cylinder.split.1x2")
                     }
+                } header: {
+                    Text("Your stocks")
+                } footer: {
+                    Text("Calendar puts results, general meetings and dividends for the companies you follow, and the HCA presentations you signed up for, into the Calendar app as \"Investor news\" and keeps them updated when the Radar refreshes.")
                 }
                 NotificationSettings()
                 Section("App") {
@@ -138,6 +143,39 @@ private struct AccountCard: View {
         case (true, false): "Logged in to Inderes"
         case (false, true): "Logged in to Videosync"
         case (false, false): "Not logged in"
+        }
+    }
+}
+
+private struct CalendarSettings: View {
+    @State private var sync = CalendarSync.shared
+    @State private var isDenied = false
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        Toggle(isOn: Binding(get: { sync.isOn }, set: { value in
+            if value {
+                Task {
+                    let granted = await sync.enable()
+                    isDenied = !granted
+                }
+            } else {
+                sync.disable()
+                isDenied = false
+            }
+        })) {
+            SettingsRow("Calendar", symbol: "calendar", value: sync.isOn && sync.eventCount > 0 ? Text(verbatim: "\(sync.eventCount)") : nil)
+        }
+        if isDenied {
+            Button {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    openURL(url)
+                }
+            } label: {
+                Text("Calendar access is off for the app. Turn it on in Settings.")
+                    .font(.footnote.weight(.semibold))
+                    .multilineTextAlignment(.leading)
+            }
         }
     }
 }
