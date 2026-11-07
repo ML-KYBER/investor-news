@@ -914,7 +914,6 @@ private struct FilterSheet: View {
     @AppStorage(NewsSource.freeOnlyKey) private var freeOnly = false
     @AppStorage(NewsSource.stocksOnlyKey) private var stocksOnly = false
     @State private var isPickingOther = false
-    @Environment(\.locale) private var locale
     @Environment(\.dismiss) private var dismiss
 
     private enum DateChoice: Hashable {
@@ -922,9 +921,8 @@ private struct FilterSheet: View {
     }
 
     var body: some View {
-        let hidden = NewsSource.hidden(in: hiddenSources)
         let topics = NewsTopic.hidden(in: hiddenTopics)
-        let counts = Dictionary(grouping: items, by: \.source).mapValues(\.count)
+        let shownTopics = NewsTopic.allCases.filter { !stocksOnly || $0 != .culture }
         let dayItems = day.map { day in items.filter { Calendar.current.isDate($0.date, inSameDayAs: day) } } ?? items
         let unfiltered = NewsItem.visible(dayItems, hiddenSources: hiddenSources, hiddenTopics: "", freeOnly: freeOnly, stocksOnly: stocksOnly)
         let topicCounts = Dictionary(grouping: unfiltered, by: \.topic).mapValues(\.count)
@@ -934,27 +932,15 @@ private struct FilterSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 44) {
-                    section("Paywalls") {
-                        Toggle(isOn: $freeOnly.animation(.snappy)) {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Label("Free articles only", systemImage: "lock.open")
-                                    .font(.body.weight(.semibold))
-                                Text("Hides articles behind a paywall. A story from a paid outlet shows from a free one when it also covers it.")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                        .padding(16)
-                        .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 22))
-                    }
-                    section("Categories") {
+                    FilterSection("Categories") {
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 2), spacing: 12) {
                             CategoryTile(title: Text("All"), symbol: "square.grid.2x2", count: items.isEmpty ? nil : unfiltered.count, isOn: topics.isEmpty) {
                                 hiddenTopics = ""
                             }
-                            ForEach(NewsTopic.allCases) { topic in
-                                CategoryTile(title: Text(topic.title), symbol: topic.symbol, count: items.isEmpty ? nil : topicCounts[topic] ?? 0, isOn: !topics.isEmpty && !topics.contains(topic)) {
-                                    toggle(topic, hidden: topics)
+                            ForEach(shownTopics) { topic in
+                                let count = topicCounts[topic] ?? 0
+                                CategoryTile(title: Text(topic.title), symbol: topic.symbol, count: items.isEmpty ? nil : count, isOn: !topics.isEmpty && !topics.contains(topic), isEmpty: !items.isEmpty && count == 0) {
+                                    toggle(topic, hidden: topics, shown: shownTopics)
                                 }
                             }
                         }
@@ -962,43 +948,15 @@ private struct FilterSheet: View {
 
                     dateSection
 
-                    section("Sources") {
-                        VStack(alignment: .leading, spacing: 32) {
-                            NavigationLink {
-                                CountryPage(country: $country)
-                            } label: {
-                                HStack(spacing: 14) {
-                                    LogoStack(country: country)
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text("Country")
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                        Text(country.title)
-                                            .font(.body.weight(.semibold))
-                                    }
-                                    Spacer()
-                                    Image(systemName: "chevron.right")
-                                        .font(.footnote.weight(.semibold))
-                                        .foregroundStyle(.tertiary)
-                                }
-                                .padding(16)
-                                .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 22))
-                                .contentShape(.rect)
+                    FilterSection("Sources") {
+                        NavigationLink {
+                            SourcesPage(items: dayItems) {
+                                dismiss()
                             }
-                            .buttonStyle(.plain)
-
-                            let sources = NewsSource.all.filter { $0.country == country }
-                            if country == .denmark {
-                                group("Danish media", sources: sources.filter { !$0.isTrade && (stocksOnly || $0.id != NewsSource.hca.id) }, hidden: hidden, counts: counts)
-                                group("Trade media", sources: sources.filter(\.isTrade), hidden: hidden, counts: counts)
-                            } else {
-                                let local = sources.filter { $0.language != nil }
-                                if !local.isEmpty {
-                                    group("In the local language", sources: local, hidden: hidden, counts: counts)
-                                }
-                                group("In English", sources: sources.filter { $0.language == nil }, hidden: hidden, counts: counts)
-                            }
+                        } label: {
+                            SourcesRow(country: country, hidden: NewsSource.hidden(in: hiddenSources), freeOnly: freeOnly, stocksOnly: stocksOnly)
                         }
+                        .buttonStyle(.plain)
                     }
                 }
                 .padding(.horizontal, 20)
@@ -1007,23 +965,9 @@ private struct FilterSheet: View {
             }
             .background(Color(.canvas))
             .safeAreaInset(edge: .bottom) {
-                Button {
+                ShowButton(count: items.isEmpty ? nil : matching) {
                     dismiss()
-                } label: {
-                    Group {
-                        if items.isEmpty {
-                            Text("Show stories")
-                        } else {
-                            Text("Show \(matching) stories")
-                        }
-                    }
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
                 }
-                .buttonStyle(.glassProminent)
-                .padding(.horizontal, 20)
-                .padding(.bottom, 8)
             }
             .navigationTitle("Filter")
             .navigationBarTitleDisplayMode(.inline)
@@ -1071,7 +1015,7 @@ private struct FilterSheet: View {
             }
         )
 
-        return section("Date") {
+        return FilterSection("Date") {
             VStack(alignment: .leading, spacing: 16) {
                 Picker("Date", selection: choice) {
                     Text("Latest").tag(DateChoice.latest)
@@ -1102,19 +1046,195 @@ private struct FilterSheet: View {
         }
     }
 
-    private func section<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
+    private func toggle(_ topic: NewsTopic, hidden: Set<NewsTopic>, shown: [NewsTopic]) {
+        var hidden = hidden
+        if hidden.isEmpty {
+            hidden = Set(NewsTopic.allCases).subtracting([topic])
+        } else if hidden.contains(topic) {
+            hidden.remove(topic)
+        } else {
+            hidden.insert(topic)
+            if hidden.isSuperset(of: shown) {
+                hidden = []
+            }
+        }
+        hiddenTopics = hidden.map(\.rawValue).sorted().joined(separator: "\n")
+    }
+}
+
+private struct FilterSection<Content: View>: View {
+    let title: LocalizedStringKey
+    @ViewBuilder let content: Content
+
+    init(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(title)
                 .font(.title3.weight(.bold))
                 .padding(.leading, 2)
-            content()
+            content
         }
     }
+}
 
-    private func group(_ title: LocalizedStringKey, sources: [NewsSource], hidden: Set<String>, counts: [String: Int]) -> some View {
+private struct ShowButton: View {
+    let count: Int?
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Group {
+                if let count {
+                    Text("Show \(count) stories")
+                } else {
+                    Text("Show stories")
+                }
+            }
+            .font(.headline)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
+        }
+        .buttonStyle(.glassProminent)
+        .padding(.horizontal, 20)
+        .padding(.bottom, 8)
+    }
+}
+
+private struct SourcesRow: View {
+    let country: NewsCountry
+    let hidden: Set<String>
+    let freeOnly: Bool
+    let stocksOnly: Bool
+
+    var body: some View {
+        let sources = NewsSource.all.filter { $0.country == country && ($0.feed != nil || (stocksOnly && $0.id == NewsSource.hca.id)) }
+        let on = sources.filter { !hidden.contains($0.name) }.count
+
+        HStack(spacing: 14) {
+            LogoStack(country: country)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(country.title)
+                    .font(.body.weight(.semibold))
+                Group {
+                    if on < sources.count {
+                        Text("\(on) of \(sources.count) sources")
+                    } else {
+                        Text("\(sources.count) sources")
+                    }
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                if freeOnly {
+                    Label("Free articles only", systemImage: "lock.open")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Spacer()
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tertiary)
+        }
+        .padding(16)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 22))
+        .contentShape(.rect)
+    }
+}
+
+private struct SourcesPage: View {
+    let items: [NewsItem]
+    let close: () -> Void
+    @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
+    @AppStorage(NewsTopic.hiddenKey) private var hiddenTopics = ""
+    @AppStorage(NewsCountry.storageKey) private var country = NewsCountry.denmark
+    @AppStorage(NewsSource.freeOnlyKey) private var freeOnly = false
+    @AppStorage(NewsSource.stocksOnlyKey) private var stocksOnly = false
+
+    var body: some View {
+        let hidden = NewsSource.hidden(in: hiddenSources)
+        let counts = Dictionary(grouping: items, by: \.source).mapValues(\.count)
+        let matching = NewsItem.visible(items, hiddenSources: hiddenSources, hiddenTopics: hiddenTopics, freeOnly: freeOnly, stocksOnly: stocksOnly).count
+        let sources = NewsSource.all.filter { $0.country == country }
+
+        ScrollView {
+            VStack(alignment: .leading, spacing: 32) {
+                VStack(spacing: 12) {
+                    NavigationLink {
+                        CountryPage(country: $country)
+                    } label: {
+                        HStack(spacing: 14) {
+                            LogoStack(country: country)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Country")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                Text(country.title)
+                                    .font(.body.weight(.semibold))
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                        .padding(16)
+                        .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 22))
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+
+                    Toggle(isOn: $freeOnly.animation(.snappy)) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Label("Free articles only", systemImage: "lock.open")
+                                .font(.body.weight(.semibold))
+                            Text("Hides articles behind a paywall. A story from a paid outlet shows from a free one when it also covers it.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .padding(16)
+                    .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 22))
+                }
+
+                if country == .denmark {
+                    SourceGroup(title: "Danish media", sources: sources.filter { !$0.isTrade && (stocksOnly || $0.id != NewsSource.hca.id) }, hidden: hidden, counts: counts)
+                    SourceGroup(title: "Trade media", sources: sources.filter(\.isTrade), hidden: hidden, counts: counts)
+                } else {
+                    let local = sources.filter { $0.language != nil }
+                    if !local.isEmpty {
+                        SourceGroup(title: "In the local language", sources: local, hidden: hidden, counts: counts)
+                    }
+                    SourceGroup(title: "In English", sources: sources.filter { $0.language == nil }, hidden: hidden, counts: counts)
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
+        }
+        .background(Color(.canvas))
+        .safeAreaInset(edge: .bottom) {
+            ShowButton(count: items.isEmpty ? nil : matching, action: close)
+        }
+        .navigationTitle("Sources")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct SourceGroup: View {
+    let title: LocalizedStringKey
+    let sources: [NewsSource]
+    let hidden: Set<String>
+    let counts: [String: Int]
+    @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
+
+    var body: some View {
         let names = Set(sources.map(\.name))
         let isAllOn = hidden.isDisjoint(with: names)
-        return VStack(alignment: .leading, spacing: 14) {
+
+        VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 Text(title)
                     .font(.headline)
@@ -1148,21 +1268,6 @@ private struct FilterSheet: View {
             }
         }
     }
-
-    private func toggle(_ topic: NewsTopic, hidden: Set<NewsTopic>) {
-        var hidden = hidden
-        if hidden.isEmpty {
-            hidden = Set(NewsTopic.allCases).subtracting([topic])
-        } else if hidden.contains(topic) {
-            hidden.remove(topic)
-        } else {
-            hidden.insert(topic)
-            if hidden.count == NewsTopic.allCases.count {
-                hidden = []
-            }
-        }
-        hiddenTopics = hidden.map(\.rawValue).sorted().joined(separator: "\n")
-    }
 }
 
 private struct CategoryTile: View {
@@ -1170,6 +1275,7 @@ private struct CategoryTile: View {
     let symbol: String
     let count: Int?
     let isOn: Bool
+    var isEmpty = false
     let action: () -> Void
 
     var body: some View {
@@ -1197,6 +1303,7 @@ private struct CategoryTile: View {
             .padding(14)
             .frame(maxWidth: .infinity, minHeight: 74, alignment: .leading)
             .background(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(Color(uiColor: .secondarySystemGroupedBackground)), in: .rect(cornerRadius: 22))
+            .opacity(isEmpty && !isOn ? 0.45 : 1)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
