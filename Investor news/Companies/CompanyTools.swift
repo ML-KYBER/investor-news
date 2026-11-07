@@ -60,6 +60,15 @@ struct CompanyToolsView: View {
                             }
                         }
                     }
+                    SectionTitle(title: "Analysis")
+                        .padding(.top, 8)
+                    LazyVGrid(columns: Browse.columns, spacing: 12) {
+                        tool {
+                            StatementsView(company: company)
+                        } label: {
+                            CompanyToolTile(title: "Financial statements", symbol: "list.bullet.rectangle.portrait", detail: Text("Years, quarters, TTM, CSV"))
+                        }
+                    }
                 } else {
                     ProgressView()
                         .frame(maxWidth: .infinity, minHeight: 200)

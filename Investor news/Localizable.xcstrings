@@ -3354,6 +3354,22 @@
         }
       }
     },
+    "Analysis" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyse"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analysis"
+          }
+        }
+      }
+    },
     "Analyst" : {
       "localizations" : {
         "da" : {
@@ -3676,6 +3692,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avg."
+          }
+        }
+      }
+    },
+    "Balance and returns" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balance og afkast"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balance and returns"
           }
         }
       }
@@ -5001,6 +5033,22 @@
         }
       }
     },
+    "EBIT growth" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EBIT-vækst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EBIT growth"
+          }
+        }
+      }
+    },
     "EBIT margin" : {
       "localizations" : {
         "da" : {
@@ -5033,6 +5081,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "EBITDA"
+          }
+        }
+      }
+    },
+    "EBITDA margin" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EBITDA-margin"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EBITDA margin"
           }
         }
       }
@@ -5210,6 +5274,22 @@
         }
       }
     },
+    "Export CSV" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksportér CSV"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export CSV"
+          }
+        }
+      }
+    },
     "Extraordinary general meeting" : {
       "localizations" : {
         "da" : {
@@ -5318,6 +5398,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Finance TV"
+          }
+        }
+      }
+    },
+    "Financial statements" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regnskaber"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Financial statements"
           }
         }
       }
@@ -7169,6 +7265,22 @@
         }
       }
     },
+    "Margins and growth" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marginer og vækst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Margins and growth"
+          }
+        }
+      }
+    },
     "Mark as read" : {
       "localizations" : {
         "da" : {
@@ -7727,6 +7839,22 @@
         }
       }
     },
+    "Net margin" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nettomargin"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Net margin"
+          }
+        }
+      }
+    },
     "Net profit" : {
       "localizations" : {
         "da" : {
@@ -8059,6 +8187,22 @@
         }
       }
     },
+    "No figures available for this company." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen tal for denne virksomhed."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No figures available for this company."
+          }
+        }
+      }
+    },
     "No HCA content for %lld days" : {
       "localizations" : {
         "da" : {
@@ -8225,6 +8369,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingen kurser for perioden endnu"
+          }
+        }
+      }
+    },
+    "No quarterly figures for this company." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen kvartalstal for denne virksomhed."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No quarterly figures for this company."
           }
         }
       }
@@ -9321,6 +9481,22 @@
         }
       }
     },
+    "Quarters" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvartaler"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quarters"
+          }
+        }
+      }
+    },
     "Quiet today: %@" : {
       "localizations" : {
         "da" : {
@@ -9946,6 +10122,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Omsætning %@ mod %@, Inderes' tal."
+          }
+        }
+      }
+    },
+    "Revenue growth" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omsætningsvækst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenue growth"
           }
         }
       }
@@ -10805,6 +10997,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Source: Danish FSA via Inderes"
+          }
+        }
+      }
+    },
+    "Source: Inderes. Quarterly figures as reported. TTM is the sum of the last four quarters, with ratios from the latest quarter. Growth is against the same period a year earlier." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilde: Inderes. Kvartalstal som rapporteret. TTM er summen af de seneste fire kvartaler, nøgletal fra det seneste kvartal. Vækst er mod samme periode året før."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source: Inderes. Quarterly figures as reported. TTM is the sum of the last four quarters, with ratios from the latest quarter. Growth is against the same period a year earlier."
           }
         }
       }
@@ -12254,6 +12462,22 @@
         }
       }
     },
+    "Uses Apple Intelligence" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bruger Apple Intelligence"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uses Apple Intelligence"
+          }
+        }
+      }
+    },
     "Utilities" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -12267,6 +12491,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utilities"
+          }
+        }
+      }
+    },
+    "Valuation at period end" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Værdiansættelse ved periodens slutning"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valuation at period end"
           }
         }
       }
@@ -12774,12 +13014,44 @@
         }
       }
     },
+    "Years" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "År"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Years"
+          }
+        }
+      }
+    },
     "Years ago" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "År siden"
+          }
+        }
+      }
+    },
+    "Years, quarters, TTM, CSV" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "År, kvartaler, TTM, CSV"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Years, quarters, TTM, CSV"
           }
         }
       }

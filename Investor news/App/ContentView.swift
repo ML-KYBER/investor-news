@@ -178,6 +178,8 @@ private struct ContentDetail: View {
 #if DEBUG
 private enum DebugScreen: Identifiable {
     case company(String)
+    case statements(String)
+    case tools(String)
     case clients
     case live
     case reading
@@ -185,6 +187,10 @@ private enum DebugScreen: Identifiable {
     init?(argument: String) {
         if argument.hasPrefix("company/") {
             self = .company(String(argument.dropFirst(8)))
+        } else if argument.hasPrefix("statements/") {
+            self = .statements(String(argument.dropFirst(11)))
+        } else if argument.hasPrefix("tools/") {
+            self = .tools(String(argument.dropFirst(6)))
         } else if argument == "clients" {
             self = .clients
         } else if argument == "live" {
@@ -199,6 +205,8 @@ private enum DebugScreen: Identifiable {
     var id: String {
         switch self {
         case .company(let slug): "company-" + slug
+        case .statements(let slug): "statements-" + slug
+        case .tools(let slug): "tools-" + slug
         case .clients: "clients"
         case .live: "live"
         case .reading: "reading"
@@ -209,10 +217,23 @@ private enum DebugScreen: Identifiable {
     var view: some View {
         switch self {
         case .company(let slug): CompanyView(company: Company(name: slug, slug: slug, squareLogoUrl: nil))
+        case .statements(let slug): StatementsView(company: Company(name: slug.replacingOccurrences(of: "-", with: " "), slug: slug, squareLogoUrl: nil))
+        case .tools(let slug): DebugToolsLoader(slug: slug)
         case .clients: ClientsPage()
         case .live: LiveChannelsPage()
         case .reading: ReadingListPage()
         }
+    }
+}
+private struct DebugToolsLoader: View {
+    let slug: String
+    @State private var profile: CompanyProfile?
+
+    var body: some View {
+        CompanyToolsView(company: Company(name: slug.replacingOccurrences(of: "-", with: " "), slug: slug, squareLogoUrl: nil), profile: profile, history: [])
+            .task {
+                profile = try? await InderesAPI.companyProfile(slug)
+            }
     }
 }
 #else

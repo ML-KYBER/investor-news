@@ -146,14 +146,24 @@ struct CompanyToolTile: View {
     let title: LocalizedStringKey
     let symbol: String
     var detail: Text?
+    var isAI = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Image(systemName: symbol)
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(.tint)
-                .frame(width: 42, height: 42)
-                .background(.tint.opacity(0.12), in: .rect(cornerRadius: 12))
+            HStack(alignment: .top) {
+                Image(systemName: symbol)
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(.tint)
+                    .frame(width: 42, height: 42)
+                    .background(.tint.opacity(0.12), in: .rect(cornerRadius: 12))
+                Spacer(minLength: 0)
+                if isAI {
+                    Image(systemName: "apple.intelligence")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tint)
+                        .accessibilityLabel(Text("Uses Apple Intelligence"))
+                }
+            }
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(.subheadline.weight(.semibold))
