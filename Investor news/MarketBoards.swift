@@ -436,7 +436,7 @@ struct ClientBoard: View {
 
 extension Array where Element == DanishStock {
     var byChange: [DanishStock] {
-        sorted { ($0.priceData?.diff1dPercentage ?? -.infinity) > ($1.priceData?.diff1dPercentage ?? -.infinity) }
+        sorted { ($0.dayChange ?? -.infinity) > ($1.dayChange ?? -.infinity) }
     }
 }
 
@@ -445,7 +445,7 @@ private struct ClientSummary: View {
     @Environment(\.locale) private var locale
 
     var body: some View {
-        let changes = stocks.compactMap { $0.priceData?.diff1dPercentage }
+        let changes = stocks.compactMap(\.dayChange)
         let up = changes.filter { $0 > 0 }.count
         let down = changes.filter { $0 < 0 }.count
         let average = changes.isEmpty ? 0 : changes.reduce(0, +) / Double(changes.count)
@@ -479,7 +479,7 @@ private struct ClientTile: View {
     @Environment(\.locale) private var locale
 
     var body: some View {
-        let change = stock.priceData?.diff1dPercentage
+        let change = stock.dayChange
         let tint: Color = (change ?? 0) > 0 ? .green : (change ?? 0) < 0 ? .red : .secondary
         let strength = min(abs(change ?? 0) / 4, 1)
         let percent = change.map { ($0 / 100).formatted(.percent.sign(strategy: .always()).precision(.fractionLength(1)).locale(locale)) }

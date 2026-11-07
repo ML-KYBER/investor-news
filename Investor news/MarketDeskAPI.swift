@@ -55,6 +55,10 @@ struct DanishStock: Identifiable, Decodable {
         company?.sector?.sectorname
     }
 
+    var dayChange: Double? {
+        priceData?.diff1dPercentage ?? (priceData?.lastPrice == nil ? nil : 0)
+    }
+
     var isFirstNorth: Bool {
         marketplace?.name?.localizedCaseInsensitiveContains("First North") == true
     }
