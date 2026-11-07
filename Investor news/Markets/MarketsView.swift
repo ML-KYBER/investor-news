@@ -351,7 +351,7 @@ private struct ReturnFigure: View {
 }
 
 private enum MarketRoute: Hashable {
-    case tools, indexes, screener, announcements, shorts, stockCalendar, dividendCalendar, rates, macro, listings, meetings
+    case tools, indexes, screener, announcements, shorts, stockCalendar, dividendCalendar, rates, macro, listings, meetings, transcripts
 
     @ViewBuilder
     var destination: some View {
@@ -367,6 +367,7 @@ private enum MarketRoute: Hashable {
         case .macro: MacroCalendarView()
         case .listings: ListingsView()
         case .meetings: GeneralMeetingsView()
+        case .transcripts: TranscriptsPage()
         }
     }
 }
@@ -385,6 +386,7 @@ private struct ToolsPage: View {
                 ToolTile(title: "Macro calendar", symbol: "globe.europe.africa.fill", route: .macro)
                 ToolTile(title: "Listings", symbol: "storefront.fill", route: .listings)
                 ToolTile(title: "General meetings", symbol: "person.3.fill", route: .meetings)
+                ToolTile(title: "Transcripts", symbol: "text.quote", route: .transcripts)
             }
             .padding(.horizontal)
             .padding(.vertical, 12)

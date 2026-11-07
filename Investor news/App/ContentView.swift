@@ -180,6 +180,11 @@ private enum DebugScreen: Identifiable {
     case company(String)
     case statements(String)
     case tools(String)
+    case transcripts(String)
+    case transcript(String)
+    case transcriptsPage
+    case valuation(String)
+    case estimates(String)
     case clients
     case live
     case reading
@@ -191,6 +196,16 @@ private enum DebugScreen: Identifiable {
             self = .statements(String(argument.dropFirst(11)))
         } else if argument.hasPrefix("tools/") {
             self = .tools(String(argument.dropFirst(6)))
+        } else if argument.hasPrefix("transcripts/") {
+            self = .transcripts(String(argument.dropFirst(12)))
+        } else if argument.hasPrefix("transcript/") {
+            self = .transcript(String(argument.dropFirst(11)))
+        } else if argument == "transcriptsPage" {
+            self = .transcriptsPage
+        } else if argument.hasPrefix("valuation/") {
+            self = .valuation(String(argument.dropFirst(10)))
+        } else if argument.hasPrefix("estimates/") {
+            self = .estimates(String(argument.dropFirst(10)))
         } else if argument == "clients" {
             self = .clients
         } else if argument == "live" {
@@ -207,6 +222,11 @@ private enum DebugScreen: Identifiable {
         case .company(let slug): "company-" + slug
         case .statements(let slug): "statements-" + slug
         case .tools(let slug): "tools-" + slug
+        case .transcripts(let slug): "transcripts-" + slug
+        case .transcript(let slug): "transcript-" + slug
+        case .transcriptsPage: "transcriptsPage"
+        case .valuation(let slug): "valuation-" + slug
+        case .estimates(let slug): "estimates-" + slug
         case .clients: "clients"
         case .live: "live"
         case .reading: "reading"
@@ -219,6 +239,11 @@ private enum DebugScreen: Identifiable {
         case .company(let slug): CompanyView(company: Company(name: slug, slug: slug, squareLogoUrl: nil))
         case .statements(let slug): StatementsView(company: Company(name: slug.replacingOccurrences(of: "-", with: " "), slug: slug, squareLogoUrl: nil))
         case .tools(let slug): DebugToolsLoader(slug: slug)
+        case .transcripts(let slug): TranscriptsTool(company: Company(name: slug.replacingOccurrences(of: "-", with: " "), slug: slug, squareLogoUrl: nil))
+        case .transcript(let slug): DebugTranscriptLoader(slug: slug)
+        case .transcriptsPage: TranscriptsPage()
+        case .valuation(let slug): DebugProfileLoader(slug: slug) { company, profile in ValuationView(company: company, profile: profile) }
+        case .estimates(let slug): DebugProfileLoader(slug: slug) { company, profile in EstimatesView(company: company, profile: profile) }
         case .clients: ClientsPage()
         case .live: LiveChannelsPage()
         case .reading: ReadingListPage()
@@ -234,6 +259,46 @@ private struct DebugToolsLoader: View {
             .task {
                 profile = try? await InderesAPI.companyProfile(slug)
             }
+    }
+}
+private struct DebugProfileLoader<Content: View>: View {
+    let slug: String
+    @ViewBuilder let content: (Company, CompanyProfile?) -> Content
+    @State private var profile: CompanyProfile?
+    @State private var hasLoaded = false
+
+    var body: some View {
+        Group {
+            if hasLoaded {
+                content(Company(name: slug.replacingOccurrences(of: "-", with: " "), slug: slug, squareLogoUrl: nil), profile)
+            } else {
+                ProgressView()
+            }
+        }
+        .task {
+            profile = try? await InderesAPI.companyProfile(slug)
+            hasLoaded = true
+        }
+    }
+}
+
+private struct DebugTranscriptLoader: View {
+    let slug: String
+    @State private var hits: [TranscriptHit] = []
+
+    var body: some View {
+        Group {
+            if let first = hits.first {
+                TranscriptDetail(presentation: first.presentation, previous: hits.dropFirst().first?.presentation)
+            } else {
+                ProgressView()
+            }
+        }
+        .task {
+            if let id = try? await InderesAPI.companyID(slug: slug) {
+                hits = (try? await InderesAPI.transcripts(companyID: id)) ?? []
+            }
+        }
     }
 }
 #else

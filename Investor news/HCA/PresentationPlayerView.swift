@@ -3,6 +3,7 @@ import SwiftUI
 
 struct PresentationPlayerView: View {
     let presentation: Presentation
+    var startTime: Double? = nil
     @Environment(\.dismiss) private var dismiss
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var mode = Mode.loading
@@ -116,6 +117,9 @@ struct PresentationPlayerView: View {
         mode = .recording(playback)
         playback.player.play()
         NowPlaying.set(player: playback.player, title: presentation.title, subtitle: "HC Andersen Capital", isLive: false, artworkURL: presentation.imgUrl)
+        if let startTime, startTime > 0 {
+            await playback.player.seek(to: CMTime(seconds: startTime, preferredTimescale: 600))
+        }
         async let images: Void = playback.loadSlideImages()
         async let tracking: Void = playback.trackPlayback()
         _ = await (images, tracking)

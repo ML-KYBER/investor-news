@@ -68,6 +68,21 @@ struct CompanyToolsView: View {
                         } label: {
                             CompanyToolTile(title: "Financial statements", symbol: "list.bullet.rectangle.portrait", detail: Text("Years, quarters, TTM, CSV"))
                         }
+                        tool {
+                            ValuationView(company: company, profile: profile)
+                        } label: {
+                            CompanyToolTile(title: "Valuation", symbol: "function", detail: Text("DCF, sensitivity, what the price assumes"), isAI: true)
+                        }
+                        tool {
+                            EstimatesView(company: company, profile: profile)
+                        } label: {
+                            CompanyToolTile(title: "Estimates", symbol: "pencil.and.list.clipboard", detail: Text("Your own, scored against results"))
+                        }
+                        tool {
+                            TranscriptsTool(company: company)
+                        } label: {
+                            CompanyToolTile(title: "Transcripts", symbol: "text.quote", detail: Text("Summary, quotes, Q&A, tone"), isAI: true)
+                        }
                     }
                 } else {
                     ProgressView()

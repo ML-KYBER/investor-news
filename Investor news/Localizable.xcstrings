@@ -206,6 +206,22 @@
         }
       }
     },
+    "DCF, sensitivity, what the price assumes" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DCF, følsomhed, hvad kursen indregner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DCF, sensitivity, what the price assumes"
+          }
+        }
+      }
+    },
     "Data basis" : {
       "localizations" : {
         "da" : {
@@ -305,6 +321,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Følg HCA's præsentationer og Morgenbørs på låseskærmen og i Dynamic Island, mens de er live."
+          }
+        }
+      }
+    },
+    "Full transcript" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hele transskriptionen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full transcript"
           }
         }
       }
@@ -548,6 +580,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stop"
+          }
+        }
+      }
+    },
+    "Summary, quotes, Q&A, tone" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resumé, citater, Q&A, tone"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summary, quotes, Q&A, tone"
           }
         }
       }
@@ -2036,6 +2084,38 @@
         }
       }
     },
+    "%lld mentions, the first 12 shown." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld omtaler, de første 12 vist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld mentions, the first 12 shown."
+          }
+        }
+      }
+    },
+    "%lld minutes" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld minutter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld minutes"
+          }
+        }
+      }
+    },
     "%lld more" : {
       "localizations" : {
         "da" : {
@@ -2849,6 +2929,22 @@
         }
       }
     },
+    "5-year avg." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 års gns."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5-year avg."
+          }
+        }
+      }
+    },
     "5Y" : {
       "localizations" : {
         "da" : {
@@ -2951,6 +3047,38 @@
         }
       }
     },
+    "A simplified DCF: free cash flow is EBIT after tax less the share reinvested, discounted for five years plus a terminal value at the terminal growth rate. Net debt is enterprise value less market value at the last year end. It is a thinking tool, not a target price." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En forenklet DCF: det frie cash flow er EBIT efter skat minus den geninvesterede andel, tilbagediskonteret i fem år plus en terminalværdi ved den evige vækst. Nettogæld er virksomhedsværdi minus markedsværdi ved seneste årsafslutning. Det er et tænkeværktøj, ikke et kursmål."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A simplified DCF: free cash flow is EBIT after tax less the share reinvested, discounted for five years plus a terminal value at the terminal growth rate. Net debt is enterprise value less market value at the last year end. It is a thinking tool, not a target price."
+          }
+        }
+      }
+    },
+    "A word or a number" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et ord eller et tal"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A word or a number"
+          }
+        }
+      }
+    },
     "About" : {
       "localizations" : {
         "da" : {
@@ -2989,6 +3117,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Above %@"
+          }
+        }
+      }
+    },
+    "Above the price" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over kursen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Above the price"
           }
         }
       }
@@ -3125,6 +3269,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mod markedet"
+          }
+        }
+      }
+    },
+    "against the price %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mod kursen %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "against the price %@"
           }
         }
       }
@@ -3599,6 +3759,22 @@
         }
       }
     },
+    "Assumptions" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antagelser"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assumptions"
+          }
+        }
+      }
+    },
     "At the last report on %@ the share moved %@." : {
       "localizations" : {
         "da" : {
@@ -3793,6 +3969,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Below %@"
+          }
+        }
+      }
+    },
+    "Below the price" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under kursen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Below the price"
           }
         }
       }
@@ -4222,6 +4414,22 @@
         }
       }
     },
+    "Cautious" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forsigtig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cautious"
+          }
+        }
+      }
+    },
     "CEO" : {
       "localizations" : {
         "da" : {
@@ -4313,6 +4521,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ryd"
+          }
+        }
+      }
+    },
+    "Clear my estimates" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slet mine estimater"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear my estimates"
           }
         }
       }
@@ -4467,6 +4691,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sammenlign med C25"
+          }
+        }
+      }
+    },
+    "Confident" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortrøstningsfuld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confident"
           }
         }
       }
@@ -4648,6 +4888,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Danish shows"
+          }
+        }
+      }
+    },
+    "Danish webcasts transcribed by Inderes. Search finds the sentence inside the call." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danske webcasts transskriberet af Inderes. Søgningen finder sætningen inde i præsentationen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danish webcasts transcribed by Inderes. Search finds the sentence inside the call."
           }
         }
       }
@@ -4961,6 +5217,22 @@
         }
       }
     },
+    "Done" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Færdig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
     "Down %@ today" : {
       "localizations" : {
         "da" : {
@@ -5072,6 +5344,12 @@
             "state" : "translated",
             "value" : "EBIT-margin %@"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EBIT margin %@"
+          }
         }
       }
     },
@@ -5158,6 +5436,22 @@
         }
       }
     },
+    "Enterprise value" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Virksomhedsværdi"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enterprise value"
+          }
+        }
+      }
+    },
     "EPS" : {
       "localizations" : {
         "da" : {
@@ -5174,6 +5468,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Soliditet"
+          }
+        }
+      }
+    },
+    "Equity value" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egenkapitalværdi"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Equity value"
+          }
+        }
+      }
+    },
+    "Estimates" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimater"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimates"
           }
         }
       }
@@ -5264,12 +5590,44 @@
         }
       }
     },
+    "Expectations" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forventninger"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expectations"
+          }
+        }
+      }
+    },
     "Expectations, from the announcement of %@" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Forventninger, fra meddelelsen %@"
+          }
+        }
+      }
+    },
+    "Explain with Apple Intelligence" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forklar med Apple Intelligence"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explain with Apple Intelligence"
           }
         }
       }
@@ -5372,6 +5730,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nøgletal og sektorer"
+          }
+        }
+      }
+    },
+    "Figures in millions of %@, EPS in %@ per share. Actuals from Inderes. Your estimates stay on this iPhone." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tal i millioner %1$@, EPS i %2$@ pr. aktie. Faktiske tal fra Inderes. Dine estimater bliver på denne iPhone."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Figures in millions of %@, EPS in %@ per share. Actuals from Inderes. Your estimates stay on this iPhone."
           }
         }
       }
@@ -5597,6 +5971,22 @@
         }
       }
     },
+    "Free cash flow" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frit cash flow"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free cash flow"
+          }
+        }
+      }
+    },
     "Friday's market" : {
       "localizations" : {
         "da" : {
@@ -5659,6 +6049,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fuld skærm"
+          }
+        }
+      }
+    },
+    "Full text" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hele teksten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full text"
           }
         }
       }
@@ -6264,6 +6670,22 @@
         }
       }
     },
+    "How you did" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sådan gik det"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How you did"
+          }
+        }
+      }
+    },
     "How your stocks move together" : {
       "localizations" : {
         "da" : {
@@ -6346,6 +6768,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "På engelsk"
+          }
+        }
+      }
+    },
+    "In plain words" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kort sagt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In plain words"
           }
         }
       }
@@ -6468,6 +6906,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inderes har ingen kurser for disse aktier."
+          }
+        }
+      }
+    },
+    "Inderes transcribes webcasts a day or two after they end." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inderes transskriberer webcasts en dag eller to efter, de er slut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inderes transcribes webcasts a day or two after they end."
+          }
+        }
+      }
+    },
+    "Inderes transcribes webcasts a day or two after they end. The company's next presentation will show up here." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inderes transskriberer webcasts en dag eller to efter, de er slut. Virksomhedens næste præsentation dukker op her."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inderes transcribes webcasts a day or two after they end. The company's next presentation will show up here."
           }
         }
       }
@@ -6681,6 +7151,22 @@
         }
       }
     },
+    "kept" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fastholdt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kept"
+          }
+        }
+      }
+    },
     "Kept" : {
       "localizations" : {
         "da" : {
@@ -6723,6 +7209,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Key figures from the latest reported year via Inderes. P/E, P/S and dividend yield use today's price."
+          }
+        }
+      }
+    },
+    "Key quotes" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nøglecitater"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key quotes"
           }
         }
       }
@@ -6847,6 +7349,22 @@
         }
       }
     },
+    "Last call: %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sidste præsentation: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last call: %@"
+          }
+        }
+      }
+    },
     "Last result days" : {
       "localizations" : {
         "da" : {
@@ -6929,12 +7447,44 @@
         }
       }
     },
+    "Latest transcripts" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seneste transskriptioner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latest transcripts"
+          }
+        }
+      }
+    },
     "Lending" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Udlån"
+          }
+        }
+      }
+    },
+    "Less than the %@ you assume: the price leaves room at the same margin and WACC." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mindre end de %@, du antager: kursen levner plads ved samme margin og WACC."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Less than the %@ you assume: the price leaves room at the same margin and WACC."
           }
         }
       }
@@ -7164,6 +7714,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Low"
+          }
+        }
+      }
+    },
+    "lowered" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nedjusteret"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lowered"
           }
         }
       }
@@ -7401,6 +7967,22 @@
         }
       }
     },
+    "Matches" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resultater"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matches"
+          }
+        }
+      }
+    },
     "Max" : {
       "localizations" : {
         "da" : {
@@ -7583,6 +8165,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Måned"
+          }
+        }
+      }
+    },
+    "More than the %@ you assume: the price expects acceleration at the same margin and WACC." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mere end de %@, du antager: kursen forventer acceleration ved samme margin og WACC."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More than the %@ you assume: the price expects acceleration at the same margin and WACC."
           }
         }
       }
@@ -7777,6 +8375,22 @@
         }
       }
     },
+    "Multiples" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multipler"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multiples"
+          }
+        }
+      }
+    },
     "Multiples at year end" : {
       "localizations" : {
         "da" : {
@@ -7839,6 +8453,22 @@
         }
       }
     },
+    "Net debt" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nettogæld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Net debt"
+          }
+        }
+      }
+    },
     "Net margin" : {
       "localizations" : {
         "da" : {
@@ -7871,6 +8501,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Holland"
+          }
+        }
+      }
+    },
+    "Neutral" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neutral"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neutral"
+          }
+        }
+      }
+    },
+    "new" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ny"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "new"
           }
         }
       }
@@ -8203,6 +8865,38 @@
         }
       }
     },
+    "No figures to estimate against" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen tal at estimere op imod"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No figures to estimate against"
+          }
+        }
+      }
+    },
+    "No growth rate between -30 % and 80 % reaches the current price with these assumptions." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen vækstrate mellem -30 % og 80 % rammer kursen med disse antagelser."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No growth rate between -30 % and 80 % reaches the current price with these assumptions."
+          }
+        }
+      }
+    },
     "No HCA content for %lld days" : {
       "localizations" : {
         "da" : {
@@ -8469,6 +9163,54 @@
         }
       }
     },
+    "No transcript mentions that." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen transskription nævner det."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No transcript mentions that."
+          }
+        }
+      }
+    },
+    "No transcript yet" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen transskription endnu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No transcript yet"
+          }
+        }
+      }
+    },
+    "No transcripts yet" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen transskriptioner endnu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No transcripts yet"
+          }
+        }
+      }
+    },
     "No upcoming listings" : {
       "localizations" : {
         "da" : {
@@ -8551,6 +9293,38 @@
         }
       }
     },
+    "Not enough figures for a valuation" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke nok tal til en værdiansættelse"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not enough figures for a valuation"
+          }
+        }
+      }
+    },
+    "Not enough figures to read an expectation out of the price." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke nok tal til at læse en forventning ud af kursen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not enough figures to read an expectation out of the price."
+          }
+        }
+      }
+    },
     "Not enough price history yet" : {
       "localizations" : {
         "da" : {
@@ -8563,6 +9337,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not enough price history yet"
+          }
+        }
+      }
+    },
+    "Not mentioned in the call." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nævnes ikke i præsentationen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not mentioned in the call."
           }
         }
       }
@@ -8703,6 +9493,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notifikationer er slået fra for appen. Slå dem til i Indstillinger."
+          }
+        }
+      }
+    },
+    "Now" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now"
           }
         }
       }
@@ -9073,6 +9879,22 @@
         }
       }
     },
+    "P/E on your %@ EPS" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P/E på din EPS for %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P/E on your %@ EPS"
+          }
+        }
+      }
+    },
     "P/S" : {
       "localizations" : {
         "da" : {
@@ -9209,6 +10031,38 @@
         }
       }
     },
+    "Peers" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sektor"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peers"
+          }
+        }
+      }
+    },
+    "Peers: the median of %lld other %@ stocks on the Danish market. The average is the last five year ends." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sektor: medianen af %1$lld andre %2$@-aktier på det danske marked. Gennemsnittet er de seneste fem årsafslutninger."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peers: the median of %lld other %@ stocks on the Danish market. The average is the last five year ends."
+          }
+        }
+      }
+    },
     "Per share" : {
       "localizations" : {
         "da" : {
@@ -9337,6 +10191,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Resultat før skat"
+          }
+        }
+      }
+    },
+    "Present value" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nutidsværdi"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Present value"
           }
         }
       }
@@ -9471,6 +10341,22 @@
         }
       }
     },
+    "Projection" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fremskrivning"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projection"
+          }
+        }
+      }
+    },
     "Pulled out of the announcement on your iPhone and checked against the text. Check the original before you act on it." : {
       "localizations" : {
         "da" : {
@@ -9493,6 +10379,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quarters"
+          }
+        }
+      }
+    },
+    "Questions and answers" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spørgsmål og svar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questions and answers"
           }
         }
       }
@@ -9529,6 +10431,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Radar alerts and the briefings arrive as notifications: the morning briefing before the market opens, the evening briefing after the close. Live Activities follow HCA's presentations and Morgenbørs on the Lock Screen and in the Dynamic Island while they're live."
+          }
+        }
+      }
+    },
+    "raised" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "opjusteret"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "raised"
           }
         }
       }
@@ -9671,6 +10589,22 @@
         }
       }
     },
+    "Reading the call" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Læser præsentationen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading the call"
+          }
+        }
+      }
+    },
     "Reads today's briefing about the companies you follow." : {
       "localizations" : {
         "da" : {
@@ -9804,6 +10738,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tilmeldinger pr. dag"
+          }
+        }
+      }
+    },
+    "Reinvested share of profit" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geninvesteret andel af overskuddet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reinvested share of profit"
           }
         }
       }
@@ -10096,6 +11046,22 @@
         }
       }
     },
+    "revenue" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "omsætning"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "revenue"
+          }
+        }
+      }
+    },
     "Revenue" : {
       "localizations" : {
         "da" : {
@@ -10138,6 +11104,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Revenue growth"
+          }
+        }
+      }
+    },
+    "Revenue growth %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omsætningsvækst %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenue growth %@"
+          }
+        }
+      }
+    },
+    "revenue growth a year for five years" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "omsætningsvækst om året i fem år"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "revenue growth a year for five years"
+          }
+        }
+      }
+    },
+    "Revenue growth, 5 years" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omsætningsvækst, 5 år"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenue growth, 5 years"
           }
         }
       }
@@ -10227,6 +11241,22 @@
         }
       }
     },
+    "Same tone as the last call." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Samme tone som ved sidste præsentation."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same tone as the last call."
+          }
+        }
+      }
+    },
     "Save" : {
       "localizations" : {
         "da" : {
@@ -10311,6 +11341,22 @@
         }
       }
     },
+    "Search all transcripts" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Søg i alle transskriptioner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search all transcripts"
+          }
+        }
+      }
+    },
     "Search companies" : {
       "localizations" : {
         "da" : {
@@ -10357,6 +11403,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Søg i analyser"
+          }
+        }
+      }
+    },
+    "Search the call" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Søg i præsentationen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search the call"
           }
         }
       }
@@ -10481,6 +11543,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ledende medarbejder"
+          }
+        }
+      }
+    },
+    "Sensitivity" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Følsomhed"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sensitivity"
           }
         }
       }
@@ -10639,6 +11717,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aktier handlet"
+          }
+        }
+      }
+    },
+    "Shares, millions" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktier, millioner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shares, millions"
           }
         }
       }
@@ -11089,6 +12183,38 @@
         }
       }
     },
+    "Starts from %@ revenue of %@. Growth and margin are prefilled from the last years." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tager udgangspunkt i omsætningen for %1$@ på %2$@. Vækst og margin er forudfyldt fra de seneste år."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts from %@ revenue of %@. Growth and margin are prefilled from the last years."
+          }
+        }
+      }
+    },
+    "Starts from %@ revenue of %@. Growth and margin come from your own estimates." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tager udgangspunkt i omsætningen for %1$@ på %2$@. Vækst og margin kommer fra dine egne estimater."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts from %@ revenue of %@. Growth and margin come from your own estimates."
+          }
+        }
+      }
+    },
     "Starts in" : {
       "localizations" : {
         "da" : {
@@ -11379,6 +12505,22 @@
         }
       }
     },
+    "Tax rate" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skattesats"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tax rate"
+          }
+        }
+      }
+    },
     "Tech" : {
       "localizations" : {
         "da" : {
@@ -11423,6 +12565,38 @@
         }
       }
     },
+    "Terminal growth" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evig vækst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal growth"
+          }
+        }
+      }
+    },
+    "Terminal value, discounted" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminalværdi, tilbagediskonteret"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal value, discounted"
+          }
+        }
+      }
+    },
     "The %lld largest shareholders own %@ of the capital." : {
       "localizations" : {
         "da" : {
@@ -11459,6 +12633,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Udsendelsen er slut. Optagelsen starter her, så snart den er klar."
+          }
+        }
+      }
+    },
+    "The call in short" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Præsentationen kort fortalt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The call in short"
           }
         }
       }
@@ -11575,6 +12765,22 @@
         }
       }
     },
+    "The model needs revenue, EBIT and the share count from Inderes." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modellen kræver omsætning, EBIT og antal aktier fra Inderes."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model needs revenue, EBIT and the share count from Inderes."
+          }
+        }
+      }
+    },
     "The month" : {
       "localizations" : {
         "da" : {
@@ -11611,6 +12817,22 @@
         }
       }
     },
+    "The page needs the company's reported years from Inderes." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siden kræver virksomhedens rapporterede år fra Inderes."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The page needs the company's reported years from Inderes."
+          }
+        }
+      }
+    },
     "The portfolio" : {
       "localizations" : {
         "da" : {
@@ -11627,6 +12849,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Porteføljen i år"
+          }
+        }
+      }
+    },
+    "The price itself implies %@ growth a year." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kursen selv indregner %@ vækst om året."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The price itself implies %@ growth a year."
           }
         }
       }
@@ -11757,6 +12995,22 @@
         }
       }
     },
+    "The share price implies about %@ revenue growth a year for five years, at the current margin, in a simple cash flow model." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiekursen indregner omkring %@ omsætningsvækst om året i fem år ved den nuværende margin i en simpel cash flow-model."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The share price implies about %@ revenue growth a year for five years, at the current margin, in a simple cash flow model."
+          }
+        }
+      }
+    },
     "The text couldn't be summarised this time." : {
       "localizations" : {
         "da" : {
@@ -11883,6 +13137,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der er endnu ingen data at bygge en briefing af. Træk ned for at opdatere."
+          }
+        }
+      }
+    },
+    "There is no free analyst consensus for Danish stocks, so these are yours. Enter what you expect, the app keeps score when the results come, and the valuation uses them." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der findes ingen gratis analytikerkonsensus for danske aktier, så her er dine egne. Skriv, hvad du forventer, appen holder regnskab, når tallene kommer, og værdiansættelsen bruger dem."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no free analyst consensus for Danish stocks, so these are yours. Enter what you expect, the app keeps score when the results come, and the valuation uses them."
           }
         }
       }
@@ -12071,6 +13341,22 @@
         }
       }
     },
+    "Tone" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tone"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tone"
+          }
+        }
+      }
+    },
     "Tools" : {
       "localizations" : {
         "da" : {
@@ -12167,12 +13453,60 @@
         }
       }
     },
+    "Transcript by Inderes, machine written and possibly with errors. Quotes are copied from the text; the tone and expectations are read from it on your iPhone. Check the recording before you act on it." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transskription fra Inderes, maskinskrevet og muligvis med fejl. Citater er kopieret fra teksten; tonen og forventningerne er læst ud af den på din iPhone. Tjek optagelsen, før du handler på det."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcript by Inderes, machine written and possibly with errors. Quotes are copied from the text; the tone and expectations are read from it on your iPhone. Check the recording before you act on it."
+          }
+        }
+      }
+    },
     "Transcript by Inderes. It is machine written and can contain errors." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Transskription fra Inderes. Den er maskinskrevet og kan indeholde fejl."
+          }
+        }
+      }
+    },
+    "Transcripts" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transskriptioner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcripts"
+          }
+        }
+      }
+    },
+    "Transcripts by Inderes, machine written. Summaries, quotes and tone are written on your iPhone and checked against the text." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transskriptioner fra Inderes, maskinskrevne. Resuméer, citater og tone skrives på din iPhone og tjekkes mod teksten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcripts by Inderes, machine written. Summaries, quotes and tone are written on your iPhone and checked against the text."
           }
         }
       }
@@ -12495,6 +13829,22 @@
         }
       }
     },
+    "Valuation" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Værdiansættelse"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valuation"
+          }
+        }
+      }
+    },
     "Valuation at period end" : {
       "localizations" : {
         "da" : {
@@ -12527,6 +13877,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Værdi"
+          }
+        }
+      }
+    },
+    "Value per share" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Værdi pr. aktie"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Value per share"
+          }
+        }
+      }
+    },
+    "Value per share by WACC (rows) and terminal growth (columns)" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Værdi pr. aktie efter WACC (rækker) og evig vækst (kolonner)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Value per share by WACC (rows) and terminal growth (columns)"
           }
         }
       }
@@ -12745,6 +14127,54 @@
         }
       }
     },
+    "What that means" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad det betyder"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What that means"
+          }
+        }
+      }
+    },
+    "What the market expects" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad markedet forventer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the market expects"
+          }
+        }
+      }
+    },
+    "What the price assumes" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad kursen indregner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the price assumes"
+          }
+        }
+      }
+    },
     "When a followed stock moves 5 % or more in a day." : {
       "localizations" : {
         "da" : {
@@ -12906,6 +14336,54 @@
         }
       }
     },
+    "With %@ growth and a %@ EBIT margin the model gives %@ per share, %@ against the price." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Med %1$@ vækst og en EBIT-margin på %2$@ giver modellen %3$@ pr. aktie, %4$@ mod kursen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With %@ growth and a %@ EBIT margin the model gives %@ per share, %@ against the price."
+          }
+        }
+      }
+    },
+    "With %@ growth and a %@ EBIT margin the model gives %@ per share, %@ against the price. The price itself implies %@ growth a year." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Med %1$@ vækst og en EBIT-margin på %2$@ giver modellen %3$@ pr. aktie, %4$@ mod kursen. Kursen selv indregner %5$@ vækst om året."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With %@ growth and a %@ EBIT margin the model gives %@ per share, %@ against the price. The price itself implies %@ growth a year."
+          }
+        }
+      }
+    },
+    "With %@ WACC, %@ growth and %@ terminal growth." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Med %1$@ WACC, %2$@ vækst og %3$@ evig vækst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With %@ WACC, %@ growth and %@ terminal growth."
+          }
+        }
+      }
+    },
     "Without HCA content for 30 days" : {
       "localizations" : {
         "da" : {
@@ -12984,12 +14462,44 @@
         }
       }
     },
+    "Writing" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriver"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writing"
+          }
+        }
+      }
+    },
     "Written by Apple Intelligence on your iPhone" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skrevet af Apple Intelligence på din iPhone"
+          }
+        }
+      }
+    },
+    "Written from the model's own numbers. Not advice." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrevet ud fra modellens egne tal. Ikke rådgivning."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Written from the model's own numbers. Not advice."
           }
         }
       }
@@ -13168,6 +14678,22 @@
         }
       }
     },
+    "You said %@, it came in at %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du sagde %1$@, det blev %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You said %@, it came in at %@"
+          }
+        }
+      }
+    },
     "You won't get a notification for this presentation." : {
       "localizations" : {
         "da" : {
@@ -13216,6 +14742,38 @@
         }
       }
     },
+    "Your %@ estimate means %@: you are more cautious than the price." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit estimat for %1$@ svarer til %2$@: du er mere forsigtig end kursen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your %@ estimate means %@: you are more cautious than the price."
+          }
+        }
+      }
+    },
+    "Your %@ estimate means %@: you are more optimistic than the price." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit estimat for %1$@ svarer til %2$@: du er mere optimistisk end kursen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your %@ estimate means %@: you are more optimistic than the price."
+          }
+        }
+      }
+    },
     "Your %lld companies across %lld sectors. The sector move covers all Danish stocks in the sector." : {
       "localizations" : {
         "da" : {
@@ -13232,6 +14790,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dine selskaber"
+          }
+        }
+      }
+    },
+    "Your estimates" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dine estimater"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your estimates"
           }
         }
       }
@@ -13284,6 +14858,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your move per 1 % in C25"
+          }
+        }
+      }
+    },
+    "Your own, scored against results" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dine egne, holdt op mod regnskabet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own, scored against results"
           }
         }
       }
