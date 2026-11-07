@@ -97,46 +97,6 @@
         }
       }
     },
-    "Also covered by %lld outlets" : {
-      "localizations" : {
-        "da" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Også dækket af %lld medie"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Også dækket af %lld medier"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Also covered by %lld outlet"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Also covered by %lld outlets"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "Asia" : {
       "localizations" : {
         "da" : {
@@ -3500,6 +3460,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allocation"
+          }
+        }
+      }
+    },
+    "Also in %lld outlets" : {
+      "localizations" : {
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Også i %lld medie"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Også i %lld medier"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Also in %lld outlet"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Also in %lld outlets"
+                }
+              }
+            }
           }
         }
       }

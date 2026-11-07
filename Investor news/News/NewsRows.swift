@@ -122,7 +122,7 @@ struct Coverage: View {
                                 .overlay(Circle().strokeBorder(.quaternary, lineWidth: 0.5))
                         }
                     }
-                    Text("Also covered by \(others.count) outlets")
+                    Text("Also in \(others.count) outlets")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
