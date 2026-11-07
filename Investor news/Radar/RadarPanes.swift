@@ -158,8 +158,9 @@ struct WatchlistVerdict: View {
             guard let slug = company.slug else { return nil }
             return stocks[slug]?.priceData?.diff1dPercentage ?? radar.details[slug]?.defaultInstrument?.priceData?.diff1dPercentage
         }
-        if let summary = Holdings.summary(holdings.positions(stocks: stocks, details: radar.details)) {
-            PortfolioTiles(summary: summary, index: desk.indexes.first { $0.symbol == "OMXC25" }?.priceData?.diff1dprc)
+        let positions = holdings.positions(stocks: stocks, details: radar.details)
+        if let summary = Holdings.summary(positions) {
+            PortfolioCard(positions: positions, summary: summary, index: desk.indexes.first { $0.symbol == "OMXC25" }?.priceData?.diff1dprc, names: Dictionary(watchlist.companies.compactMap { company in company.slug.map { ($0, company.name) } }, uniquingKeysWith: { first, _ in first }))
         } else if changes.count >= 2 {
             let up = changes.filter { $0 > 0 }.count
             let down = changes.filter { $0 < 0 }.count

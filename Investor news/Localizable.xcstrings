@@ -621,6 +621,22 @@
         }
       }
     },
+    "When C25 moves 1 %, your portfolio tends to move %@ %." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når C25 rykker 1 %, rykker din portefølje typisk %@ %."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When C25 moves 1 %, your portfolio tends to move %@ %."
+          }
+        }
+      }
+    },
     "World news" : {
       "localizations" : {
         "da" : {
@@ -720,6 +736,22 @@
         }
       }
     },
+    "%@ and %@ move together (%@)." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ og %2$@ bevæger sig sammen (%3$@)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ and %@ move together (%@)."
+          }
+        }
+      }
+    },
     "%@ bought %@ shares" : {
       "localizations" : {
         "da" : {
@@ -786,6 +818,22 @@
         }
       }
     },
+    "%@ is %@ of your portfolio, a lot on one stock." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ er %2$@ af din portefølje, meget på én aktie."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is %@ of your portfolio, a lot on one stock."
+          }
+        }
+      }
+    },
     "%@ is down %@" : {
       "localizations" : {
         "da" : {
@@ -844,6 +892,38 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ is up %2$@"
+          }
+        }
+      }
+    },
+    "%@ is your largest position at %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ er din største position med %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is your largest position at %@."
+          }
+        }
+      }
+    },
+    "%@ is your most restless stock, swinging about %@ a year." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ er din mest urolige aktie med udsving på omkring %2$@ om året."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is your most restless stock, swinging about %@ a year."
           }
         }
       }
@@ -2009,6 +2089,38 @@
         }
       }
     },
+    "%lld of %lld with a buy price" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld af %2$lld med købskurs"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of %lld with a buy price"
+          }
+        }
+      }
+    },
+    "%lld others" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld andre"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld others"
+          }
+        }
+      }
+    },
     "%lld outlets cover this story" : {
       "localizations" : {
         "da" : {
@@ -3120,6 +3232,22 @@
         }
       }
     },
+    "Allocation" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fordeling"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allocation"
+          }
+        }
+      }
+    },
     "Amount" : {
       "localizations" : {
         "da" : {
@@ -3441,6 +3569,22 @@
         }
       }
     },
+    "Based on daily prices for the past year (%lld trading days), weighted by today's values. Volatility is annualised. %lld positions without price history are left out." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baseret på daglige kurser for det seneste år (%1$lld handelsdage), vægtet efter dagens værdier. Volatilitet er på årsbasis. %2$lld positioner uden kurshistorik er udeladt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on daily prices for the past year (%lld trading days), weighted by today's values. Volatility is annualised. %lld positions without price history are left out."
+          }
+        }
+      }
+    },
     "Basic Materials" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3496,6 +3640,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bedst"
+          }
+        }
+      }
+    },
+    "Beta to C25" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beta mod C25"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beta to C25"
           }
         }
       }
@@ -3746,6 +3906,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Efter kilde"
+          }
+        }
+      }
+    },
+    "C25 %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C25 %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C25 %@"
           }
         }
       }
@@ -5740,6 +5916,22 @@
         }
       }
     },
+    "How your stocks move together" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sådan bevæger dine aktier sig sammen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How your stocks move together"
+          }
+        }
+      }
+    },
     "I couldn't answer that this time. Try a shorter question." : {
       "localizations" : {
         "da" : {
@@ -6225,6 +6417,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Largest"
+          }
+        }
+      }
+    },
+    "Largest position" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Største position"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Largest position"
           }
         }
       }
@@ -7765,6 +7973,22 @@
         }
       }
     },
+    "Not enough price history yet" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke nok kurshistorik endnu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not enough price history yet"
+          }
+        }
+      }
+    },
     "Not reported" : {
       "localizations" : {
         "da" : {
@@ -8099,6 +8323,22 @@
         }
       }
     },
+    "Others" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andre"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Others"
+          }
+        }
+      }
+    },
     "over the past month" : {
       "localizations" : {
         "da" : {
@@ -8259,6 +8499,22 @@
         }
       }
     },
+    "Past year, indexed to 100" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seneste år, indekseret til 100"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Past year, indexed to 100"
+          }
+        }
+      }
+    },
     "Payout ratio" : {
       "localizations" : {
         "da" : {
@@ -8285,6 +8541,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pr. aktie"
+          }
+        }
+      }
+    },
+    "Per year" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pr. år"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per year"
           }
         }
       }
@@ -9068,6 +9340,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Omsætning pr. år, mio. %@"
+          }
+        }
+      }
+    },
+    "Risk" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risiko"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risk"
+          }
+        }
+      }
+    },
+    "Risk and allocation" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risiko og fordeling"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risk and allocation"
           }
         }
       }
@@ -10015,6 +10319,38 @@
         }
       }
     },
+    "Swings per stock" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udsving pr. aktie"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swings per stock"
+          }
+        }
+      }
+    },
+    "Swings, worst fall, how your stocks move together" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udsving, største fald, hvordan dine aktier bevæger sig sammen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swings, worst fall, how your stocks move together"
+          }
+        }
+      }
+    },
     "Sync now" : {
       "localizations" : {
         "da" : {
@@ -10349,6 +10685,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Profilen bestemmer rækkefølgen og dybden i briefingen. Fakta er de samme."
+          }
+        }
+      }
+    },
+    "The risk figures need about a month of daily prices for your positions." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risikotallene kræver omkring en måneds daglige kurser for dine positioner."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The risk figures need about a month of daily prices for your positions."
           }
         }
       }
@@ -11249,6 +11601,22 @@
         }
       }
     },
+    "What moved it today" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det rykkede i dag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What moved it today"
+          }
+        }
+      }
+    },
     "When a followed stock moves 5 % or more in a day." : {
       "localizations" : {
         "da" : {
@@ -11397,6 +11765,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Udland"
+          }
+        }
+      }
+    },
+    "Worst fall" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Største fald"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worst fall"
+          }
+        }
+      }
+    },
+    "Worst fall in the past year: %@, from %@ to %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Største fald det seneste år: %1$@, fra %2$@ til %3$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worst fall in the past year: %@, from %@ to %@."
           }
         }
       }
@@ -11661,12 +12061,76 @@
         }
       }
     },
+    "Your move per 1 % in C25" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit udsving pr. 1 % i C25"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your move per 1 % in C25"
+          }
+        }
+      }
+    },
     "Your portfolio" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Din portefølje"
+          }
+        }
+      }
+    },
+    "Your portfolio is calmer than C25: about %@ a year against %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din portefølje er roligere end C25: omkring %1$@ om året mod %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your portfolio is calmer than C25: about %@ a year against %@."
+          }
+        }
+      }
+    },
+    "Your portfolio swings more than C25: about %@ a year against %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din portefølje svinger mere end C25: omkring %1$@ om året mod %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your portfolio swings more than C25: about %@ a year against %@."
+          }
+        }
+      }
+    },
+    "Your portfolio swings roughly like C25: about %@ a year against %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din portefølje svinger nogenlunde som C25: omkring %1$@ om året mod %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your portfolio swings roughly like C25: about %@ a year against %@."
           }
         }
       }
@@ -11691,12 +12155,44 @@
         }
       }
     },
+    "Your stocks move fairly independently of each other." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dine aktier bevæger sig ret uafhængigt af hinanden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your stocks move fairly independently of each other."
+          }
+        }
+      }
+    },
     "Your stocks on average" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dine aktier i snit"
+          }
+        }
+      }
+    },
+    "Your three largest make up %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dine tre største udgør %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your three largest make up %@."
           }
         }
       }

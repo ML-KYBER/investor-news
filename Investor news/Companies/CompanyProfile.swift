@@ -374,7 +374,7 @@ struct CalendarEvent: Decodable, Identifiable {
     }
 }
 
-struct PricePoint: Decodable, Identifiable {
+nonisolated struct PricePoint: Decodable, Identifiable, Sendable {
     let price: Double
     let date: Date
 
