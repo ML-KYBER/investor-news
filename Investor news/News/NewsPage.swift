@@ -84,6 +84,7 @@ struct NewsPage: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 44) {
                 VStack(alignment: .leading, spacing: 18) {
+                    ReadingListRow()
                     let filters = activeFilters(topics: topics)
                     if !filters.isEmpty {
                         ScrollView(.horizontal) {
@@ -246,9 +247,6 @@ struct NewsPage: View {
                     Image(systemName: hiddenSources.isEmpty && hiddenTopics.isEmpty && day == nil && country == .denmark ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill")
                 }
                 .accessibilityLabel("Filter")
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                ReadingListLink()
             }
         }
         .sheet(isPresented: $isPickingSources) {

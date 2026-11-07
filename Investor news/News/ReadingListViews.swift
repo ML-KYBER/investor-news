@@ -45,16 +45,35 @@ struct HighlightsButton: View {
     }
 }
 
-struct ReadingListLink: View {
+struct ReadingListRow: View {
     @State private var list = ReadingList.shared
 
     var body: some View {
-        NavigationLink {
-            ReadingListPage()
-        } label: {
-            Image(systemName: list.unread.isEmpty ? "bookmark" : "bookmark.fill")
+        if !list.items.isEmpty {
+            NavigationLink {
+                ReadingListPage()
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: list.unread.isEmpty ? "bookmark" : "bookmark.fill")
+                    Text("Reading list")
+                    if !list.unread.isEmpty {
+                        Text("\(list.unread.count) unread")
+                            .foregroundStyle(.tint.opacity(0.7))
+                    }
+                    Image(systemName: "chevron.right")
+                        .font(.caption2.weight(.bold))
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.tint)
+                .padding(.leading, 12)
+                .padding(.trailing, 10)
+                .padding(.vertical, 8)
+                .background(.tint.opacity(0.12), in: .capsule)
+                .contentShape(.capsule)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Reading list"))
         }
-        .accessibilityLabel(Text("Reading list"))
     }
 }
 

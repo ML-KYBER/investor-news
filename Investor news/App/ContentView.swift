@@ -14,7 +14,27 @@ struct ContentView: View {
     @State private var radarCompany: Company?
     @State private var isLaunching = true
     @State private var hasEntered = false
+    @State private var showsSettings = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init() {
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        if let index = arguments.firstIndex(of: "-tab"), index + 1 < arguments.count {
+            let wanted: AppTab? = switch arguments[index + 1] {
+            case "hca": .hca
+            case "markets": .markets
+            case "radar": .radar
+            case "news": .news
+            default: nil
+            }
+            if let wanted {
+                _tab = State(initialValue: wanted)
+            }
+        }
+        _showsSettings = State(initialValue: arguments.contains("-settings"))
+        #endif
+    }
 
     var body: some View {
         TabView(selection: $tab) {
@@ -41,6 +61,9 @@ struct ContentView: View {
         }
         .sheet(isPresented: $live.isExpanded) {
             LiveTVView()
+        }
+        .sheet(isPresented: $showsSettings) {
+            SettingsView()
         }
         .fullScreenCover(isPresented: $play.isPlaying) {
             NewsReels()

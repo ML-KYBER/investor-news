@@ -2595,6 +2595,22 @@
         }
       }
     },
+    "%lld unread" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ulæste"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld unread"
+          }
+        }
+      }
+    },
     "%lld up, %lld down" : {
       "localizations" : {
         "da" : {
