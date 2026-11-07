@@ -101,6 +101,9 @@ struct ClientsPage: View {
             await board.load(stocks: desk.clients, shorts: desk.shorts, headlines: news.danish, force: true)
         }
         .task(id: desk.clients.count) {
+            if desk.stocks.isEmpty {
+                await desk.reloadStocks()
+            }
             guard !desk.clients.isEmpty else { return }
             await board.load(stocks: desk.clients, shorts: desk.shorts, headlines: news.danish)
         }
