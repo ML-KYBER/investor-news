@@ -69,18 +69,23 @@ final class LiveChannelPlayer {
 
 struct LiveTVShelf: View {
     @State private var morgenbors: Presentation?
-    @State private var isWatching = false
+    @State private var watching: Presentation?
     @State private var shows = LiveShows.shared
+    @Environment(\.locale) private var locale
 
     var body: some View {
         Shelf(fraction: 2) {
             if let morgenbors {
                 Button {
-                    isWatching = true
+                    watching = morgenbors
                 } label: {
                     MorgenborsLiveTile(episode: morgenbors)
                 }
                 .buttonStyle(.plain)
+            } else if let latest = shows.morgenbors.first {
+                ShowTile(image: latest.imgUrl, day: Browse.day(latest.liveTime, locale: locale), name: "Morgenbørs", title: latest.title) {
+                    watching = latest
+                }
             }
             if let episode = shows.episodes.first {
                 EpisodeLink(episode: episode)
@@ -103,10 +108,8 @@ struct LiveTVShelf: View {
                 try? await Task.sleep(for: .seconds(60))
             }
         }
-        .fullScreenCover(isPresented: $isWatching) {
-            if let morgenbors {
-                PresentationPlayerView(presentation: morgenbors)
-            }
+        .fullScreenCover(item: $watching) { episode in
+            PresentationPlayerView(presentation: episode)
         }
     }
 }
@@ -453,28 +456,22 @@ private struct LiveChannelTile: View {
     }
 }
 
-private struct EpisodeLink: View {
-    let episode: LiveEpisode
-    @Environment(\.locale) private var locale
+private struct ShowTile: View {
+    let image: URL?
+    let day: String
+    let name: String
+    let title: String
+    var isPlaying = false
+    let action: () -> Void
 
     var body: some View {
-        let live = LiveChannelPlayer.shared
-        let isPlaying = live.channel?.id == episode.channelID
-        Button {
-            withAnimation(.snappy) {
-                if isPlaying {
-                    live.isExpanded = true
-                } else {
-                    live.play(LiveChannel(episode: episode))
-                }
-            }
-        } label: {
+        Button(action: action) {
             VStack(alignment: .leading, spacing: 6) {
-                ContentImage(url: episode.poster)
+                ContentImage(url: image)
                     .aspectRatio(16 / 9, contentMode: .fit)
                     .clipShape(.rect(cornerRadius: 12))
                     .overlay(alignment: .topLeading) {
-                        DayBadge(text: Browse.day(episode.published, locale: locale))
+                        DayBadge(text: day)
                             .padding(6)
                     }
                     .overlay(alignment: .bottomTrailing) {
@@ -487,11 +484,11 @@ private struct EpisodeLink: View {
                                 .strokeBorder(.tint, lineWidth: 2.5)
                         }
                     }
-                Text(verbatim: "Millionærklubben")
+                Text(verbatim: name)
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(1)
                     .padding(.horizontal, 2)
-                Text(verbatim: episode.title)
+                Text(verbatim: title)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -500,7 +497,26 @@ private struct EpisodeLink: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text(verbatim: "Millionærklubben " + episode.title))
+        .accessibilityLabel(Text(verbatim: name + " " + title))
+    }
+}
+
+private struct EpisodeLink: View {
+    let episode: LiveEpisode
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let live = LiveChannelPlayer.shared
+        let isPlaying = live.channel?.id == episode.channelID
+        ShowTile(image: episode.poster, day: Browse.day(episode.published, locale: locale), name: "Millionærklubben", title: episode.title, isPlaying: isPlaying) {
+            withAnimation(.snappy) {
+                if isPlaying {
+                    live.isExpanded = true
+                } else {
+                    live.play(LiveChannel(episode: episode))
+                }
+            }
+        }
     }
 }
 
@@ -520,43 +536,52 @@ private struct DayBadge: View {
 struct LiveChannelsPage: View {
     @State private var shows = LiveShows.shared
     @State private var morgenbors: Presentation?
-    @State private var isWatching = false
+    @State private var watching: Presentation?
+    @Environment(\.locale) private var locale
 
     var body: some View {
         let live = LiveChannelPlayer.shared
         ScrollView {
             VStack(alignment: .leading, spacing: 36) {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 20) {
                     SectionTitle(title: "Danish shows")
                     if let morgenbors {
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: 2), spacing: 16) {
                             Button {
-                                isWatching = true
+                                watching = morgenbors
                             } label: {
                                 MorgenborsLiveTile(episode: morgenbors)
                             }
                             .buttonStyle(.plain)
                         }
                     }
-                    if shows.episodes.isEmpty {
-                        ProgressView()
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 24)
-                    } else {
-                        VStack(spacing: 14) {
-                            ForEach(Array(shows.episodes.prefix(10).enumerated()), id: \.element.id) { index, episode in
-                                if index > 0 {
-                                    Divider()
-                                }
-                                EpisodeRow(episode: episode, isPlaying: live.channel?.id == episode.channelID)
+                    ShowGroup(name: "Morgenbørs", note: "HCA's morning programme on the stock market, live on weekday mornings and published after the broadcast.", isLoading: !shows.hasLoaded, isEmpty: shows.morgenbors.isEmpty) {
+                        ForEach(Array(shows.morgenbors.prefix(10).enumerated()), id: \.element.id) { index, episode in
+                            if index > 0 {
+                                Divider()
+                            }
+                            ShowRow(image: episode.imgUrl, title: episode.title, caption: Browse.day(episode.liveTime, locale: locale), isPlaying: false) {
+                                watching = episode
                             }
                         }
-                        .panel()
                     }
-                    Text("Millionærklubben is Euroinvestor's daily investment programme, published every weekday morning after the broadcast.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 4)
+                    ShowGroup(name: "Millionærklubben", note: "Millionærklubben is Euroinvestor's daily investment programme, published every weekday morning after the broadcast.", isLoading: !shows.hasLoaded, isEmpty: shows.episodes.isEmpty) {
+                        ForEach(Array(shows.episodes.prefix(10).enumerated()), id: \.element.id) { index, episode in
+                            if index > 0 {
+                                Divider()
+                            }
+                            let isPlaying = live.channel?.id == episode.channelID
+                            ShowRow(image: episode.poster, title: episode.title, caption: caption(episode), isPlaying: isPlaying) {
+                                withAnimation(.snappy) {
+                                    if isPlaying {
+                                        live.isExpanded = true
+                                    } else {
+                                        live.play(LiveChannel(episode: episode))
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
                 ChannelGrid(title: "Finance TV", channels: LiveChannel.all.filter { $0.group == .finance })
                 ChannelGrid(title: "News with markets", channels: LiveChannel.all.filter { $0.group == .news })
@@ -570,36 +595,71 @@ struct LiveChannelsPage: View {
             await shows.refresh()
             morgenbors = try? await InderesAPI.liveMorgenbors()
         }
-        .fullScreenCover(isPresented: $isWatching) {
-            if let morgenbors {
-                PresentationPlayerView(presentation: morgenbors)
+        .fullScreenCover(item: $watching) { episode in
+            PresentationPlayerView(presentation: episode)
+        }
+    }
+
+    private func caption(_ episode: LiveEpisode) -> String {
+        var text = Browse.day(episode.published, locale: locale)
+        if let duration = episode.duration {
+            text += ", " + Duration.seconds(duration).formatted(.units(allowed: [.minutes], width: .abbreviated).locale(locale))
+        }
+        return text
+    }
+}
+
+private struct ShowGroup<Content: View>: View {
+    let name: String
+    let note: LocalizedStringKey
+    let isLoading: Bool
+    let isEmpty: Bool
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(verbatim: name)
+                .font(.headline)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 4)
+            if isLoading {
+                ProgressView()
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 24)
+            } else if isEmpty {
+                Text("No episodes yet")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 4)
+            } else {
+                VStack(spacing: 14) {
+                    content()
+                }
+                .panel()
             }
+            Text(note)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 4)
         }
     }
 }
 
-private struct EpisodeRow: View {
-    let episode: LiveEpisode
+private struct ShowRow: View {
+    let image: URL?
+    let title: String
+    let caption: String
     let isPlaying: Bool
-    @Environment(\.locale) private var locale
+    let action: () -> Void
 
     var body: some View {
-        let live = LiveChannelPlayer.shared
-        Button {
-            withAnimation(.snappy) {
-                if isPlaying {
-                    live.isExpanded = true
-                } else {
-                    live.play(LiveChannel(episode: episode))
-                }
-            }
-        } label: {
+        Button(action: action) {
             HStack(spacing: 12) {
-                ContentImage(url: episode.poster)
+                ContentImage(url: image)
                     .frame(width: 72, height: 40)
                     .clipShape(.rect(cornerRadius: 8))
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(verbatim: episode.title)
+                    Text(verbatim: title)
                         .font(.subheadline.weight(.semibold))
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
@@ -615,14 +675,6 @@ private struct EpisodeRow: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-    }
-
-    private var caption: String {
-        var text = Browse.day(episode.published, locale: locale)
-        if let duration = episode.duration {
-            text += ", " + Duration.seconds(duration).formatted(.units(allowed: [.minutes], width: .abbreviated).locale(locale))
-        }
-        return text
     }
 }
 

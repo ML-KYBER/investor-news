@@ -219,6 +219,7 @@
       }
     },
     "Follow HCA's presentations and Morgenbørs on the Lock Screen and in the Dynamic Island while they're live." : {
+      "extractionState" : "stale",
       "localizations" : {
         "da" : {
           "stringUnit" : {
@@ -336,6 +337,7 @@
       }
     },
     "Logged in" : {
+      "extractionState" : "stale",
       "localizations" : {
         "da" : {
           "stringUnit" : {
@@ -373,6 +375,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Logged in to Videosync"
+          }
+        }
+      }
+    },
+    "Millionærklubben is Euroinvestor's daily investment programme, published every weekday morning after the broadcast." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Millionærklubben er Euroinvestors daglige investeringsprogram, udgivet hver hverdag om formiddagen efter udsendelsen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Millionærklubben is Euroinvestor's daily investment programme, published every weekday morning after the broadcast."
           }
         }
       }
@@ -1000,6 +1018,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@, %3$@ aktier"
+          }
+        }
+      }
+    },
+    "%@. %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@. %2$@"
           }
         }
       }
@@ -3898,6 +3926,22 @@
         }
       }
     },
+    "Danish shows" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danske programmer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danish shows"
+          }
+        }
+      }
+    },
     "Dark" : {
       "localizations" : {
         "da" : {
@@ -4301,6 +4345,7 @@
       }
     },
     "Email" : {
+      "extractionState" : "stale",
       "localizations" : {
         "da" : {
           "stringUnit" : {
@@ -4528,6 +4573,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filter"
+          }
+        }
+      }
+    },
+    "Finance TV" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finans-tv"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finance TV"
           }
         }
       }
@@ -5082,6 +5143,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "HCA's kunder oven på dine aktier: hvem aflægger regnskab, hvem er i medierne, hvem bevæger sig, og tilmeldinger til events."
+          }
+        }
+      }
+    },
+    "HCA's morning programme on the stock market, live on weekday mornings and published after the broadcast." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA's morgenprogram om aktiemarkedet, live på hverdagsmorgener og udgivet efter udsendelsen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA's morning programme on the stock market, live on weekday mornings and published after the broadcast."
           }
         }
       }
@@ -6634,6 +6711,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nyt om %@ siden gårsdagens lukning"
+          }
+        }
+      }
+    },
+    "News with markets" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyheder med markeder"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "News with markets"
           }
         }
       }
