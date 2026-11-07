@@ -17,8 +17,9 @@ struct LiveChannel: Identifiable, Equatable {
     let poster: URL?
     let published: Date?
     let duration: TimeInterval?
+    let tagline: LocalizedStringKey?
 
-    init(id: String? = nil, name: String, stream: URL, logo: String, color: Color, group: LiveGroup = .finance, isLive: Bool = true, detail: String? = nil, poster: URL? = nil, published: Date? = nil, duration: TimeInterval? = nil) {
+    init(id: String? = nil, name: String, stream: URL, logo: String, color: Color, group: LiveGroup = .finance, isLive: Bool = true, detail: String? = nil, poster: URL? = nil, published: Date? = nil, duration: TimeInterval? = nil, tagline: LocalizedStringKey? = nil) {
         self.id = id ?? name
         self.name = name
         self.stream = stream
@@ -30,6 +31,7 @@ struct LiveChannel: Identifiable, Equatable {
         self.poster = poster
         self.published = published
         self.duration = duration
+        self.tagline = tagline
     }
 
     init(episode: LiveEpisode) {
@@ -74,24 +76,31 @@ struct LiveTVShelf: View {
     @Environment(\.locale) private var locale
 
     var body: some View {
-        Shelf(fraction: 2) {
-            if let morgenbors {
-                Button {
-                    watching = morgenbors
-                } label: {
-                    MorgenborsLiveTile(episode: morgenbors)
+        VStack(alignment: .leading, spacing: 20) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: 2), spacing: 12) {
+                if let morgenbors {
+                    ShowTile(image: morgenbors.imgUrl, fallback: "MorgenborsCover", name: "Morgenbørs", title: morgenbors.title, isLive: true, titleLines: 2) {
+                        watching = morgenbors
+                    }
+                } else if let latest = shows.morgenbors.first {
+                    ShowTile(image: latest.imgUrl, fallback: "MorgenborsCover", day: Browse.day(latest.liveTime, locale: locale), name: "Morgenbørs", title: latest.title, titleLines: 2) {
+                        watching = latest
+                    }
                 }
-                .buttonStyle(.plain)
-            } else if let latest = shows.morgenbors.first {
-                ShowTile(image: latest.imgUrl, day: Browse.day(latest.liveTime, locale: locale), name: "Morgenbørs", title: latest.title) {
-                    watching = latest
+                if let episode = shows.episodes.first {
+                    EpisodeLink(episode: episode, titleLines: 2)
                 }
             }
-            if let episode = shows.episodes.first {
-                EpisodeLink(episode: episode)
-            }
-            ForEach(LiveChannel.all) { channel in
-                ChannelLink(channel: channel)
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Channels")
+                    .font(.headline)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 4)
+                Shelf(fraction: 2) {
+                    ForEach(LiveChannel.all) { channel in
+                        ChannelLink(channel: channel)
+                    }
+                }
             }
         }
         .task {
@@ -451,6 +460,13 @@ private struct LiveChannelTile: View {
                 .font(.subheadline.weight(.semibold))
                 .lineLimit(1)
                 .padding(.horizontal, 2)
+            if let tagline = channel.tagline {
+                Text(tagline)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .padding(.horizontal, 2)
+            }
         }
         .contentShape(.rect)
     }
@@ -458,21 +474,40 @@ private struct LiveChannelTile: View {
 
 private struct ShowTile: View {
     let image: URL?
-    let day: String
+    var fallback: String?
+    var day: String?
     let name: String
     let title: String
+    var isLive = false
     var isPlaying = false
+    var titleLines = 1
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 6) {
-                ContentImage(url: image)
+                Group {
+                    if image == nil, let fallback {
+                        Color.clear
+                            .overlay {
+                                Image(fallback)
+                                    .resizable()
+                                    .scaledToFill()
+                            }
+                    } else {
+                        ContentImage(url: image)
+                    }
+                }
                     .aspectRatio(16 / 9, contentMode: .fit)
                     .clipShape(.rect(cornerRadius: 12))
                     .overlay(alignment: .topLeading) {
-                        DayBadge(text: day)
-                            .padding(6)
+                        if isLive {
+                            LiveBadge()
+                                .padding(6)
+                        } else if let day {
+                            DayBadge(text: day)
+                                .padding(6)
+                        }
                     }
                     .overlay(alignment: .bottomTrailing) {
                         PlayBadge()
@@ -491,7 +526,8 @@ private struct ShowTile: View {
                 Text(verbatim: title)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                    .lineLimit(titleLines, reservesSpace: titleLines > 1)
+                    .multilineTextAlignment(.leading)
                     .padding(.horizontal, 2)
             }
             .contentShape(.rect)
@@ -503,12 +539,13 @@ private struct ShowTile: View {
 
 private struct EpisodeLink: View {
     let episode: LiveEpisode
+    var titleLines = 1
     @Environment(\.locale) private var locale
 
     var body: some View {
         let live = LiveChannelPlayer.shared
         let isPlaying = live.channel?.id == episode.channelID
-        ShowTile(image: episode.poster, day: Browse.day(episode.published, locale: locale), name: "Millionærklubben", title: episode.title, isPlaying: isPlaying) {
+        ShowTile(image: episode.poster, day: Browse.day(episode.published, locale: locale), name: "Millionærklubben", title: episode.title, isPlaying: isPlaying, titleLines: titleLines) {
             withAnimation(.snappy) {
                 if isPlaying {
                     live.isExpanded = true

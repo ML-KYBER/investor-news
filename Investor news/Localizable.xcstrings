@@ -137,6 +137,38 @@
         }
       }
     },
+    "Asia" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asien"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asia"
+          }
+        }
+      }
+    },
+    "Asia, news and business" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asien, nyheder og erhverv"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asia, news and business"
+          }
+        }
+      }
+    },
     "Consumers" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -188,12 +220,44 @@
         }
       }
     },
+    "Documentaries and series" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumentarer og serier"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documentaries and series"
+          }
+        }
+      }
+    },
     "Earlier company presentations" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tidligere virksomhedspræsentationer"
+          }
+        }
+      }
+    },
+    "Europe" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Europa"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Europe"
           }
         }
       }
@@ -490,8 +554,72 @@
         }
       }
     },
+    "US markets all day" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "USA, markeder hele dagen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US markets all day"
+          }
+        }
+      }
+    },
+    "US trading and stocks" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "USA, handel og aktier"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US trading and stocks"
+          }
+        }
+      }
+    },
     "Videosync" : {
 
+    },
+    "Wall Street and the US" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wall Street og USA"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wall Street and the US"
+          }
+        }
+      }
+    },
+    "World news" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verden, nyheder"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "World news"
+          }
+        }
+      }
     },
     "Writing %lld of %lld" : {
       "localizations" : {
@@ -3589,6 +3717,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ret filteret for at se flere."
+          }
+        }
+      }
+    },
+    "Channels" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanaler"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Channels"
           }
         }
       }
