@@ -1,0 +1,46 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Morning briefing in ${applicationName}" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgenbriefing i ${applicationName}"
+          }
+        }
+      }
+    },
+    "Open Radar in ${applicationName}" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn Radar i ${applicationName}"
+          }
+        }
+      }
+    },
+    "Read my briefing in ${applicationName}" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Læs min briefing i ${applicationName}"
+          }
+        }
+      }
+    },
+    "What's on my radar in ${applicationName}" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad er der på min radar i ${applicationName}"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

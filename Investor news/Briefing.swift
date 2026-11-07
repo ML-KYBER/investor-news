@@ -701,6 +701,7 @@ final class BriefingStore {
     private func save(_ briefing: Briefing) {
         self.briefing = briefing
         UserDefaults.standard.set(try? JSONEncoder().encode(briefing), forKey: Self.storageKey)
+        RadarShare.update()
     }
 }
 

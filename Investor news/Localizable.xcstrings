@@ -7062,6 +7062,16 @@
         }
       }
     },
+    "Open Radar" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn Radar"
+          }
+        }
+      }
+    },
     "Open Settings" : {
       "localizations" : {
         "da" : {
@@ -7116,6 +7126,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens at %@"
+          }
+        }
+      }
+    },
+    "Opens the Radar tab with your briefing and the companies you follow." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbner Radar med din briefing og de virksomheder, du følger."
           }
         }
       }
@@ -7660,6 +7680,16 @@
         }
       }
     },
+    "Read my radar briefing" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Læs min radar-briefing"
+          }
+        }
+      }
+    },
     "Read report" : {
       "localizations" : {
         "da" : {
@@ -7676,6 +7706,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Læs meddelelsen"
+          }
+        }
+      }
+    },
+    "Reads today's briefing about the companies you follow." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Læser dagens briefing om de virksomheder, du følger."
           }
         }
       }
@@ -9387,6 +9427,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tema i medierne i dag: %1$@ (%2$lld artikler)"
+          }
+        }
+      }
+    },
+    "There is no briefing for today yet. Open the app and the Radar tab builds one." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der er ingen briefing for i dag endnu. Åbn appen, så bygger Radar en."
           }
         }
       }

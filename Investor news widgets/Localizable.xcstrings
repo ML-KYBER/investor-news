@@ -21,6 +21,26 @@
         }
       }
     },
+    "%lld up, %lld down" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld op, %lld ned"
+          }
+        }
+      }
+    },
+    "Follow companies in Radar, and the briefing shows up here" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Følg virksomheder under Radar, så vises briefingen her"
+          }
+        }
+      }
+    },
     "LIVE" : {
       "localizations" : {
         "da" : {
@@ -71,6 +91,16 @@
         }
       }
     },
+    "Morning briefing" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgenbriefing"
+          }
+        }
+      }
+    },
     "News" : {
       "localizations" : {
         "da" : {
@@ -107,6 +137,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Intet udgivet endnu"
+          }
+        }
+      }
+    },
+    "Open the app for today's briefing" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn appen for dagens briefing"
+          }
+        }
+      }
+    },
+    "Radar" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radar"
           }
         }
       }
@@ -167,6 +217,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Video"
+          }
+        }
+      }
+    },
+    "Your briefing and the companies you follow." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din briefing og de virksomheder, du følger."
           }
         }
       }

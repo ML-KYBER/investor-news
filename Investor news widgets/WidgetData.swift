@@ -64,6 +64,33 @@ enum WidgetAPI {
         return data.feedContent.items.filter(\.isHCA)
     }
 
+    static func moves(slugs: [String]) async throws -> [String: Double] {
+        guard !slugs.isEmpty else { return [:] }
+        let body = slugs.enumerated().map { index, slug in
+            "c\(index): company(companySlug: \"\(slug)\") { defaultInstrument { priceData { diff1dPercentage } } }"
+        }.joined(separator: " ")
+        let data: [String: MoveCompany?] = try await send("{ \(body) }")
+        var result: [String: Double] = [:]
+        for (index, slug) in slugs.enumerated() {
+            if let change = (data["c\(index)"] ?? nil)?.defaultInstrument?.priceData?.diff1dPercentage {
+                result[slug] = change
+            }
+        }
+        return result
+    }
+
+    private struct MoveCompany: Decodable {
+        struct Instrument: Decodable {
+            struct PriceData: Decodable {
+                let diff1dPercentage: Double?
+            }
+
+            let priceData: PriceData?
+        }
+
+        let defaultInstrument: Instrument?
+    }
+
     static func image(_ string: String?, pixels: CGFloat) async -> UIImage? {
         guard let string, let url = URL(string: string),
               let (data, _) = try? await URLSession.shared.data(from: url),

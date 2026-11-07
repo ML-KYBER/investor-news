@@ -80,7 +80,12 @@ struct ContentView: View {
             await BriefingHarness.runIfRequested()
         }
         .onOpenURL { url in
-            guard url.scheme == "hca", url.host() == "content", let id = url.pathComponents.dropFirst().first else { return }
+            guard url.scheme == "hca" else { return }
+            if url.host() == "radar" {
+                tab = .radar
+                return
+            }
+            guard url.host() == "content", let id = url.pathComponents.dropFirst().first else { return }
             Task {
                 opened = try? await InderesAPI.content(id: id)
             }
