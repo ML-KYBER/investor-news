@@ -1495,6 +1495,22 @@
         }
       }
     },
+    "%lld articles in %lld outlets" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld artikler i %2$lld medier"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld articles in %lld outlets"
+          }
+        }
+      }
+    },
     "%lld articles in 7 days" : {
       "localizations" : {
         "da" : {
@@ -1611,6 +1627,22 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld articles this week" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld artikler i ugen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld articles this week"
           }
         }
       }
@@ -3186,6 +3218,22 @@
         }
       }
     },
+    "All clients" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle kunder"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All clients"
+          }
+        }
+      }
+    },
     "All company announcements" : {
       "localizations" : {
         "da" : {
@@ -3533,6 +3581,22 @@
         }
       }
     },
+    "Attention" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opmærksomhed"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attention"
+          }
+        }
+      }
+    },
     "Available offline" : {
       "localizations" : {
         "da" : {
@@ -3846,6 +3910,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Byg din radar"
+          }
+        }
+      }
+    },
+    "Building the report" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bygger rapporten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Building the report"
           }
         }
       }
@@ -5609,12 +5689,44 @@
     "HCA" : {
 
     },
+    "HCA %lld days ago" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA for %lld dage siden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA %lld days ago"
+          }
+        }
+      }
+    },
     "HCA client" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "HCA-kunde"
+          }
+        }
+      }
+    },
+    "HCA client in the media" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA-kunde i medierne"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA client in the media"
           }
         }
       }
@@ -5631,6 +5743,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "HCA clients"
+          }
+        }
+      }
+    },
+    "HCA clients in the media" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA-kunder i medierne"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA clients in the media"
           }
         }
       }
@@ -6108,6 +6236,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I medierne"
+          }
+        }
+      }
+    },
+    "In the media this week" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I medierne denne uge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the media this week"
           }
         }
       }
@@ -7141,6 +7285,22 @@
         }
       }
     },
+    "Media counts come from your Danish news sources. HCA content is HCA's comments and research mentioning the company in the last 60 days." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medietallene kommer fra dine danske nyhedskilder. HCA-indhold er HCA's kommentarer og analyser, der nævner virksomheden, i de seneste 60 dage."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Media counts come from your Danish news sources. HCA content is HCA's comments and research mentioning the company in the last 60 days."
+          }
+        }
+      }
+    },
     "Mentioned in %lld articles today" : {
       "localizations" : {
         "da" : {
@@ -7491,6 +7651,22 @@
         }
       }
     },
+    "Needs attention" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trænger til opmærksomhed"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs attention"
+          }
+        }
+      }
+    },
     "neg." : {
       "localizations" : {
         "da" : {
@@ -7829,6 +8005,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingen tal"
+          }
+        }
+      }
+    },
+    "No HCA content for %lld days" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet HCA-indhold i %lld dage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No HCA content for %lld days"
+          }
+        }
+      }
+    },
+    "No HCA content in 60 days" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet HCA-indhold i 60 dage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No HCA content in 60 days"
+          }
+        }
+      }
+    },
+    "No HCA in 60 days" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen HCA i 60 dage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No HCA in 60 days"
           }
         }
       }
@@ -8215,6 +8439,22 @@
         }
       }
     },
+    "Nothing this week" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet denne uge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing this week"
+          }
+        }
+      }
+    },
     "Notifications" : {
       "localizations" : {
         "da" : {
@@ -8285,6 +8525,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Now %@, below your level %@"
+          }
+        }
+      }
+    },
+    "of %lld clients" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "af %lld kunder"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "of %lld clients"
           }
         }
       }
@@ -8453,6 +8709,22 @@
         }
       }
     },
+    "Order" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rækkefølge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Order"
+          }
+        }
+      }
+    },
     "Other" : {
       "localizations" : {
         "da" : {
@@ -8511,6 +8783,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Others"
+          }
+        }
+      }
+    },
+    "Over 0.5 % of the shares" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over 0,5 % af aktierne"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over 0.5 % of the shares"
           }
         }
       }
@@ -8947,6 +9235,22 @@
         }
       }
     },
+    "Price, this week" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurs, ugen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price, this week"
+          }
+        }
+      }
+    },
     "Profile" : {
       "localizations" : {
         "da" : {
@@ -9370,6 +9674,22 @@
         }
       }
     },
+    "Reporting within 7 days" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regnskab inden 7 dage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reporting within 7 days"
+          }
+        }
+      }
+    },
     "Reports" : {
       "localizations" : {
         "da" : {
@@ -9382,6 +9702,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reports"
+          }
+        }
+      }
+    },
+    "Reports %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regnskab %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reports %@"
+          }
+        }
+      }
+    },
+    "Reports %@, and no recent HCA content" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regnskab %@, og intet nyligt HCA-indhold"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reports %@, and no recent HCA content"
           }
         }
       }
@@ -9990,6 +10342,22 @@
         }
       }
     },
+    "Share the report" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Del rapporten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share the report"
+          }
+        }
+      }
+    },
     "Shareholders" : {
       "localizations" : {
         "da" : {
@@ -10052,6 +10420,22 @@
     },
     "Short" : {
 
+    },
+    "Short interest" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Short"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Short interest"
+          }
+        }
+      }
     },
     "Short interest changes" : {
       "localizations" : {
@@ -10125,6 +10509,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shortet %@ af aktierne."
+          }
+        }
+      }
+    },
+    "Shorted clients" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortede kunder"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shorted clients"
           }
         }
       }
@@ -11279,6 +11679,22 @@
         }
       }
     },
+    "to" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "til"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "to"
+          }
+        }
+      }
+    },
     "today" : {
       "localizations" : {
         "da" : {
@@ -11325,6 +11741,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dagens Morgenbørs: %@"
+          }
+        }
+      }
+    },
+    "Today's move" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagens kurs"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's move"
           }
         }
       }
@@ -11539,6 +11971,22 @@
         }
       }
     },
+    "Turnover per day" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omsætning pr. dag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turnover per day"
+          }
+        }
+      }
+    },
     "Turnover today" : {
       "localizations" : {
         "da" : {
@@ -11607,6 +12055,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usædvanlig medieomtale"
+          }
+        }
+      }
+    },
+    "Unusual media coverage: %lld articles today" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usædvanlig medieomtale: %lld artikler i dag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unusual media coverage: %lld articles today"
           }
         }
       }
@@ -11887,12 +12351,44 @@
         }
       }
     },
+    "Week %lld, %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uge %1$lld, %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week %lld, %@"
+          }
+        }
+      }
+    },
     "Weekend briefing" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weekendbriefing"
+          }
+        }
+      }
+    },
+    "Weekly report" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ugerapport"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly report"
           }
         }
       }
@@ -11975,6 +12471,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "When a followed stock sets a new 52-week high or low."
+          }
+        }
+      }
+    },
+    "When an HCA client gets unusual media coverage. For HCA staff." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når en HCA-kunde får usædvanlig medieomtale. Til HCA-ansatte."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When an HCA client gets unusual media coverage. For HCA staff."
           }
         }
       }
@@ -12091,6 +12603,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hvorfor bevæger aktien sig?"
+          }
+        }
+      }
+    },
+    "Without HCA content for 30 days" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uden HCA-indhold i 30 dage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without HCA content for 30 days"
           }
         }
       }

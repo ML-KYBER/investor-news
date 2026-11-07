@@ -520,38 +520,6 @@ private struct ClientTile: View {
     }
 }
 
-struct ClientsPage: View {
-    @Environment(MarketDesk.self) private var desk
-
-    var body: some View {
-        let clients = desk.clients.byChange
-        let scale = clients.map { abs($0.priceData?.diff1dPercentage ?? 0) }.max() ?? 0
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                BreadthBar(stocks: clients, title: "Today")
-                if !clients.isEmpty {
-                    BarRows(items: clients) { stock in
-                        let change = stock.priceData?.diff1dPercentage ?? 0
-                        MoverEntry(stock: stock, reason: desk.reason(for: stock), ratio: scale > 0 ? abs(change) / scale : 0, color: change >= 0 ? .green : .red)
-                    }
-                }
-            }
-            .padding(.horizontal)
-            .padding(.vertical, 12)
-        }
-        .background(Color(.canvas))
-        .overlay {
-            if desk.stocks.isEmpty {
-                ProgressView()
-            }
-        }
-        .pageTitle(Text("HCA clients"))
-        .refreshable {
-            await desk.reloadStocks()
-        }
-    }
-}
-
 struct MoverEntry: View {
     let stock: DanishStock
     var value: StockValue = .change

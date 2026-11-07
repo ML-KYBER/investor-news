@@ -3,7 +3,7 @@ import SwiftUI
 import UserNotifications
 
 enum AlertKind: String, CaseIterable, Identifiable {
-    case move, announcement, results, resultsEve, insider, short, hca, media, level, yearRange
+    case move, announcement, results, resultsEve, insider, short, hca, media, level, yearRange, clientMedia
 
     var id: String { rawValue }
 
@@ -19,6 +19,7 @@ enum AlertKind: String, CaseIterable, Identifiable {
         case .media: "Unusual media coverage"
         case .level: "Price levels"
         case .yearRange: "52-week high or low"
+        case .clientMedia: "HCA clients in the media"
         }
     }
 
@@ -34,6 +35,7 @@ enum AlertKind: String, CaseIterable, Identifiable {
         case .media: "When the media write about the company far more than usual. Checked while the app is open."
         case .level: "When the price crosses a level you set on a company page."
         case .yearRange: "When a followed stock sets a new 52-week high or low."
+        case .clientMedia: "When an HCA client gets unusual media coverage. For HCA staff."
         }
     }
 
@@ -49,6 +51,7 @@ enum AlertKind: String, CaseIterable, Identifiable {
         case .media: "flame"
         case .level: "target"
         case .yearRange: "arrow.up.and.down.circle"
+        case .clientMedia: "building.2"
         }
     }
 }
@@ -201,6 +204,15 @@ enum RadarAlerts {
             for buzz in MediaBarometer.buzz(NewsStore.shared.danish) where buzz.isUnusual {
                 guard let company = followedCompanies.first(where: { $0.slug == buzz.slug }) else { continue }
                 alerts.append(RadarAlert(id: "media-\(buzz.slug)-\(stamp)", company: company, subtitle: text("Media"), body: text("Mentioned in \(buzz.recent.count) articles today")))
+            }
+        }
+
+        if kinds.contains(.clientMedia), RadarProfile.current == .hca {
+            let stocks = (try? await InderesAPI.danishStocks()) ?? []
+            let clientSlugs = Set(stocks.filter { $0.company?.isCoveredBy?.contains(InderesAPI.publisher) == true }.compactMap { $0.company?.slug })
+            for buzz in MediaBarometer.buzz(NewsStore.shared.danish) where buzz.isUnusual && clientSlugs.contains(buzz.slug) && !followed.contains(buzz.slug) {
+                let name = stocks.first { $0.company?.slug == buzz.slug }?.company?.name ?? buzz.slug
+                alerts.append(RadarAlert(id: "client-media-\(buzz.slug)-\(stamp)", company: Company(name: name, slug: buzz.slug, squareLogoUrl: nil), subtitle: text("HCA client in the media"), body: text("Mentioned in \(buzz.recent.count) articles today")))
             }
         }
 
