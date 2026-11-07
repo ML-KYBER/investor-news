@@ -1,13 +1,42 @@
 import AVKit
 import SwiftUI
 
+enum LiveGroup {
+    case danish, finance, news
+}
+
 struct LiveChannel: Identifiable, Equatable {
+    let id: String
     let name: String
     let stream: URL
     let logo: String
     let color: Color
+    let group: LiveGroup
+    let isLive: Bool
+    let detail: String?
+    let poster: URL?
+    let published: Date?
+    let duration: TimeInterval?
 
-    var id: String { name }
+    init(id: String? = nil, name: String, stream: URL, logo: String, color: Color, group: LiveGroup = .finance, isLive: Bool = true, detail: String? = nil, poster: URL? = nil, published: Date? = nil, duration: TimeInterval? = nil) {
+        self.id = id ?? name
+        self.name = name
+        self.stream = stream
+        self.logo = logo
+        self.color = color
+        self.group = group
+        self.isLive = isLive
+        self.detail = detail
+        self.poster = poster
+        self.published = published
+        self.duration = duration
+    }
+
+    init(episode: LiveEpisode) {
+        self.init(id: episode.channelID, name: "Millionærklubben", stream: episode.stream, logo: "NewsLogoEuroinvestor", color: Color(red: 1, green: 0.863, blue: 0.592), group: .danish, isLive: false, detail: episode.title, poster: episode.poster, published: episode.published, duration: episode.duration)
+    }
+
+    private static let bloomberg = Color(red: 0.169, green: 0, blue: 0.843)
 
     static let all = [
     ]
@@ -41,6 +70,7 @@ final class LiveChannelPlayer {
 struct LiveTVShelf: View {
     @State private var morgenbors: Presentation?
     @State private var isWatching = false
+    @State private var shows = LiveShows.shared
 
     var body: some View {
         Shelf(fraction: 2) {
@@ -52,9 +82,15 @@ struct LiveTVShelf: View {
                 }
                 .buttonStyle(.plain)
             }
+            if let episode = shows.episodes.first {
+                EpisodeLink(episode: episode)
+            }
             ForEach(LiveChannel.all) { channel in
                 ChannelLink(channel: channel)
             }
+        }
+        .task {
+            await shows.refresh()
         }
         .task {
             while !Task.isCancelled {
@@ -141,6 +177,12 @@ struct LiveTVView: View {
                             .aspectRatio(16 / 9, contentMode: .fit)
                             .background(.black)
                             .clipShape(.rect(cornerRadius: 16))
+                        if let detail = live.channel?.detail {
+                            Text(verbatim: detail)
+                                .font(.headline)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 4)
+                        }
                         Button {
                             isFullScreen = true
                         } label: {
@@ -254,7 +296,9 @@ private struct LiveFullScreen: View {
                         .buttonStyle(.plain)
                         .glassEffect(.regular.interactive(), in: .circle)
                         .accessibilityLabel(Text("Exit full screen"))
-                        LiveBadge()
+                        if live.channel?.isLive == true {
+                            LiveBadge()
+                        }
                         if let channel = live.channel {
                             Text(verbatim: channel.name)
                                 .font(.subheadline.weight(.semibold))
@@ -305,8 +349,10 @@ struct LiveMiniPlayer: View {
                     .frame(width: 200, height: 112.5)
                     .background(.black)
                     .overlay(alignment: .topLeading) {
-                        LiveBadge()
-                            .padding(7)
+                        if channel.isLive {
+                            LiveBadge()
+                                .padding(7)
+                        }
                     }
                     .overlay(alignment: .bottomLeading) {
                         Text(verbatim: channel.name)
@@ -377,8 +423,10 @@ private struct LiveChannelTile: View {
                 .aspectRatio(16 / 9, contentMode: .fit)
                 .clipShape(.rect(cornerRadius: 12))
                 .overlay(alignment: .topLeading) {
-                    LiveBadge()
-                        .padding(6)
+                    if channel.isLive {
+                        LiveBadge()
+                            .padding(6)
+                    }
                 }
                 .overlay(alignment: .bottomTrailing) {
                     if isPlaying {
@@ -402,6 +450,195 @@ private struct LiveChannelTile: View {
                 .padding(.horizontal, 2)
         }
         .contentShape(.rect)
+    }
+}
+
+private struct EpisodeLink: View {
+    let episode: LiveEpisode
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let live = LiveChannelPlayer.shared
+        let isPlaying = live.channel?.id == episode.channelID
+        Button {
+            withAnimation(.snappy) {
+                if isPlaying {
+                    live.isExpanded = true
+                } else {
+                    live.play(LiveChannel(episode: episode))
+                }
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                ContentImage(url: episode.poster)
+                    .aspectRatio(16 / 9, contentMode: .fit)
+                    .clipShape(.rect(cornerRadius: 12))
+                    .overlay(alignment: .topLeading) {
+                        DayBadge(text: Browse.day(episode.published, locale: locale))
+                            .padding(6)
+                    }
+                    .overlay(alignment: .bottomTrailing) {
+                        PlayBadge()
+                            .padding(6)
+                    }
+                    .overlay {
+                        if isPlaying {
+                            RoundedRectangle(cornerRadius: 12)
+                                .strokeBorder(.tint, lineWidth: 2.5)
+                        }
+                    }
+                Text(verbatim: "Millionærklubben")
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .padding(.horizontal, 2)
+                Text(verbatim: episode.title)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .padding(.horizontal, 2)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: "Millionærklubben " + episode.title))
+    }
+}
+
+private struct DayBadge: View {
+    let text: String
+
+    var body: some View {
+        Text(verbatim: text)
+            .font(.caption2.bold())
+            .foregroundStyle(.white)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(.black.opacity(0.55), in: .capsule)
+    }
+}
+
+struct LiveChannelsPage: View {
+    @State private var shows = LiveShows.shared
+    @State private var morgenbors: Presentation?
+    @State private var isWatching = false
+
+    var body: some View {
+        let live = LiveChannelPlayer.shared
+        ScrollView {
+            VStack(alignment: .leading, spacing: 36) {
+                VStack(alignment: .leading, spacing: 14) {
+                    SectionTitle(title: "Danish shows")
+                    if let morgenbors {
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: 2), spacing: 16) {
+                            Button {
+                                isWatching = true
+                            } label: {
+                                MorgenborsLiveTile(episode: morgenbors)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    if shows.episodes.isEmpty {
+                        ProgressView()
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 24)
+                    } else {
+                        VStack(spacing: 14) {
+                            ForEach(Array(shows.episodes.prefix(10).enumerated()), id: \.element.id) { index, episode in
+                                if index > 0 {
+                                    Divider()
+                                }
+                                EpisodeRow(episode: episode, isPlaying: live.channel?.id == episode.channelID)
+                            }
+                        }
+                        .panel()
+                    }
+                    Text("Millionærklubben is Euroinvestor's daily investment programme, published every weekday morning after the broadcast.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 4)
+                }
+                ChannelGrid(title: "Finance TV", channels: LiveChannel.all.filter { $0.group == .finance })
+                ChannelGrid(title: "News with markets", channels: LiveChannel.all.filter { $0.group == .news })
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 12)
+        }
+        .background(Color(.canvas))
+        .pageTitle(Text("Live finance"))
+        .task {
+            await shows.refresh()
+            morgenbors = try? await InderesAPI.liveMorgenbors()
+        }
+        .fullScreenCover(isPresented: $isWatching) {
+            if let morgenbors {
+                PresentationPlayerView(presentation: morgenbors)
+            }
+        }
+    }
+}
+
+private struct EpisodeRow: View {
+    let episode: LiveEpisode
+    let isPlaying: Bool
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let live = LiveChannelPlayer.shared
+        Button {
+            withAnimation(.snappy) {
+                if isPlaying {
+                    live.isExpanded = true
+                } else {
+                    live.play(LiveChannel(episode: episode))
+                }
+            }
+        } label: {
+            HStack(spacing: 12) {
+                ContentImage(url: episode.poster)
+                    .frame(width: 72, height: 40)
+                    .clipShape(.rect(cornerRadius: 8))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(verbatim: episode.title)
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                    Text(verbatim: caption)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: isPlaying ? "speaker.wave.2.fill" : "play.circle.fill")
+                    .font(.title3)
+                    .foregroundStyle(.tint)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var caption: String {
+        var text = Browse.day(episode.published, locale: locale)
+        if let duration = episode.duration {
+            text += ", " + Duration.seconds(duration).formatted(.units(allowed: [.minutes], width: .abbreviated).locale(locale))
+        }
+        return text
+    }
+}
+
+private struct ChannelGrid: View {
+    let title: LocalizedStringKey
+    let channels: [LiveChannel]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            SectionTitle(title: title)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: 2), spacing: 16) {
+                ForEach(channels) { channel in
+                    ChannelLink(channel: channel)
+                }
+            }
+        }
     }
 }
 
