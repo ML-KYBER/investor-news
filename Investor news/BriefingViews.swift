@@ -359,6 +359,8 @@ struct BriefingSectionBlock: View {
             switch section.kind {
             case .stocks, .clients:
                 CompanyFactsPanel(section: section, isWeekend: isWeekend)
+            case .earnings:
+                EarningsPanel(section: section)
             case .market:
                 MarketPanel(section: section)
             case .today:

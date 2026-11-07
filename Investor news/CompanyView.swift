@@ -12,6 +12,7 @@ struct CompanyView: View {
     @State private var showsNumbers = false
     @State private var showsTools = false
     @State private var isAsking = false
+    @State private var earnings = EarningsStore.shared
 
     private var hero: Presentation? {
         feeds?.presentations.items.filter(\.isLiveOrUpcoming).min { $0.liveTime < $1.liveTime }
@@ -38,6 +39,10 @@ struct CompanyView: View {
                 if let profile {
                     let change = profile.defaultInstrument?.priceData?.diff1dPercentage
                     MoveCard(company: company, change: change, sector: profile.sector?.sectorname, announcements: feeds?.announcements.items ?? [])
+                    if let report = earnings.report(for: company.slug) {
+                        EarningsCard(report: report, showsCompany: false)
+                            .panel()
+                    }
                     CompanyStatusCard(company: company, isHidden: isNotable(change: change, profile: profile))
                     ReturnsSection(profile: profile)
                     KeyFactsSection(profile: profile) {
@@ -154,6 +159,22 @@ struct CompanyView: View {
         }
         await contentLoad
         hasLoaded = true
+        if let profile, Self.nearsResults(profile: profile, announcements: feeds.announcements.items) {
+            await earnings.load(slugs: [slug], language: locale.language.languageCode?.identifier ?? "da")
+            await earnings.write(locale: locale)
+        }
+    }
+
+    private static func nearsResults(profile: CompanyProfile, announcements: [Announcement]) -> Bool {
+        let today = Calendar.current.startOfDay(for: .now)
+        let events = profile.defaultInstrument?.calendarEvents?.edges.map(\.node) ?? []
+        if events.contains(where: { event in
+            guard event.type?.hasSuffix("REPORT") == true, let day = event.day else { return false }
+            return day >= today && day < today.addingTimeInterval(EarningsReport.before)
+        }) {
+            return true
+        }
+        return announcements.contains { $0.kind == .results && $0.report.createdAt > Date.now.addingTimeInterval(-EarningsReport.after) }
     }
 }
 

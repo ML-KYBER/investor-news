@@ -42,7 +42,7 @@ nonisolated struct Briefing: Codable, Equatable, Sendable {
     }
 
     nonisolated enum SectionKind: String, Codable, Sendable {
-        case stocks, clients, market, today, media, hca, analysis
+        case stocks, clients, earnings, market, today, media, hca, analysis
     }
 
     nonisolated struct Section: Codable, Equatable, Identifiable, Sendable {
@@ -229,6 +229,23 @@ struct BriefingPlanner {
             }
         }
 
+        let earningsGroups = own + (profile == .hca ? Self.groups(facts.filter { $0.ring == .client }, now: now) : [])
+        let earnings = earningsGroups.compactMap { group -> FactRef? in
+            if let results = group.facts.first(where: { fact in
+                if case .announcement(let announcement) = fact.payload, announcement.kind == .results, fact.ref.date > now.addingTimeInterval(-EarningsReport.after) { return true }
+                return false
+            }) {
+                return results.ref
+            }
+            return group.facts.first { fact in
+                if case .event(let event) = fact.payload, event.type?.hasSuffix("REPORT") == true, fact.ref.date >= today, fact.ref.date < today.addingTimeInterval(EarningsReport.before) { return true }
+                return false
+            }?.ref
+        }
+        if !earnings.isEmpty {
+            sections.append(Briefing.Section(kind: .earnings, title: L("Earnings"), facts: earnings, digests: [:]))
+        }
+
         let marketKinds: [FactKind] = [.index, .breadth, .sector, .move, .turnover, .announcement, .short, .quote, .listing]
         let market = facts.filter { $0.ring == .market && marketKinds.contains($0.ref.kind) }
         if !market.isEmpty {
@@ -306,7 +323,7 @@ struct BriefingPlanner {
         }
 
         if weekend {
-            let order: [Briefing.SectionKind] = [.stocks, .clients, .media, .today, .market, .hca, .analysis]
+            let order: [Briefing.SectionKind] = [.stocks, .clients, .earnings, .media, .today, .market, .hca, .analysis]
             sections.sort { (order.firstIndex(of: $0.kind) ?? 0) < (order.firstIndex(of: $1.kind) ?? 0) }
         }
 
@@ -572,6 +589,8 @@ final class BriefingStore {
             finish()
             return
         }
+        let earningsSlugs = plan.sections.first { $0.kind == .earnings }?.facts.compactMap(\.slug).uniqued() ?? []
+        await EarningsStore.shared.load(slugs: earningsSlugs, language: plan.language)
         var digests: [String: Briefing.Digest] = [:]
         for target in plan.targets {
             if let points = TextSummary.cachedKeyPoints(id: target.id, locale: locale) {
@@ -601,6 +620,7 @@ final class BriefingStore {
                     note = "The briefing couldn't be written this time, so it is put together from the data."
                 }
             }
+            await EarningsStore.shared.write(locale: locale)
         case .available:
             note = plan.targets.isEmpty ? nil : "Apple Intelligence can't write in this language yet, so the briefing is put together from the data."
         case .unavailable(.appleIntelligenceNotEnabled):
