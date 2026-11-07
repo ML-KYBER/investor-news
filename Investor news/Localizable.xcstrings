@@ -649,16 +649,6 @@
         }
       }
     },
-    "Read all" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Læs det hele"
-          }
-        }
-      }
-    },
     "Read the transcript" : {
       "localizations" : {
         "da" : {
@@ -7286,6 +7276,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Læs"
+          }
+        }
+      }
+    },
+    "Read briefing" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Læs briefing"
           }
         }
       }

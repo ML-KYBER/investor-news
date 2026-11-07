@@ -110,7 +110,7 @@ struct PeriodPane: View {
                         NavigationLink {
                             PeriodPage(period: period)
                         } label: {
-                            Label("Read all", systemImage: "text.alignleft")
+                            Label("Read briefing", systemImage: "text.alignleft")
                                 .font(.body.weight(.semibold))
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 14)
