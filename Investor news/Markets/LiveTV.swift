@@ -124,37 +124,6 @@ struct LiveTVShelf: View {
     }
 }
 
-private struct MorgenborsLiveTile: View {
-    let episode: Presentation
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Color.clear
-                .aspectRatio(16 / 9, contentMode: .fit)
-                .overlay {
-                    Image("MorgenborsCover")
-                        .resizable()
-                        .scaledToFill()
-                }
-                .clipShape(.rect(cornerRadius: 12))
-                .overlay(alignment: .topLeading) {
-                    LiveBadge()
-                        .padding(6)
-                }
-                .overlay(alignment: .bottomTrailing) {
-                    PlayBadge()
-                        .padding(6)
-                }
-            Text(verbatim: "Morgenbørs")
-                .font(.subheadline.weight(.semibold))
-                .lineLimit(1)
-                .padding(.horizontal, 2)
-        }
-        .contentShape(.rect)
-        .accessibilityLabel(Text(verbatim: "Morgenbørs " + episode.title))
-    }
-}
-
 private struct ChannelLink: View {
     let channel: LiveChannel
 
@@ -585,43 +554,28 @@ struct LiveChannelsPage: View {
         let live = LiveChannelPlayer.shared
         ScrollView {
             VStack(alignment: .leading, spacing: 36) {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 14) {
                     SectionTitle(title: "Danish shows")
-                    if let morgenbors {
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: 2), spacing: 16) {
-                            Button {
+                    ProgramCard(program: .morgenbors, isLoading: !shows.hasLoaded && morgenbors == nil) {
+                        if let morgenbors {
+                            ShowRow(image: morgenbors.imgUrl, title: morgenbors.title, caption: Browse.day(morgenbors.liveTime, locale: locale), isLive: true, width: 112, isPlaying: false) {
                                 watching = morgenbors
-                            } label: {
-                                MorgenborsLiveTile(episode: morgenbors)
                             }
-                            .buttonStyle(.plain)
+                        } else if let latest = shows.morgenbors.first {
+                            ShowRow(image: latest.imgUrl, title: latest.title, caption: Browse.day(latest.liveTime, locale: locale), eyebrow: "Latest episode", width: 112, isPlaying: false) {
+                                watching = latest
+                            }
+                        } else {
+                            ProgramEmpty()
                         }
                     }
-                    ShowGroup(name: "Morgenbørs", note: "HCA's morning programme on the stock market, live on weekday mornings and published after the broadcast.", isLoading: !shows.hasLoaded, isEmpty: shows.morgenbors.isEmpty) {
-                        ForEach(Array(shows.morgenbors.prefix(10).enumerated()), id: \.element.id) { index, episode in
-                            if index > 0 {
-                                Divider()
+                    ProgramCard(program: .millionaerklubben, isLoading: !shows.hasLoaded) {
+                        if let latest = shows.episodes.first {
+                            ShowRow(image: latest.poster, title: latest.title, caption: episodeCaption(latest, locale: locale), eyebrow: "Latest episode", width: 112, isPlaying: live.channel?.id == latest.channelID) {
+                                playEpisode(latest)
                             }
-                            ShowRow(image: episode.imgUrl, title: episode.title, caption: Browse.day(episode.liveTime, locale: locale), isPlaying: false) {
-                                watching = episode
-                            }
-                        }
-                    }
-                    ShowGroup(name: "Millionærklubben", note: "Millionærklubben is Euroinvestor's daily investment programme, published every weekday morning after the broadcast.", isLoading: !shows.hasLoaded, isEmpty: shows.episodes.isEmpty) {
-                        ForEach(Array(shows.episodes.prefix(10).enumerated()), id: \.element.id) { index, episode in
-                            if index > 0 {
-                                Divider()
-                            }
-                            let isPlaying = live.channel?.id == episode.channelID
-                            ShowRow(image: episode.poster, title: episode.title, caption: caption(episode), isPlaying: isPlaying) {
-                                withAnimation(.snappy) {
-                                    if isPlaying {
-                                        live.isExpanded = true
-                                    } else {
-                                        live.play(LiveChannel(episode: episode))
-                                    }
-                                }
-                            }
+                        } else {
+                            ProgramEmpty()
                         }
                     }
                 }
@@ -641,54 +595,224 @@ struct LiveChannelsPage: View {
             PresentationPlayerView(presentation: episode)
         }
     }
+}
 
-    private func caption(_ episode: LiveEpisode) -> String {
-        var text = Browse.day(episode.published, locale: locale)
-        if let duration = episode.duration {
-            text += ", " + Duration.seconds(duration).formatted(.units(allowed: [.minutes], width: .abbreviated).locale(locale))
+enum DanishProgram: Hashable {
+    case morgenbors, millionaerklubben
+
+    var name: String {
+        switch self {
+        case .morgenbors: "Morgenbørs"
+        case .millionaerklubben: "Millionærklubben"
         }
-        return text
+    }
+
+    var blurb: LocalizedStringKey {
+        switch self {
+        case .morgenbors: "HCA's morning show, live on weekdays"
+        case .millionaerklubben: "Euroinvestor's daily investment show"
+        }
+    }
+
+    var note: LocalizedStringKey {
+        switch self {
+        case .morgenbors: "HCA's morning programme on the stock market, live on weekday mornings and published after the broadcast."
+        case .millionaerklubben: "Millionærklubben is Euroinvestor's daily investment programme, published every weekday morning after the broadcast."
+        }
     }
 }
 
-private struct ShowGroup<Content: View>: View {
-    let name: String
-    let note: LocalizedStringKey
-    let isLoading: Bool
-    let isEmpty: Bool
-    @ViewBuilder let content: () -> Content
+private func episodeCaption(_ episode: LiveEpisode, locale: Locale) -> String {
+    var text = Browse.day(episode.published, locale: locale)
+    if let duration = episode.duration {
+        text += ", " + Duration.seconds(duration).formatted(.units(allowed: [.minutes], width: .abbreviated).locale(locale))
+    }
+    return text
+}
+
+private func playEpisode(_ episode: LiveEpisode) {
+    let live = LiveChannelPlayer.shared
+    withAnimation(.snappy) {
+        if live.channel?.id == episode.channelID {
+            live.isExpanded = true
+        } else {
+            live.play(LiveChannel(episode: episode))
+        }
+    }
+}
+
+private struct ProgramCover: View {
+    let program: DanishProgram
+    let size: CGFloat
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(verbatim: name)
-                .font(.headline)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 4)
+        Group {
+            switch program {
+            case .morgenbors:
+                Color.clear
+                    .overlay {
+                        Image("MorgenborsCover")
+                            .resizable()
+                            .scaledToFill()
+                    }
+            case .millionaerklubben:
+                ContentImage(url: Millionaerklubben.artwork)
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(.rect(cornerRadius: size * 0.22))
+        .accessibilityHidden(true)
+    }
+}
+
+private struct ProgramEmpty: View {
+    var body: some View {
+        Text("No episodes yet")
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+    }
+}
+
+private struct ProgramCard<Latest: View>: View {
+    let program: DanishProgram
+    let isLoading: Bool
+    @ViewBuilder let latest: () -> Latest
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            NavigationLink {
+                ProgramPage(program: program)
+            } label: {
+                HStack(spacing: 14) {
+                    ProgramCover(program: program, size: 56)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(verbatim: program.name)
+                            .font(.headline)
+                        Text(program.blurb)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                    }
+                    Spacer(minLength: 8)
+                    HStack(spacing: 4) {
+                        Text("All episodes")
+                        Image(systemName: "chevron.right")
+                    }
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tint)
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            Divider()
             if isLoading {
                 ProgressView()
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 24)
-            } else if isEmpty {
-                Text("No episodes yet")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 4)
+                    .padding(.vertical, 8)
             } else {
-                VStack(spacing: 14) {
-                    content()
-                }
-                .panel()
+                latest()
             }
-            Text(note)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+        }
+        .panel()
+    }
+}
+
+struct ProgramPage: View {
+    let program: DanishProgram
+    @State private var shows = LiveShows.shared
+    @State private var feed = Feed(fetch: { cursor in try await InderesAPI.morgenborsEpisodes(after: cursor) })
+    @State private var watching: Presentation?
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let live = LiveChannelPlayer.shared
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .top, spacing: 14) {
+                    ProgramCover(program: program, size: 76)
+                    Text(program.note)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 .padding(.horizontal, 4)
+                .padding(.bottom, 12)
+                switch program {
+                case .morgenbors:
+                    if let latest = feed.items.first {
+                        ProgramHero(image: latest.imgUrl, fallback: "MorgenborsCover", title: latest.title, caption: Browse.day(latest.liveTime, locale: locale), isPlaying: false) {
+                            watching = latest
+                        }
+                        .padding(.bottom, 16)
+                    }
+                    ForEach(Browse.groups(Array(feed.items.dropFirst()), by: .month, date: \.liveTime), id: \.start) { group in
+                        GroupHeading(title: Text(verbatim: Browse.month(group.start, locale: locale)))
+                        DividedRows(items: group.items) { episode in
+                            ShowRow(image: episode.imgUrl, title: episode.title, caption: Browse.day(episode.liveTime, locale: locale), isPlaying: false) {
+                                watching = episode
+                            }
+                        }
+                        .panel()
+                        .padding(.bottom, 10)
+                    }
+                    if feed.canLoadMore {
+                        ProgressView()
+                            .frame(maxWidth: .infinity)
+                            .task(id: feed.items.count) {
+                                await feed.loadMore()
+                            }
+                    } else if !feed.hasLoaded {
+                        ProgressView()
+                            .frame(maxWidth: .infinity, minHeight: 160)
+                    }
+                case .millionaerklubben:
+                    if let latest = shows.episodes.first {
+                        ProgramHero(image: latest.poster, title: latest.title, caption: episodeCaption(latest, locale: locale), isPlaying: live.channel?.id == latest.channelID) {
+                            playEpisode(latest)
+                        }
+                        .padding(.bottom, 16)
+                    }
+                    ForEach(Browse.groups(Array(shows.episodes.dropFirst()), by: .month, date: \.published), id: \.start) { group in
+                        GroupHeading(title: Text(verbatim: Browse.month(group.start, locale: locale)))
+                        DividedRows(items: group.items) { episode in
+                            ShowRow(image: episode.poster, title: episode.title, caption: episodeCaption(episode, locale: locale), isPlaying: live.channel?.id == episode.channelID) {
+                                playEpisode(episode)
+                            }
+                        }
+                        .panel()
+                        .padding(.bottom, 10)
+                    }
+                    if !shows.hasLoaded {
+                        ProgressView()
+                            .frame(maxWidth: .infinity, minHeight: 160)
+                    }
+                }
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 12)
+        }
+        .background(Color(.canvas))
+        .pageTitle(Text(verbatim: program.name))
+        .task {
+            switch program {
+            case .morgenbors:
+                if !feed.hasLoaded {
+                    await feed.reload()
+                }
+            case .millionaerklubben:
+                await shows.refresh()
+            }
+        }
+        .fullScreenCover(item: $watching) { episode in
+            PresentationPlayerView(presentation: episode)
         }
     }
 }
 
-private struct ShowRow: View {
+private struct ProgramHero: View {
     let image: URL?
+    var fallback: String?
     let title: String
     let caption: String
     let isPlaying: Bool
@@ -696,11 +820,77 @@ private struct ShowRow: View {
 
     var body: some View {
         Button(action: action) {
+            VStack(alignment: .leading, spacing: 6) {
+                Group {
+                    if image == nil, let fallback {
+                        Color.clear
+                            .overlay {
+                                Image(fallback)
+                                    .resizable()
+                                    .scaledToFill()
+                            }
+                    } else {
+                        ContentImage(url: image)
+                    }
+                }
+                .aspectRatio(16 / 9, contentMode: .fit)
+                .clipShape(.rect(cornerRadius: 16))
+                .overlay(alignment: .bottomTrailing) {
+                    PlayBadge(size: 44)
+                        .padding(10)
+                }
+                .overlay {
+                    if isPlaying {
+                        RoundedRectangle(cornerRadius: 16)
+                            .strokeBorder(.tint, lineWidth: 3)
+                    }
+                }
+                .padding(.bottom, 4)
+                Text("Latest episode")
+                    .font(.caption2.weight(.bold))
+                    .textCase(.uppercase)
+                    .foregroundStyle(.tint)
+                    .padding(.horizontal, 4)
+                Text(verbatim: title)
+                    .font(.headline)
+                    .multilineTextAlignment(.leading)
+                    .padding(.horizontal, 4)
+                Text(verbatim: caption)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 4)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct ShowRow: View {
+    let image: URL?
+    let title: String
+    let caption: String
+    var eyebrow: LocalizedStringKey?
+    var isLive = false
+    var width: CGFloat = 72
+    let isPlaying: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
             HStack(spacing: 12) {
                 ContentImage(url: image)
-                    .frame(width: 72, height: 40)
+                    .frame(width: width, height: (width * 9 / 16).rounded())
                     .clipShape(.rect(cornerRadius: 8))
                 VStack(alignment: .leading, spacing: 3) {
+                    if isLive {
+                        LiveBadge()
+                    } else if let eyebrow {
+                        Text(eyebrow)
+                            .font(.caption2.weight(.bold))
+                            .textCase(.uppercase)
+                            .foregroundStyle(.tint)
+                    }
                     Text(verbatim: title)
                         .font(.subheadline.weight(.semibold))
                         .lineLimit(2)

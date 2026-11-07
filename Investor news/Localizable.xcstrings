@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "" : {
+
+    },
     "%@ · Recording" : {
       "localizations" : {
         "da" : {
@@ -212,6 +215,16 @@
         }
       }
     },
+    "Euroinvestor's daily investment show" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Euroinvestors daglige investeringsprogram"
+          }
+        }
+      }
+    },
     "Europe" : {
       "localizations" : {
         "da" : {
@@ -260,6 +273,7 @@
       }
     },
     "Full transcript" : {
+      "extractionState" : "stale",
       "localizations" : {
         "da" : {
           "stringUnit" : {
@@ -3380,6 +3394,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alle selskabsmeddelelser"
+          }
+        }
+      }
+    },
+    "All episodes" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle afsnit"
           }
         }
       }
@@ -6528,6 +6552,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "HCA's morning programme on the stock market, live on weekday mornings and published after the broadcast."
+          }
+        }
+      }
+    },
+    "HCA's morning show, live on weekdays" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA's morgenprogram, live på hverdage"
           }
         }
       }
@@ -14116,6 +14150,9 @@
           }
         }
       }
+    },
+    "WACC" : {
+
     },
     "Watch live" : {
       "localizations" : {

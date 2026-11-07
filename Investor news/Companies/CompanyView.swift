@@ -15,6 +15,12 @@ struct CompanyView: View {
     @State private var isAsking = false
     @State private var earnings = EarningsStore.shared
     @State private var holdings = Holdings.shared
+    @State private var resultsTranscript: Transcript?
+
+    private var resultsWebcast: Presentation? {
+        guard let report = earnings.report(for: company.slug), report.phase() == .scorecard else { return nil }
+        return feeds?.presentations.items.first { $0.hasStarted && $0.liveTime > Date.now.addingTimeInterval(-EarningsReport.after) }
+    }
 
     private var hero: Presentation? {
         feeds?.presentations.items.filter(\.isLiveOrUpcoming).min { $0.liveTime < $1.liveTime }
@@ -45,8 +51,8 @@ struct CompanyView: View {
                     if let report = earnings.report(for: company.slug) {
                         EarningsCard(report: report, showsCompany: false)
                             .panel()
-                        if report.phase() == .scorecard, let webcast = feeds?.presentations.items.first(where: { $0.hasStarted && $0.liveTime > Date.now.addingTimeInterval(-EarningsReport.after) }) {
-                            TranscriptCard(presentation: webcast)
+                        if let webcast = resultsWebcast, let resultsTranscript, !resultsTranscript.text.isEmpty {
+                            TranscriptCard(presentation: webcast, transcript: resultsTranscript)
                         }
                     }
                     CompanyStatusCard(company: company, isHidden: isNotable(change: change, profile: profile))
@@ -147,6 +153,10 @@ struct CompanyView: View {
             if !hasLoaded {
                 await load()
             }
+        }
+        .task(id: resultsWebcast?.id) {
+            guard let webcast = resultsWebcast else { return }
+            resultsTranscript = try? await InderesAPI.transcript(id: webcast.id)
         }
     }
 

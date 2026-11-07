@@ -14,6 +14,7 @@ struct PresentationDetailView: View {
     @State private var hasLoadedEvent = false
     @State private var notice: ReminderNotice?
     @State private var isShowingNotificationsOff = false
+    @State private var transcript: Transcript?
 
     init(presentation: Presentation) {
         self.presentation = presentation
@@ -64,7 +65,9 @@ struct PresentationDetailView: View {
                     }
                 }
 
-                TranscriptCard(presentation: presentation)
+                if let transcript, !transcript.text.isEmpty {
+                    TranscriptCard(presentation: presentation, transcript: transcript)
+                }
 
                 if let text = presentation.htmlBody?.htmlPlainText, !text.isEmpty {
                     Text(text)
@@ -183,6 +186,10 @@ struct PresentationDetailView: View {
                     isRegistered = true
                 }
             }
+        }
+        .task(id: presentation.id) {
+            guard presentation.hasStarted, transcript == nil else { return }
+            transcript = try? await InderesAPI.transcript(id: presentation.id)
         }
         .sheet(isPresented: $isRegistering) {
             if let event {

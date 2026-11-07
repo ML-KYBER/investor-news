@@ -193,6 +193,8 @@ private enum DebugScreen: Identifiable {
     case search(String)
     case presentations
     case event(String)
+    case program(String)
+    case pulse
 
     init?(argument: String) {
         if argument.hasPrefix("company/") {
@@ -227,6 +229,10 @@ private enum DebugScreen: Identifiable {
             self = .presentations
         } else if argument.hasPrefix("event/") {
             self = .event(String(argument.dropFirst(6)))
+        } else if argument.hasPrefix("program/") {
+            self = .program(String(argument.dropFirst(8)))
+        } else if argument == "pulse" {
+            self = .pulse
         } else {
             return nil
         }
@@ -250,6 +256,8 @@ private enum DebugScreen: Identifiable {
         case .search(let term): "search-" + term
         case .presentations: "presentations"
         case .event(let id): "event-" + id
+        case .program(let name): "program-" + name
+        case .pulse: "pulse"
         }
     }
 
@@ -272,9 +280,24 @@ private enum DebugScreen: Identifiable {
         case .search(let term): SearchPage(query: term.replacingOccurrences(of: "+", with: " "))
         case .presentations: DebugPresentations()
         case .event(let id): DebugContentLoader(id: id)
+        case .program(let name): ProgramPage(program: name == "millionaerklubben" ? .millionaerklubben : .morgenbors)
+        case .pulse: DebugPulse()
         }
     }
 }
+private struct DebugPulse: View {
+    var body: some View {
+        ScrollView {
+            MarketPulse()
+                .padding()
+        }
+        .background(Color(.canvas))
+        .task {
+            await MarketDesk.shared.load(language: "da")
+        }
+    }
+}
+
 private struct DebugContentLoader: View {
     let id: String
     @State private var hit: SearchHit?
