@@ -15,6 +15,7 @@ struct ContentView: View {
     @State private var isLaunching = true
     @State private var hasEntered = false
     @State private var showsSettings = false
+    @State private var debugScreen: DebugScreen?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init() {
@@ -33,6 +34,9 @@ struct ContentView: View {
             }
         }
         _showsSettings = State(initialValue: arguments.contains("-settings"))
+        if let index = arguments.firstIndex(of: "-open"), index + 1 < arguments.count {
+            _debugScreen = State(initialValue: DebugScreen(argument: arguments[index + 1]))
+        }
         #endif
     }
 
@@ -64,6 +68,12 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showsSettings) {
             SettingsView()
+        }
+        .fullScreenCover(item: $debugScreen) { screen in
+            NavigationStack {
+                screen.view
+            }
+            .environment(MarketDesk.shared)
         }
         .fullScreenCover(isPresented: $play.isPlaying) {
             NewsReels()
@@ -164,3 +174,50 @@ private struct ContentDetail: View {
 #Preview {
     ContentView()
 }
+
+#if DEBUG
+private enum DebugScreen: Identifiable {
+    case company(String)
+    case clients
+    case live
+    case reading
+
+    init?(argument: String) {
+        if argument.hasPrefix("company/") {
+            self = .company(String(argument.dropFirst(8)))
+        } else if argument == "clients" {
+            self = .clients
+        } else if argument == "live" {
+            self = .live
+        } else if argument == "reading" {
+            self = .reading
+        } else {
+            return nil
+        }
+    }
+
+    var id: String {
+        switch self {
+        case .company(let slug): "company-" + slug
+        case .clients: "clients"
+        case .live: "live"
+        case .reading: "reading"
+        }
+    }
+
+    @ViewBuilder
+    var view: some View {
+        switch self {
+        case .company(let slug): CompanyView(company: Company(name: slug, slug: slug, squareLogoUrl: nil))
+        case .clients: ClientsPage()
+        case .live: LiveChannelsPage()
+        case .reading: ReadingListPage()
+        }
+    }
+}
+#else
+private struct DebugScreen: Identifiable {
+    var id: String { "" }
+    var view: some View { EmptyView() }
+}
+#endif
