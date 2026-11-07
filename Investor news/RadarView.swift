@@ -854,6 +854,9 @@ struct CompanyPicker: View {
     @State private var desk = MarketDesk.shared
     @State private var watchlist = Watchlist.shared
     @State private var query = ""
+    @State private var isScrolling = false
+    @State private var isScrubbing = false
+    @State private var showsIndex = false
 
     var body: some View {
         let order: (DanishStock, DanishStock) -> Bool = { $0.title.compare($1.title, options: .caseInsensitive, locale: locale) == .orderedAscending }
@@ -877,11 +880,29 @@ struct CompanyPicker: View {
                     .padding(.horizontal, 16)
                     .padding(.vertical, 12)
                 }
+                .onScrollPhaseChange { _, phase in
+                    isScrolling = phase.isScrolling
+                }
                 .overlay(alignment: .trailing) {
-                    if trimmed.isEmpty, sections.count > 1 {
-                        LetterIndex(letters: sections.map(\.letter)) { letter in
+                    if trimmed.isEmpty, sections.count > 1, showsIndex {
+                        LetterIndex(letters: sections.map(\.letter), isScrubbing: $isScrubbing) { letter in
                             proxy.scrollTo(letter, anchor: .top)
                         }
+                        .padding(.trailing, 4)
+                        .transition(.opacity.combined(with: .move(edge: .trailing)))
+                    }
+                }
+            }
+            .task(id: isScrolling || isScrubbing) {
+                if isScrolling || isScrubbing {
+                    withAnimation(.smooth(duration: 0.25)) {
+                        showsIndex = true
+                    }
+                } else {
+                    try? await Task.sleep(for: .seconds(1.5))
+                    guard !Task.isCancelled else { return }
+                    withAnimation(.smooth(duration: 0.4)) {
+                        showsIndex = false
                     }
                 }
             }
@@ -1009,6 +1030,7 @@ private struct PickerTile: View {
 
 private struct LetterIndex: View {
     let letters: [String]
+    @Binding var isScrubbing: Bool
     let select: (String) -> Void
     @State private var current: String?
 
@@ -1022,10 +1044,13 @@ private struct LetterIndex: View {
         }
         .foregroundStyle(.tint)
         .padding(.vertical, 6)
+        .padding(.horizontal, 3)
+        .glassEffect(.regular, in: .capsule)
         .contentShape(.rect)
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in
+                    isScrubbing = true
                     let index = min(max(Int((value.location.y - 6) / 16), 0), letters.count - 1)
                     if letters[index] != current {
                         current = letters[index]
@@ -1034,6 +1059,7 @@ private struct LetterIndex: View {
                 }
                 .onEnded { _ in
                     current = nil
+                    isScrubbing = false
                 }
         )
         .sensoryFeedback(.selection, trigger: current)
