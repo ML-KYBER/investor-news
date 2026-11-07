@@ -226,8 +226,19 @@ private struct PulseSummary: View {
 
     var body: some View {
         let lines = MarketExplainer(desk: desk, index: index, locale: locale).lines
+        let isOpen = ExchangeState(index: index, now: .now).isOpen
         VStack(alignment: .leading, spacing: 14) {
             Divider()
+            if !isOpen, let updated = index.priceData?.updatedAt {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Image(systemName: "clock.arrow.circlepath")
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 18)
+                    Text("Last update \(Browse.dayInline(updated, locale: locale)) at \(updated.formatted(.dateTime.hour().minute().locale(locale)))")
+                        .font(.subheadline.weight(.semibold))
+                }
+            }
             if !lines.isEmpty {
                 VStack(alignment: .leading, spacing: 11) {
                     ForEach(lines) { line in
@@ -245,7 +256,7 @@ private struct PulseSummary: View {
                     }
                 }
             }
-            if let updated = index.priceData?.updatedAt {
+            if isOpen, let updated = index.priceData?.updatedAt {
                 Text("Updated \(CompanyFormat.when(updated, locale: locale))")
                     .font(.caption)
                     .foregroundStyle(.tertiary)
@@ -270,6 +281,7 @@ struct MarketExplainer {
 
     var lines: [ExplainerLine] {
         let state = ExchangeState(index: index, now: .now)
+        let isLive = state.isOpen
         var lines: [ExplainerLine] = []
 
         let stocks = desk.stocks
@@ -293,9 +305,9 @@ struct MarketExplainer {
             let change = dayChange(lead)
             let sentence: String
             if let reason = reason(for: lead) {
-                sentence = text("\(lead.title) weighs most at \(signed(change)) after \(reason).")
+                sentence = isLive ? text("\(lead.title) weighs most at \(signed(change)) after \(reason).") : text("\(lead.title) weighed most at \(signed(change)) after \(reason).")
             } else {
-                sentence = text("\(lead.title) weighs most at \(signed(change)).")
+                sentence = isLive ? text("\(lead.title) weighs most at \(signed(change)).") : text("\(lead.title) weighed most at \(signed(change)).")
             }
             lines.append(ExplainerLine(id: "lead", symbol: "scalemass.fill", tint: change >= 0 ? .green : .red, text: styled(sentence, names: [lead.title], moves: [(signed(change), change)])))
         }
@@ -305,9 +317,9 @@ struct MarketExplainer {
             let change = dayChange(gainer)
             let sentence: String
             if let reason = reason(for: gainer) {
-                sentence = text("Top gainer is \(gainer.title) at \(signed(change)) after \(reason).")
+                sentence = isLive ? text("Top gainer is \(gainer.title) at \(signed(change)) after \(reason).") : text("The top gainer was \(gainer.title) at \(signed(change)) after \(reason).")
             } else {
-                sentence = text("Top gainer is \(gainer.title) at \(signed(change)).")
+                sentence = isLive ? text("Top gainer is \(gainer.title) at \(signed(change)).") : text("The top gainer was \(gainer.title) at \(signed(change)).")
             }
             lines.append(ExplainerLine(id: "gainer", symbol: "arrow.up.right", tint: .green, text: styled(sentence, names: [gainer.title], moves: [(signed(change), change)])))
         }
@@ -315,9 +327,9 @@ struct MarketExplainer {
             let change = dayChange(loser)
             let sentence: String
             if let reason = reason(for: loser) {
-                sentence = text("Top loser is \(loser.title) at \(signed(change)) after \(reason).")
+                sentence = isLive ? text("Top loser is \(loser.title) at \(signed(change)) after \(reason).") : text("The top loser was \(loser.title) at \(signed(change)) after \(reason).")
             } else {
-                sentence = text("Top loser is \(loser.title) at \(signed(change)).")
+                sentence = isLive ? text("Top loser is \(loser.title) at \(signed(change)).") : text("The top loser was \(loser.title) at \(signed(change)).")
             }
             lines.append(ExplainerLine(id: "loser", symbol: "arrow.down.right", tint: .red, text: styled(sentence, names: [loser.title], moves: [(signed(change), change)])))
         }
@@ -326,7 +338,7 @@ struct MarketExplainer {
         if let strongest = sectors.max(by: { $0.change < $1.change }), let weakest = sectors.min(by: { $0.change < $1.change }), strongest.name != weakest.name {
             let strong = sector(strongest.name)
             let weak = sector(weakest.name)
-            let sentence = text("Strongest sector is \(strong) at \(signed(strongest.change)), weakest \(weak) at \(signed(weakest.change)).")
+            let sentence = isLive ? text("Strongest sector is \(strong) at \(signed(strongest.change)), weakest \(weak) at \(signed(weakest.change)).") : text("Strongest sector was \(strong) at \(signed(strongest.change)), weakest \(weak) at \(signed(weakest.change)).")
             lines.append(ExplainerLine(id: "sectors", symbol: "square.grid.2x2.fill", tint: .secondary, text: styled(sentence, names: [strong, weak], moves: [(signed(strongest.change), strongest.change), (signed(weakest.change), weakest.change)])))
         }
 

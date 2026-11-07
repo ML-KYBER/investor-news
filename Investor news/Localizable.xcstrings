@@ -156,22 +156,6 @@
         }
       }
     },
-    "DCF, sensitivity, what the price assumes" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DCF, følsomhed, hvad kursen indregner"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DCF, sensitivity, what the price assumes"
-          }
-        }
-      }
-    },
     "Data basis" : {
       "localizations" : {
         "da" : {
@@ -510,22 +494,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stop"
-          }
-        }
-      }
-    },
-    "Summary, quotes, Q&A, tone" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resumé, citater, Q&A, tone"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Summary, quotes, Q&A, tone"
           }
         }
       }
@@ -1123,6 +1091,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ i morgen"
+          }
+        }
+      }
+    },
+    "%@ weighed most at %@ after %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ vejede tungest med %2$@ efter %3$@."
+          }
+        }
+      }
+    },
+    "%@ weighed most at %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ vejede tungest med %2$@."
           }
         }
       }
@@ -5058,6 +5046,16 @@
         }
       }
     },
+    "DCF and sensitivity" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DCF og følsomhed"
+          }
+        }
+      }
+    },
     "Deals" : {
       "localizations" : {
         "da" : {
@@ -7437,6 +7435,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Last result days"
+          }
+        }
+      }
+    },
+    "Last update %@ at %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sidste opdatering %1$@ kl. %2$@"
           }
         }
       }
@@ -12421,6 +12429,16 @@
         }
       }
     },
+    "Strongest sector was %@ at %@, weakest %@ at %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stærkeste sektor var %1$@ med %2$@, svageste %3$@ med %4$@."
+          }
+        }
+      }
+    },
     "Subscription" : {
       "localizations" : {
         "da" : {
@@ -12463,6 +12481,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sammenfattet på din iPhone ud fra teksten nedenfor. Tjek originalen, før du handler på den."
+          }
+        }
+      }
+    },
+    "Summary, quotes, Q&A" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resumé, citater, Q&A"
           }
         }
       }
@@ -13107,6 +13135,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Teksten kunne ikke sammenfattes denne gang."
+          }
+        }
+      }
+    },
+    "The top gainer was %@ at %@ after %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Største vinder var %1$@ med %2$@ efter %3$@."
+          }
+        }
+      }
+    },
+    "The top gainer was %@ at %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Største vinder var %1$@ med %2$@."
+          }
+        }
+      }
+    },
+    "The top loser was %@ at %@ after %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Største taber var %1$@ med %2$@ efter %3$@."
+          }
+        }
+      }
+    },
+    "The top loser was %@ at %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Største taber var %1$@ med %2$@."
           }
         }
       }
@@ -14962,18 +15030,12 @@
         }
       }
     },
-    "Your own, scored against results" : {
+    "Your own, scored" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dine egne, holdt op mod regnskabet"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your own, scored against results"
+            "value" : "Dine egne, med score"
           }
         }
       }

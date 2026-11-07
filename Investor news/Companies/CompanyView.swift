@@ -234,15 +234,19 @@ private struct CompanyHeader: View {
     let company: Company
     let profile: CompanyProfile?
     let isClient: Bool?
+    @State private var titleWidth: CGFloat = 0
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         HStack(spacing: 14) {
             CompanyAvatar(company: company, size: 64)
             VStack(alignment: .leading, spacing: 6) {
                 Text(verbatim: company.name)
-                    .font(.title2.weight(.bold))
+                    .font(.system(size: titleSize, weight: .bold))
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { titleWidth = $0 }
                 if let instrument = profile?.defaultInstrument, instrument.symbol != nil || instrument.marketplace != nil {
                     HStack(spacing: 6) {
                         if let symbol = instrument.symbol {
@@ -261,10 +265,20 @@ private struct CompanyHeader: View {
                     CoverageBadge(isClient: isClient)
                 }
             }
-            Spacer(minLength: 8)
+            .padding(.trailing, 8)
             FollowButton(company: company)
         }
         .padding(.horizontal, 4)
+    }
+
+    private var titleSize: CGFloat {
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))
+        let base = UIFont.preferredFont(forTextStyle: .title2, compatibleWith: traits).pointSize
+        guard titleWidth > 0 else { return base }
+        let font = UIFont.systemFont(ofSize: base, weight: .bold)
+        let longest = company.name.split(whereSeparator: \.isWhitespace).map { (String($0) as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        guard longest > titleWidth else { return base }
+        return max(base * titleWidth / longest * 0.97, base * 0.6)
     }
 }
 

@@ -192,6 +192,7 @@ private enum DebugScreen: Identifiable {
     case analysis(String)
     case search(String)
     case presentations
+    case event(String)
 
     init?(argument: String) {
         if argument.hasPrefix("company/") {
@@ -224,6 +225,8 @@ private enum DebugScreen: Identifiable {
             self = .search(String(argument.dropFirst(7)))
         } else if argument == "presentations" {
             self = .presentations
+        } else if argument.hasPrefix("event/") {
+            self = .event(String(argument.dropFirst(6)))
         } else {
             return nil
         }
@@ -246,6 +249,7 @@ private enum DebugScreen: Identifiable {
         case .analysis(let tool): "analysis-" + tool
         case .search(let term): "search-" + term
         case .presentations: "presentations"
+        case .event(let id): "event-" + id
         }
     }
 
@@ -267,9 +271,28 @@ private enum DebugScreen: Identifiable {
         case .analysis(let tool): AnalysisCompanyPicker(tool: AnalysisTool(rawValue: tool) ?? .statements)
         case .search(let term): SearchPage(query: term.replacingOccurrences(of: "+", with: " "))
         case .presentations: DebugPresentations()
+        case .event(let id): DebugContentLoader(id: id)
         }
     }
 }
+private struct DebugContentLoader: View {
+    let id: String
+    @State private var hit: SearchHit?
+
+    var body: some View {
+        Group {
+            if let hit {
+                ContentDetail(hit: hit)
+            } else {
+                ProgressView()
+            }
+        }
+        .task {
+            hit = try? await InderesAPI.content(id: id)
+        }
+    }
+}
+
 private struct DebugPresentations: View {
     @State private var feed = Feed(fetch: { cursor in try await InderesAPI.presentations(upcoming: false, after: cursor) })
 

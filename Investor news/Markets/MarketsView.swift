@@ -427,8 +427,8 @@ private struct ToolTile: View {
                     .background(.tint.opacity(0.12), in: .rect(cornerRadius: 12))
                 Text(title)
                     .font(.subheadline.weight(.semibold))
-                    .lineLimit(2, reservesSpace: true)
-                    .multilineTextAlignment(.leading)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)

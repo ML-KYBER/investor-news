@@ -574,9 +574,9 @@ nonisolated enum AnalysisTool: String, CaseIterable, Identifiable, Hashable {
     var detail: LocalizedStringKey {
         switch self {
         case .statements: "Years, quarters, TTM, CSV"
-        case .valuation: "DCF, sensitivity, what the price assumes"
-        case .estimates: "Your own, scored against results"
-        case .transcripts: "Summary, quotes, Q&A, tone"
+        case .valuation: "DCF and sensitivity"
+        case .estimates: "Your own, scored"
+        case .transcripts: "Summary, quotes, Q&A"
         }
     }
 
