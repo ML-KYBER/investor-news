@@ -345,6 +345,54 @@
         }
       }
     },
+    "Logged in to Inderes and Videosync" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logget ind på Inderes og Videosync"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logged in to Inderes and Videosync"
+          }
+        }
+      }
+    },
+    "Logged in to Videosync" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logget ind på Videosync"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logged in to Videosync"
+          }
+        }
+      }
+    },
+    "Not logged in" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke logget ind"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not logged in"
+          }
+        }
+      }
+    },
     "Nothing new about your companies today." : {
       "localizations" : {
         "da" : {
@@ -361,6 +409,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "På din radar"
+          }
+        }
+      }
+    },
+    "Radar alerts and the morning briefing arrive as notifications. Live Activities follow HCA's presentations and Morgenbørs on the Lock Screen and in the Dynamic Island while they're live." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varsler og morgenbriefingen kommer som notifikationer. Live Activities følger HCA's præsentationer og Morgenbørs på låseskærmen og i Dynamic Island, mens de er live."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radar alerts and the morning briefing arrive as notifications. Live Activities follow HCA's presentations and Morgenbørs on the Lock Screen and in the Dynamic Island while they're live."
           }
         }
       }
@@ -1731,6 +1795,22 @@
         }
       }
     },
+    "%lld of %lld alerts" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld af %2$lld varsler"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld alerts"
+          }
+        }
+      }
+    },
     "%lld of %lld companies" : {
       "localizations" : {
         "da" : {
@@ -2644,6 +2724,22 @@
         }
       }
     },
+    "Alerts come only for the companies you follow." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varsler kommer kun om de virksomheder, du følger."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alerts come only for the companies you follow."
+          }
+        }
+      }
+    },
     "All" : {
       "localizations" : {
         "da" : {
@@ -2862,6 +2958,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Svarene skrives på din iPhone ud fra appens egne data, og intet forlader telefonen. Tjek kilderne, før du handler på et svar."
+          }
+        }
+      }
+    },
+    "App" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App"
           }
         }
       }
@@ -5798,6 +5910,22 @@
         }
       }
     },
+    "Logged in to Inderes" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logget ind på Inderes"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logged in to Inderes"
+          }
+        }
+      }
+    },
     "Looking through the data" : {
       "localizations" : {
         "da" : {
@@ -6966,6 +7094,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Intet planlagt"
+          }
+        }
+      }
+    },
+    "Notifications" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifikationer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
           }
         }
       }

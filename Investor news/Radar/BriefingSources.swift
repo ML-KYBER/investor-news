@@ -204,34 +204,8 @@ struct ProfileSheet: View {
         NavigationStack {
             List {
                 Section {
-                    ForEach(RadarProfile.allCases) { option in
-                        Button {
-                            profile = option
-                            dismiss()
-                        } label: {
-                            HStack(spacing: 14) {
-                                Image(systemName: option.symbol)
-                                    .font(.title2)
-                                    .foregroundStyle(.tint)
-                                    .frame(width: 36)
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(option.title)
-                                        .font(.headline)
-                                    Text(option.detail)
-                                        .font(.subheadline)
-                                        .foregroundStyle(.secondary)
-                                }
-                                Spacer(minLength: 8)
-                                if option == profile {
-                                    Image(systemName: "checkmark")
-                                        .font(.body.weight(.semibold))
-                                        .foregroundStyle(.tint)
-                                }
-                            }
-                            .padding(.vertical, 4)
-                            .contentShape(.rect)
-                        }
-                        .buttonStyle(.plain)
+                    ProfileOptions(profile: $profile) {
+                        dismiss()
                     }
                 } footer: {
                     Text("The profile sets the order and depth of the briefing. The facts are the same.")

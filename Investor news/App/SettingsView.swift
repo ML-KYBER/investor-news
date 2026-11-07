@@ -2,16 +2,9 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(VideosyncAccount.self) private var account
-    @State private var isLoggingIn = false
-    @State private var inderes = InderesAccount.shared
-    @State private var isLoggingInToInderes = false
     @AppStorage("appearance") private var appearance = Appearance.system
     @AppStorage("language") private var language = AppLanguage.preferred
-    @AppStorage(LiveActivities.key) private var liveActivities = false
-    @AppStorage(RadarProfile.key) private var profile = RadarProfile.investor
-    @State private var isLiveActivitiesBlocked = false
-    @Environment(\.openURL) private var openURL
+    @State private var watchlist = Watchlist.shared
 
     private var version: String {
         let info = Bundle.main.infoDictionary
@@ -22,124 +15,48 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            List {
                 Section {
-                    Picker("Appearance", selection: $appearance) {
+                    NavigationLink {
+                        AccountView()
+                    } label: {
+                        AccountCard()
+                    }
+                }
+                Section("Your stocks") {
+                    NavigationLink {
+                        WatchlistEditor()
+                    } label: {
+                        SettingsRow("Followed companies", symbol: "star.fill", value: Text(verbatim: "\(watchlist.companies.count)"))
+                    }
+                    NavigationLink {
+                        UniverseDataPage()
+                    } label: {
+                        SettingsRow("Data basis", symbol: "cylinder.split.1x2")
+                    }
+                }
+                NotificationSettings()
+                Section("App") {
+                    Picker(selection: $appearance) {
                         ForEach(Appearance.allCases) { option in
                             Text(option.title).tag(option)
                         }
+                    } label: {
+                        SettingsRow("Appearance", symbol: "circle.lefthalf.filled")
                     }
-                    Picker("Language", selection: $language) {
+                    .pickerStyle(.navigationLink)
+                    Picker(selection: $language) {
                         ForEach(AppLanguage.allCases) { option in
                             Text(verbatim: option.name).tag(option)
                         }
+                    } label: {
+                        SettingsRow("Language", symbol: "globe")
                     }
-                }
-                Section {
-                    Toggle("Live Activities", isOn: Binding(get: { liveActivities }, set: { value in
-                        Task {
-                            await changeLiveActivities(to: value)
-                        }
-                    }))
-                    if isLiveActivitiesBlocked {
-                        Button("Live Activities are off for the app. Turn them on in Settings.") {
-                            if let url = URL(string: UIApplication.openSettingsURLString) {
-                                openURL(url)
-                            }
-                        }
-                        .font(.footnote)
-                    }
-                } footer: {
-                    Text("Follow HCA's presentations and Morgenbørs on the Lock Screen and in the Dynamic Island while they're live.")
-                }
-                Section {
-                    Picker("Profile", selection: $profile) {
-                        ForEach(RadarProfile.allCases) { option in
-                            Text(option.title).tag(option)
-                        }
-                    }
-                    NavigationLink("Data basis") {
-                        UniverseDataPage()
-                    }
-                } header: {
-                    Text(verbatim: "Radar")
-                } footer: {
-                    Text(profile.detail)
-                }
-                Section {
-                    if inderes.isLoggedIn {
-                        LabeledContent("Logged in", value: inderes.name ?? inderes.email ?? "Inderes")
-                        if let email = inderes.email, inderes.name != nil {
-                            LabeledContent("Email", value: email)
-                        }
-                        LabeledContent("Followed companies", value: "\(inderes.following.count)")
-                        Button {
-                            Task {
-                                await inderes.sync()
-                            }
-                        } label: {
-                            HStack {
-                                Text("Sync now")
-                                if inderes.isSyncing {
-                                    Spacer()
-                                    ProgressView()
-                                }
-                            }
-                        }
-                        .disabled(inderes.isSyncing)
-                        Button("Log out", role: .destructive) {
-                            inderes.signOut()
-                        }
-                    } else {
-                        Button("Log in with Inderes") {
-                            isLoggingInToInderes = true
-                        }
-                    }
-                    if let problem = inderes.problem {
-                        Text(problem.message)
-                            .font(.footnote)
-                            .foregroundStyle(.red)
-                        if !inderes.report.isEmpty {
-                            NavigationLink("Details") {
-                                InderesReportView(lines: inderes.report)
-                            }
-                        }
-                    }
-                } header: {
-                    Text(verbatim: "Inderes")
-                } footer: {
-                    Text("Brings the companies you follow on inderes.dk into your Radar. You stay logged in on this iPhone until you log out.")
-                }
-                Section {
-                    if account.isLoggedIn {
-                        LabeledContent("Logged in", value: account.email ?? "Videosync")
-                        if let accountName = account.accountName {
-                            LabeledContent("Account", value: accountName)
-                        }
-                        Button("Log out", role: .destructive) {
-                            Task {
-                                await account.signOut()
-                            }
-                        }
-                    } else {
-                        Button("Log in to Videosync") {
-                            isLoggingIn = true
-                        }
-                    }
-                } header: {
-                    Text(verbatim: "Videosync")
-                } footer: {
-                    Text("Gives access to statistics and registrations for HCA's events.")
+                    .pickerStyle(.navigationLink)
                 }
                 Section("About") {
-                    LabeledContent("Version", value: version)
+                    SettingsRow("Version", symbol: "info.circle", value: Text(verbatim: version))
                 }
-            }
-            .sheet(isPresented: $isLoggingIn) {
-                VideosyncLoginView()
-            }
-            .sheet(isPresented: $isLoggingInToInderes) {
-                InderesLoginView()
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
@@ -152,6 +69,166 @@ struct SettingsView: View {
             }
         }
     }
+}
+
+struct SettingsRow: View {
+    let title: LocalizedStringKey
+    let symbol: String
+    var value: Text?
+
+    init(_ title: LocalizedStringKey, symbol: String, value: Text? = nil) {
+        self.title = title
+        self.symbol = symbol
+        self.value = value
+    }
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: symbol)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 30, height: 30)
+                .background(.tint, in: .rect(cornerRadius: 8))
+            Text(title)
+            Spacer(minLength: 8)
+            if let value {
+                value
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+private struct AccountCard: View {
+    @Environment(VideosyncAccount.self) private var account
+    @State private var inderes = InderesAccount.shared
+    @AppStorage(RadarProfile.key) private var profile = RadarProfile.investor
+
+    var body: some View {
+        let name = inderes.name ?? inderes.email ?? account.email
+        HStack(spacing: 16) {
+            Image(systemName: profile.avatar)
+                .font(.system(size: 28, weight: .medium))
+                .foregroundStyle(.white)
+                .frame(width: 60, height: 60)
+                .background(.tint, in: .circle)
+            VStack(alignment: .leading, spacing: 3) {
+                if let name {
+                    Text(verbatim: name)
+                        .font(.title3.weight(.semibold))
+                        .lineLimit(1)
+                    Text(profile.title)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text(profile.title)
+                        .font(.title3.weight(.semibold))
+                }
+                Text(status)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 6)
+    }
+
+    private var status: LocalizedStringKey {
+        switch (inderes.isLoggedIn, account.isLoggedIn) {
+        case (true, true): "Logged in to Inderes and Videosync"
+        case (true, false): "Logged in to Inderes"
+        case (false, true): "Logged in to Videosync"
+        case (false, false): "Not logged in"
+        }
+    }
+}
+
+private struct NotificationSettings: View {
+    @AppStorage(RadarAlerts.key) private var alertsOn = false
+    @AppStorage(MorningBriefing.key) private var morningOn = false
+    @AppStorage(LiveActivities.key) private var liveActivities = false
+    @State private var kinds = RadarAlerts.kinds
+    @State private var isDenied = false
+    @State private var isLiveActivitiesBlocked = false
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        Section {
+            Toggle(isOn: Binding(get: { alertsOn }, set: { value in
+                Task {
+                    await changeAlerts(to: value)
+                }
+            })) {
+                SettingsRow("Alerts", symbol: "bell.badge.fill")
+            }
+            if alertsOn {
+                NavigationLink {
+                    AlertKindsPage(kinds: $kinds)
+                } label: {
+                    SettingsRow("Choose alerts", symbol: "slider.horizontal.3", value: Text("\(kinds.count) of \(AlertKind.allCases.count) alerts"))
+                }
+            }
+            Toggle(isOn: Binding(get: { morningOn }, set: { value in
+                Task {
+                    await changeMorning(to: value)
+                }
+            })) {
+                SettingsRow("Morning briefing", symbol: "sunrise.fill")
+            }
+            Toggle(isOn: Binding(get: { liveActivities }, set: { value in
+                Task {
+                    await changeLiveActivities(to: value)
+                }
+            })) {
+                SettingsRow("Live Activities", symbol: "dot.radiowaves.left.and.right")
+            }
+            if isDenied {
+                openSettings("Notifications are off for the app. Turn them on in Settings.")
+            }
+            if isLiveActivitiesBlocked {
+                openSettings("Live Activities are off for the app. Turn them on in Settings.")
+            }
+        } header: {
+            Text("Notifications")
+        } footer: {
+            Text("Radar alerts and the morning briefing arrive as notifications. Live Activities follow HCA's presentations and Morgenbørs on the Lock Screen and in the Dynamic Island while they're live.")
+        }
+    }
+
+    private func openSettings(_ title: LocalizedStringKey) -> some View {
+        Button {
+            if let url = URL(string: UIApplication.openSettingsURLString) {
+                openURL(url)
+            }
+        } label: {
+            Text(title)
+                .font(.footnote.weight(.semibold))
+                .multilineTextAlignment(.leading)
+        }
+    }
+
+    private func changeAlerts(to value: Bool) async {
+        if value {
+            let granted = await RadarAlerts.enable()
+            alertsOn = granted
+            isDenied = !granted
+        } else {
+            RadarAlerts.disable()
+            alertsOn = false
+            isDenied = false
+        }
+    }
+
+    private func changeMorning(to value: Bool) async {
+        if value {
+            let granted = await MorningBriefing.enable()
+            morningOn = granted
+            isDenied = !granted
+        } else {
+            MorningBriefing.disable()
+            morningOn = false
+            isDenied = false
+        }
+    }
 
     private func changeLiveActivities(to value: Bool) async {
         if value {
@@ -162,6 +239,22 @@ struct SettingsView: View {
             isLiveActivitiesBlocked = false
             await LiveActivities.disable()
         }
+    }
+}
+
+private struct AlertKindsPage: View {
+    @Binding var kinds: Set<AlertKind>
+
+    var body: some View {
+        List {
+            Section {
+                AlertKindsList(kinds: $kinds)
+            } footer: {
+                Text("Alerts come only for the companies you follow.")
+            }
+        }
+        .navigationTitle("Choose alerts")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

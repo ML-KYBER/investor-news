@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct IndexesView: View {
-    @State private var indexes: [MarketIndex] = []
+    @State private var indexes = MarketDesk.shared.indexes
     @State private var error: (any Error)?
 
     var body: some View {

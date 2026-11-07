@@ -92,27 +92,7 @@ private struct AlertKindsSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                ForEach(AlertKind.allCases) { kind in
-                    Toggle(isOn: Binding(get: { kinds.contains(kind) }, set: { on in
-                        if on {
-                            kinds.insert(kind)
-                        } else {
-                            kinds.remove(kind)
-                        }
-                        RadarAlerts.kinds = kinds
-                    })) {
-                        Label {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(kind.title)
-                                Text(kind.detail)
-                                    .font(.footnote)
-                                    .foregroundStyle(.secondary)
-                            }
-                        } icon: {
-                            Image(systemName: kind.symbol)
-                        }
-                    }
-                }
+                AlertKindsList(kinds: $kinds)
             }
             .navigationTitle("Choose alerts")
             .navigationBarTitleDisplayMode(.inline)
@@ -121,6 +101,34 @@ private struct AlertKindsSheet: View {
                     Button(role: .close) {
                         dismiss()
                     }
+                }
+            }
+        }
+    }
+}
+
+struct AlertKindsList: View {
+    @Binding var kinds: Set<AlertKind>
+
+    var body: some View {
+        ForEach(AlertKind.allCases) { kind in
+            Toggle(isOn: Binding(get: { kinds.contains(kind) }, set: { on in
+                if on {
+                    kinds.insert(kind)
+                } else {
+                    kinds.remove(kind)
+                }
+                RadarAlerts.kinds = kinds
+            })) {
+                Label {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(kind.title)
+                        Text(kind.detail)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                } icon: {
+                    Image(systemName: kind.symbol)
                 }
             }
         }

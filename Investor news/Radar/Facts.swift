@@ -27,6 +27,14 @@ enum RadarProfile: String, CaseIterable, Identifiable {
         }
     }
 
+    var avatar: String {
+        switch self {
+        case .investor: "person.fill"
+        case .analyst: "chart.bar.fill"
+        case .hca: "building.2.fill"
+        }
+    }
+
     var detail: LocalizedStringResource {
         switch self {
         case .investor: "Your stocks first, in plain language: prices, reasons and what comes next."
