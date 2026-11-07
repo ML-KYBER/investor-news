@@ -2,6 +2,7 @@ import SwiftUI
 import UserNotifications
 
 @main struct MyApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @AppStorage("appearance") private var appearance = Appearance.system
     @AppStorage("language") private var language = AppLanguage.preferred
     @AppStorage(LiveActivities.key) private var liveActivities = false

@@ -4,6 +4,7 @@ import SwiftUI
 struct PresentationPlayerView: View {
     let presentation: Presentation
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var mode = Mode.loading
 
     private enum Mode {
@@ -42,8 +43,28 @@ struct PresentationPlayerView: View {
                     }
                 }
             }
+            .toolbar(verticalSizeClass == .compact ? .hidden : .automatic, for: .navigationBar)
+            .overlay(alignment: .topTrailing) {
+                if verticalSizeClass == .compact {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 40, height: 40)
+                    }
+                    .buttonStyle(.plain)
+                    .glassEffect(.regular.interactive(), in: .circle)
+                    .padding(8)
+                    .accessibilityLabel(Text("Close"))
+                }
+            }
         }
         .environment(\.colorScheme, .dark)
+        .statusBarHidden(verticalSizeClass == .compact)
+        .persistentSystemOverlays(verticalSizeClass == .compact ? .hidden : .automatic)
+        .rotates()
         .task {
             await start()
         }
@@ -183,48 +204,81 @@ private final class LivePlayback {
 
 private struct RecordingContent: View {
     let playback: Playback
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     var body: some View {
-        VStack(spacing: 12) {
-            if !playback.slides.isEmpty {
-                TabView(selection: Binding(get: { playback.currentIndex }, set: { playback.showSlide($0) })) {
-                    ForEach(playback.slides.indices, id: \.self) { index in
-                        SlideView(image: playback.images[playback.slides[index].imageURL])
-                            .tag(index)
-                    }
+        if verticalSizeClass == .compact {
+            HStack(spacing: 12) {
+                if !playback.slides.isEmpty {
+                    slides
                 }
-                .tabViewStyle(.page(indexDisplayMode: .never))
-                .aspectRatio(16 / 9, contentMode: .fit)
+                VideoPlayer(player: playback.player)
+                    .aspectRatio(16 / 9, contentMode: .fit)
+                    .frame(maxWidth: playback.slides.isEmpty ? .infinity : 240)
             }
-            VideoPlayer(player: playback.player)
-                .aspectRatio(16 / 9, contentMode: .fit)
-            if playback.slides.count > 1 {
-                SlideStrip(playback: playback)
-                    .padding(.top, 8)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            VStack(spacing: 12) {
+                if !playback.slides.isEmpty {
+                    slides
+                }
+                VideoPlayer(player: playback.player)
+                    .aspectRatio(16 / 9, contentMode: .fit)
+                if playback.slides.count > 1 {
+                    SlideStrip(playback: playback)
+                        .padding(.top, 8)
+                }
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
+            .padding(.top, 8)
         }
-        .padding(.top, 8)
+    }
+
+    private var slides: some View {
+        TabView(selection: Binding(get: { playback.currentIndex }, set: { playback.showSlide($0) })) {
+            ForEach(playback.slides.indices, id: \.self) { index in
+                SlideView(image: playback.images[playback.slides[index].imageURL])
+                    .tag(index)
+            }
+        }
+        .tabViewStyle(.page(indexDisplayMode: .never))
+        .aspectRatio(16 / 9, contentMode: .fit)
     }
 }
 
 private struct LiveContent: View {
     let playback: LivePlayback
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     var body: some View {
-        VStack(spacing: 12) {
-            if playback.slideImage != nil {
-                SlideView(image: playback.slideImage)
-            }
-            VideoPlayer(player: playback.player)
-                .aspectRatio(16 / 9, contentMode: .fit)
-                .overlay(alignment: .topLeading) {
-                    LiveBadge()
-                        .padding(10)
+        if verticalSizeClass == .compact {
+            HStack(spacing: 12) {
+                if playback.slideImage != nil {
+                    SlideView(image: playback.slideImage)
                 }
-            Spacer(minLength: 0)
+                video
+                    .frame(maxWidth: playback.slideImage == nil ? .infinity : 240)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            VStack(spacing: 12) {
+                if playback.slideImage != nil {
+                    SlideView(image: playback.slideImage)
+                }
+                video
+                Spacer(minLength: 0)
+            }
+            .padding(.top, 8)
         }
-        .padding(.top, 8)
+    }
+
+    private var video: some View {
+        VideoPlayer(player: playback.player)
+            .aspectRatio(16 / 9, contentMode: .fit)
+            .overlay(alignment: .topLeading) {
+                LiveBadge()
+                    .padding(10)
+            }
     }
 }
 

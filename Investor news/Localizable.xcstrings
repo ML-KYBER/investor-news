@@ -4263,6 +4263,16 @@
         }
       }
     },
+    "Exit full screen" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afslut fuld skærm"
+          }
+        }
+      }
+    },
     "Extraordinary general meeting" : {
       "localizations" : {
         "da" : {
@@ -4543,6 +4553,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fra Inderes"
+          }
+        }
+      }
+    },
+    "Full screen" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuld skærm"
           }
         }
       }

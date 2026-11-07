@@ -128,16 +128,30 @@ private struct ChannelLink: View {
 
 struct LiveTVView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @State private var isFullScreen = false
 
     var body: some View {
         let live = LiveChannelPlayer.shared
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    StreamPlayer(player: live.player)
-                        .aspectRatio(16 / 9, contentMode: .fit)
-                        .background(.black)
-                        .clipShape(.rect(cornerRadius: 16))
+                    VStack(spacing: 12) {
+                        StreamPlayer(player: live.player)
+                            .aspectRatio(16 / 9, contentMode: .fit)
+                            .background(.black)
+                            .clipShape(.rect(cornerRadius: 16))
+                        Button {
+                            isFullScreen = true
+                        } label: {
+                            Label("Full screen", systemImage: "arrow.up.left.and.arrow.down.right")
+                                .font(.body.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 6)
+                        }
+                        .buttonStyle(.glass)
+                        .controlSize(.large)
+                    }
 
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Other channels")
@@ -194,6 +208,88 @@ struct LiveTVView: View {
             }
         }
         .presentationDragIndicator(.visible)
+        .rotates()
+        .onChange(of: verticalSizeClass) {
+            if verticalSizeClass == .compact {
+                isFullScreen = true
+            }
+        }
+        .fullScreenCover(isPresented: $isFullScreen) {
+            LiveFullScreen()
+        }
+    }
+}
+
+private struct LiveFullScreen: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @State private var showsControls = true
+    @State private var fills = false
+
+    var body: some View {
+        let live = LiveChannelPlayer.shared
+        PlayerSurface(player: live.player, gravity: fills ? .resizeAspectFill : .resizeAspect)
+            .background(.black)
+            .ignoresSafeArea()
+            .contentShape(.rect)
+            .onTapGesture(count: 2) {
+                fills.toggle()
+            }
+            .onTapGesture {
+                withAnimation(.smooth(duration: 0.25)) {
+                    showsControls.toggle()
+                }
+            }
+            .overlay(alignment: .topLeading) {
+                if showsControls {
+                    HStack(spacing: 12) {
+                        Button {
+                            Rotation.turn(to: .portrait)
+                            dismiss()
+                        } label: {
+                            Image(systemName: "arrow.down.right.and.arrow.up.left")
+                                .font(.body.weight(.semibold))
+                                .frame(width: 44, height: 44)
+                        }
+                        .buttonStyle(.plain)
+                        .glassEffect(.regular.interactive(), in: .circle)
+                        .accessibilityLabel(Text("Exit full screen"))
+                        LiveBadge()
+                        if let channel = live.channel {
+                            Text(verbatim: channel.name)
+                                .font(.subheadline.weight(.semibold))
+                                .shadow(color: .black.opacity(0.5), radius: 6)
+                        }
+                    }
+                    .foregroundStyle(.white)
+                    .padding(20)
+                    .transition(.opacity)
+                }
+            }
+            .statusBarHidden()
+            .persistentSystemOverlays(.hidden)
+            .onAppear {
+                Rotation.hold()
+                if verticalSizeClass != .compact {
+                    Rotation.turn(to: .landscapeRight)
+                }
+            }
+            .onDisappear {
+                Rotation.release()
+            }
+            .onChange(of: verticalSizeClass) {
+                if verticalSizeClass == .regular {
+                    dismiss()
+                }
+            }
+            .task(id: showsControls) {
+                guard showsControls else { return }
+                try? await Task.sleep(for: .seconds(3))
+                guard !Task.isCancelled else { return }
+                withAnimation(.smooth(duration: 0.4)) {
+                    showsControls = false
+                }
+            }
     }
 }
 
@@ -328,15 +424,19 @@ private struct StreamPlayer: UIViewControllerRepresentable {
 
 private struct PlayerSurface: UIViewRepresentable {
     let player: AVPlayer
+    var gravity = AVLayerVideoGravity.resizeAspectFill
 
     func makeUIView(context: Context) -> LiveLayerView {
         let view = LiveLayerView()
-        view.playerLayer.videoGravity = .resizeAspectFill
+        view.playerLayer.videoGravity = gravity
         view.playerLayer.player = player
         return view
     }
 
     func updateUIView(_ view: LiveLayerView, context: Context) {
+        if view.playerLayer.videoGravity != gravity {
+            view.playerLayer.videoGravity = gravity
+        }
         if view.playerLayer.player !== player {
             view.playerLayer.player = player
         }
