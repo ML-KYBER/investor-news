@@ -61,6 +61,7 @@ final class ReminderRouter {
 
     var contentID: String?
     var radarSlug: String?
+    var tab: AppTab?
 }
 
 final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {

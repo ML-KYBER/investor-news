@@ -100,6 +100,21 @@ enum NewsItem: Identifiable {
         return picked
     }
 
+    static func followed(_ items: [NewsItem], slugs: Set<String>, count: Int) -> [NewsItem] {
+        var picked = Array(items.filter { $0.isAbout(slugs) }.prefix(count))
+        if let lead = picked.prefix(3).firstIndex(where: { $0.imageURL != nil }), lead > 0 {
+            picked.insert(picked.remove(at: lead), at: 0)
+        }
+        return picked
+    }
+
+    func isAbout(_ slugs: Set<String>) -> Bool {
+        switch self {
+        case .hca(let report): report.company?.slug.map(slugs.contains) ?? false
+        case .external(let headline): headline.companies.contains(where: slugs.contains)
+        }
+    }
+
     static func visible(_ items: [NewsItem], hiddenSources: String, hiddenTopics: String, freeOnly: Bool = false, stocksOnly: Bool = false) -> [NewsItem] {
         let sources = NewsSource.hidden(in: hiddenSources)
         let topics = NewsTopic.hidden(in: hiddenTopics)
@@ -240,12 +255,15 @@ struct NewsPage: View {
     @State private var query = ""
     @State private var isPickingSources = false
     @State private var position = ScrollPosition(edge: .top)
+    @State private var followedOnly = false
+    @State private var watchlist = Watchlist.shared
 
     var body: some View {
         let dayItems = day.map { day in items.filter { Calendar.current.isDate($0.date, inSameDayAs: day) } } ?? items
         let shown = NewsItem.visible(dayItems, hiddenSources: hiddenSources, hiddenTopics: hiddenTopics, freeOnly: freeOnly, stocksOnly: stocksOnly)
         let allTitle: LocalizedStringKey = stocksOnly ? "Stock news" : "All news"
-        let top = NewsItem.topStories(shown, count: 5)
+        let showsFollowed = stocksOnly && followedOnly
+        let top = showsFollowed ? NewsItem.followed(shown, slugs: Set(watchlist.slugs), count: 5) : NewsItem.topStories(shown, count: 5)
         let topIDs = Set(top.map(\.id))
         let rest = shown.filter { !topIDs.contains($0.id) }
         let hca = rest.filter(\.isHCA)
@@ -271,8 +289,12 @@ struct NewsPage: View {
                         .scrollClipDisabled()
                     }
 
-                    if let lead = top.first {
+                    if stocksOnly && (!top.isEmpty || showsFollowed) {
+                        TopStoriesSwitch(followedOnly: $followedOnly)
+                    } else if !top.isEmpty {
                         SectionTitle(title: "Top stories")
+                    }
+                    if let lead = top.first {
                         NewsLink(item: lead) {
                             VStack(alignment: .leading, spacing: 10) {
                                 ContentImage(url: lead.imageURL)
@@ -298,6 +320,10 @@ struct NewsPage: View {
                                 }
                             }
                             .padding(.top, 6)
+                        }
+                    } else if showsFollowed && !isLoading {
+                        FollowedNotice(hasFollows: !watchlist.companies.isEmpty) {
+                            followedOnly = false
                         }
                     }
                 }
@@ -434,6 +460,79 @@ struct NewsPage: View {
             filters.append(ActiveFilter(id: "sources", symbol: "newspaper", title: Text("Custom sources")) { hiddenSources = "" })
         }
         return filters
+    }
+}
+
+private struct TopStoriesSwitch: View {
+    @Binding var followedOnly: Bool
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 16) {
+            option("Top stories", isOn: !followedOnly) {
+                followedOnly = false
+            }
+            option("Followed", isOn: followedOnly) {
+                followedOnly = true
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 4)
+    }
+
+    private func option(_ title: LocalizedStringKey, isOn: Bool, select: @escaping () -> Void) -> some View {
+        Button {
+            withAnimation(.smooth(duration: 0.35)) {
+                select()
+            }
+        } label: {
+            Text(title)
+                .font(.title3.weight(.bold))
+                .foregroundStyle(isOn ? AnyShapeStyle(.primary) : AnyShapeStyle(.tertiary))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+        .sensoryFeedback(.selection, trigger: isOn)
+    }
+}
+
+private struct FollowedNotice: View {
+    let hasFollows: Bool
+    let done: () -> Void
+    @State private var router = ReminderRouter.shared
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Image(systemName: hasFollows ? "newspaper" : "dot.radiowaves.left.and.right")
+                .font(.title)
+                .foregroundStyle(.tint)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(hasFollows ? "No news about the followed companies right now" : "You don't follow any companies yet")
+                    .font(.title3.weight(.bold))
+                Text(hasFollows ? "The latest news about the companies you follow shows up here." : "Follow companies on the Radar tab, and Followed gathers the latest news about them here.")
+                    .foregroundStyle(.secondary)
+            }
+            if !hasFollows {
+                Button {
+                    done()
+                    router.tab = .radar
+                } label: {
+                    Label("Go to Radar", systemImage: "dot.radiowaves.left.and.right")
+                        .font(.headline)
+                        .padding(.vertical, 4)
+                }
+                .buttonStyle(.glassProminent)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .panel()
+        .task {
+            guard !hasFollows else { return }
+            try? await Task.sleep(for: .seconds(5))
+            guard !Task.isCancelled else { return }
+            withAnimation(.smooth(duration: 0.35)) {
+                done()
+            }
+        }
     }
 }
 

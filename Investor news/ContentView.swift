@@ -58,6 +58,11 @@ struct ContentView: View {
             tab = .radar
             radarCompany = Watchlist.shared.company(slug)
         }
+        .onChange(of: reminders.tab) {
+            guard let next = reminders.tab else { return }
+            reminders.tab = nil
+            tab = next
+        }
         .sheet(item: $radarCompany) { company in
             NavigationStack {
                 CompanyView(company: company)

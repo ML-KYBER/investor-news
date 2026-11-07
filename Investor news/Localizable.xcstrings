@@ -4427,6 +4427,26 @@
         }
       }
     },
+    "Follow companies on the Radar tab, and Followed gathers the latest news about them here." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Følg virksomheder under Radar, så samler Fulgte de seneste nyheder om dem her."
+          }
+        }
+      }
+    },
+    "Followed" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fulgte"
+          }
+        }
+      }
+    },
     "Followed companies" : {
       "localizations" : {
         "da" : {
@@ -4637,6 +4657,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gave modtaget"
+          }
+        }
+      }
+    },
+    "Go to Radar" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gå til Radar"
           }
         }
       }
@@ -6410,6 +6440,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingen insiderhandler"
+          }
+        }
+      }
+    },
+    "No news about the followed companies right now" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet nyt om de fulgte virksomheder lige nu"
           }
         }
       }
@@ -8631,6 +8671,16 @@
         }
       }
     },
+    "The latest news about the companies you follow shows up here." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De seneste nyheder om de virksomheder, du følger, vises her."
+          }
+        }
+      }
+    },
     "The latest reported trades by managers and their related parties. Amounts in DKK. Source: Inderes." : {
       "localizations" : {
         "da" : {
@@ -9589,6 +9639,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Du følger ingen virksomheder på Inderes endnu."
+          }
+        }
+      }
+    },
+    "You don't follow any companies yet" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du følger ingen virksomheder endnu"
           }
         }
       }
