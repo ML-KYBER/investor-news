@@ -1755,6 +1755,16 @@
         }
       }
     },
+    "%lld followed" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld fulgt"
+          }
+        }
+      }
+    },
     "%lld guidance downgrades" : {
       "localizations" : {
         "da" : {
@@ -8503,6 +8513,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Takeover offer"
+          }
+        }
+      }
+    },
+    "Tap a company to follow it" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryk på en virksomhed for at følge den"
           }
         }
       }

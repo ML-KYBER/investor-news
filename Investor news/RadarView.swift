@@ -856,26 +856,36 @@ struct CompanyPicker: View {
     @State private var query = ""
 
     var body: some View {
-        let stocks = MediaBarometer.stocks(desk.stocks).values.sorted { ($0.priceData?.marketCap ?? 0) > ($1.priceData?.marketCap ?? 0) }
+        let order: (DanishStock, DanishStock) -> Bool = { $0.title.compare($1.title, options: .caseInsensitive, locale: locale) == .orderedAscending }
+        let stocks = MediaBarometer.stocks(desk.stocks).values.filter { $0.company != nil }.sorted(by: order)
         let trimmed = query.trimmingCharacters(in: .whitespaces)
-        let matches = trimmed.isEmpty ? Array(stocks.prefix(40)) : stocks.filter { $0.title.localizedCaseInsensitiveContains(trimmed) }
-        let clients = trimmed.isEmpty ? desk.clients.sorted { $0.title.localizedCompare($1.title) == .orderedAscending } : []
-        let listTitle: LocalizedStringKey = trimmed.isEmpty ? "Largest companies" : "Companies"
+        let matches = trimmed.isEmpty ? stocks : stocks.filter { $0.title.localizedCaseInsensitiveContains(trimmed) }
+        let clients = trimmed.isEmpty ? desk.clients.filter { $0.company != nil }.sorted(by: order) : []
+        let sections = trimmed.isEmpty ? letterSections(matches) : [PickerSection(letter: "", stocks: matches)]
         NavigationStack {
-            List {
-                if !clients.isEmpty {
-                    Section("HCA clients") {
-                        ForEach(clients) { stock in
-                            PickerRow(stock: stock)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 28) {
+                        if !clients.isEmpty {
+                            PickerGroup(title: Text("HCA clients"), stocks: clients)
+                        }
+                        ForEach(sections) { section in
+                            PickerGroup(title: section.letter.isEmpty ? nil : Text(verbatim: section.letter), stocks: section.stocks)
+                                .id(section.letter)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                }
+                .overlay(alignment: .trailing) {
+                    if trimmed.isEmpty, sections.count > 1 {
+                        LetterIndex(letters: sections.map(\.letter)) { letter in
+                            proxy.scrollTo(letter, anchor: .top)
                         }
                     }
                 }
-                Section(listTitle) {
-                    ForEach(matches) { stock in
-                        PickerRow(stock: stock)
-                    }
-                }
             }
+            .background(Color(.systemGroupedBackground))
             .overlay {
                 if stocks.isEmpty {
                     ProgressView()
@@ -885,6 +895,7 @@ struct CompanyPicker: View {
             }
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search companies"))
             .navigationTitle(Text("Add companies"))
+            .navigationSubtitle(watchlist.companies.isEmpty ? Text("Tap a company to follow it") : Text("\(watchlist.companies.count) followed"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -900,9 +911,54 @@ struct CompanyPicker: View {
             }
         }
     }
+
+    private func letterSections(_ stocks: [DanishStock]) -> [PickerSection] {
+        let keepsLetters = locale.language.languageCode?.identifier == "da"
+        var letters: [String] = []
+        var grouped: [String: [DanishStock]] = [:]
+        for stock in stocks {
+            var letter = "#"
+            if let first = stock.title.first, first.isLetter {
+                let upper = String(first).uppercased()
+                letter = keepsLetters && "ÆØÅ".contains(upper) ? upper : upper.folding(options: .diacriticInsensitive, locale: locale)
+            }
+            if grouped[letter] == nil {
+                letters.append(letter)
+            }
+            grouped[letter, default: []].append(stock)
+        }
+        return letters.map { PickerSection(letter: $0, stocks: grouped[$0] ?? []) }
+    }
 }
 
-private struct PickerRow: View {
+private struct PickerSection: Identifiable {
+    let letter: String
+    let stocks: [DanishStock]
+
+    var id: String { letter }
+}
+
+private struct PickerGroup: View {
+    let title: Text?
+    let stocks: [DanishStock]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let title {
+                title
+                    .font(.title3.weight(.bold))
+                    .padding(.horizontal, 4)
+            }
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 12)], spacing: 12) {
+                ForEach(stocks) { stock in
+                    PickerTile(stock: stock)
+                }
+            }
+        }
+    }
+}
+
+private struct PickerTile: View {
     let stock: DanishStock
     @State private var watchlist = Watchlist.shared
 
@@ -914,22 +970,74 @@ private struct PickerRow: View {
                     watchlist.toggle(company)
                 }
             } label: {
-                HStack(spacing: 12) {
-                    CompanyAvatar(company: company, size: 32)
+                VStack(spacing: 10) {
+                    CompanyAvatar(company: company, size: 60)
+                        .shadow(color: .black.opacity(0.06), radius: 6, y: 2)
                     Text(verbatim: stock.title)
+                        .font(.footnote.weight(.semibold))
                         .foregroundStyle(.primary)
-                        .lineLimit(1)
-                    Spacer(minLength: 8)
-                    Image(systemName: isFollowing ? "checkmark.circle.fill" : "plus.circle")
-                        .font(.title3)
-                        .foregroundStyle(isFollowing ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                        .contentTransition(.symbolEffect(.replace))
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2, reservesSpace: true)
+                        .minimumScaleFactor(0.85)
                 }
-                .contentShape(.rect)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 18)
+                .padding(.bottom, 12)
+                .padding(.horizontal, 8)
+                .background(isFollowing ? AnyShapeStyle(Color.accentColor.opacity(0.1)) : AnyShapeStyle(Color(.secondarySystemGroupedBackground)), in: .rect(cornerRadius: 20))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 20)
+                        .strokeBorder(Color.accentColor.opacity(isFollowing ? 1 : 0), lineWidth: 2)
+                }
+                .overlay(alignment: .topTrailing) {
+                    Image(systemName: isFollowing ? "checkmark.circle.fill" : "plus.circle.fill")
+                        .font(.title3)
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(.white, isFollowing ? Color.accentColor : Color(.systemGray3))
+                        .contentTransition(.symbolEffect(.replace))
+                        .padding(8)
+                }
+                .contentShape(.rect(cornerRadius: 20))
             }
             .buttonStyle(.plain)
             .sensoryFeedback(.selection, trigger: isFollowing)
+            .accessibilityLabel(Text(verbatim: stock.title))
+            .accessibilityAddTraits(isFollowing ? .isSelected : [])
         }
+    }
+}
+
+private struct LetterIndex: View {
+    let letters: [String]
+    let select: (String) -> Void
+    @State private var current: String?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(letters, id: \.self) { letter in
+                Text(verbatim: letter)
+                    .font(.caption2.weight(.semibold))
+                    .frame(width: 18, height: 16)
+            }
+        }
+        .foregroundStyle(.tint)
+        .padding(.vertical, 6)
+        .contentShape(.rect)
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { value in
+                    let index = min(max(Int((value.location.y - 6) / 16), 0), letters.count - 1)
+                    if letters[index] != current {
+                        current = letters[index]
+                        select(letters[index])
+                    }
+                }
+                .onEnded { _ in
+                    current = nil
+                }
+        )
+        .sensoryFeedback(.selection, trigger: current)
+        .accessibilityHidden(true)
     }
 }
 
