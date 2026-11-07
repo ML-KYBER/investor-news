@@ -172,7 +172,7 @@ private struct NotificationSettings: View {
                     await changeMorning(to: value)
                 }
             })) {
-                SettingsRow("Morning briefing", symbol: "sunrise.fill")
+                SettingsRow("Morning and evening briefing", symbol: "sunrise.fill")
             }
             Toggle(isOn: Binding(get: { liveActivities }, set: { value in
                 Task {
@@ -190,7 +190,7 @@ private struct NotificationSettings: View {
         } header: {
             Text("Notifications")
         } footer: {
-            Text("Radar alerts and the morning briefing arrive as notifications. Live Activities follow HCA's presentations and Morgenbørs on the Lock Screen and in the Dynamic Island while they're live.")
+            Text("Radar alerts and the briefings arrive as notifications: the morning briefing before the market opens, the evening briefing after the close. Live Activities follow HCA's presentations and Morgenbørs on the Lock Screen and in the Dynamic Island while they're live.")
         }
     }
 

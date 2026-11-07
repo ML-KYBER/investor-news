@@ -37,25 +37,29 @@ enum MorningBriefing {
         try? BGTaskScheduler.shared.submit(request)
     }
 
+    static let slots = [(hour: 7, minute: 0), (hour: 17, minute: 30)]
+
     static func nextRun(after now: Date) -> Date {
         let calendar = Calendar.current
         var day = calendar.startOfDay(for: now)
-        var candidate = calendar.date(bySettingHour: 7, minute: 0, second: 0, of: day) ?? day
-        if candidate <= now {
+        for _ in 0..<5 {
+            if !calendar.isDateInWeekend(day) {
+                for slot in slots {
+                    if let candidate = calendar.date(bySettingHour: slot.hour, minute: slot.minute, second: 0, of: day), candidate > now {
+                        return candidate
+                    }
+                }
+            }
             day = calendar.date(byAdding: .day, value: 1, to: day) ?? day
-            candidate = calendar.date(bySettingHour: 7, minute: 0, second: 0, of: day) ?? day
         }
-        for _ in 0..<3 where calendar.isDateInWeekend(candidate) {
-            candidate = calendar.date(byAdding: .day, value: 1, to: candidate) ?? candidate
-        }
-        return candidate
+        return day
     }
 
     static func isPostingTime(now: Date = .now) -> Bool {
         let calendar = Calendar.current
         guard !calendar.isDateInWeekend(now) else { return false }
         let minutes = calendar.component(.hour, from: now) * 60 + calendar.component(.minute, from: now)
-        return minutes >= 6 * 60 + 30 && minutes < 9 * 60
+        return (minutes >= 6 * 60 + 30 && minutes < 9 * 60) || (minutes >= 17 * 60 + 15 && minutes < 20 * 60)
     }
 
     static func runInBackground() async {
@@ -89,6 +93,6 @@ enum MorningBriefing {
         content.threadIdentifier = "briefing"
         content.userInfo = ["tab": "radar"]
         let stamp = Date.now.formatted(.iso8601.year().month().day())
-        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "morning-\(stamp)", content: content, trigger: nil))
+        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "briefing-\(briefing.variant.rawValue)-\(stamp)", content: content, trigger: nil))
     }
 }

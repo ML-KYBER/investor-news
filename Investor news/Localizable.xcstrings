@@ -6661,6 +6661,22 @@
         }
       }
     },
+    "Morning and evening briefing" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgen- og aftenbriefing"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morning and evening briefing"
+          }
+        }
+      }
+    },
     "Morning briefing" : {
       "localizations" : {
         "da" : {
@@ -8071,6 +8087,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Radar"
+          }
+        }
+      }
+    },
+    "Radar alerts and the briefings arrive as notifications: the morning briefing before the market opens, the evening briefing after the close. Live Activities follow HCA's presentations and Morgenbørs on the Lock Screen and in the Dynamic Island while they're live." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varsler og briefingerne kommer som notifikationer: morgenbriefingen før børsen åbner, aftenbriefingen efter lukketid. Live Activities følger HCA's præsentationer og Morgenbørs på låseskærmen og i Dynamic Island, mens de er live."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radar alerts and the briefings arrive as notifications: the morning briefing before the market opens, the evening briefing after the close. Live Activities follow HCA's presentations and Morgenbørs on the Lock Screen and in the Dynamic Island while they're live."
           }
         }
       }
@@ -9813,6 +9845,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Måneden"
+          }
+        }
+      }
+    },
+    "The morning briefing before the market opens and the evening briefing after the close, as notifications on weekdays. iOS decides when the app may run, so they can arrive a little later." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgenbriefingen før børsen åbner og aftenbriefingen efter lukketid, som notifikationer på hverdage. iOS bestemmer, hvornår appen må køre, så de kan komme lidt senere."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The morning briefing before the market opens and the evening briefing after the close, as notifications on weekdays. iOS decides when the app may run, so they can arrive a little later."
           }
         }
       }

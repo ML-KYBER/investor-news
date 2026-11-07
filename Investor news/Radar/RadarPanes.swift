@@ -37,9 +37,9 @@ struct RadarAlertsCard: View {
                 }
             })) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Label("Morning briefing", systemImage: "sunrise")
+                    Label("Morning and evening briefing", systemImage: "sunrise")
                         .font(.body.weight(.semibold))
-                    Text("Get the morning briefing as a notification before the market opens on weekdays. iOS decides when the app may run, so it can come late or not at all.")
+                    Text("The morning briefing before the market opens and the evening briefing after the close, as notifications on weekdays. iOS decides when the app may run, so they can arrive a little later.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
