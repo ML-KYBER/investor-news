@@ -3,7 +3,7 @@ import FoundationModels
 import SwiftUI
 
 nonisolated enum BriefingVariant: String, Codable, Sendable {
-    case morning, midday, evening, weekend
+    case preOpen, morning, midday, evening, weekend
 
     static func current(now: Date = .now) -> BriefingVariant {
         let calendar = Calendar.current
@@ -11,15 +11,22 @@ nonisolated enum BriefingVariant: String, Codable, Sendable {
             return .weekend
         }
         let hour = calendar.component(.hour, from: now)
+        if hour < 9 {
+            return .preOpen
+        }
         if hour < 12 {
             return .morning
         }
         return hour < 17 ? .midday : .evening
     }
 
+    var sinceClose: Bool {
+        self == .weekend || self == .preOpen
+    }
+
     var title: LocalizedStringResource {
         switch self {
-        case .morning: "Morning briefing"
+        case .preOpen, .morning: "Morning briefing"
         case .midday: "Midday briefing"
         case .evening: "Evening briefing"
         case .weekend: "Weekend briefing"
@@ -140,8 +147,8 @@ struct BriefingPlan {
         let L = Localizer(locale: locale)
         var points: [Briefing.Point] = []
         for lead in leads.prefix(2) {
-            var text = variant == .weekend ? "" : lead.move.flatMap { move in move.moves.first.map { BriefingPlanner.phrase(lead.name, change: $0.value, variant: variant, locale: locale) + "." } } ?? ""
-            var sources = variant == .weekend ? [] : lead.move.map { [$0.ref] } ?? []
+            var text = variant.sinceClose ? "" : lead.move.flatMap { move in move.moves.first.map { BriefingPlanner.phrase(lead.name, change: $0.value, variant: variant, locale: locale) + "." } } ?? ""
+            var sources = variant.sinceClose ? [] : lead.move.map { [$0.ref] } ?? []
             var isWritten = false
             if let digest = digests[lead.slug], let first = digest.points.first {
                 text += (text.isEmpty ? "" : " ") + first
@@ -158,7 +165,7 @@ struct BriefingPlan {
             points.append(market)
         }
         if points.count < 3 {
-            if variant != .weekend, let roundup = digests[Briefing.roundup], let first = roundup.points.first {
+            if !variant.sinceClose, let roundup = digests[Briefing.roundup], let first = roundup.points.first {
                 points.append(Briefing.Point(id: "roundup", label: L("HCA today"), text: first, sources: [roundup.ref], isWritten: true))
             } else if let extra {
                 points.append(extra)
@@ -205,10 +212,11 @@ struct BriefingPlanner {
         var sections: [Briefing.Section] = []
         var targets: [BriefingPlan.Target] = []
         let weekend = variant == .weekend
+        let sinceClose = variant.sinceClose
         let recent = TradingDay.recentStart(now: now)
         let horizon = today.addingTimeInterval(8 * 86_400)
         func shown(_ group: Group, limit: Int) -> [FactRef] {
-            let picked = weekend ? group.facts.filter { fact in
+            let picked = sinceClose ? group.facts.filter { fact in
                 fact.ref.kind == .move || (Self.newsKinds.contains(fact.ref.kind) && fact.ref.date > recent) || (Self.aheadKinds.contains(fact.ref.kind) && fact.ref.date >= today && fact.ref.date < horizon)
             } : group.facts
             return Self.ordered(picked, now: now).prefix(limit).map(\.ref)
@@ -221,7 +229,7 @@ struct BriefingPlanner {
         }
         if profile == .hca {
             let clients = Self.groups(facts.filter { $0.ring == .client }, now: now)
-                .filter { group in !group.news.isEmpty || (!weekend && abs(group.change) >= 3) || group.facts.contains { $0.ref.kind == .calendar && $0.ref.date >= today && $0.ref.date < today.addingTimeInterval((weekend ? 3 : 2) * 86_400) } }
+                .filter { group in !group.news.isEmpty || (!sinceClose && abs(group.change) >= 3) || group.facts.contains { $0.ref.kind == .calendar && $0.ref.date >= today && $0.ref.date < today.addingTimeInterval((weekend ? 3 : 2) * 86_400) } }
                 .prefix(10)
             if !clients.isEmpty {
                 sections.append(Briefing.Section(kind: .clients, title: L("HCA's clients"), facts: clients.flatMap { shown($0, limit: 4) }, digests: [:]))
@@ -254,7 +262,7 @@ struct BriefingPlanner {
             for kind in marketKinds {
                 let limit: Int
                 switch kind {
-                case .move: limit = weekend ? 4 : 8
+                case .move: limit = sinceClose ? 4 : 8
                 case .quote: limit = 5
                 case .announcement: limit = 4
                 case .short: limit = 3
@@ -263,12 +271,13 @@ struct BriefingPlanner {
                 }
                 picked += (byKind[kind] ?? []).sorted { $0.weight > $1.weight }.prefix(limit)
             }
-            sections.append(Briefing.Section(kind: .market, title: weekend ? L("Friday's market") : L("The market"), facts: picked.map(\.ref), digests: [:]))
+            let marketTitle = sinceClose ? (TradingDay.lastCloseWasFriday(now: now) ? L("Friday's market") : L("Yesterday's market")) : L("The market")
+            sections.append(Briefing.Section(kind: .market, title: marketTitle, facts: picked.map(\.ref), digests: [:]))
         }
 
         let window: (start: Date, end: Date, title: String)
         switch variant {
-        case .morning, .midday:
+        case .preOpen, .morning, .midday:
             window = (today, today.addingTimeInterval(86_400), L("Today"))
         case .evening:
             var next = today.addingTimeInterval(86_400)
@@ -322,12 +331,12 @@ struct BriefingPlanner {
             }
         }
 
-        if weekend {
-            let order: [Briefing.SectionKind] = [.stocks, .clients, .earnings, .media, .today, .market, .hca, .analysis]
+        if sinceClose {
+            let order: [Briefing.SectionKind] = weekend ? [.stocks, .clients, .earnings, .media, .today, .market, .hca, .analysis] : [.stocks, .clients, .earnings, .today, .media, .market, .hca, .analysis]
             sections.sort { (order.firstIndex(of: $0.kind) ?? 0) < (order.firstIndex(of: $1.kind) ?? 0) }
         }
 
-        let leads = own.filter { !$0.news.isEmpty || (!weekend && ($0.isTelling || abs($0.change) >= 3)) }
+        let leads = own.filter { !$0.news.isEmpty || (!sinceClose && ($0.isTelling || abs($0.change) >= 3)) }
             .sorted { $0.score > $1.score }
             .map { BriefingPlan.Lead(name: $0.name, slug: $0.slug, move: $0.move, news: $0.news.first, isTelling: $0.isTelling) }
         let index = facts.first { $0.ref.kind == .index && $0.id == "index-c25" }
@@ -337,7 +346,7 @@ struct BriefingPlanner {
             let text = [index.line, breadth?.line].compactMap { $0 }.joined(separator: ". ") + "."
             marketPoint = Briefing.Point(id: "market", label: L("The market"), text: text, sources: [index.ref] + (breadth.map { [$0.ref] } ?? []), isWritten: false)
         }
-        let extraFact = facts.first { $0.ring == .market && ($0.ref.kind == .announcement || $0.ref.kind == .mention) && (!weekend || $0.ref.date > recent) }
+        let extraFact = facts.first { $0.ring == .market && ($0.ref.kind == .announcement || $0.ref.kind == .mention) && (!sinceClose || $0.ref.date > recent) }
         let extra = extraFact.map { fact in
             Briefing.Point(id: "extra-\(fact.id)", label: fact.ref.company ?? fact.ref.source, text: Self.newsText(fact, locale: locale), sources: [fact.ref], isWritten: false)
         }
@@ -370,13 +379,13 @@ struct BriefingPlanner {
             grouped[slug, default: []].append(fact)
         }
         let recent = TradingDay.recentStart(now: now)
-        let weekend = BriefingVariant.current(now: now) == .weekend
+        let sinceClose = BriefingVariant.current(now: now).sinceClose
         return order.compactMap { slug -> Group? in
             guard let items = grouped[slug] else { return nil }
             let move = items.first { $0.ref.kind == .move }
             let news = items.filter { newsKinds.contains($0.ref.kind) && !$0.isRoutine && $0.ref.date > recent }.sorted { $0.weight > $1.weight }
             let name = move?.ref.company ?? items.first?.ref.company ?? slug
-            let telling = (!weekend && move?.isTelling == true) || news.contains { $0.isTelling }
+            let telling = (!sinceClose && move?.isTelling == true) || news.contains { $0.isTelling }
             return Group(slug: slug, name: name, facts: items, move: move, news: news, isTelling: telling)
         }
         .sorted { $0.score > $1.score }
@@ -451,16 +460,26 @@ struct BriefingPlanner {
 
     private func headline(own: [Group], index: Fact?, variant: BriefingVariant) -> String {
         let L = Localizer(locale: locale)
-        if variant == .weekend {
-            let friday = index?.moves.first.map { L("\(Self.phrase("C25", change: $0.value, variant: variant, locale: locale)) on Friday") }
+        if variant.sinceClose {
+            let friday = TradingDay.lastCloseWasFriday(now: now)
+            let market = index?.moves.first.map { move in
+                let phrase = Self.phrase("C25", change: move.value, variant: variant, locale: locale)
+                return friday ? L("\(phrase) on Friday") : L("\(phrase) yesterday")
+            }
             guard !own.isEmpty else {
-                return friday ?? L("Today's market")
+                return market ?? L("Today's market")
             }
             let names = Array(own.filter { !$0.news.isEmpty }.prefix(3).map(\.name))
             let formatter = ListFormatter()
             formatter.locale = locale
-            let news = names.isEmpty ? L("No news on your stocks since Friday's close") : L("News on \(formatter.string(from: names) ?? names.joined(separator: ", ")) since Friday's close")
-            return friday.map { news + ". " + $0 } ?? news
+            let list = formatter.string(from: names) ?? names.joined(separator: ", ")
+            let news: String
+            if names.isEmpty {
+                news = friday ? L("No news on your stocks since Friday's close") : L("No news on your stocks since yesterday's close")
+            } else {
+                news = friday ? L("News on \(list) since Friday's close") : L("News on \(list) since yesterday's close")
+            }
+            return market.map { news + ". " + $0 } ?? news
         }
         let movers = own.filter { $0.move != nil && abs($0.change) >= 0.1 }
             .sorted { ($0.isTelling ? 1 : 0, abs($0.change)) > ($1.isTelling ? 1 : 0, abs($1.change)) }
@@ -507,11 +526,15 @@ struct BriefingPlanner {
 
 extension TradingDay {
     static func newsStart(now: Date) -> Date {
-        BriefingVariant.current(now: now) == .weekend ? lastClose(now: now) : now.addingTimeInterval(-86_400)
+        BriefingVariant.current(now: now).sinceClose ? lastClose(now: now) : now.addingTimeInterval(-86_400)
     }
 
     static func recentStart(now: Date) -> Date {
-        BriefingVariant.current(now: now) == .weekend ? lastClose(now: now) : now.addingTimeInterval(-36 * 3600)
+        BriefingVariant.current(now: now).sinceClose ? lastClose(now: now) : now.addingTimeInterval(-36 * 3600)
+    }
+
+    static func lastCloseWasFriday(now: Date) -> Bool {
+        Calendar.current.component(.weekday, from: lastClose(now: now)) == 6
     }
 }
 
@@ -579,7 +602,14 @@ final class BriefingStore {
         return briefing.isWritten ? age > 3 * 3600 : age > 15 * 60
     }
 
-    private func refresh(locale: Locale, force: Bool) async {
+    func buildInBackground(locale: Locale) async -> Briefing? {
+        guard phase == .idle else { return nil }
+        phase = .gathering
+        await refresh(locale: locale, force: true, writes: false)
+        return briefing
+    }
+
+    private func refresh(locale: Locale, force: Bool, writes: Bool = true) async {
         let profile = RadarProfile.current
         let universe = Universe.shared
         await universe.load(locale: locale, profile: profile, force: force)
@@ -600,6 +630,8 @@ final class BriefingStore {
         draft = assemble(plan, digests: digests)
         let model = SystemLanguageModel.default
         switch model.availability {
+        case _ where !writes:
+            note = nil
         case .available where model.supportsLocale(locale):
             note = nil
             let todo = plan.targets.filter { digests[$0.key] == nil }

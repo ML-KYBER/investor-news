@@ -6,6 +6,7 @@
 	<array>
 		<string>io.github.ml-kyber.investornews.radar</string>
 		<string>io.github.ml-kyber.investornews.live</string>
+		<string>io.github.ml-kyber.investornews.briefing</string>
 	</array>
 	<key>NSSupportsLiveActivities</key>
 	<true/>

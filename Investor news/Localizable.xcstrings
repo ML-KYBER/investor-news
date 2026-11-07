@@ -377,6 +377,16 @@
         }
       }
     },
+    "Get the morning briefing as a notification before the market opens on weekdays. iOS decides when the app may run, so it can come late or not at all." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Få morgenbriefingen som notifikation, før børsen åbner på hverdage. iOS bestemmer, hvornår appen må køre, så den kan komme sent eller slet ikke."
+          }
+        }
+      }
+    },
     "Gives access to statistics and registrations for HCA's events." : {
       "localizations" : {
         "da" : {
@@ -1212,6 +1222,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ weighs most at %2$@."
+          }
+        }
+      }
+    },
+    "%@ yesterday" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ i går"
           }
         }
       }
@@ -6526,6 +6546,16 @@
         }
       }
     },
+    "News on %@ since yesterday's close" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyt om %@ siden gårsdagens lukning"
+          }
+        }
+      }
+    },
     "No announcements" : {
       "localizations" : {
         "da" : {
@@ -6720,6 +6750,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Intet nyt om aktierne siden fredagens lukning"
+          }
+        }
+      }
+    },
+    "No news on your stocks since yesterday's close" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet nyt om dine aktier siden gårsdagens lukning"
           }
         }
       }
@@ -9331,6 +9371,16 @@
         }
       }
     },
+    "Theme in the media since yesterday's close: %@ (%lld articles)" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tema i medierne siden gårsdagens lukning: %@ (%lld artikler)"
+          }
+        }
+      }
+    },
     "Theme in the media today: %@ (%lld articles)" : {
       "localizations" : {
         "da" : {
@@ -10169,6 +10219,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I går"
+          }
+        }
+      }
+    },
+    "Yesterday's market" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gårsdagens marked"
           }
         }
       }

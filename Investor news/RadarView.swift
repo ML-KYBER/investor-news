@@ -643,6 +643,7 @@ private struct UpcomingRow: View {
 
 private struct RadarAlertsCard: View {
     @AppStorage(RadarAlerts.key) private var isOn = false
+    @AppStorage(MorningBriefing.key) private var morningOn = false
     @State private var isDenied = false
     @State private var isChoosing = false
     @Environment(\.openURL) private var openURL
@@ -668,6 +669,20 @@ private struct RadarAlertsCard: View {
                 } label: {
                     Label("Choose alerts", systemImage: "slider.horizontal.3")
                         .font(.subheadline.weight(.semibold))
+                }
+            }
+            Divider()
+            Toggle(isOn: Binding(get: { morningOn }, set: { value in
+                Task {
+                    await changeMorning(to: value)
+                }
+            })) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Label("Morning briefing", systemImage: "sunrise")
+                        .font(.body.weight(.semibold))
+                    Text("Get the morning briefing as a notification before the market opens on weekdays. iOS decides when the app may run, so it can come late or not at all.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
             }
             if isDenied {
@@ -696,6 +711,17 @@ private struct RadarAlertsCard: View {
         } else {
             RadarAlerts.disable()
             isOn = false
+        }
+    }
+
+    private func changeMorning(to value: Bool) async {
+        if value {
+            let granted = await MorningBriefing.enable()
+            morningOn = granted
+            isDenied = !granted
+        } else {
+            MorningBriefing.disable()
+            morningOn = false
         }
     }
 }

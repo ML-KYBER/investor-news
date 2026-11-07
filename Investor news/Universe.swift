@@ -527,7 +527,7 @@ struct UniverseBuilder {
         let reason = shownReason(explanation.reason)
         if let change {
             let signed = L.signed(change)
-            let closed = BriefingVariant.current(now: now) == .weekend
+            let closed = BriefingVariant.current(now: now).sinceClose
             let moveDate = closed ? TradingDay.lastClose(now: now) : now
             var line = closed ? L("\(name) \(signed) on the latest trading day") : L("\(name) \(signed) today")
             if let reason {
@@ -940,7 +940,8 @@ struct UniverseBuilder {
         themes.prefix(5).filter { $0.count >= 3 }.map { theme in
             let title = L.resource(theme.theme.title)
             let example = theme.headlines.first
-            let lead = BriefingVariant.current(now: now) == .weekend ? L("Theme in the media since Friday's close: \(title) (\(theme.count) articles)") : L("Theme in the media today: \(title) (\(theme.count) articles)")
+            let variant = BriefingVariant.current(now: now)
+            let lead = variant.sinceClose ? (TradingDay.lastCloseWasFriday(now: now) ? L("Theme in the media since Friday's close: \(title) (\(theme.count) articles)") : L("Theme in the media since yesterday's close: \(title) (\(theme.count) articles)")) : L("Theme in the media today: \(title) (\(theme.count) articles)")
             let line = lead + (example.map { ", " + L("for example") + " \($0.source): \($0.title)" } ?? "")
             return make(id: "theme-\(theme.theme.rawValue)", kind: .theme, title: line, source: L("Media barometer"), date: now, ring: .market, weight: weight(min(0.9, 0.3 + 0.03 * Double(theme.count)), ring: .market), names: [title], url: example?.url, payload: .headlines(theme.headlines), detail: example?.title, detailSymbol: theme.theme.symbol, value: "\(theme.count)")
         }

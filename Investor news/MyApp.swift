@@ -32,11 +32,15 @@ import UserNotifications
         .backgroundTask(.appRefresh(LiveActivities.task)) {
             await LiveActivities.runInBackground()
         }
+        .backgroundTask(.appRefresh(MorningBriefing.task)) {
+            await MorningBriefing.runInBackground()
+        }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .background:
                 RadarAlerts.schedule()
                 LiveActivities.schedule()
+                MorningBriefing.schedule()
             case .active:
                 Task {
                     await RadarAlerts.check()

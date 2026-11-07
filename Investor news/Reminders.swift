@@ -78,6 +78,12 @@ final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
             }
             return
         }
+        if response.notification.request.content.userInfo["tab"] as? String == "radar" {
+            await MainActor.run {
+                ReminderRouter.shared.tab = .radar
+            }
+            return
+        }
         guard let id = response.notification.request.content.userInfo["contentID"] as? String else { return }
         await MainActor.run {
             ReminderRouter.shared.contentID = id
