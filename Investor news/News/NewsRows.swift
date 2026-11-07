@@ -1,0 +1,281 @@
+import SwiftUI
+import WidgetKit
+
+struct Chip: View {
+    let title: Text
+    var symbol: String?
+    let isOn: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                if let symbol {
+                    Image(systemName: symbol)
+                }
+                title
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(isOn ? AnyShapeStyle(Color(.canvas)) : AnyShapeStyle(.primary))
+            .padding(.horizontal, 14)
+            .padding(.vertical, 9)
+            .background(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.quaternary.opacity(0.6)), in: .capsule)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+struct NewsLink<Label: View>: View {
+    let item: NewsItem
+    @ViewBuilder let label: () -> Label
+
+    var body: some View {
+        switch item {
+        case .hca(let report):
+            NavigationLink {
+                ReportDetailView(report: report, showsImage: false)
+            } label: {
+                label()
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+        case .external(let headline):
+            NavigationLink {
+                ArticleView(headline: headline)
+            } label: {
+                label()
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+}
+
+struct ArticleView: View {
+    let headline: Headline
+
+    var body: some View {
+        WebContainer(url: headline.url)
+            .ignoresSafeArea(edges: .bottom)
+            .navigationTitle(Text(verbatim: headline.source))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    ShareLink(item: headline.url)
+                    Link(destination: headline.url) {
+                        Image(systemName: "safari")
+                    }
+                    .accessibilityLabel("Open in Safari")
+                }
+            }
+    }
+}
+
+struct Coverage: View {
+    let item: NewsItem
+    @State private var isShowingSources = false
+
+    var body: some View {
+        let others = item.outlets.dropFirst().compactMap(NewsSource.named)
+        if case .external(let headline) = item, !others.isEmpty {
+            Button {
+                isShowingSources = true
+            } label: {
+                HStack(spacing: 6) {
+                    HStack(spacing: 3) {
+                        ForEach(others.prefix(4)) { source in
+                            LogoTile(logo: source.logo, color: source.color)
+                                .frame(width: 18, height: 18)
+                                .clipShape(.circle)
+                                .overlay(Circle().strokeBorder(.quaternary, lineWidth: 0.5))
+                        }
+                    }
+                    Text("Also covered by \(others.count) outlets")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    Image(systemName: "chevron.right")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .sheet(isPresented: $isShowingSources) {
+                CoverageSheet(headlines: NewsStore.shared.coverage(of: headline))
+            }
+        }
+    }
+}
+
+private struct CoverageSheet: View {
+    let headlines: [Headline]
+    @Environment(\.dismiss) private var dismiss
+    @State private var path: [URL] = []
+    @State private var detent = PresentationDetent.medium
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("\(headlines.count) outlets cover this story")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 4)
+                    DividedRows(items: headlines) { headline in
+                        NavigationLink(value: headline.url) {
+                            CoverageRow(headline: headline)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .panel()
+                }
+                .padding(.horizontal)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
+            }
+            .background(Color(.canvas))
+            .navigationTitle("Coverage")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(role: .close) {
+                        dismiss()
+                    }
+                }
+            }
+            .navigationDestination(for: URL.self) { url in
+                if let headline = headlines.first(where: { $0.url == url }) {
+                    ArticleView(headline: headline)
+                }
+            }
+        }
+        .presentationDetents([.medium, .large], selection: $detent)
+        .onChange(of: path) {
+            if !path.isEmpty {
+                detent = .large
+            }
+        }
+    }
+}
+
+private struct CoverageRow: View {
+    let headline: Headline
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let source = NewsSource.named(headline.source)
+        HStack(alignment: .top, spacing: 12) {
+            LogoTile(logo: source?.logo ?? "NewsLogoHCA", color: source?.color ?? .accentColor)
+                .frame(width: 40, height: 40)
+                .clipShape(.rect(cornerRadius: 10))
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Text(verbatim: headline.source)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.tint)
+                        .lineLimit(1)
+                    if let language = source?.language {
+                        Text(verbatim: language.uppercased())
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1)
+                            .overlay(Capsule().strokeBorder(.tertiary))
+                    }
+                    if NewsItem.external(headline).isPaywalled {
+                        Image(systemName: "lock.fill")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 4)
+                    Text(verbatim: time)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+                Text(headline.title)
+                    .font(.body.weight(.semibold))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .contentShape(.rect)
+    }
+
+    private var time: String {
+        let style: Date.FormatStyle = Calendar.current.isDateInToday(headline.date) ? .dateTime.hour().minute() : .dateTime.weekday(.abbreviated).hour().minute()
+        return headline.date.formatted(style.locale(locale))
+    }
+}
+
+struct NewsCaption: View {
+    let item: NewsItem
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        HStack(spacing: 6) {
+            switch item {
+            case .hca(let report):
+                Text(verbatim: "HCA")
+                    .font(.caption2.bold())
+                    .foregroundStyle(Color(.canvas))
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(.tint, in: .capsule)
+                if let name = report.company?.name {
+                    Text(verbatim: name)
+                        .fontWeight(.semibold)
+                        .lineLimit(1)
+                }
+            case .external(let headline):
+                Text(verbatim: headline.source)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(.tint)
+                    .lineLimit(1)
+                if let language = NewsSource.named(headline.source)?.language {
+                    Text(verbatim: language.uppercased())
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 1)
+                        .overlay(Capsule().strokeBorder(.tertiary))
+                }
+            }
+            Text(verbatim: item.date.formatted(.dateTime.hour().minute().locale(locale)))
+                .foregroundStyle(.secondary)
+                .fixedSize()
+        }
+        .font(.caption)
+    }
+}
+
+struct NewsThumbnail: View {
+    let item: NewsItem
+
+    var body: some View {
+        if item.imageURL != nil {
+            ContentImage(url: item.imageURL)
+        } else if let source = NewsSource.named(item.source) {
+            LogoTile(logo: source.logo, color: source.color)
+        } else {
+            Color.accentColor
+        }
+    }
+}
+
+struct LogoTile: View {
+    let logo: String
+    let color: Color
+
+    var body: some View {
+        color
+            .overlay {
+                Image(logo)
+                    .resizable()
+                    .scaledToFit()
+                    .scaleEffect(0.6)
+            }
+    }
+}
