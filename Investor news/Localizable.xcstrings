@@ -3293,6 +3293,22 @@
         }
       }
     },
+    "Avg." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gns."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avg."
+          }
+        }
+      }
+    },
     "Balance sheet" : {
       "localizations" : {
         "da" : {
@@ -3733,6 +3749,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Channels"
+          }
+        }
+      }
+    },
+    "Chart tools" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagramværktøjer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chart tools"
           }
         }
       }
@@ -5344,6 +5376,22 @@
         }
       }
     },
+    "High" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Høj"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High"
+          }
+        }
+      }
+    },
     "High %@, low %@" : {
       "localizations" : {
         "da" : {
@@ -5354,12 +5402,44 @@
         }
       }
     },
+    "High/low" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Høj/lav"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High/low"
+          }
+        }
+      }
+    },
     "History" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Historik"
+          }
+        }
+      }
+    },
+    "Hold and drag across the chart to measure." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold og træk hen over grafen for at måle."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold and drag across the chart to measure."
           }
         }
       }
@@ -6193,6 +6273,22 @@
         }
       }
     },
+    "Low" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lav"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Low"
+          }
+        }
+      }
+    },
     "Lowered" : {
       "localizations" : {
         "da" : {
@@ -6381,6 +6477,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maks"
+          }
+        }
+      }
+    },
+    "Max drawdown" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Største fald"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Max drawdown"
           }
         }
       }
@@ -8386,6 +8498,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Regnskab i morgen"
+          }
+        }
+      }
+    },
+    "Return" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afkast"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return"
           }
         }
       }
@@ -10459,6 +10587,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Videoer"
+          }
+        }
+      }
+    },
+    "Volatility" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volatilitet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volatility"
           }
         }
       }

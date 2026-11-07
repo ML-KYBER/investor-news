@@ -307,6 +307,8 @@ private struct PriceCard: View {
     @Environment(\.locale) private var locale
     @State private var range = ChartRange.year
     @State private var selectedDate: Date?
+    @State private var measure: ClosedRange<Date>?
+    @State private var tools = ChartTools.shared
 
     private var data: CompanyProfile.Instrument.PriceData? {
         profile.defaultInstrument?.priceData
@@ -335,6 +337,9 @@ private struct PriceCard: View {
         let selected = selectedDate.flatMap { date in
             visible.min { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }
         }
+        let series = ChartSeries(dates: visible.map(\.date), values: visible.map(\.price))
+        let measured = tools.isOn ? measure.flatMap(series.indices(for:)) : nil
+        let format: (Double) -> String = { CompanyFormat.price($0, locale: locale) }
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -375,7 +380,9 @@ private struct PriceCard: View {
             if visible.count > 1, let first {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 8) {
-                        if let selected {
+                        if let measured, let change = series.change(from: measured.0, to: measured.1) {
+                            MeasureReadout(measure: change, format: format)
+                        } else if let selected {
                             Text(verbatim: CompanyFormat.price(selected.price, locale: locale))
                                 .fontWeight(.semibold)
                                 .monospacedDigit()
@@ -389,30 +396,56 @@ private struct PriceCard: View {
                     }
                     .font(.subheadline)
 
-                    PriceChart(points: visible, range: range, isUp: (change ?? 0) >= 0, selected: selected, selectedDate: $selectedDate)
+                    PriceChart(points: visible, series: series, range: range, isUp: (change ?? 0) >= 0, selected: selected, measure: measured, selectedDate: $selectedDate, measureRange: $measure, format: format)
                         .frame(height: 200)
 
+                    if tools.isOn, let first = visible.first?.date, let last = visible.last?.date, first < last {
+                        IndicatorPanels(series: series, x: { visible[$0].date }, domain: first...last)
+                    }
+
                     RangePicker(selection: $range)
+
+                    if tools.isOn {
+                        ChartToolbar()
+                        ChartStats(series: series, format: format)
+                    }
                 }
             }
         }
         .panel()
+        .overlay(alignment: .topTrailing) {
+            ChartToolsButton()
+                .padding(12)
+        }
+        .onChange(of: range) {
+            measure = nil
+        }
+        .onChange(of: tools.isOn) {
+            measure = nil
+            selectedDate = nil
+        }
     }
 }
 
 private struct PriceChart: View {
     let points: [PricePoint]
+    let series: ChartSeries
     let range: ChartRange
     let isUp: Bool
     let selected: PricePoint?
+    let measure: (Int, Int)?
     @Binding var selectedDate: Date?
+    @Binding var measureRange: ClosedRange<Date>?
+    let format: (Double) -> String
+    @State private var tools = ChartTools.shared
     @Environment(\.locale) private var locale
 
     var body: some View {
         let tint: Color = isUp ? .green : .red
         let prices = points.map(\.price)
-        let low = prices.min() ?? 0
-        let high = prices.max() ?? 1
+        let averages = tools.isOn ? Dictionary(uniqueKeysWithValues: tools.averages.map { ($0, series.sma($0)) }) : [:]
+        let low = min(prices.min() ?? 0, averages.values.flatMap { $0.compactMap { $0 } }.min() ?? .infinity)
+        let high = max(prices.max() ?? 1, averages.values.flatMap { $0.compactMap { $0 } }.max() ?? 0)
         let padding = max((high - low) * 0.08, high * 0.005)
         Chart {
             ForEach(points) { point in
@@ -438,13 +471,25 @@ private struct PriceChart: View {
                     .foregroundStyle(tint)
                     .symbolSize(70)
             }
+            if tools.isOn {
+                ToolMarks(series: series, averages: averages, showsExtremes: tools.showsExtremes, average: tools.showsAverage ? series.average : nil, measure: measure, x: { points[$0].date }, tint: tint, format: format)
+            }
         }
-        .chartYScale(domain: (low - padding)...(high + padding))
-        .chartXSelection(value: $selectedDate)
+        .chartYScale(domain: max(low - padding, tools.isOn && tools.isLog ? low * 0.98 : low - padding)...(high + padding), type: tools.isOn && tools.isLog ? .log : .linear)
+        .modifier(ChartSelection(isMeasuring: tools.isOn, value: $selectedDate, range: $measureRange))
         .chartYAxis {
-            AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { _ in
+            AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { value in
                 AxisGridLine().foregroundStyle(.secondary.opacity(0.2))
-                AxisValueLabel()
+                if tools.isOn {
+                    AxisValueLabel {
+                        if let number = value.as(Double.self) {
+                            Text(verbatim: format(number))
+                                .frame(width: ChartTools.labelWidth, alignment: .trailing)
+                        }
+                    }
+                } else {
+                    AxisValueLabel()
+                }
             }
         }
         .chartXAxis {

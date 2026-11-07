@@ -202,11 +202,19 @@ private struct IndexPanel: View {
     let points: [MarketIndex.Point]
     let isLoading: Bool
     @State private var selection: Double?
+    @State private var measure: ClosedRange<Double>?
+    @State private var tools = ChartTools.shared
     @Environment(\.locale) private var locale
 
     var body: some View {
         let layout = IndexChartLayout(points: points, range: range, index: index, locale: locale)
         let selected = selection.flatMap(layout.nearest)
+        let series = ChartSeries(dates: points.map(\.date), values: points.map(\.value))
+        let measured: (Int, Int)? = tools.isOn ? measure.flatMap { bounds in
+            guard let a = layout.nearest(to: bounds.lowerBound), let b = layout.nearest(to: bounds.upperBound) else { return nil }
+            return (a, b)
+        } : nil
+        let format: (Double) -> String = { $0.formatted(.number.precision(.fractionLength(2)).locale(locale)) }
         let today = index.priceData?.diff1dprc
         let change = range == .day ? today : range.change(index.returns) ?? computedChange
         VStack(alignment: .leading, spacing: 16) {
@@ -242,7 +250,9 @@ private struct IndexPanel: View {
             }
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 8) {
-                    if let selected {
+                    if let measured, let change = series.change(from: measured.0, to: measured.1) {
+                        MeasureReadout(measure: change, format: format)
+                    } else if let selected {
                         Text(verbatim: points[selected].value.formatted(.number.precision(.fractionLength(2)).locale(locale)))
                             .fontWeight(.semibold)
                             .monospacedDigit()
@@ -260,18 +270,34 @@ private struct IndexPanel: View {
                 .frame(height: 20)
                 ZStack {
                     if points.count > 1 {
-                        IndexChart(points: points, layout: layout, baseline: baseline, isUp: (change ?? 0) >= 0, selected: selected, selection: $selection)
+                        IndexChart(points: points, series: series, layout: layout, baseline: baseline, isUp: (change ?? 0) >= 0, selected: selected, measure: measured, selection: $selection, measureRange: $measure, format: format)
                     } else if isLoading {
                         ProgressView()
                     }
                 }
                 .frame(height: 220)
+                if tools.isOn, points.count > 1, range != .day {
+                    IndicatorPanels(series: series, x: { layout.positions[$0] }, domain: layout.domain)
+                }
                 IndexRangePicker(selection: $range)
+                if tools.isOn, points.count > 1 {
+                    ChartToolbar(allowsIndicators: range != .day)
+                    ChartStats(series: series, format: format)
+                }
             }
         }
         .panel()
+        .overlay(alignment: .topTrailing) {
+            ChartToolsButton()
+                .padding(12)
+        }
         .onChange(of: range) {
             selection = nil
+            measure = nil
+        }
+        .onChange(of: tools.isOn) {
+            selection = nil
+            measure = nil
         }
     }
 
@@ -350,15 +376,21 @@ private struct IndexChartLayout {
 
 private struct IndexChart: View {
     let points: [MarketIndex.Point]
+    let series: ChartSeries
     let layout: IndexChartLayout
     let baseline: Double?
     let isUp: Bool
     let selected: Int?
+    let measure: (Int, Int)?
     @Binding var selection: Double?
+    @Binding var measureRange: ClosedRange<Double>?
+    let format: (Double) -> String
+    @State private var tools = ChartTools.shared
 
     var body: some View {
         let tint: Color = isUp ? .green : .red
-        let values = points.map(\.value) + [baseline].compactMap { $0 }
+        let averages = tools.isOn ? Dictionary(uniqueKeysWithValues: tools.averages.map { ($0, series.sma($0)) }) : [:]
+        let values = points.map(\.value) + [baseline].compactMap { $0 } + averages.values.flatMap { $0.compactMap { $0 } }
         let low = values.min() ?? 0
         let high = values.max() ?? 1
         let pad = max((high - low) * 0.08, high * 0.001)
@@ -382,15 +414,27 @@ private struct IndexChart: View {
                     .foregroundStyle(tint)
                     .symbolSize(70)
             }
+            if tools.isOn {
+                ToolMarks(series: series, averages: averages, showsExtremes: tools.showsExtremes, average: tools.showsAverage ? series.average : nil, measure: measure, x: { layout.positions[$0] }, tint: tint, format: format)
+            }
         }
         .chartXScale(domain: layout.domain)
-        .chartYScale(domain: (low - pad)...(high + pad))
-        .chartXSelection(value: $selection)
+        .chartYScale(domain: max(low - pad, tools.isOn && tools.isLog ? low * 0.98 : low - pad)...(high + pad), type: tools.isOn && tools.isLog ? .log : .linear)
+        .modifier(ChartSelection(isMeasuring: tools.isOn, value: $selection, range: $measureRange))
         .chartYAxis {
-            AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { _ in
+            AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { value in
                 AxisGridLine()
                     .foregroundStyle(.secondary.opacity(0.2))
-                AxisValueLabel()
+                if tools.isOn {
+                    AxisValueLabel {
+                        if let number = value.as(Double.self) {
+                            Text(verbatim: format(number))
+                                .frame(width: ChartTools.labelWidth, alignment: .trailing)
+                        }
+                    }
+                } else {
+                    AxisValueLabel()
+                }
             }
         }
         .chartXAxis {
