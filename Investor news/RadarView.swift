@@ -24,11 +24,7 @@ struct RadarView: View {
                         .padding(.horizontal)
                         .padding(.vertical, 12)
                         LazyVStack(alignment: .leading, spacing: 36) {
-                            if watchlist.companies.isEmpty {
-                                RadarIntro {
-                                    isAdding = true
-                                }
-                            } else {
+                            if !watchlist.companies.isEmpty {
                                 WatchlistSection()
                                 UniverseSection()
                                 RadarFeedSection()
@@ -114,80 +110,132 @@ struct RadarView: View {
     }
 }
 
-private struct RadarIntro: View {
-    let add: () -> Void
+struct FollowInvite: View {
+    let find: () -> Void
+    let logIn: () -> Void
     @Environment(MarketDesk.self) private var desk
-    @State private var watchlist = Watchlist.shared
     @State private var inderes = InderesAccount.shared
-    @State private var isLoggingIn = false
 
     var body: some View {
-        let suggestions = MediaBarometer.stocks(desk.stocks).values
+        let companies = MediaBarometer.stocks(desk.stocks).values
             .sorted { ($0.priceData?.marketCap ?? 0) > ($1.priceData?.marketCap ?? 0) }
-            .prefix(10)
-        VStack(alignment: .leading, spacing: 16) {
-            Image(systemName: "dot.radiowaves.left.and.right")
-                .font(.largeTitle)
-                .foregroundStyle(.tint)
-            VStack(alignment: .leading, spacing: 6) {
+            .compactMap { $0.company?.summary.company }
+            .prefix(RadarScope.spots.count)
+        VStack(alignment: .leading, spacing: 0) {
+            RadarScope(companies: Array(companies))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 10) {
                 Text("Build your radar")
-                    .font(.title2.weight(.bold))
-                Text("Follow the companies you care about. The Radar gathers their moves and why, company announcements, media coverage, HCA's posts, insider trades and upcoming dates in one place.")
-                    .foregroundStyle(.secondary)
+                    .font(.largeTitle.weight(.bold))
+                Text("Follow the companies you care about, and the briefing gathers their moves, announcements, media coverage and HCA's analyses every day.")
+                    .font(.title3)
+                    .opacity(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            if !suggestions.isEmpty {
-                ScrollView(.horizontal) {
-                    HStack(spacing: 8) {
-                        ForEach(Array(suggestions)) { stock in
-                            if let company = stock.company {
-                                let summary = company.summary.company
-                                Chip(title: Text(verbatim: stock.title), symbol: watchlist.contains(summary.slug) ? "checkmark" : "plus", isOn: watchlist.contains(summary.slug)) {
-                                    withAnimation(.snappy) {
-                                        watchlist.toggle(summary)
-                                    }
-                                }
-                            }
+            .padding(.top, 16)
+            VStack(spacing: 12) {
+                Button(action: find) {
+                    Label("Find companies", systemImage: "magnifyingglass")
+                        .font(.body.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .foregroundStyle(Color.accentColor)
+                        .background(.white, in: .capsule)
+                }
+                .buttonStyle(.plain)
+                if !inderes.isLoggedIn {
+                    Button(action: logIn) {
+                        Label("Log in with Inderes", systemImage: "person.crop.circle.badge.checkmark")
+                            .font(.body.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(.white.opacity(0.16), in: .capsule)
+                    }
+                    .buttonStyle(.plain)
+                    Text("Do you already follow companies on Inderes? Log in, and they join your radar.")
+                        .font(.footnote)
+                        .multilineTextAlignment(.center)
+                        .opacity(0.7)
+                } else if let problem = inderes.problem {
+                    Text(problem.message)
+                        .font(.footnote)
+                        .multilineTextAlignment(.center)
+                        .opacity(0.7)
+                } else if inderes.isSyncing {
+                    ProgressView()
+                        .tint(.white)
+                } else if inderes.following.isEmpty {
+                    Text("You don't follow any companies on Inderes yet.")
+                        .font(.footnote)
+                        .multilineTextAlignment(.center)
+                        .opacity(0.7)
+                }
+            }
+            .padding(.top, 24)
+        }
+    }
+}
+
+private struct RadarScope: View {
+    static let spots: [(ring: Double, angle: Double)] = [(1, 205), (0.68, 320), (1, 40), (0.36, 120), (0.68, 250), (1, 150), (0.68, 15), (1, 280)]
+    let companies: [Company]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var appeared = false
+
+    var body: some View {
+        let moving = !reduceMotion
+        TimelineView(.animation(paused: !moving)) { timeline in
+            let sweep = moving ? timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 5) / 5 * 360 : 0
+            GeometryReader { proxy in
+                let size = proxy.size
+                let radius = max(min(size.width, size.height) / 2 - 26, 40)
+                let center = CGPoint(x: size.width / 2, y: size.height / 2)
+                let beamEnd = Self.point(center, radius, sweep)
+                ZStack {
+                    Canvas { context, _ in
+                        for ring in [0.36, 0.68, 1] {
+                            let r = radius * ring
+                            context.stroke(Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2)), with: .color(.white.opacity(0.14)), lineWidth: 1)
                         }
+                        if moving {
+                            var wedge = Path()
+                            wedge.move(to: center)
+                            wedge.addArc(center: center, radius: radius, startAngle: .degrees(sweep - 90), endAngle: .degrees(sweep), clockwise: false)
+                            wedge.closeSubpath()
+                            context.fill(wedge, with: .conicGradient(Gradient(stops: [.init(color: .white.opacity(0), location: 0), .init(color: .white.opacity(0.2), location: 0.25)]), center: center, angle: .degrees(sweep - 90)))
+                            var beam = Path()
+                            beam.move(to: center)
+                            beam.addLine(to: beamEnd)
+                            context.stroke(beam, with: .color(.white.opacity(0.5)), lineWidth: 1.5)
+                        }
+                        context.fill(Path(ellipseIn: CGRect(x: center.x - 5, y: center.y - 5, width: 10, height: 10)), with: .color(.white))
+                    }
+                    ForEach(Array(companies.enumerated()), id: \.element.id) { index, company in
+                        let spot = Self.spots[index]
+                        let glow = moving ? max(0, 1 - (sweep - spot.angle + 360).truncatingRemainder(dividingBy: 360) / 140) : 1
+                        CompanyAvatar(company: company, size: 44)
+                            .shadow(color: .white.opacity(0.4 * glow), radius: 12 * glow)
+                            .scaleEffect(1 + 0.08 * glow)
+                            .opacity(0.55 + 0.45 * glow)
+                            .scaleEffect(appeared ? 1 : 0.3)
+                            .opacity(appeared ? 1 : 0)
+                            .animation(.spring(duration: 0.6, bounce: 0.35).delay(0.1 + Double(index) * 0.07), value: appeared)
+                            .position(Self.point(center, radius * spot.ring, spot.angle))
                     }
                 }
-                .scrollIndicators(.hidden)
-                .scrollClipDisabled()
-            }
-            Button(action: add) {
-                Label("Find companies", systemImage: "magnifyingglass")
-                    .font(.headline)
-                    .padding(.vertical, 4)
-            }
-            .buttonStyle(.glassProminent)
-            if !inderes.isLoggedIn {
-                Divider()
-                HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: "person.crop.circle.badge.checkmark")
-                        .font(.title3)
-                        .foregroundStyle(.tint)
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Do you already follow companies on Inderes? Log in, and they join your radar.")
-                            .font(.subheadline)
-                        Button("Log in with Inderes") {
-                            isLoggingIn = true
-                        }
-                        .font(.subheadline.weight(.semibold))
-                    }
-                }
-            } else if let problem = inderes.problem {
-                Text(problem.message)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            } else if inderes.following.isEmpty, !inderes.isSyncing {
-                Text("You don't follow any companies on Inderes yet.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
             }
         }
-        .panel()
-        .sheet(isPresented: $isLoggingIn) {
-            InderesLoginView()
+        .task(id: companies.isEmpty) {
+            if !companies.isEmpty {
+                appeared = true
+            }
         }
+    }
+
+    nonisolated private static func point(_ center: CGPoint, _ radius: Double, _ degrees: Double) -> CGPoint {
+        let angle = degrees * .pi / 180
+        return CGPoint(x: center.x + radius * cos(angle), y: center.y + radius * sin(angle))
     }
 }
 

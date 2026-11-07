@@ -3,33 +3,52 @@ import SwiftUI
 
 struct RadarPane: View {
     @State private var period = RadarPeriod.today
+    @State private var watchlist = Watchlist.shared
+    @State private var isAdding = false
+    @State private var isLoggingIn = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Picker(selection: $period) {
-                ForEach(RadarPeriod.allCases) { period in
-                    Text(period.label)
-                        .tag(period)
+            if watchlist.companies.isEmpty {
+                FollowInvite {
+                    isAdding = true
+                } logIn: {
+                    isLoggingIn = true
                 }
-            } label: {
-                Text("Period")
-            }
-            .pickerStyle(.segmented)
-            .environment(\.colorScheme, .dark)
-            if period == .today {
-                BriefingPane()
-                    .transition(.opacity)
+                .transition(.opacity)
             } else {
-                PeriodPane(period: period)
-                    .id(period)
-                    .transition(.opacity)
+                Picker(selection: $period) {
+                    ForEach(RadarPeriod.allCases) { period in
+                        Text(period.label)
+                            .tag(period)
+                    }
+                } label: {
+                    Text("Period")
+                }
+                .pickerStyle(.segmented)
+                .environment(\.colorScheme, .dark)
+                if period == .today {
+                    BriefingPane()
+                        .transition(.opacity)
+                } else {
+                    PeriodPane(period: period)
+                        .id(period)
+                        .transition(.opacity)
+                }
             }
         }
         .animation(.smooth(duration: 0.25), value: period)
+        .animation(.smooth(duration: 0.5), value: watchlist.companies.isEmpty)
         .foregroundStyle(.white)
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Color.accentColor, in: .rect(cornerRadius: 28))
+        .sheet(isPresented: $isAdding) {
+            CompanyPicker()
+        }
+        .sheet(isPresented: $isLoggingIn) {
+            InderesLoginView()
+        }
     }
 }
 
@@ -46,7 +65,6 @@ enum PeriodFormat {
 struct PeriodPane: View {
     let period: RadarPeriod
     @State private var store = PeriodStore.shared
-    @State private var watchlist = Watchlist.shared
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -73,10 +91,7 @@ struct PeriodPane: View {
                 }
             }
             Spacer(minLength: 16)
-            if watchlist.companies.isEmpty {
-                Text("Follow companies to see the week, the month and the year for them.")
-                    .font(.title3.weight(.semibold))
-            } else if let shown {
+            if let shown {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(verbatim: shown.headline)
                         .font(.title2.weight(.semibold))
