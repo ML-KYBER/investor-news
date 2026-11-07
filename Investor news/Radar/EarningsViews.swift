@@ -126,6 +126,9 @@ struct EarningsCard: View {
             if !report.guidance.isEmpty, let source = report.guidanceSource {
                 GuidanceLines(lines: report.guidance, source: source)
             }
+            if let reactions = report.pastReactions, reactions.count >= 2 {
+                ReactionRow(title: "Last result days", reactions: Array(reactions.prefix(4)))
+            }
             if let last = report.lastReportDate, let reaction = report.lastReaction {
                 line("arrow.up.arrow.down", Text("At the last report on \(last.formatted(.dateTime.day().month(.wide).locale(locale))) the share moved \(CompanyFormat.percent(reaction, locale: locale, signed: true))."), tint: reaction >= 0 ? .green : .red, highlight: CompanyFormat.percent(reaction, locale: locale, signed: true))
             }
@@ -147,6 +150,9 @@ struct EarningsCard: View {
         VStack(alignment: .leading, spacing: 12) {
             if !report.figures.isEmpty {
                 FigureLines(figures: report.figures)
+            }
+            if let reactions = report.pastReactions?.filter({ reaction in report.results.map { !Calendar.current.isDate($0.report.createdAt, inSameDayAs: reaction.date) } ?? true }), reactions.count >= 2 {
+                ReactionRow(title: "Previous result days", reactions: Array(reactions.prefix(4)))
             }
             if let reported = report.reportedQuarter {
                 QuarterChart(quarters: Array(report.quarters.suffix(8)), highlight: reported.id, caption: Text("Revenue per quarter, \(unit) million"))
@@ -230,6 +236,47 @@ struct EarningsCard: View {
         Text("Pulled out of the announcement on your iPhone and checked against the text. Check the original before you act on it.")
             .font(.caption)
             .foregroundStyle(.secondary)
+    }
+}
+
+private struct ReactionRow: View {
+    let title: LocalizedStringKey
+    let reactions: [ResultReaction]
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let typical = reactions.reduce(0) { $0 + abs($1.percent) } / Double(reactions.count)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text("Typically ±\((typical / 100).formatted(.percent.precision(.fractionLength(1)).locale(locale)))")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+            }
+            HStack(spacing: 8) {
+                ForEach(reactions) { reaction in
+                    VStack(spacing: 2) {
+                        Text(verbatim: reaction.date.formatted(.dateTime.day().month(.abbreviated).locale(locale)))
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                        Text(verbatim: (reaction.percent / 100).formatted(.percent.sign(strategy: .always()).precision(.fractionLength(1)).locale(locale)))
+                            .font(.subheadline.weight(.bold))
+                            .monospacedDigit()
+                            .foregroundStyle(reaction.percent >= 0 ? .green : .red)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 12))
+                }
+            }
+        }
     }
 }
 

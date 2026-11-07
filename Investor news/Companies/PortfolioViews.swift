@@ -234,7 +234,7 @@ struct PortfolioRiskPage: View {
                             figure(report.drawdown.map { percent($0.percent) }, tint: .red)
                         } detail: {
                             if let drawdown = report.drawdown {
-                                Text(verbatim: drawdown.from.formatted(.dateTime.day().month(.abbreviated).locale(locale)) + " til " + drawdown.to.formatted(.dateTime.day().month(.abbreviated).locale(locale)))
+                                Text("\(drawdown.from.formatted(.dateTime.day().month(.abbreviated).locale(locale))) to \(drawdown.to.formatted(.dateTime.day().month(.abbreviated).locale(locale)))")
                             } else {
                                 Text("Past year")
                             }
@@ -260,7 +260,7 @@ struct PortfolioRiskPage: View {
                                     Divider()
                                 }
                                 HStack(spacing: 10) {
-                                    Text(verbatim: pair.a + " og " + pair.b)
+                                    Text("\(pair.a) and \(pair.b)")
                                         .font(.subheadline)
                                         .lineLimit(1)
                                     Spacer(minLength: 8)

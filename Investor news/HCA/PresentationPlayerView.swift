@@ -83,12 +83,11 @@ struct PresentationPlayerView: View {
             mode = .web
             return
         }
-        try? AVAudioSession.sharedInstance().setCategory(.playback)
-
         if let streamURL = event.liveStreamURL {
             let playback = LivePlayback(pageURL: url, streamURL: streamURL, slideURL: event.liveSlideURL)
             mode = .live(playback)
             playback.player.play()
+            NowPlaying.set(player: playback.player, title: presentation.title, subtitle: String(localized: "Live"), isLive: true, artworkURL: presentation.imgUrl)
             async let slides: Void = playback.followSlides()
             try? await Task.sleep(for: .seconds(6))
             if playback.player.currentItem?.status == .failed {
@@ -116,6 +115,7 @@ struct PresentationPlayerView: View {
         let playback = Playback(recording: recording)
         mode = .recording(playback)
         playback.player.play()
+        NowPlaying.set(player: playback.player, title: presentation.title, subtitle: "HC Andersen Capital", isLive: false, artworkURL: presentation.imgUrl)
         async let images: Void = playback.loadSlideImages()
         async let tracking: Void = playback.trackPlayback()
         _ = await (images, tracking)

@@ -29,6 +29,13 @@ struct ResultsFigure: Codable, Hashable {
     let change: String?
 }
 
+struct ResultReaction: Codable, Hashable, Identifiable {
+    let date: Date
+    let percent: Double
+
+    var id: Date { date }
+}
+
 struct EarningsReport: Codable {
     enum Phase {
         case preview, scorecard
@@ -51,6 +58,7 @@ struct EarningsReport: Codable {
     var guidanceKey: String?
     var figures: [ResultsFigure] = []
     var figuresKey: String?
+    var pastReactions: [ResultReaction]?
     var updatedAt = Date.now
 
     static let before: TimeInterval = 7 * 86_400
@@ -175,6 +183,11 @@ final class EarningsStore {
                 cursor = page.nextCursor
             }
             report.results = announcements.first { $0.kind == .results }
+            let resultDates = announcements.filter { $0.kind == .results }.map(\.report.createdAt).sorted(by: >).prefix(5)
+            if !resultDates.isEmpty {
+                let history = ((try? await InderesAPI.priceHistory(slug)) ?? []).sorted { $0.date < $1.date }
+                report.pastReactions = resultDates.compactMap { Self.reaction(on: $0, history: history) }
+            }
             report.guidanceSource = announcements.first { announcement in
                 guard let kind = announcement.kind, [.results, .raised, .lowered, .guidance].contains(kind) else { return false }
                 return (announcement.report.htmlBody?.count ?? 0) > 200
@@ -204,6 +217,16 @@ final class EarningsStore {
             reports[slug] = report
             save(report)
         }
+    }
+
+    static func reaction(on date: Date, history: [PricePoint]) -> ResultReaction? {
+        let calendar = Calendar.current
+        let day = calendar.startOfDay(for: date)
+        let afterClose = calendar.component(.hour, from: date) >= 17
+        guard let target = history.firstIndex(where: { afterClose ? $0.date > day.addingTimeInterval(86_399) : $0.date >= day }), target > 0 else { return nil }
+        let previous = history[target - 1]
+        guard previous.price > 0, history[target].date.timeIntervalSince(day) < 5 * 86_400 else { return nil }
+        return ResultReaction(date: date, percent: (history[target].price / previous.price - 1) * 100)
     }
 
     func write(locale: Locale) async {

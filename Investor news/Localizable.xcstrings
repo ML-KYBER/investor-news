@@ -736,6 +736,22 @@
         }
       }
     },
+    "%@ and %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ og %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ and %@"
+          }
+        }
+      }
+    },
     "%@ and %@ move together (%@)." : {
       "localizations" : {
         "da" : {
@@ -3517,6 +3533,22 @@
         }
       }
     },
+    "Available offline" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilgængelig offline"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Available offline"
+          }
+        }
+      }
+    },
     "Average %@" : {
       "localizations" : {
         "da" : {
@@ -4786,6 +4818,22 @@
         }
       }
     },
+    "Download for offline" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hent til offline"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download for offline"
+          }
+        }
+      }
+    },
     "Each country shows its own media. Local language outlets are marked." : {
       "localizations" : {
         "da" : {
@@ -5834,6 +5882,38 @@
         }
       }
     },
+    "Highlight" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fremhæv"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Highlight"
+          }
+        }
+      }
+    },
+    "Highlights" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fremhævninger"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Highlights"
+          }
+        }
+      }
+    },
     "History" : {
       "localizations" : {
         "da" : {
@@ -6483,6 +6563,22 @@
         }
       }
     },
+    "Last result days" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seneste regnskabsdage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last result days"
+          }
+        }
+      }
+    },
     "Latest" : {
       "localizations" : {
         "da" : {
@@ -6875,6 +6971,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Managers' transactions"
+          }
+        }
+      }
+    },
+    "Mark as read" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markér som læst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark as read"
+          }
+        }
+      }
+    },
+    "Mark as unread" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markér som ulæst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark as unread"
           }
         }
       }
@@ -7705,6 +7833,22 @@
         }
       }
     },
+    "No highlights yet" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen fremhævninger endnu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No highlights yet"
+          }
+        }
+      }
+    },
     "No insider trades" : {
       "localizations" : {
         "da" : {
@@ -8025,6 +8169,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Intet nyt siden fredag: %@"
+          }
+        }
+      }
+    },
+    "Nothing read yet" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet læst endnu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing read yet"
+          }
+        }
+      }
+    },
+    "Nothing saved yet" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet gemt endnu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing saved yet"
           }
         }
       }
@@ -8677,6 +8853,22 @@
         }
       }
     },
+    "Previous result days" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidligere regnskabsdage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous result days"
+          }
+        }
+      }
+    },
     "Price" : {
       "localizations" : {
         "da" : {
@@ -8933,6 +9125,22 @@
         }
       }
     },
+    "Reading list" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Læseliste"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading list"
+          }
+        }
+      }
+    },
     "Reads today's briefing about the companies you follow." : {
       "localizations" : {
         "da" : {
@@ -9122,6 +9330,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fjern"
+          }
+        }
+      }
+    },
+    "Remove from reading list" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fjern fra læselisten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from reading list"
           }
         }
       }
@@ -9416,6 +9640,54 @@
         }
       }
     },
+    "Save articles, announcements and HCA posts with the bookmark, or hold a row." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gem artikler, meddelelser og HCA-indlæg med bogmærket, eller hold på en række."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save articles, announcements and HCA posts with the bookmark, or hold a row."
+          }
+        }
+      }
+    },
+    "Save for later" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gem til senere"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save for later"
+          }
+        }
+      }
+    },
+    "Saved items move here when you open them." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemte emner flytter hertil, når du åbner dem."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved items move here when you open them."
+          }
+        }
+      }
+    },
     "Screener" : {
       "localizations" : {
         "da" : {
@@ -9576,6 +9848,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vælg alle"
+          }
+        }
+      }
+    },
+    "Select text in an article or announcement and tap Highlight." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markér tekst i en artikel eller meddelelse, og tryk Fremhæv."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select text in an article or announcement and tap Highlight."
           }
         }
       }
@@ -10945,6 +11233,22 @@
         }
       }
     },
+    "This item is no longer available." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dette emne er ikke længere tilgængeligt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This item is no longer available."
+          }
+        }
+      }
+    },
     "This year" : {
       "localizations" : {
         "da" : {
@@ -11245,6 +11549,22 @@
         }
       }
     },
+    "Typically ±%@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typisk ±%@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typically ±%@"
+          }
+        }
+      }
+    },
     "UK" : {
       "localizations" : {
         "da" : {
@@ -11261,6 +11581,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Følg ikke"
+          }
+        }
+      }
+    },
+    "Unread" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulæst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unread"
           }
         }
       }

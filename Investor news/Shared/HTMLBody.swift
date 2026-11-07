@@ -3,11 +3,12 @@ import WebKit
 
 struct HTMLBody: View {
     let html: String
+    var onHighlight: ((String) -> Void)? = nil
     @State private var height: CGFloat = 0
     @State private var link: URL?
 
     var body: some View {
-        HTMLWebView(html: html, height: $height) { link = $0 }
+        HTMLWebView(html: html, height: $height, onHighlight: onHighlight) { link = $0 }
             .frame(height: max(height, 1))
             .sheet(isPresented: Binding(get: { link != nil }, set: { if !$0 { link = nil } })) {
                 WebSheet(title: link?.host() ?? "", url: link)
@@ -18,6 +19,7 @@ struct HTMLBody: View {
 private struct HTMLWebView: UIViewRepresentable {
     let html: String
     @Binding var height: CGFloat
+    var onHighlight: ((String) -> Void)? = nil
     let open: (URL) -> Void
 
     func makeCoordinator() -> Coordinator {
@@ -34,7 +36,8 @@ private struct HTMLWebView: UIViewRepresentable {
         ))
         let configuration = WKWebViewConfiguration()
         configuration.userContentController = controller
-        let webView = WKWebView(frame: .zero, configuration: configuration)
+        let webView = HighlightingWebView(frame: .zero, configuration: configuration)
+        webView.onHighlight = onHighlight
         webView.isOpaque = false
         webView.backgroundColor = .clear
         webView.scrollView.backgroundColor = .clear

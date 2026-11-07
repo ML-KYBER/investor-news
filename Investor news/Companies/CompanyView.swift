@@ -45,6 +45,9 @@ struct CompanyView: View {
                     if let report = earnings.report(for: company.slug) {
                         EarningsCard(report: report, showsCompany: false)
                             .panel()
+                        if report.phase() == .scorecard, let webcast = feeds?.presentations.items.first(where: { $0.hasStarted && $0.liveTime > Date.now.addingTimeInterval(-EarningsReport.after) }) {
+                            TranscriptCard(presentation: webcast)
+                        }
                     }
                     CompanyStatusCard(company: company, isHidden: isNotable(change: change, profile: profile))
                     ReturnsSection(profile: profile)

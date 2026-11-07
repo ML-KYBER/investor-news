@@ -247,6 +247,9 @@ struct NewsPage: View {
                 }
                 .accessibilityLabel("Filter")
             }
+            ToolbarItem(placement: .topBarTrailing) {
+                ReadingListLink()
+            }
         }
         .sheet(isPresented: $isPickingSources) {
             FilterSheet(items: items, day: $day)

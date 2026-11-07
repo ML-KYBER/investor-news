@@ -1,4 +1,5 @@
 import SwiftUI
+import WebKit
 import WidgetKit
 
 struct Chip: View {
@@ -40,6 +41,9 @@ struct NewsLink<Label: View>: View {
                     .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            .contextMenu {
+                SaveMenuItem(item: item)
+            }
         case .external(let headline):
             NavigationLink {
                 ArticleView(headline: headline)
@@ -48,20 +52,38 @@ struct NewsLink<Label: View>: View {
                     .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            .contextMenu {
+                SaveMenuItem(item: item)
+            }
         }
     }
 }
 
 struct ArticleView: View {
     let headline: Headline
+    var archive: Data? = nil
+    @State private var list = ReadingList.shared
+    @State private var webView: WKWebView?
 
     var body: some View {
-        WebContainer(url: headline.url)
+        let id = SavedItem.id(for: headline)
+        WebContainer(url: headline.url, archive: archive, onReady: { webView = $0 }, onHighlight: { text in
+            if !list.contains(id) {
+                list.save(headline, fetchArchive: webView == nil)
+                storeArchive(id)
+            }
+            list.addHighlight(text, to: id)
+        })
             .ignoresSafeArea(edges: .bottom)
             .navigationTitle(Text(verbatim: headline.source))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
+                    SaveButton(id: id) {
+                        list.save(headline, fetchArchive: webView == nil)
+                        storeArchive(id)
+                    }
+                    HighlightsButton(id: id)
                     ShareLink(item: headline.url)
                     Link(destination: headline.url) {
                         Image(systemName: "safari")
@@ -69,6 +91,15 @@ struct ArticleView: View {
                     .accessibilityLabel("Open in Safari")
                 }
             }
+    }
+
+    private func storeArchive(_ id: String) {
+        guard let webView, archive == nil else { return }
+        webView.createWebArchiveData { result in
+            if case .success(let data) = result {
+                list.storeArchive(data, for: id)
+            }
+        }
     }
 }
 

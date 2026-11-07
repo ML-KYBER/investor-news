@@ -5,6 +5,7 @@ struct ReportDetailView: View {
     let report: Report
     var showsImage = true
     @State private var isReading = false
+    @State private var list = ReadingList.shared
 
     private var authors: String {
         let formatter = ListFormatter()
@@ -38,7 +39,13 @@ struct ReportDetailView: View {
 
                 if let html = report.htmlBody, !html.isEmpty {
                     SummaryCard(id: "report-" + report.id, title: report.title, text: html.htmlPlainText)
-                    HTMLBody(html: html)
+                    HTMLBody(html: html) { text in
+                        let id = SavedItem.id(for: report)
+                        if !list.contains(id) {
+                            list.save(report)
+                        }
+                        list.addHighlight(text, to: id)
+                    }
                 }
             }
             .padding()
@@ -46,6 +53,12 @@ struct ReportDetailView: View {
         .background(Color(.canvas))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                SaveButton(id: SavedItem.id(for: report)) {
+                    list.save(report)
+                }
+                HighlightsButton(id: SavedItem.id(for: report))
+            }
             if report.reportUrl != nil {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {

@@ -25,14 +25,25 @@ struct WebSheet: View {
 
 struct WebContainer: UIViewRepresentable {
     let url: URL?
+    var archive: Data? = nil
+    var onReady: ((WKWebView) -> Void)? = nil
+    var onHighlight: ((String) -> Void)? = nil
 
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
         configuration.allowsInlineMediaPlayback = true
         configuration.mediaTypesRequiringUserActionForPlayback = []
-        let webView = WKWebView(frame: .zero, configuration: configuration)
-        if let url {
+        let webView = HighlightingWebView(frame: .zero, configuration: configuration)
+        webView.onHighlight = onHighlight
+        if let archive, let url {
+            webView.load(archive, mimeType: "application/x-webarchive", characterEncodingName: "utf-8", baseURL: url)
+        } else if let url {
             webView.load(URLRequest(url: url))
+        }
+        if let onReady {
+            Task { @MainActor in
+                onReady(webView)
+            }
         }
         return webView
     }

@@ -53,12 +53,12 @@ final class LiveChannelPlayer {
     let player = AVPlayer()
 
     func play(_ channel: LiveChannel) {
-        try? AVAudioSession.sharedInstance().setCategory(.playback)
         if self.channel != channel {
             player.replaceCurrentItem(with: AVPlayerItem(url: channel.stream))
             self.channel = channel
         }
         player.play()
+        NowPlaying.set(player: player, title: channel.name, subtitle: channel.isLive ? nil : channel.detail, isLive: channel.isLive, artworkURL: channel.poster, artwork: channel.poster == nil ? UIImage(named: channel.logo) : nil)
     }
 
     func stop() {
@@ -66,6 +66,7 @@ final class LiveChannelPlayer {
         player.replaceCurrentItem(with: nil)
         channel = nil
         isExpanded = false
+        NowPlaying.clear(player)
     }
 }
 
@@ -308,6 +309,10 @@ private struct LiveFullScreen: View {
                         .buttonStyle(.plain)
                         .glassEffect(.regular.interactive(), in: .circle)
                         .accessibilityLabel(Text("Exit full screen"))
+                        RoutePicker()
+                            .frame(width: 44, height: 44)
+                            .glassEffect(.regular.interactive(), in: .circle)
+                            .accessibilityLabel(Text("AirPlay"))
                         if live.channel?.isLive == true {
                             LiveBadge()
                         }
