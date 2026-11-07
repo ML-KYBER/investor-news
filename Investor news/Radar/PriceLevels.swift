@@ -137,11 +137,11 @@ struct PriceAlertSheet: View {
                                     .fontWeight(.semibold)
                                     .monospacedDigit()
                                 if let hit = level.hitAt {
-                                    Text("Hit \(Browse.day(hit, locale: locale))")
+                                    Text("Hit \(Browse.dayInline(hit, locale: locale))")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 } else {
-                                    Text("Set \(Browse.day(level.createdAt, locale: locale))")
+                                    Text("Set \(Browse.dayInline(level.createdAt, locale: locale))")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }

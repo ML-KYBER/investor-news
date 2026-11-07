@@ -50,6 +50,20 @@ enum Browse {
         return sentence(date.formatted(.dateTime.weekday(.wide).locale(locale)), locale: locale)
     }
 
+    static func dayInline(_ date: Date, locale: Locale) -> String {
+        let calendar = Calendar.current
+        if calendar.isDateInToday(date) {
+            return String(localized: LocalizedStringResource("today", locale: locale))
+        }
+        if calendar.isDateInYesterday(date) {
+            return String(localized: LocalizedStringResource("yesterday", locale: locale))
+        }
+        if calendar.isDateInTomorrow(date) {
+            return String(localized: LocalizedStringResource("tomorrow", locale: locale))
+        }
+        return date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(locale))
+    }
+
     static func day(_ date: Date, locale: Locale) -> String {
         let calendar = Calendar.current
         if calendar.isDateInToday(date) || calendar.isDateInYesterday(date) || calendar.isDateInTomorrow(date) {

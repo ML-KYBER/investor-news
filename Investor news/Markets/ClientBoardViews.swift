@@ -195,9 +195,9 @@ private struct AttentionRow: View {
             return "Unusual media coverage: \(count) articles today"
         case .results(let day):
             if client.isStale {
-                return "Reports \(Browse.day(day, locale: locale)), and no recent HCA content"
+                return "Reports \(Browse.dayInline(day, locale: locale)), and no recent HCA content"
             }
-            return "Reports \(Browse.day(day, locale: locale))"
+            return "Reports \(Browse.dayInline(day, locale: locale))"
         }
     }
 }
@@ -241,7 +241,7 @@ private struct ClientHealthRow: View {
                                 Label("\(count) articles this week", systemImage: "newspaper")
                             }
                             if let event = client.nextEvent, let day = event.event.day {
-                                Label("\(event.event.title(locale: locale)) \(Browse.day(day, locale: locale))", systemImage: "calendar")
+                                Label("\(event.event.title(locale: locale)) \(Browse.dayInline(day, locale: locale))", systemImage: "calendar")
                             }
                         }
                         .font(.caption)

@@ -310,6 +310,7 @@
       }
     },
     "Get the morning briefing as a notification before the market opens on weekdays. iOS decides when the app may run, so it can come late or not at all." : {
+      "extractionState" : "stale",
       "localizations" : {
         "da" : {
           "stringUnit" : {
@@ -512,6 +513,7 @@
       }
     },
     "Radar alerts and the morning briefing arrive as notifications. Live Activities follow HCA's presentations and Morgenbørs on the Lock Screen and in the Dynamic Island while they're live." : {
+      "extractionState" : "stale",
       "localizations" : {
         "da" : {
           "stringUnit" : {
@@ -622,6 +624,7 @@
       }
     },
     "When C25 moves 1 %, your portfolio tends to move %@ %." : {
+      "extractionState" : "stale",
       "localizations" : {
         "da" : {
           "stringUnit" : {
@@ -675,6 +678,16 @@
     },
     "%@" : {
 
+    },
+    "%@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
     },
     "%@ %@ on the latest trading day" : {
       "localizations" : {
@@ -3126,6 +3139,9 @@
         }
       }
     },
+    "AirPlay" : {
+
+    },
     "Alert again" : {
       "localizations" : {
         "da" : {
@@ -3629,6 +3645,9 @@
         }
       }
     },
+    "Average" : {
+
+    },
     "Average %@" : {
       "localizations" : {
         "da" : {
@@ -4037,6 +4056,9 @@
           }
         }
       }
+    },
+    "C25" : {
+
     },
     "C25 %@" : {
       "localizations" : {
@@ -4727,6 +4749,9 @@
           }
         }
       }
+    },
+    "Delete" : {
+
     },
     "Delisting" : {
       "localizations" : {
@@ -6058,6 +6083,9 @@
         }
       }
     },
+    "Histogram" : {
+
+    },
     "History" : {
       "localizations" : {
         "da" : {
@@ -6261,13 +6289,13 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I medierne denne uge"
+            "value" : "Medier, ugen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In the media this week"
+            "value" : "Media, this week"
           }
         }
       }
@@ -6815,6 +6843,9 @@
         }
       }
     },
+    "Level" : {
+
+    },
     "Light" : {
       "localizations" : {
         "da" : {
@@ -7076,6 +7107,9 @@
           }
         }
       }
+    },
+    "MACD" : {
+
     },
     "Macro" : {
       "localizations" : {
@@ -9695,13 +9729,13 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Regnskab inden 7 dage"
+            "value" : "Regnskab, 7 dage"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reporting within 7 days"
+            "value" : "Reporting, 7 days"
           }
         }
       }
@@ -9987,6 +10021,9 @@
           }
         }
       }
+    },
+    "RSI" : {
+
     },
     "Same quarter last year, %@: %@" : {
       "localizations" : {
@@ -10650,6 +10687,9 @@
           }
         }
       }
+    },
+    "Signal" : {
+
     },
     "Signed up" : {
       "localizations" : {
@@ -12507,6 +12547,9 @@
         }
       }
     },
+    "When C25 moves 1 %%, your portfolio tends to move %@ %%." : {
+
+    },
     "When does %@ report next?" : {
       "localizations" : {
         "da" : {
@@ -12628,13 +12671,13 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uden HCA-indhold i 30 dage"
+            "value" : "Uden HCA i 30 dage"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Without HCA content for 30 days"
+            "value" : "No HCA for 30 days"
           }
         }
       }
@@ -12747,6 +12790,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ja"
+          }
+        }
+      }
+    },
+    "yesterday" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "i går"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yesterday"
           }
         }
       }
