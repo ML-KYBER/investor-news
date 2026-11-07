@@ -40,7 +40,7 @@ struct CompanyView: View {
 
                 if let profile {
                     let change = profile.defaultInstrument?.priceData?.diff1dPercentage
-                    MoveCard(company: company, change: change, sector: profile.sector?.sectorname, announcements: feeds?.announcements.items ?? [])
+                    MoveCard(company: company, change: change, sector: profile.sector?.sectorname, announcements: feeds?.announcements.items ?? [], priceData: profile.defaultInstrument?.priceData)
                     if let report = earnings.report(for: company.slug) {
                         EarningsCard(report: report, showsCompany: false)
                             .panel()
@@ -136,7 +136,7 @@ struct CompanyView: View {
 
     private func isNotable(change: Double?, profile: CompanyProfile) -> Bool {
         guard let slug = company.slug else { return false }
-        return MoveExplanation.make(slug: slug, change: change, sector: profile.sector?.sectorname, announcements: feeds?.announcements.items ?? [], desk: MarketDesk.shared, news: NewsStore.shared).isNotable
+        return MoveExplanation.make(slug: slug, change: change, sector: profile.sector?.sectorname, announcements: feeds?.announcements.items ?? [], desk: MarketDesk.shared, news: NewsStore.shared, language: locale.language.languageCode?.identifier ?? "da").isNotable
     }
 
     private func load() async {

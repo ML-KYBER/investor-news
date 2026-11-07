@@ -50,6 +50,26 @@ nonisolated struct Briefing: Codable, Equatable, Sendable {
 
     nonisolated enum SectionKind: String, Codable, Sendable {
         case stocks, clients, earnings, market, today, media, hca, analysis
+
+        var symbol: String {
+            switch self {
+            case .stocks: "star"
+            case .clients: "person.2"
+            case .earnings: "doc.text.magnifyingglass"
+            case .market: "chart.line.uptrend.xyaxis"
+            case .today: "calendar"
+            case .media: "newspaper"
+            case .hca: "text.bubble"
+            case .analysis: "number"
+            }
+        }
+    }
+
+    nonisolated struct Overview: Codable, Equatable, Hashable, Identifiable, Sendable {
+        var kind: SectionKind
+        var text: String
+
+        var id: String { kind.rawValue }
     }
 
     nonisolated struct Section: Codable, Equatable, Identifiable, Sendable {
@@ -68,6 +88,7 @@ nonisolated struct Briefing: Codable, Equatable, Sendable {
     var watch: String?
     var watchRef: FactRef?
     var sections: [Section]
+    var overview: [Overview]?
     var createdAt: Date
     var language: String
     var profile: String
@@ -134,6 +155,7 @@ struct BriefingPlan {
     let language: String
     let locale: Locale
     let sections: [Briefing.Section]
+    let overview: [Briefing.Overview]
     let targets: [Target]
     let leads: [Lead]
     let market: Briefing.Point?
@@ -357,6 +379,7 @@ struct BriefingPlanner {
             language: language,
             locale: locale,
             sections: sections,
+            overview: overview(sections: sections),
             targets: targets,
             leads: leads,
             market: marketPoint,
@@ -366,6 +389,78 @@ struct BriefingPlanner {
             factCount: facts.count,
             sourceCount: universe.sources.count
         )
+    }
+
+    private func overview(sections: [Briefing.Section]) -> [Briefing.Overview] {
+        let L = Localizer(locale: locale)
+        let formatter = ListFormatter()
+        formatter.locale = locale
+        func list(_ names: [String], limit: Int = 4) -> String {
+            let shown = Array(names.filter { !$0.isEmpty }.uniqued().prefix(limit))
+            return formatter.string(from: shown) ?? shown.joined(separator: ", ")
+        }
+        func name(_ fact: Fact) -> String? {
+            fact.ref.company ?? fact.names.first
+        }
+        return sections.compactMap { section in
+            let facts = section.facts.compactMap { universe.fact($0.id) }
+            var parts: [String] = []
+            switch section.kind {
+            case .stocks, .clients:
+                let moves = facts.filter { $0.ref.kind == .move }.compactMap { fact in fact.moves.first.map { (name: name(fact) ?? "", value: $0.value, text: $0.text) } }
+                if !moves.isEmpty {
+                    var text = L("\(moves.filter { $0.value > 0 }.count) up, \(moves.filter { $0.value < 0 }.count) down")
+                    if let top = moves.max(by: { abs($0.value) < abs($1.value) }), abs(top.value) >= 1 {
+                        text += ", " + top.name + " " + top.text
+                    }
+                    parts.append(text)
+                }
+                let news = facts.filter { Self.newsKinds.contains($0.ref.kind) && !$0.isRoutine }.compactMap(name)
+                if !news.isEmpty {
+                    parts.append(L("News on \(list(news))"))
+                }
+            case .earnings:
+                parts.append(list(facts.map { (name($0) ?? "") + " " + L.day($0.ref.date).lowercased() }))
+            case .today:
+                parts.append(L("\(facts.count) events") + ": " + list(facts.map { name($0) ?? $0.ref.title }, limit: 5))
+            case .media:
+                let themes = facts.filter { $0.ref.kind == .theme }.map { ($0.names.first ?? "") + ($0.value.map { " (\($0))" } ?? "") }
+                if !themes.isEmpty {
+                    parts.append(L("Themes: \(list(themes, limit: 3))"))
+                }
+                let mentioned = facts.filter { $0.ref.kind == .mention || $0.ref.kind == .buzz }.compactMap(name)
+                if !mentioned.isEmpty {
+                    parts.append(L("Mentioned: \(list(mentioned))"))
+                }
+            case .market:
+                if let move = facts.first(where: { $0.id == "index-c25" })?.moves.first {
+                    parts.append("C25 " + move.text)
+                }
+                if let breadth = facts.first(where: { $0.ref.kind == .breadth }) {
+                    parts.append(breadth.line)
+                }
+            case .hca:
+                var counts: [String] = []
+                let posts = facts.filter { $0.ref.kind == .hcaPost || $0.ref.kind == .morgenbors }.count
+                let reports = facts.filter { $0.ref.kind == .hcaReport }.count
+                let webcasts = facts.filter { $0.ref.kind == .webcast }.count
+                if posts > 0 {
+                    counts.append(L("\(posts) posts"))
+                }
+                if reports > 0 {
+                    counts.append(L("\(reports) research reports"))
+                }
+                if webcasts > 0 {
+                    counts.append(L("\(webcasts) webcasts"))
+                }
+                parts.append(list(counts))
+            case .analysis:
+                parts.append(list(facts.compactMap(name), limit: 5))
+            }
+            let text = parts.filter { !$0.isEmpty }.joined(separator: ". ")
+            guard !text.isEmpty else { return nil }
+            return Briefing.Overview(kind: section.kind, text: text + ".")
+        }
     }
 
     static func groups(_ facts: [Fact], now: Date) -> [Group] {
@@ -689,6 +784,7 @@ final class BriefingStore {
             watch: plan.watch?.line,
             watchRef: plan.watch?.ref,
             sections: sections,
+            overview: plan.overview,
             createdAt: .now,
             language: plan.language,
             profile: plan.profile.rawValue,

@@ -26,6 +26,10 @@ enum TradingDay {
         close(on: previousWeekday(before: lastSession(now: now)))
     }
 
+    static func earlierReasonStart(now: Date = .now) -> Date {
+        close(on: previousWeekday(before: previousWeekday(before: lastSession(now: now))))
+    }
+
     static func lastClose(now: Date = .now) -> Date {
         let session = lastSession(now: now)
         let end = close(on: session)
@@ -556,6 +560,7 @@ struct MoverEntry: View {
     var color: Color = .accentColor
     @State private var desk = MarketDesk.shared
     @State private var news = NewsStore.shared
+    @Environment(\.locale) private var locale
 
     var body: some View {
         StockRow(stock: stock, value: value, note: note)
@@ -566,7 +571,7 @@ struct MoverEntry: View {
         if let reason {
             return RowNote(symbol: reason.kind?.symbol ?? "megaphone.fill", text: Text(verbatim: Self.cleaned(reason.report.title, company: stock.title)))
         }
-        guard abs(stock.priceData?.diff1dPercentage ?? 0) >= 1, let hint = MoveExplanation.reason(for: stock, desk: desk, news: news), !hint.isQuiet else { return nil }
+        guard abs(stock.priceData?.diff1dPercentage ?? 0) >= 1, let hint = MoveExplanation.reason(for: stock, desk: desk, news: news, language: locale.language.languageCode?.identifier ?? "da"), !hint.isQuiet else { return nil }
         return RowNote(symbol: hint.symbol, text: Text(hint.text))
     }
 

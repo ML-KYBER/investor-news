@@ -523,7 +523,7 @@ struct UniverseBuilder {
         var facts: [Fact] = []
 
         let change = stock?.priceData?.diff1dPercentage ?? detail?.defaultInstrument?.priceData?.diff1dPercentage
-        let explanation = MoveExplanation.make(slug: slug, change: change, sector: stock?.sector, announcements: detail?.announcements ?? [], desk: desk, news: news, now: now)
+        let explanation = MoveExplanation.make(slug: slug, change: change, sector: stock?.sector, announcements: detail?.announcements ?? [], desk: desk, news: news, language: language, now: now)
         let reason = shownReason(explanation.reason)
         if let change {
             let signed = L.signed(change)
@@ -737,7 +737,7 @@ struct UniverseBuilder {
             guard let change = stock.priceData?.diff1dPercentage, let company = stock.company, let slug = company.slug, moverSlugs.insert(slug).inserted else { return nil }
             let signed = L.signed(change)
             var line = "\(stock.title) \(signed)"
-            let reason = shownReason(MoveExplanation.reason(for: stock, desk: desk, news: news))
+            let reason = shownReason(MoveExplanation.reason(for: stock, desk: desk, news: news, language: language))
             if let reason {
                 line += " (\(reasonText(reason)))"
             }

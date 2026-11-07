@@ -224,108 +224,119 @@ struct BriefingPage: View {
     var body: some View {
         let shown = store.shown
         let isWorking = store.phase != .idle
-        ScrollView {
-            VStack(alignment: .leading, spacing: 36) {
-                if let shown {
-                    VStack(alignment: .leading, spacing: 16) {
-                        HStack(alignment: .top) {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(verbatim: BriefingFormat.dateLine(shown.createdAt, locale: locale))
-                                    .font(.subheadline)
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 36) {
+                    if let shown {
+                        VStack(alignment: .leading, spacing: 18) {
+                            HStack(alignment: .top) {
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(verbatim: BriefingFormat.dateLine(shown.createdAt, locale: locale))
+                                        .font(.subheadline)
+                                        .opacity(0.75)
+                                    Text("Built from \(shown.factCount) facts from \(shown.sourceCount) sources")
+                                        .font(.caption)
+                                        .opacity(0.75)
+                                }
+                                Spacer(minLength: 12)
+                                if shown.isWritten || store.phase == .writing {
+                                    Image(systemName: "apple.intelligence")
+                                        .font(.title3)
+                                        .symbolEffect(.pulse, isActive: store.phase == .writing)
+                                        .accessibilityLabel(Text("Written by Apple Intelligence on your iPhone"))
+                                }
+                            }
+                            if let overview = shown.overview, !overview.isEmpty {
+                                VStack(alignment: .leading, spacing: 14) {
+                                    ForEach(overview) { line in
+                                        if let section = shown.sections.first(where: { $0.kind == line.kind }) {
+                                            Button {
+                                                withAnimation(.smooth) {
+                                                    proxy.scrollTo(section.id, anchor: .top)
+                                                }
+                                            } label: {
+                                                OverviewRow(title: section.title, line: line)
+                                            }
+                                            .buttonStyle(.plain)
+                                        }
+                                    }
+                                }
+                            }
+                            if let watch = shown.watch, !watch.isEmpty {
+                                NavigationLink {
+                                    if let ref = shown.watchRef {
+                                        FactDestination(ref: ref)
+                                    }
+                                } label: {
+                                    Label {
+                                        Text(verbatim: watch)
+                                            .multilineTextAlignment(.leading)
+                                    } icon: {
+                                        Image(systemName: "eye")
+                                    }
+                                    .font(.subheadline.weight(.medium))
+                                }
+                                .buttonStyle(.plain)
+                                .disabled(shown.watchRef == nil)
+                            }
+                            if store.phase == .writing, store.steps > 0 {
+                                Text("Writing \(store.step) of \(store.steps)")
+                                    .font(.caption)
                                     .opacity(0.75)
-                                Text("Built from \(shown.factCount) facts from \(shown.sourceCount) sources")
+                            } else if let note = store.note, !isWorking {
+                                Text(note)
                                     .font(.caption)
                                     .opacity(0.75)
                             }
-                            Spacer(minLength: 12)
-                            if shown.isWritten || store.phase == .writing {
-                                Image(systemName: "apple.intelligence")
-                                    .font(.title3)
-                                    .symbolEffect(.pulse, isActive: store.phase == .writing)
-                                    .accessibilityLabel(Text("Written by Apple Intelligence on your iPhone"))
-                            }
-                        }
-                        Text(verbatim: shown.headline)
-                            .font(.title2.weight(.bold))
-                        ForEach(shown.points) { point in
-                            PointRow(point: point, onNavy: true)
-                        }
-                        if let watch = shown.watch, !watch.isEmpty {
-                            NavigationLink {
-                                if let ref = shown.watchRef {
-                                    FactDestination(ref: ref)
+                            HStack(spacing: 12) {
+                                if let briefing = store.briefing, !isWorking {
+                                    let listen: LocalizedStringKey = speaker.isSpeaking ? "Stop" : "Listen"
+                                    Button {
+                                        speaker.toggle(briefing.spoken, locale: locale)
+                                    } label: {
+                                        Label(listen, systemImage: speaker.isSpeaking ? "stop.fill" : "play.fill")
+                                            .font(.subheadline.weight(.semibold))
+                                            .padding(.horizontal, 16)
+                                            .padding(.vertical, 9)
+                                            .foregroundStyle(Color.accentColor)
+                                            .background(.white, in: .capsule)
+                                            .contentTransition(.symbolEffect(.replace))
+                                    }
+                                    .buttonStyle(.plain)
                                 }
-                            } label: {
-                                Label {
-                                    Text(verbatim: watch)
-                                        .multilineTextAlignment(.leading)
-                                } icon: {
-                                    Image(systemName: "eye")
-                                }
-                                .font(.subheadline.weight(.medium))
-                            }
-                            .buttonStyle(.plain)
-                            .disabled(shown.watchRef == nil)
-                        }
-                        if store.phase == .writing, store.steps > 0 {
-                            Text("Writing \(store.step) of \(store.steps)")
-                                .font(.caption)
-                                .opacity(0.75)
-                        } else if let note = store.note, !isWorking {
-                            Text(note)
-                                .font(.caption)
-                                .opacity(0.75)
-                        }
-                        HStack(spacing: 12) {
-                            if let briefing = store.briefing, !isWorking {
-                                let listen: LocalizedStringKey = speaker.isSpeaking ? "Stop" : "Listen"
+                                Spacer(minLength: 0)
                                 Button {
-                                    speaker.toggle(briefing.spoken, locale: locale)
+                                    store.start(locale: locale, force: true)
                                 } label: {
-                                    Label(listen, systemImage: speaker.isSpeaking ? "stop.fill" : "play.fill")
+                                    Image(systemName: "arrow.clockwise")
                                         .font(.subheadline.weight(.semibold))
-                                        .padding(.horizontal, 16)
-                                        .padding(.vertical, 9)
-                                        .foregroundStyle(Color.accentColor)
-                                        .background(.white, in: .capsule)
-                                        .contentTransition(.symbolEffect(.replace))
+                                        .symbolEffect(.rotate, options: .repeat(.continuous), isActive: isWorking)
+                                        .frame(width: 36, height: 36)
+                                        .background(.white.opacity(0.16), in: .circle)
                                 }
                                 .buttonStyle(.plain)
+                                .disabled(isWorking)
+                                .accessibilityLabel(Text("New briefing"))
                             }
-                            Spacer(minLength: 0)
-                            Button {
-                                store.start(locale: locale, force: true)
-                            } label: {
-                                Image(systemName: "arrow.clockwise")
-                                    .font(.subheadline.weight(.semibold))
-                                    .symbolEffect(.rotate, options: .repeat(.continuous), isActive: isWorking)
-                                    .frame(width: 36, height: 36)
-                                    .background(.white.opacity(0.16), in: .circle)
-                            }
-                            .buttonStyle(.plain)
-                            .disabled(isWorking)
-                            .accessibilityLabel(Text("New briefing"))
                         }
+                        .foregroundStyle(.white)
+                        .padding(20)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color.accentColor, in: .rect(cornerRadius: 28))
+                        .animation(.smooth, value: shown)
+                        ForEach(shown.sections) { section in
+                            BriefingSectionBlock(section: section, isWeekend: shown.variant == .weekend)
+                                .id(section.id)
+                        }
+                        AskRadarSection()
+                    } else {
+                        ProgressView()
+                            .frame(maxWidth: .infinity, minHeight: 200)
                     }
-                    .foregroundStyle(.white)
-                    .padding(20)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(
-                        LinearGradient(colors: [Color.accentColor, Color.accentColor.mix(with: .blue, by: 0.3)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                        in: .rect(cornerRadius: 28)
-                    )
-                    .animation(.smooth, value: shown)
-                    ForEach(shown.sections) { section in
-                        BriefingSectionBlock(section: section, isWeekend: shown.variant == .weekend)
-                    }
-                    AskRadarSection()
-                } else {
-                    ProgressView()
-                        .frame(maxWidth: .infinity, minHeight: 200)
                 }
+                .padding(.horizontal)
+                .padding(.vertical, 12)
             }
-            .padding(.horizontal)
-            .padding(.vertical, 12)
         }
         .background(Color(.canvas))
         .pageTitle(Text(shown?.variant.title ?? BriefingVariant.current().title))
@@ -345,8 +356,36 @@ struct BriefingPage: View {
         }
         .task {
             await universe.load(locale: locale)
-            store.start(locale: locale, force: false)
+            store.start(locale: locale, force: store.shown?.overview == nil)
         }
+    }
+}
+
+private struct OverviewRow: View {
+    let title: String
+    let line: Briefing.Overview
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: line.kind.symbol)
+                .font(.footnote.weight(.semibold))
+                .frame(width: 30, height: 30)
+                .background(.white.opacity(0.14), in: .circle)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: title)
+                    .font(.caption.weight(.bold))
+                    .opacity(0.7)
+                Text(verbatim: line.text)
+                    .font(.subheadline)
+                    .multilineTextAlignment(.leading)
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.down")
+                .font(.caption2.weight(.bold))
+                .opacity(0.6)
+                .padding(.top, 9)
+        }
+        .contentShape(.rect)
     }
 }
 

@@ -207,8 +207,8 @@ enum AnnouncementKind: String, CaseIterable, Identifiable {
 
     init?(category: String?, direction: String?, title: String) {
         let text = title.lowercased()
-        let raisedWords = ["opjuster", "hæver forvent", "raises", "raised", "upgrade", "increases its outlook", "increases outlook"]
-        let loweredWords = ["nedjuster", "sænker forvent", "lowers", "lowered", "downgrade", "profit warning", "reduces its outlook", "reduces outlook"]
+        let raisedWords = ["opjuster", "hæver forvent", "øger forvent", "løfter forvent", "raises", "raised", "upgrade", "increases its outlook", "increases outlook", "increases its guidance", "increases guidance"]
+        let loweredWords = ["nedjuster", "sænker forvent", "nedsætter forvent", "reducerer forvent", "lowers", "lowered", "downgrade", "profit warning", "reduces its outlook", "reduces outlook", "reduces its guidance", "reduces guidance"]
         let guidanceWords = ["forventning", "guidance", "outlook"]
         switch category {
         case "RESULTS": self = .results
@@ -229,7 +229,7 @@ enum AnnouncementKind: String, CaseIterable, Identifiable {
                 self = .managers
             } else if ["tilbagekøb", "buy-back", "buyback", "share repurchase"].contains(where: text.contains) {
                 self = .buyback
-            } else if ["delårsrapport", "årsrapport", "kvartalsrapport", "halvårsrapport", "interim report", "annual report", "quarterly report", "half-year report", "regnskabsmeddelelse"].contains(where: text.contains) {
+            } else if ["delårsrapport", "årsrapport", "kvartalsrapport", "halvårsrapport", "interim report", "annual report", "quarterly report", "half-year report", "half year report", "regnskabsmeddelelse", "financial results", "financial report", "nine months", "trading statement", "trading update", "periodemeddelelse", "kvartalsmeddelelse", "year-end report", "årsregnskab"].contains(where: text.contains) {
                 self = .results
             } else if ["generalforsamling", "general meeting"].contains(where: text.contains) {
                 self = .meeting
