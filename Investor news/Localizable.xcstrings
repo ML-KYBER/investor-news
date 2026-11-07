@@ -377,16 +377,6 @@
         }
       }
     },
-    "Get a notification when one of your stocks moves 5 % or more, publishes a company announcement or reports results. They arrive when iOS gives the app time, so they can be a few minutes late." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Få besked, når en af dine aktier bevæger sig 5 % eller mere, sender en selskabsmeddelelse eller aflægger regnskab. Beskederne kommer, når iOS giver appen tid, så de kan være et par minutter forsinkede."
-          }
-        }
-      }
-    },
     "Gives access to statistics and registrations for HCA's events." : {
       "localizations" : {
         "da" : {
@@ -914,6 +904,16 @@
         }
       }
     },
+    "%@ bought %@ shares" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ købte %@ aktier"
+          }
+        }
+      }
+    },
     "%@ did %@ percentage points better than C25" : {
       "localizations" : {
         "da" : {
@@ -1130,6 +1130,16 @@
         }
       }
     },
+    "%@ sold %@ shares" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ solgte %@ aktier"
+          }
+        }
+      }
+    },
     "%@ this year" : {
       "localizations" : {
         "da" : {
@@ -1156,6 +1166,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ i dag"
+          }
+        }
+      }
+    },
+    "%@ tomorrow" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ i morgen"
           }
         }
       }
@@ -3473,6 +3493,16 @@
         }
       }
     },
+    "Choose alerts" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg varsler"
+          }
+        }
+      }
+    },
     "Clear" : {
       "localizations" : {
         "da" : {
@@ -4253,6 +4283,16 @@
         }
       }
     },
+    "Every new stock exchange or press release." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hver ny børs- eller pressemeddelelse."
+          }
+        }
+      }
+    },
     "Everything the briefing, the company status and Ask Radar can use right now. The model never sees anything that is not on this page." : {
       "localizations" : {
         "da" : {
@@ -4667,6 +4707,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tyskland"
+          }
+        }
+      }
+    },
+    "Get a notification when one of your stocks moves 5 % or more, publishes an announcement, reports results, sees insider trades or short interest changes, or when HCA writes about it. They arrive when iOS gives the app time, so they can be a few minutes late." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Få en notifikation, når en af dine aktier bevæger sig 5 % eller mere, udsender en meddelelse, aflægger regnskab, får insiderhandler eller ændringer i shortpositioner, eller når HCA skriver om den. De kommer, når iOS giver appen tid, så de kan være et par minutter forsinket."
           }
         }
       }
@@ -5922,6 +5972,16 @@
         }
       }
     },
+    "Mentioned in %lld articles today" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omtalt i %lld artikler i dag"
+          }
+        }
+      }
+    },
     "Mid cap" : {
       "localizations" : {
         "da" : {
@@ -6160,6 +6220,16 @@
         }
       }
     },
+    "Moves of 5 % or more" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bevægelser på 5 % eller mere"
+          }
+        }
+      }
+    },
     "Moves with its sector" : {
       "localizations" : {
         "da" : {
@@ -6262,6 +6332,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ny briefing"
+          }
+        }
+      }
+    },
+    "New from HCA" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyt fra HCA"
           }
         }
       }
@@ -6778,6 +6858,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        }
+      }
+    },
+    "On the day a company reports." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den dag et selskab aflægger regnskab."
           }
         }
       }
@@ -7634,12 +7724,32 @@
         }
       }
     },
+    "Results day" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regnskabsdag"
+          }
+        }
+      }
+    },
     "Results today from %@." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Regnskab i dag fra %@."
+          }
+        }
+      }
+    },
+    "Results tomorrow" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regnskab i morgen"
           }
         }
       }
@@ -8017,6 +8127,16 @@
     "Short" : {
 
     },
+    "Short interest changes" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ændringer i shortpositioner"
+          }
+        }
+      }
+    },
     "Short position" : {
       "localizations" : {
         "da" : {
@@ -8075,6 +8195,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shorted in disclosed positions"
+          }
+        }
+      }
+    },
+    "Shorted share now %@, before %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortet andel nu %@, før %@"
           }
         }
       }
@@ -8679,6 +8809,16 @@
         }
       }
     },
+    "The day before a company reports." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagen før et selskab aflægger regnskab."
+          }
+        }
+      }
+    },
     "The exchange is closed" : {
       "localizations" : {
         "da" : {
@@ -9205,6 +9345,16 @@
         }
       }
     },
+    "Unusual media coverage" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usædvanlig medieomtale"
+          }
+        }
+      }
+    },
     "Unusually much coverage" : {
       "localizations" : {
         "da" : {
@@ -9513,12 +9663,62 @@
         }
       }
     },
+    "When a followed stock moves 5 % or more in a day." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når en fulgt aktie bevæger sig 5 % eller mere på en dag."
+          }
+        }
+      }
+    },
     "When does %@ report next?" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hvornår aflægger %@ regnskab næste gang?"
+          }
+        }
+      }
+    },
+    "When HCA publishes a comment or research about the company." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når HCA udgiver en kommentar eller analyse om selskabet."
+          }
+        }
+      }
+    },
+    "When managers or board members trade the share." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når ledelse eller bestyrelse handler aktien."
+          }
+        }
+      }
+    },
+    "When the media write about the company far more than usual. Checked while the app is open." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når medierne skriver langt mere om selskabet end normalt. Tjekkes, mens appen er åben."
+          }
+        }
+      }
+    },
+    "When the shorted share of the company changes by 0.5 percentage points or more." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når den shortede andel af selskabet ændrer sig med 0,5 procentpoint eller mere."
           }
         }
       }

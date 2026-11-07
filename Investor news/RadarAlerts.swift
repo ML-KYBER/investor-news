@@ -2,13 +2,70 @@ import BackgroundTasks
 import SwiftUI
 import UserNotifications
 
+enum AlertKind: String, CaseIterable, Identifiable {
+    case move, announcement, results, resultsEve, insider, short, hca, media
+
+    var id: String { rawValue }
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .move: "Moves of 5 % or more"
+        case .announcement: "Company announcements"
+        case .results: "Results day"
+        case .resultsEve: "Results tomorrow"
+        case .insider: "Insider trades"
+        case .short: "Short interest changes"
+        case .hca: "New from HCA"
+        case .media: "Unusual media coverage"
+        }
+    }
+
+    var detail: LocalizedStringResource {
+        switch self {
+        case .move: "When a followed stock moves 5 % or more in a day."
+        case .announcement: "Every new stock exchange or press release."
+        case .results: "On the day a company reports."
+        case .resultsEve: "The day before a company reports."
+        case .insider: "When managers or board members trade the share."
+        case .short: "When the shorted share of the company changes by 0.5 percentage points or more."
+        case .hca: "When HCA publishes a comment or research about the company."
+        case .media: "When the media write about the company far more than usual. Checked while the app is open."
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .move: "arrow.up.arrow.down"
+        case .announcement: "megaphone.fill"
+        case .results: "chart.bar.doc.horizontal"
+        case .resultsEve: "calendar.badge.clock"
+        case .insider: "person.badge.key"
+        case .short: "chart.line.downtrend.xyaxis"
+        case .hca: "text.bubble"
+        case .media: "flame"
+        }
+    }
+}
+
 enum RadarAlerts {
     static let key = "radarAlerts"
     static let task = "io.github.ml-kyber.investornews.radar"
     private static let seenKey = "radarAlertsSeen"
+    private static let kindsKey = "radarAlertKinds"
+    private static let shortKey = "radarShortSeen"
 
     static var isOn: Bool {
         UserDefaults.standard.bool(forKey: key)
+    }
+
+    static var kinds: Set<AlertKind> {
+        get {
+            guard let stored = UserDefaults.standard.stringArray(forKey: kindsKey) else { return Set(AlertKind.allCases) }
+            return Set(stored.compactMap(AlertKind.init(rawValue:)))
+        }
+        set {
+            UserDefaults.standard.set(newValue.map(\.rawValue).sorted(), forKey: kindsKey)
+        }
     }
 
     static func enable() async -> Bool {
@@ -49,32 +106,72 @@ enum RadarAlerts {
         let companies = Watchlist.stored()
         let slugs = companies.compactMap(\.slug)
         guard !slugs.isEmpty else { return }
+        let kinds = kinds
         let language = UserDefaults.standard.string(forKey: "language") ?? AppLanguage.preferred.rawValue
         let locale = (AppLanguage(rawValue: language) ?? .danish).locale
         func text(_ value: String.LocalizationValue) -> String {
             String(localized: LocalizedStringResource(value, locale: locale))
         }
-        let today = Calendar.current.startOfDay(for: .now)
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: .now)
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) ?? today
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: today) ?? today
         async let found = try? InderesAPI.radar(slugs)
-        async let calendar = try? InderesAPI.calendarEvents(from: today, through: today)
+        async let events = try? InderesAPI.calendarEvents(from: today, through: tomorrow)
+        async let fresh = kinds.contains(.hca) ? await hcaItems() : []
         let details = await found ?? [:]
-        let events = await calendar ?? []
         let stamp = today.formatted(.iso8601.year().month().day())
+        var shorts = UserDefaults.standard.dictionary(forKey: shortKey) as? [String: Double] ?? [:]
 
         var alerts: [RadarAlert] = []
         for company in companies {
             guard let slug = company.slug, let detail = details[slug] else { continue }
-            if let change = detail.defaultInstrument?.priceData?.diff1dPercentage, abs(change) >= 5 {
+            if kinds.contains(.move), let change = detail.defaultInstrument?.priceData?.diff1dPercentage, abs(change) >= 5 {
                 let value = (abs(change) / 100).formatted(.percent.precision(.fractionLength(1)).locale(locale))
                 alerts.append(RadarAlert(id: "move-\(slug)-\(stamp)-\(change > 0 ? "up" : "down")", company: company, subtitle: nil, body: change > 0 ? text("Up \(value) today") : text("Down \(value) today")))
             }
-            for announcement in detail.announcements.preferring(language) where announcement.report.createdAt.timeIntervalSinceNow > -86_400 {
-                alerts.append(RadarAlert(id: "announcement-\(announcement.id)", company: company, subtitle: text("Company announcement"), body: announcement.report.title))
+            if kinds.contains(.announcement) {
+                for announcement in detail.announcements.preferring(language) where announcement.report.createdAt.timeIntervalSinceNow > -86_400 {
+                    alerts.append(RadarAlert(id: "announcement-\(announcement.id)", company: company, subtitle: text("Company announcement"), body: announcement.report.title))
+                }
+            }
+            if kinds.contains(.insider) {
+                for trade in detail.insiderTrades where (trade.day ?? .distantPast) >= yesterday {
+                    alerts.append(RadarAlert(id: "insider-\(trade.id)", company: company, subtitle: text("Insider trade"), body: insiderLine(trade, locale: locale, text: text)))
+                }
+            }
+            if let short = detail.defaultInstrument?.shortInterest {
+                if let previous = shorts[slug] {
+                    if abs(short - previous) >= 0.5 {
+                        if kinds.contains(.short) {
+                            alerts.append(RadarAlert(id: "short-\(slug)-\(stamp)", company: company, subtitle: text("Short positions"), body: text("Shorted share now \(MarketFormat.percent(short, locale: locale)), before \(MarketFormat.percent(previous, locale: locale))")))
+                        }
+                        shorts[slug] = short
+                    }
+                } else {
+                    shorts[slug] = short
+                }
             }
         }
-        for event in events where event.type?.hasSuffix("REPORT") == true {
-            guard let slug = event.company?.slug, let company = companies.first(where: { $0.slug == slug }) else { continue }
-            alerts.append(RadarAlert(id: "event-\(event.id)", company: company, subtitle: nil, body: text("\(event.event.title(locale: locale)) today")))
+        for event in await events ?? [] where event.type?.hasSuffix("REPORT") == true {
+            guard let slug = event.company?.slug, let company = companies.first(where: { $0.slug == slug }), let day = CalendarEvent.day(from: event.date) else { continue }
+            if day == today, kinds.contains(.results) {
+                alerts.append(RadarAlert(id: "event-\(event.id)", company: company, subtitle: nil, body: text("\(event.event.title(locale: locale)) today")))
+            } else if day == tomorrow, kinds.contains(.resultsEve) {
+                alerts.append(RadarAlert(id: "eve-\(slug)-\(event.date)", company: company, subtitle: nil, body: text("\(event.event.title(locale: locale)) tomorrow")))
+            }
+        }
+        for report in await fresh where report.createdAt.timeIntervalSinceNow > -86_400 {
+            for slug in (report.companies ?? []).compactMap(\.slug) {
+                guard let company = companies.first(where: { $0.slug == slug }) else { continue }
+                alerts.append(RadarAlert(id: "hca-\(report.id)-\(slug)", company: company, subtitle: text("New from HCA"), body: report.title))
+            }
+        }
+        if kinds.contains(.media) {
+            for buzz in MediaBarometer.buzz(NewsStore.shared.danish) where buzz.isUnusual {
+                guard let company = companies.first(where: { $0.slug == buzz.slug }) else { continue }
+                alerts.append(RadarAlert(id: "media-\(buzz.slug)-\(stamp)", company: company, subtitle: text("Media"), body: text("Mentioned in \(buzz.recent.count) articles today")))
+            }
         }
 
         var seen = UserDefaults.standard.dictionary(forKey: seenKey) as? [String: Date] ?? [:]
@@ -86,6 +183,26 @@ enum RadarAlerts {
             }
         }
         UserDefaults.standard.set(seen, forKey: seenKey)
+        UserDefaults.standard.set(shorts, forKey: shortKey)
+    }
+
+    private static func hcaItems() async -> [Report] {
+        async let comments = try? InderesAPI.comments(after: nil)
+        async let reports = try? InderesAPI.reports(after: nil)
+        return (await comments?.items ?? []) + (await reports?.items ?? [])
+    }
+
+    private static func insiderLine(_ trade: InsiderTrade, locale: Locale, text: (String.LocalizationValue) -> String) -> String {
+        let who = [trade.insider, trade.position].compactMap { $0 }.joined(separator: ", ")
+        guard let volume = trade.volume else { return who }
+        let shares = volume.formatted(.number.precision(.fractionLength(0)).locale(locale))
+        if trade.isBuy {
+            return text("\(who) bought \(shares) shares")
+        }
+        if trade.isSell {
+            return text("\(who) sold \(shares) shares")
+        }
+        return who
     }
 
     private struct RadarAlert {

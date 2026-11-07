@@ -97,6 +97,7 @@ struct RadarCompany: Decodable {
             let tradeCurrency: String?
         }
 
+        let shortInterest: Double?
         let priceData: PriceData?
     }
 
@@ -153,7 +154,7 @@ extension InderesAPI {
     static func radar(_ slugs: [String]) async throws -> [String: RadarCompany] {
         guard !slugs.isEmpty else { return [:] }
         let content = "... on Content { id title createdAt imgUrl lang htmlBody authors { name } publishers { name } } ... on StockExchangeRelease { reportUrl category guidanceDirection } ... on PressRelease { reportUrl }"
-        let fields = "insiderTransactions { edges { node { id insider position type volume price date } } } defaultInstrument { priceData { lastPrice diff1dPercentage tradeCurrency } } contentFeed(first: 8, filter: $filter) { edges { node { \(content) } } }"
+        let fields = "insiderTransactions { edges { node { id insider position type volume price date } } } defaultInstrument { shortInterest priceData { lastPrice diff1dPercentage tradeCurrency } } contentFeed(first: 8, filter: $filter) { edges { node { \(content) } } }"
         let declarations = (["$filter: ContentFeedFilter"] + slugs.indices.map { "$s\($0): String" }).joined(separator: ", ")
         let body = slugs.indices.map { "c\($0): company(companySlug: $s\($0)) { \(fields) }" }.joined(separator: " ")
         let payload: [String: RadarCompany?] = try await send(query: "query(\(declarations)) { \(body) }", variables: RadarVariables(slugs: slugs))

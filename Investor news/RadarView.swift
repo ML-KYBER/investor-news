@@ -638,6 +638,7 @@ private struct UpcomingRow: View {
 private struct RadarAlertsCard: View {
     @AppStorage(RadarAlerts.key) private var isOn = false
     @State private var isDenied = false
+    @State private var isChoosing = false
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -650,9 +651,17 @@ private struct RadarAlertsCard: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Label("Alerts", systemImage: "bell.badge")
                         .font(.body.weight(.semibold))
-                    Text("Get a notification when one of your stocks moves 5 % or more, publishes a company announcement or reports results. They arrive when iOS gives the app time, so they can be a few minutes late.")
+                    Text("Get a notification when one of your stocks moves 5 % or more, publishes an announcement, reports results, sees insider trades or short interest changes, or when HCA writes about it. They arrive when iOS gives the app time, so they can be a few minutes late.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                }
+            }
+            if isOn {
+                Button {
+                    isChoosing = true
+                } label: {
+                    Label("Choose alerts", systemImage: "slider.horizontal.3")
+                        .font(.subheadline.weight(.semibold))
                 }
             }
             if isDenied {
@@ -668,6 +677,9 @@ private struct RadarAlertsCard: View {
             }
         }
         .panel()
+        .sheet(isPresented: $isChoosing) {
+            AlertKindsSheet()
+        }
     }
 
     private func change(to value: Bool) async {
@@ -678,6 +690,48 @@ private struct RadarAlertsCard: View {
         } else {
             RadarAlerts.disable()
             isOn = false
+        }
+    }
+}
+
+private struct AlertKindsSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var kinds = RadarAlerts.kinds
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(AlertKind.allCases) { kind in
+                    Toggle(isOn: Binding(get: { kinds.contains(kind) }, set: { on in
+                        if on {
+                            kinds.insert(kind)
+                        } else {
+                            kinds.remove(kind)
+                        }
+                        RadarAlerts.kinds = kinds
+                    })) {
+                        Label {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(kind.title)
+                                Text(kind.detail)
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                            }
+                        } icon: {
+                            Image(systemName: kind.symbol)
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Choose alerts")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(role: .close) {
+                        dismiss()
+                    }
+                }
+            }
         }
     }
 }
