@@ -590,6 +590,7 @@ private struct RadarUpcomingSection: View {
 
 private struct UpcomingRow: View {
     let event: MarketEvent
+    @State private var holdings = Holdings.shared
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -625,6 +626,11 @@ private struct UpcomingRow: View {
                         Text(verbatim: dividend.formatted(.currency(code: event.instrument?.priceData?.tradeCurrency ?? "DKK").locale(locale)))
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.tint)
+                        if let holding = holdings.holding(event.company?.slug) {
+                            Text("\((dividend * holding.shares).formatted(.currency(code: holding.currency).precision(.fractionLength(0)).locale(locale))) for your \(holding.shares.formatted(.number.precision(.fractionLength(0...2)).locale(locale))) shares")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                     }
                 }
                 Spacer(minLength: 0)
@@ -750,6 +756,7 @@ private struct WatchlistVerdict: View {
     let stocks: [String: DanishStock]
     @State private var watchlist = Watchlist.shared
     @State private var radar = RadarStore.shared
+    @State private var holdings = Holdings.shared
     @Environment(MarketDesk.self) private var desk
     @Environment(\.locale) private var locale
 
@@ -758,7 +765,9 @@ private struct WatchlistVerdict: View {
             guard let slug = company.slug else { return nil }
             return stocks[slug]?.priceData?.diff1dPercentage ?? radar.details[slug]?.defaultInstrument?.priceData?.diff1dPercentage
         }
-        if changes.count >= 2 {
+        if let summary = Holdings.summary(holdings.positions(stocks: stocks, details: radar.details)) {
+            PortfolioTiles(summary: summary, index: desk.indexes.first { $0.symbol == "OMXC25" }?.priceData?.diff1dprc)
+        } else if changes.count >= 2 {
             let up = changes.filter { $0 > 0 }.count
             let down = changes.filter { $0 < 0 }.count
             let average = changes.reduce(0, +) / Double(changes.count)
@@ -1123,6 +1132,9 @@ private struct LetterIndex: View {
 
 private struct WatchlistEditor: View {
     @State private var watchlist = Watchlist.shared
+    @State private var holdings = Holdings.shared
+    @State private var editing: Company?
+    @Environment(\.locale) private var locale
 
     var body: some View {
         List {
@@ -1138,6 +1150,19 @@ private struct WatchlistEditor: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
+                    Spacer(minLength: 8)
+                    Button {
+                        editing = company
+                    } label: {
+                        if let holding = holdings.holding(company.slug) {
+                            Text("\(holding.shares.formatted(.number.precision(.fractionLength(0...2)).locale(locale))) shares")
+                        } else {
+                            Text("Holding")
+                        }
+                    }
+                    .font(.caption.weight(.semibold))
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
                 }
             }
             .onDelete { offsets in
@@ -1152,6 +1177,10 @@ private struct WatchlistEditor: View {
             if watchlist.companies.isEmpty {
                 ContentUnavailableView("No companies yet", systemImage: "dot.radiowaves.left.and.right")
             }
+        }
+        .sheet(item: $editing) { company in
+            let quote = Holdings.quote(for: company.slug)
+            HoldingSheet(company: company, price: quote?.price, currency: quote?.currency ?? "DKK")
         }
         .pageTitle(Text("Your stocks"))
     }

@@ -244,6 +244,7 @@ struct PeriodReport {
     let indexYTD: Double?
     let portfolioLine: [MarketIndex.Point]
     let indexLine: [MarketIndex.Point]
+    let weighted: Bool
     let up: Int
     let down: Int
     let announcements: Int
@@ -294,20 +295,22 @@ struct PeriodPlanner {
         let indexYTD = Self.change(from: index.last { $0.date <= yearStart }?.value, to: index.last?.value)
         let indexPoints = (indexBase.map { [$0] } ?? []) + index.filter { $0.date > start }
         let indexLine = indexBase.map { base in indexPoints.map { MarketIndex.Point(date: $0.date, value: $0.value / base.value * 100) } } ?? []
-        let portfolioLine = portfolio(rows: rows, start: start, dates: indexPoints.map(\.date))
+        let (portfolioLine, weighted) = portfolio(rows: rows, start: start, dates: indexPoints.map(\.date))
+        let shownAverage = weighted ? (portfolioLine.last.map { $0.value - 100 } ?? average) : average
         let reaches = rows.map { histories[$0.slug]?.reach ?? .distantFuture }
         return PeriodReport(
             period: period,
             start: start,
             companies: rows,
-            headline: headline(average: average, index: indexChange),
+            headline: headline(average: shownAverage, index: indexChange),
             points: overview(rows),
-            average: average,
+            average: shownAverage,
             averageYTD: averageYTD,
             index: indexChange,
             indexYTD: indexYTD,
             portfolioLine: portfolioLine,
             indexLine: indexLine,
+            weighted: weighted,
             up: changes.filter { $0 > 0 }.count,
             down: changes.filter { $0 < 0 }.count,
             announcements: rows.reduce(0) { $0 + $1.announcements.count + $1.routineCount },
@@ -375,12 +378,16 @@ struct PeriodPlanner {
         )
     }
 
-    private func portfolio(rows: [CompanyPeriod], start: Date, dates: [Date]) -> [MarketIndex.Point] {
-        let series = rows.compactMap { row -> (base: Double, prices: [PeriodPrice])? in
+    private func portfolio(rows: [CompanyPeriod], start: Date, dates: [Date]) -> (line: [MarketIndex.Point], weighted: Bool) {
+        let holdings = Holdings.shared
+        let held = rows.filter { holdings.holding($0.slug) != nil }
+        let weighted = !held.isEmpty
+        let series = (weighted ? held : rows).compactMap { row -> (base: Double, weight: Double, prices: [PeriodPrice])? in
             guard let prices = histories[row.slug]?.prices, let base = Self.base(prices, before: start), base.price > 0 else { return nil }
-            return (base.price, prices)
+            return (base.price, weighted ? (holdings.holding(row.slug)?.shares ?? 0) * base.price : 1, prices)
         }
-        guard !series.isEmpty else { return [] }
+        let totalWeight = series.reduce(0) { $0 + $1.weight }
+        guard !series.isEmpty, totalWeight > 0 else { return ([], weighted) }
         let grid = dates.isEmpty ? (series[0].prices.filter { $0.date > start }.map(\.date)) : dates
         var cursors = Array(repeating: 0, count: series.count)
         var line: [MarketIndex.Point] = []
@@ -393,11 +400,11 @@ struct PeriodPlanner {
                 }
                 cursors[position] = cursor
                 let price = item.prices[cursor].date <= date ? item.prices[cursor].price : item.base
-                total += price / item.base
+                total += price / item.base * item.weight
             }
-            line.append(MarketIndex.Point(date: date, value: total / Double(series.count) * 100))
+            line.append(MarketIndex.Point(date: date, value: total / totalWeight * 100))
         }
-        return line
+        return (line, weighted)
     }
 
     private func mentions(_ slug: String, start: Date) -> [Headline] {

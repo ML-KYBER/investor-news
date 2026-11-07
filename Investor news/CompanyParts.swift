@@ -178,7 +178,7 @@ struct AgendaItem: Identifiable {
     let title: String
     var detail: Text?
 
-    static func items(for profile: CompanyProfile, locale: Locale) -> [AgendaItem] {
+    static func items(for profile: CompanyProfile, locale: Locale, holding: Holding? = nil) -> [AgendaItem] {
         let meetings = profile.upcomingMeetings
         let meetingDays = meetings.compactMap(\.agmDate).map { Calendar.current.startOfDay(for: $0) }
         var items: [AgendaItem] = []
@@ -193,6 +193,11 @@ struct AgendaItem: Identifiable {
                     detail = Text("\(money) per share, paid \(payment.formatted(.dateTime.day().month(.abbreviated).locale(locale)))")
                 } else {
                     detail = Text("\(money) per share")
+                }
+                if let holding {
+                    let payout = CompanyFormat.money(amount * holding.shares, currency: profile.currency, locale: locale)
+                    let shares = holding.shares.formatted(.number.precision(.fractionLength(0...2)).locale(locale))
+                    detail = (detail ?? Text(verbatim: "")) + Text(verbatim: ". ") + Text("\(payout) for your \(shares) shares")
                 }
             }
             items.append(AgendaItem(id: event.id, day: day, title: event.title(locale: locale), detail: detail))

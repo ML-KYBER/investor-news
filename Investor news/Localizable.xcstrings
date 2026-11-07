@@ -944,6 +944,16 @@
         }
       }
     },
+    "%@ for your %@ shares" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ for dine %@ aktier"
+          }
+        }
+      }
+    },
     "%@ holds %@ short" : {
       "localizations" : {
         "da" : {
@@ -2654,6 +2664,16 @@
         }
       }
     },
+    "Add your holding" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilføj din beholdning"
+          }
+        }
+      }
+    },
     "After a company announcement" : {
       "localizations" : {
         "da" : {
@@ -2932,6 +2952,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Meddelelser, analyser og kurser kommer fra Inderes. Porteføljen er ligevægtet, da appen ikke kender størrelsen på positionerne."
+          }
+        }
+      }
+    },
+    "Announcements, research and prices come from Inderes. The portfolio is weighted by your holdings; followed companies without a holding are left out of the curve." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meddelelser, analyser og kurser kommer fra Inderes. Porteføljen er vægtet efter din beholdning; fulgte selskaber uden beholdning er ikke med i kurven."
           }
         }
       }
@@ -3352,6 +3382,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Køb"
+          }
+        }
+      }
+    },
+    "Buy price" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Købskurs"
           }
         }
       }
@@ -5038,6 +5078,16 @@
         }
       }
     },
+    "Holding" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beholdning"
+          }
+        }
+      }
+    },
     "Hours" : {
       "localizations" : {
         "da" : {
@@ -5426,6 +5476,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fastholdt"
+          }
+        }
+      }
+    },
+    "Kept on this iPhone only. The buy price is optional and gives the return since you bought." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemmes kun på denne iPhone. Købskursen er valgfri og giver afkastet, siden du købte."
           }
         }
       }
@@ -7036,6 +7096,16 @@
         }
       }
     },
+    "Optional" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valgfri"
+          }
+        }
+      }
+    },
     "Options exercised" : {
       "localizations" : {
         "da" : {
@@ -7752,6 +7822,16 @@
         }
       }
     },
+    "Remove holding" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fjern beholdning"
+          }
+        }
+      }
+    },
     "Report (PDF)" : {
       "localizations" : {
         "da" : {
@@ -7970,6 +8050,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Samme kvartal sidste år, %@: %@"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gem"
           }
         }
       }
@@ -8244,6 +8334,16 @@
         }
       }
     },
+    "Shares and buy price, kept on this iPhone. Gives value, today's change and the return." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antal aktier og købskurs, gemt på denne iPhone. Giver værdi, dagens ændring og afkastet."
+          }
+        }
+      }
+    },
     "Shares traded" : {
       "localizations" : {
         "da" : {
@@ -8465,6 +8565,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tilmeldt"
+          }
+        }
+      }
+    },
+    "Since purchase" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siden køb"
+          }
+        }
+      }
+    },
+    "since purchase %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "siden køb %@"
           }
         }
       }
@@ -9291,6 +9411,16 @@
         }
       }
     },
+    "today (%@)" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "i dag (%@)"
+          }
+        }
+      }
+    },
     "Today's market" : {
       "localizations" : {
         "da" : {
@@ -9963,6 +10093,16 @@
         }
       }
     },
+    "Worth now" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Værdi nu"
+          }
+        }
+      }
+    },
     "Worth today" : {
       "localizations" : {
         "da" : {
@@ -10151,12 +10291,32 @@
         }
       }
     },
+    "Your holding" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din beholdning"
+          }
+        }
+      }
+    },
     "Your Inderes login has expired. Log in again." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dit Inderes-login er udløbet. Log ind igen."
+          }
+        }
+      }
+    },
+    "Your portfolio" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din portefølje"
           }
         }
       }

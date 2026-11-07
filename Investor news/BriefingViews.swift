@@ -29,6 +29,7 @@ struct BriefingPane: View {
     @State private var watchlist = Watchlist.shared
     @State private var radar = RadarStore.shared
     @State private var desk = MarketDesk.shared
+    @State private var holdings = Holdings.shared
     @AppStorage(RadarProfile.key) private var profile = RadarProfile.investor
     @Environment(\.locale) private var locale
 
@@ -93,7 +94,9 @@ struct BriefingPane: View {
                     if let change = desk.indexes.first(where: { $0.symbol == "OMXC25" })?.priceData?.diff1dprc {
                         PaneStat(title: Text(verbatim: "C25"), change: change, detail: desk.indexes.first { $0.symbol == "OMXC25" }?.priceData?.livePrice.map { $0.formatted(.number.precision(.fractionLength(2)).locale(locale)) })
                     }
-                    if let own = ownStats() {
+                    if let summary = Holdings.summary(holdings.positions(stocks: MediaBarometer.stocks(desk.stocks), details: radar.details)), let percent = summary.dayPercent {
+                        PaneStat(title: Text("Your portfolio"), change: percent, detail: summary.dayChange.formatted(.currency(code: summary.currency).sign(strategy: .always()).precision(.fractionLength(0)).locale(locale)))
+                    } else if let own = ownStats() {
                         PaneStat(title: Text("Your stocks"), change: own.average, detail: String(localized: LocalizedStringResource("\(own.up) up, \(own.down) down", locale: locale)))
                     }
                 }
@@ -760,6 +763,7 @@ private struct AgendaPanel: View {
 private struct AgendaLine: View {
     let ref: FactRef
     @State private var universe = Universe.shared
+    @State private var holdings = Holdings.shared
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -787,6 +791,11 @@ private struct AgendaLine: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
+                    if case .event(let event)? = fact?.payload, let dividend = event.dividend, let holding = holdings.holding(ref.slug) {
+                        Text("\((dividend * holding.shares).formatted(.currency(code: holding.currency).precision(.fractionLength(0)).locale(locale))) for your \(holding.shares.formatted(.number.precision(.fractionLength(0...2)).locale(locale))) shares")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.tint)
+                    }
                     if hasTime {
                         Text(verbatim: ref.date.formatted(.dateTime.hour().minute().locale(locale)))
                             .font(.caption.weight(.semibold))

@@ -13,6 +13,7 @@ struct CompanyView: View {
     @State private var showsTools = false
     @State private var isAsking = false
     @State private var earnings = EarningsStore.shared
+    @State private var holdings = Holdings.shared
 
     private var hero: Presentation? {
         feeds?.presentations.items.filter(\.isLiveOrUpcoming).min { $0.liveTime < $1.liveTime }
@@ -33,6 +34,7 @@ struct CompanyView: View {
                     }
                     if let profile, let price = profile.price {
                         PriceCard(profile: profile, price: price, history: history)
+                        HoldingRow(company: company, price: price, change: profile.defaultInstrument?.priceData?.diff1dPercentage, currency: profile.currency)
                     }
                 }
 
@@ -48,7 +50,7 @@ struct CompanyView: View {
                     KeyFactsSection(profile: profile) {
                         showsNumbers = true
                     }
-                    let agenda = AgendaItem.items(for: profile, locale: locale)
+                    let agenda = AgendaItem.items(for: profile, locale: locale, holding: holdings.holding(company.slug))
                     if !agenda.isEmpty {
                         VStack(alignment: .leading, spacing: 14) {
                             SectionTitle(title: "Upcoming")

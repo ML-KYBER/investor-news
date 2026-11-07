@@ -83,6 +83,7 @@ final class Watchlist {
     }
 
     private func save() {
+        Holdings.shared.prune(keeping: slugs)
         UserDefaults.standard.set(try? JSONEncoder().encode(companies), forKey: Self.storageKey)
         UserDefaults.standard.set(Array(fromInderes), forKey: Self.importedKey)
         UserDefaults.standard.set(Array(dismissed), forKey: Self.dismissedKey)

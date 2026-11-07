@@ -736,7 +736,11 @@ private struct PeriodFootnote: View {
     var body: some View {
         let L = Localizer(locale: locale)
         VStack(alignment: .leading, spacing: 6) {
-            Text("Announcements, research and prices come from Inderes. The portfolio is equal-weighted, since the app doesn't know the position sizes.")
+            if report.weighted {
+                Text("Announcements, research and prices come from Inderes. The portfolio is weighted by your holdings; followed companies without a holding are left out of the curve.")
+            } else {
+                Text("Announcements, research and prices come from Inderes. The portfolio is equal-weighted, since the app doesn't know the position sizes.")
+            }
             if let since = report.archiveSince, since > report.start {
                 Text(verbatim: L("News comes from the app's archive, which keeps articles about the followed companies from \(L.shortDate(since))."))
             }
