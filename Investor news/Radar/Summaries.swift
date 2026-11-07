@@ -322,36 +322,48 @@ struct TranscriptCard: View {
     let presentation: Presentation
     @State private var transcript: Transcript?
     @State private var hasLoaded = false
+    @Environment(\.locale) private var locale
 
     var body: some View {
         Group {
             if let transcript, !transcript.text.isEmpty {
+                let usesAI = OnDeviceAI.isAvailable(locale: locale)
                 VStack(alignment: .leading, spacing: 14) {
-                    SummaryCard(id: "transcript-" + presentation.id, title: presentation.title, text: transcript.text, heading: "The webcast in short", footnote: "Summarised on your iPhone from Inderes' transcript. Check the recording before you act on it.")
                     NavigationLink {
-                        TranscriptPage(presentation: presentation, transcript: transcript)
+                        TranscriptDetail(presentation: presentation, previous: nil, transcript: transcript)
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "text.quote")
-                                .font(.footnote.weight(.semibold))
+                                .font(.body.weight(.semibold))
                                 .foregroundStyle(.tint)
-                                .frame(width: 30, height: 30)
-                                .background(.tint.opacity(0.12), in: .circle)
+                                .frame(width: 40, height: 40)
+                                .background(.tint.opacity(0.12), in: .rect(cornerRadius: 10))
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Read the transcript")
-                                    .font(.headline)
-                                Text("\(transcript.minutes) minutes, \(transcript.segments.count) segments")
+                                HStack(spacing: 6) {
+                                    Text("Transcript")
+                                        .font(.headline)
+                                    if usesAI {
+                                        Image(systemName: "apple.intelligence")
+                                            .font(.footnote.weight(.semibold))
+                                            .foregroundStyle(.tint)
+                                            .accessibilityLabel(Text("Uses Apple Intelligence"))
+                                    }
+                                }
+                                Text(usesAI ? "\(transcript.minutes) minutes. Key quotes, Q&A, tone and search" : "\(transcript.minutes) minutes. Full text and search")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
+                                    .multilineTextAlignment(.leading)
                             }
-                            Spacer()
+                            Spacer(minLength: 0)
                             Image(systemName: "chevron.right")
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(.tertiary)
                         }
+                        .contentShape(.rect)
                         .panel()
                     }
                     .buttonStyle(.plain)
+                    SummaryCard(id: "transcript-" + presentation.id, title: presentation.title, text: transcript.text, heading: "The webcast in short", footnote: "Summarised on your iPhone from Inderes' transcript. Check the recording before you act on it.")
                 }
             }
         }

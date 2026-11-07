@@ -21,16 +21,6 @@
         }
       }
     },
-    "%lld minutes, %lld segments" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld minutter, %2$lld afsnit"
-          }
-        }
-      }
-    },
     "%lld of %lld" : {
       "localizations" : {
         "da" : {
@@ -349,16 +339,6 @@
         }
       }
     },
-    "Listed companies and all of HCA's presentations, research, news and videos." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Børsnoterede virksomheder og alle HCA's præsentationer, analyser, nyheder og videoer."
-          }
-        }
-      }
-    },
     "Listen" : {
       "localizations" : {
         "da" : {
@@ -517,16 +497,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Radar alerts and the morning briefing arrive as notifications. Live Activities follow HCA's presentations and Morgenbørs on the Lock Screen and in the Dynamic Island while they're live."
-          }
-        }
-      }
-    },
-    "Read the transcript" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Læs transskriptionen"
           }
         }
       }
@@ -2076,6 +2046,26 @@
         }
       }
     },
+    "%lld minutes. Full text and search" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld minutter. Hele teksten og søgning"
+          }
+        }
+      }
+    },
+    "%lld minutes. Key quotes, Q&A, tone and search" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld minutter. Nøglecitater, Q&A, tone og søgning"
+          }
+        }
+      }
+    },
     "%lld more" : {
       "localizations" : {
         "da" : {
@@ -3386,6 +3376,16 @@
         }
       }
     },
+    "All companies" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle virksomheder"
+          }
+        }
+      }
+    },
     "All company announcements" : {
       "localizations" : {
         "da" : {
@@ -4505,6 +4505,46 @@
         }
       }
     },
+    "Choose a company to read its calls." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg en virksomhed for at læse dens præsentationer."
+          }
+        }
+      }
+    },
+    "Choose a company to see its years, quarters and TTM." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg en virksomhed for at se år, kvartaler og TTM."
+          }
+        }
+      }
+    },
+    "Choose a company to value it with a DCF." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg en virksomhed for at værdiansætte den med en DCF."
+          }
+        }
+      }
+    },
+    "Choose a company to write your own estimates." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg en virksomhed for at skrive dine egne estimater."
+          }
+        }
+      }
+    },
     "Choose alerts" : {
       "localizations" : {
         "da" : {
@@ -4645,6 +4685,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Selskabsmeddelelser"
+          }
+        }
+      }
+    },
+    "Company data" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Virksomhedsdata"
           }
         }
       }
@@ -5556,6 +5606,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aftenbriefing"
+          }
+        }
+      }
+    },
+    "Every call as searchable text" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle præsentationer som søgbar tekst"
           }
         }
       }
@@ -7518,6 +7578,16 @@
         }
       }
     },
+    "Listed companies and all of HCA's presentations, transcripts, research, news and videos." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Børsnoterede virksomheder og alle HCA's præsentationer, transskriptioner, analyser, nyheder og videoer."
+          }
+        }
+      }
+    },
     "Listing" : {
       "localizations" : {
         "da" : {
@@ -7917,6 +7987,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Market cap"
+          }
+        }
+      }
+    },
+    "Market data" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markedsdata"
           }
         }
       }
@@ -11423,6 +11503,16 @@
         }
       }
     },
+    "Search transcripts" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Søg i transskriptioner"
+          }
+        }
+      }
+    },
     "Search videos" : {
       "localizations" : {
         "da" : {
@@ -14380,6 +14470,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "With %@ WACC, %@ growth and %@ terminal growth."
+          }
+        }
+      }
+    },
+    "With your estimates" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Med dine estimater"
           }
         }
       }

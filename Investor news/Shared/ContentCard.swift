@@ -9,6 +9,7 @@ struct ContentCard: View {
     var isToday = false
     var company: Company?
     var startsAt: Date?
+    var hasTranscript = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -26,6 +27,9 @@ struct ContentCard: View {
                                 }
                                 if isSignedUp {
                                     SignedUpBadge()
+                                }
+                                if hasTranscript {
+                                    TranscriptBadge()
                                 }
                             }
                         }
@@ -167,5 +171,22 @@ struct TodayBadge: View {
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .background(.white, in: .capsule)
+    }
+}
+
+struct TranscriptBadge: View {
+    var isOnImage = true
+
+    var body: some View {
+        HStack(spacing: 3) {
+            Image(systemName: "text.quote")
+            Text("Transcript")
+        }
+        .font(.caption2.bold())
+        .textCase(.uppercase)
+        .foregroundStyle(isOnImage ? AnyShapeStyle(.white) : AnyShapeStyle(.tint))
+        .padding(.horizontal, 6)
+        .padding(.vertical, 2)
+        .background(isOnImage ? AnyShapeStyle(.black.opacity(0.55)) : AnyShapeStyle(.tint.opacity(0.12)), in: .capsule)
     }
 }

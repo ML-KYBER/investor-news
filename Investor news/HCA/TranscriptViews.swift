@@ -214,6 +214,12 @@ struct TranscriptDetail: View {
     @State private var isPlaying = false
     @Environment(\.locale) private var locale
 
+    init(presentation: Presentation, previous: Presentation?, transcript: Transcript? = nil) {
+        self.presentation = presentation
+        self.previous = previous
+        _transcript = State(initialValue: transcript)
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
@@ -346,7 +352,9 @@ struct TranscriptDetail: View {
         }
         .task {
             guard !hasLoaded else { return }
-            transcript = try? await InderesAPI.transcript(id: presentation.id)
+            if transcript == nil {
+                transcript = try? await InderesAPI.transcript(id: presentation.id)
+            }
             hasLoaded = true
             guard let transcript, !transcript.segments.isEmpty else { return }
             if let cached = TranscriptAnalysis.cached(presentation.id, locale: locale) {
@@ -358,6 +366,10 @@ struct TranscriptDetail: View {
                 }
                 isWriting = false
             }
+            var previous = self.previous
+            if previous == nil {
+                previous = await Self.previousCall(before: presentation)
+            }
             if let previous {
                 if let cached = TranscriptAnalysis.cached(previous.id, locale: locale) {
                     previousTone = cached.tone
@@ -366,6 +378,12 @@ struct TranscriptDetail: View {
                 }
             }
         }
+    }
+
+    private static func previousCall(before presentation: Presentation) async -> Presentation? {
+        guard let slug = presentation.company?.slug, let id = try? await InderesAPI.companyID(slug: slug) else { return nil }
+        let calls = (try? await InderesAPI.transcripts(companyID: id, first: 20)) ?? []
+        return calls.map(\.presentation).filter { $0.liveTime < presentation.liveTime }.max { $0.liveTime < $1.liveTime }
     }
 
     private func section<Content: View>(_ title: LocalizedStringKey, symbol: String, @ViewBuilder content: () -> Content) -> some View {

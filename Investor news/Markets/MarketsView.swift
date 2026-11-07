@@ -352,6 +352,7 @@ private struct ReturnFigure: View {
 
 private enum MarketRoute: Hashable {
     case tools, indexes, screener, announcements, shorts, stockCalendar, dividendCalendar, rates, macro, listings, meetings, transcripts
+    case analysis(AnalysisTool)
 
     @ViewBuilder
     var destination: some View {
@@ -368,25 +369,40 @@ private enum MarketRoute: Hashable {
         case .listings: ListingsView()
         case .meetings: GeneralMeetingsView()
         case .transcripts: TranscriptsPage()
+        case .analysis(let tool): AnalysisCompanyPicker(tool: tool)
         }
     }
 }
 
-private struct ToolsPage: View {
+struct ToolsPage: View {
+    private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                ToolTile(title: "Markets", symbol: "chart.bar.fill", route: .indexes)
-                ToolTile(title: "Screener", symbol: "line.3.horizontal.decrease.circle.fill", route: .screener)
-                ToolTile(title: "Company announcements", symbol: "megaphone.fill", route: .announcements)
-                ToolTile(title: "Short positions", symbol: "chart.line.downtrend.xyaxis", route: .shorts)
-                ToolTile(title: "Stock calendar", symbol: "calendar", route: .stockCalendar)
-                ToolTile(title: "Dividend calendar", symbol: "banknote.fill", route: .dividendCalendar)
-                ToolTile(title: "FX and rates", symbol: "dollarsign.arrow.circlepath", route: .rates)
-                ToolTile(title: "Macro calendar", symbol: "globe.europe.africa.fill", route: .macro)
-                ToolTile(title: "Listings", symbol: "storefront.fill", route: .listings)
-                ToolTile(title: "General meetings", symbol: "person.3.fill", route: .meetings)
-                ToolTile(title: "Transcripts", symbol: "text.quote", route: .transcripts)
+            VStack(alignment: .leading, spacing: 14) {
+                SectionTitle(title: "Analysis")
+                LazyVGrid(columns: columns, spacing: 12) {
+                    ForEach(AnalysisTool.allCases) { tool in
+                        NavigationLink(value: tool == .transcripts ? MarketRoute.transcripts : MarketRoute.analysis(tool)) {
+                            tool.tile
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                SectionTitle(title: "Market data")
+                    .padding(.top, 14)
+                LazyVGrid(columns: columns, spacing: 12) {
+                    ToolTile(title: "Markets", symbol: "chart.bar.fill", route: .indexes)
+                    ToolTile(title: "Screener", symbol: "line.3.horizontal.decrease.circle.fill", route: .screener)
+                    ToolTile(title: "Company announcements", symbol: "megaphone.fill", route: .announcements)
+                    ToolTile(title: "Short positions", symbol: "chart.line.downtrend.xyaxis", route: .shorts)
+                    ToolTile(title: "Stock calendar", symbol: "calendar", route: .stockCalendar)
+                    ToolTile(title: "Dividend calendar", symbol: "banknote.fill", route: .dividendCalendar)
+                    ToolTile(title: "FX and rates", symbol: "dollarsign.arrow.circlepath", route: .rates)
+                    ToolTile(title: "Macro calendar", symbol: "globe.europe.africa.fill", route: .macro)
+                    ToolTile(title: "Listings", symbol: "storefront.fill", route: .listings)
+                    ToolTile(title: "General meetings", symbol: "person.3.fill", route: .meetings)
+                }
             }
             .padding(.horizontal)
             .padding(.vertical, 12)

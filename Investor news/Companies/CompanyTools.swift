@@ -12,6 +12,18 @@ struct CompanyToolsView: View {
             VStack(alignment: .leading, spacing: 20) {
                 CompanyContextHeader(company: company)
                 if let profile {
+                    SectionTitle(title: "Analysis")
+                    LazyVGrid(columns: Browse.columns, spacing: 12) {
+                        ForEach(AnalysisTool.allCases) { entry in
+                            tool {
+                                AnalysisToolView(tool: entry, company: company, profile: profile)
+                            } label: {
+                                entry.tile
+                            }
+                        }
+                    }
+                    SectionTitle(title: "Company data")
+                        .padding(.top, 8)
                     LazyVGrid(columns: Browse.columns, spacing: 12) {
                         tool {
                             InsiderTradesView(company: company, trades: profile.insiderTrades)
@@ -58,30 +70,6 @@ struct CompanyToolsView: View {
                             } label: {
                                 CompanyToolTile(title: "Return calculator", symbol: "plus.forwardslash.minus", detail: Text("If you had invested"))
                             }
-                        }
-                    }
-                    SectionTitle(title: "Analysis")
-                        .padding(.top, 8)
-                    LazyVGrid(columns: Browse.columns, spacing: 12) {
-                        tool {
-                            StatementsView(company: company)
-                        } label: {
-                            CompanyToolTile(title: "Financial statements", symbol: "list.bullet.rectangle.portrait", detail: Text("Years, quarters, TTM, CSV"))
-                        }
-                        tool {
-                            ValuationView(company: company, profile: profile)
-                        } label: {
-                            CompanyToolTile(title: "Valuation", symbol: "function", detail: Text("DCF, sensitivity, what the price assumes"), isAI: true)
-                        }
-                        tool {
-                            EstimatesView(company: company, profile: profile)
-                        } label: {
-                            CompanyToolTile(title: "Estimates", symbol: "pencil.and.list.clipboard", detail: Text("Your own, scored against results"))
-                        }
-                        tool {
-                            TranscriptsTool(company: company)
-                        } label: {
-                            CompanyToolTile(title: "Transcripts", symbol: "text.quote", detail: Text("Summary, quotes, Q&A, tone"), isAI: true)
                         }
                     }
                 } else {

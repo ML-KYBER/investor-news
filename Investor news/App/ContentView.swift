@@ -188,6 +188,10 @@ private enum DebugScreen: Identifiable {
     case clients
     case live
     case reading
+    case marketTools
+    case analysis(String)
+    case search(String)
+    case presentations
 
     init?(argument: String) {
         if argument.hasPrefix("company/") {
@@ -212,6 +216,14 @@ private enum DebugScreen: Identifiable {
             self = .live
         } else if argument == "reading" {
             self = .reading
+        } else if argument == "marketTools" {
+            self = .marketTools
+        } else if argument.hasPrefix("analysis/") {
+            self = .analysis(String(argument.dropFirst(9)))
+        } else if argument.hasPrefix("search/") {
+            self = .search(String(argument.dropFirst(7)))
+        } else if argument == "presentations" {
+            self = .presentations
         } else {
             return nil
         }
@@ -230,6 +242,10 @@ private enum DebugScreen: Identifiable {
         case .clients: "clients"
         case .live: "live"
         case .reading: "reading"
+        case .marketTools: "marketTools"
+        case .analysis(let tool): "analysis-" + tool
+        case .search(let term): "search-" + term
+        case .presentations: "presentations"
         }
     }
 
@@ -247,9 +263,21 @@ private enum DebugScreen: Identifiable {
         case .clients: ClientsPage()
         case .live: LiveChannelsPage()
         case .reading: ReadingListPage()
+        case .marketTools: ToolsPage()
+        case .analysis(let tool): AnalysisCompanyPicker(tool: AnalysisTool(rawValue: tool) ?? .statements)
+        case .search(let term): SearchPage(query: term.replacingOccurrences(of: "+", with: " "))
+        case .presentations: DebugPresentations()
         }
     }
 }
+private struct DebugPresentations: View {
+    @State private var feed = Feed(fetch: { cursor in try await InderesAPI.presentations(upcoming: false, after: cursor) })
+
+    var body: some View {
+        VideoLibrary(title: "Presentations", feed: feed, include: { $0.isLive != true })
+    }
+}
+
 private struct DebugToolsLoader: View {
     let slug: String
     @State private var profile: CompanyProfile?

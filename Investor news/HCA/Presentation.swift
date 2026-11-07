@@ -11,6 +11,11 @@ nonisolated struct Presentation: Identifiable, Codable, Published {
     let publishers: [Report.Name]?
     let companies: [Company]?
     let pageUrl: String?
+    var transcript: TranscriptMark? = nil
+
+    var hasTranscript: Bool {
+        transcript != nil
+    }
 
     var shareURL: URL? {
         pageUrl.flatMap { URL(string: "https://www.inderes.dk" + $0) }
@@ -27,4 +32,12 @@ nonisolated struct Presentation: Identifiable, Codable, Published {
     var isLiveOrUpcoming: Bool {
         isLive == true || liveTime > .now
     }
+}
+
+nonisolated struct TranscriptMark: Codable, Sendable {
+    struct Speaker: Codable, Sendable {
+        let speakerId: String?
+    }
+
+    let speakers: [Speaker]?
 }

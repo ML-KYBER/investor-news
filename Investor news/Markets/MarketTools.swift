@@ -547,3 +547,232 @@ private struct RecentListingRow: View {
         }
     }
 }
+
+nonisolated enum AnalysisTool: String, CaseIterable, Identifiable, Hashable {
+    case statements, valuation, estimates, transcripts
+
+    var id: String { rawValue }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .statements: "Financial statements"
+        case .valuation: "Valuation"
+        case .estimates: "Estimates"
+        case .transcripts: "Transcripts"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .statements: "list.bullet.rectangle.portrait"
+        case .valuation: "function"
+        case .estimates: "pencil.and.list.clipboard"
+        case .transcripts: "text.quote"
+        }
+    }
+
+    var detail: LocalizedStringKey {
+        switch self {
+        case .statements: "Years, quarters, TTM, CSV"
+        case .valuation: "DCF, sensitivity, what the price assumes"
+        case .estimates: "Your own, scored against results"
+        case .transcripts: "Summary, quotes, Q&A, tone"
+        }
+    }
+
+    var prompt: LocalizedStringKey {
+        switch self {
+        case .statements: "Choose a company to see its years, quarters and TTM."
+        case .valuation: "Choose a company to value it with a DCF."
+        case .estimates: "Choose a company to write your own estimates."
+        case .transcripts: "Choose a company to read its calls."
+        }
+    }
+
+    var isAI: Bool {
+        self == .valuation || self == .transcripts
+    }
+
+    @MainActor var tile: some View {
+        CompanyToolTile(title: title, symbol: symbol, detail: Text(detail), isAI: isAI)
+    }
+}
+
+struct AnalysisToolView: View {
+    let tool: AnalysisTool
+    let company: Company
+    @State private var profile: CompanyProfile?
+    @State private var hasLoaded: Bool
+
+    init(tool: AnalysisTool, company: Company, profile: CompanyProfile? = nil) {
+        self.tool = tool
+        self.company = company
+        _profile = State(initialValue: profile)
+        _hasLoaded = State(initialValue: profile != nil || tool == .statements || tool == .transcripts)
+    }
+
+    var body: some View {
+        Group {
+            if hasLoaded {
+                switch tool {
+                case .statements: StatementsView(company: company)
+                case .valuation: ValuationView(company: company, profile: profile)
+                case .estimates: EstimatesView(company: company, profile: profile)
+                case .transcripts: TranscriptsTool(company: company)
+                }
+            } else {
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color(.canvas))
+            }
+        }
+        .task {
+            guard !hasLoaded else { return }
+            if let slug = company.slug {
+                profile = try? await InderesAPI.companyProfile(slug)
+            }
+            hasLoaded = true
+        }
+    }
+}
+
+struct AnalysisCompanyPicker: View {
+    let tool: AnalysisTool
+    @State private var desk = MarketDesk.shared
+    @State private var watchlist = Watchlist.shared
+    @State private var estimates = OwnEstimates.shared
+    @State private var query = ""
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let stocks = MediaBarometer.stocks(desk.stocks).values
+            .filter { $0.company?.slug != nil }
+            .sorted { $0.title.compare($1.title, options: .caseInsensitive, locale: locale) == .orderedAscending }
+        let term = query.trimmingCharacters(in: .whitespaces)
+        let matches = term.isEmpty ? stocks : stocks.filter { $0.title.localizedCaseInsensitiveContains(term) }
+        let estimated = tool == .estimates && term.isEmpty ? stocks.filter { !estimates.estimates(for: $0.company?.slug).isEmpty } : []
+        let followed = term.isEmpty ? stocks.filter { watchlist.contains($0.company?.slug) } : []
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 14) {
+                Text(tool.prompt)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 4)
+                    .padding(.bottom, 6)
+                if !estimated.isEmpty {
+                    SectionTitle(title: "With your estimates")
+                    rows(estimated)
+                        .padding(.bottom, 14)
+                }
+                if !followed.isEmpty {
+                    SectionTitle(title: "Following")
+                    rows(followed)
+                        .padding(.bottom, 14)
+                }
+                if term.isEmpty {
+                    if !stocks.isEmpty {
+                        SectionTitle(title: "All companies")
+                    }
+                    ForEach(LetterGroup.groups(matches)) { group in
+                        GroupHeading(title: Text(verbatim: group.letter))
+                        rows(group.stocks)
+                            .padding(.bottom, 6)
+                    }
+                } else if !matches.isEmpty {
+                    SectionTitle(title: "Matches")
+                    rows(matches)
+                }
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 12)
+        }
+        .background(Color(.canvas))
+        .scrollDismissesKeyboard(.interactively)
+        .overlay {
+            if stocks.isEmpty {
+                ProgressView()
+            } else if matches.isEmpty {
+                ContentUnavailableView.search(text: term)
+            }
+        }
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search companies"))
+        .pageTitle(Text(tool.title))
+        .task {
+            if !desk.hasLoaded {
+                await desk.load(language: locale.language.languageCode?.identifier ?? "da")
+            }
+        }
+    }
+
+    private func rows(_ stocks: [DanishStock]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(Array(stocks.enumerated()), id: \.element.id) { index, stock in
+                if index > 0 {
+                    Divider()
+                }
+                if let company = stock.company?.summary.company {
+                    NavigationLink {
+                        AnalysisToolView(tool: tool, company: company)
+                    } label: {
+                        AnalysisCompanyRow(stock: stock, company: company)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .panel()
+    }
+}
+
+private struct LetterGroup: Identifiable {
+    let letter: String
+    let stocks: [DanishStock]
+
+    var id: String { letter }
+
+    static func groups(_ stocks: [DanishStock]) -> [LetterGroup] {
+        var order: [String] = []
+        var grouped: [String: [DanishStock]] = [:]
+        for stock in stocks {
+            let letter = stock.title.first.map { $0.isLetter ? String($0).uppercased() : "#" } ?? "#"
+            if grouped[letter] == nil {
+                order.append(letter)
+            }
+            grouped[letter, default: []].append(stock)
+        }
+        return order.map { LetterGroup(letter: $0, stocks: grouped[$0] ?? []) }
+    }
+}
+
+private struct AnalysisCompanyRow: View {
+    let stock: DanishStock
+    let company: Company
+
+    var body: some View {
+        HStack(spacing: 12) {
+            CompanyAvatar(company: company, size: 36)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: stock.title)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                if let sector = stock.sector {
+                    Text(LocalizedStringKey(sector))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            Spacer(minLength: 8)
+            if stock.company?.isCoveredBy?.contains(InderesAPI.publisher) == true {
+                Image(systemName: "checkmark.seal.fill")
+                    .font(.footnote)
+                    .foregroundStyle(.tint)
+                    .accessibilityLabel(Text("HCA client"))
+            }
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tertiary)
+        }
+        .contentShape(.rect)
+    }
+}

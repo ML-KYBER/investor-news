@@ -123,6 +123,14 @@ struct HCAView: View {
                 }
                 Divider()
                 NavigationLink {
+                    TranscriptsPage()
+                } label: {
+                    ArchiveRow(title: "Transcripts", subtitle: "Every call as searchable text") {
+                        SymbolTile(symbol: "text.quote")
+                    }
+                }
+                Divider()
+                NavigationLink {
                     morgenborsArchive
                 } label: {
                     ArchiveRow(title: "Morgenbørs", subtitle: "Every episode") {

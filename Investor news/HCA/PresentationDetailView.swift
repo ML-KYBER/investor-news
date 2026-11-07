@@ -64,11 +64,11 @@ struct PresentationDetailView: View {
                     }
                 }
 
+                TranscriptCard(presentation: presentation)
+
                 if let text = presentation.htmlBody?.htmlPlainText, !text.isEmpty {
                     Text(text)
                 }
-
-                TranscriptCard(presentation: presentation)
             }
             .padding()
         }

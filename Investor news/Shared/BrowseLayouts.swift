@@ -185,6 +185,9 @@ struct VideoTile: View {
                     } else if SignUps.shared.isUpcoming(presentation) {
                         SignedUpBadge()
                             .padding(8)
+                    } else if presentation.hasTranscript {
+                        TranscriptBadge()
+                            .padding(8)
                     }
                 }
                 .overlay(alignment: .bottomTrailing) {

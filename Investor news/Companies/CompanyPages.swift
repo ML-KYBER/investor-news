@@ -158,7 +158,8 @@ struct CompanyVideosPage: View {
                         ContentCard(
                             imageURL: lead.imgUrl,
                             title: lead.title,
-                            caption: lead.liveTime.formatted(.dateTime.day().month(.wide).year().locale(locale))
+                            caption: lead.liveTime.formatted(.dateTime.day().month(.wide).year().locale(locale)),
+                            hasTranscript: lead.hasTranscript
                         )
                     }
                     .buttonStyle(.plain)

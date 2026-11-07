@@ -10,6 +10,22 @@ struct TranscriptHit: Identifiable {
 
 extension InderesAPI {
     static func transcripts(companyID: String? = nil, search: String? = nil, first: Int = 40) async throws -> [TranscriptHit] {
+        let term = search.map { TranscriptFilterInput.Search(q: $0) }
+        if let companyID {
+            return try await transcriptPage(TranscriptFilterInput(companyId: [companyID], regions: nil, search: term), first: first)
+        }
+        async let danish = transcriptPage(TranscriptFilterInput(companyId: nil, regions: ["DENMARK"], search: term), first: first)
+        async let everywhere = transcriptPage(TranscriptFilterInput(companyId: nil, regions: nil, search: term), first: 100)
+        let local = try await danish
+        let known = Set(local.map(\.id))
+        let elsewhere = ((try? await everywhere) ?? []).filter { hit in
+            !known.contains(hit.id) && hit.presentation.publishers?.contains { $0.name == publisher } == true
+        }
+        let merged = local + elsewhere
+        return search == nil ? merged.sorted { $0.presentation.liveTime > $1.presentation.liveTime } : merged
+    }
+
+    private static func transcriptPage(_ filter: TranscriptFilterInput, first: Int) async throws -> [TranscriptHit] {
         let query = """
             query($first: Int, $filter: TranscriptFilter) {
               transcripts(first: $first, filter: $filter) {
@@ -23,7 +39,6 @@ extension InderesAPI {
               }
             }
             """
-        let filter = TranscriptFilterInput(companyId: companyID.map { [$0] }, regions: companyID == nil ? ["DENMARK"] : nil, search: search.map { TranscriptFilterInput.Search(q: $0) })
         let payload: TranscriptsPayload = try await send(query: query, variables: TranscriptsVariables(first: first, filter: filter))
         return payload.transcripts.edges.map { edge in
             TranscriptHit(presentation: edge.node, highlights: (edge.matches ?? []).map(\.highlight))

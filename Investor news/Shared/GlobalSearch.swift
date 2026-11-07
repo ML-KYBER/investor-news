@@ -4,7 +4,7 @@ import SwiftUI
 @Observable
 final class GlobalSearch {
     enum Scope: CaseIterable, Identifiable {
-        case all, companies, presentations, research, comments, videos
+        case all, companies, presentations, transcripts, research, comments, videos
 
         var id: Self { self }
 
@@ -13,6 +13,7 @@ final class GlobalSearch {
             case .all: "All"
             case .companies: "Companies"
             case .presentations: "Presentations"
+            case .transcripts: "Transcripts"
             case .research: "Research"
             case .comments: "News"
             case .videos: "Videos"
@@ -24,6 +25,7 @@ final class GlobalSearch {
             case .all: "Search companies and content"
             case .companies: "Search companies"
             case .presentations: "Search presentations"
+            case .transcripts: "Search transcripts"
             case .research: "Search research"
             case .comments: "Search news"
             case .videos: "Search videos"
@@ -36,13 +38,14 @@ final class GlobalSearch {
         let research: Feed<Report>
         let comments: Feed<Report>
         let videos: Feed<Presentation>
+        let transcripts: Feed<TranscriptHit>
 
         var hasLoaded: Bool {
-            presentations.hasLoaded && research.hasLoaded && comments.hasLoaded && videos.hasLoaded
+            presentations.hasLoaded && research.hasLoaded && comments.hasLoaded && videos.hasLoaded && transcripts.hasLoaded
         }
 
         var isEmpty: Bool {
-            presentations.items.isEmpty && research.items.isEmpty && comments.items.isEmpty && videos.items.isEmpty
+            presentations.items.isEmpty && research.items.isEmpty && comments.items.isEmpty && videos.items.isEmpty && transcripts.items.isEmpty
         }
     }
 
@@ -101,7 +104,8 @@ final class GlobalSearch {
             presentations: Feed { try await InderesAPI.searchPresentations(term, after: $0) },
             research: Feed { try await InderesAPI.searchReports(term, after: $0) },
             comments: Feed { try await InderesAPI.searchComments(term, after: $0) },
-            videos: Feed { try await InderesAPI.searchVideos(term, after: $0) }
+            videos: Feed { try await InderesAPI.searchVideos(term, after: $0) },
+            transcripts: Feed { _ in Page(items: try await InderesAPI.transcripts(search: term), nextCursor: nil) }
         )
         self.results = results
         hasLoadedCompanies = false
@@ -111,6 +115,7 @@ final class GlobalSearch {
             group.addTask { @MainActor in await results.research.reload() }
             group.addTask { @MainActor in await results.comments.reload() }
             group.addTask { @MainActor in await results.videos.reload() }
+            group.addTask { @MainActor in await results.transcripts.reload() }
             group.addTask { @MainActor in
                 let found = try? await InderesAPI.searchCompanies(term)
                 guard !Task.isCancelled else { return }
@@ -124,10 +129,16 @@ final class GlobalSearch {
 struct SearchPage: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
-    @State private var search = GlobalSearch()
+    @State private var search: GlobalSearch
     @State private var position = ScrollPosition(edge: .top)
     @State private var isClosing = false
     @FocusState private var isFocused: Bool
+
+    init(query: String = "") {
+        let search = GlobalSearch()
+        search.query = query
+        _search = State(initialValue: search)
+    }
 
     var body: some View {
         NavigationStack {
@@ -225,7 +236,7 @@ struct SearchPage: View {
             ContentUnavailableView {
                 Label("Find companies and content", systemImage: "magnifyingglass")
             } description: {
-                Text("Listed companies and all of HCA's presentations, research, news and videos.")
+                Text("Listed companies and all of HCA's presentations, transcripts, research, news and videos.")
             }
             .padding(.top, 48)
         } else {
@@ -277,6 +288,8 @@ struct SearchPage: View {
                 }
             case .presentations:
                 PagedGrid(feed: results.presentations) { VideoGrid(items: $0) }
+            case .transcripts:
+                PagedResults(feed: results.transcripts) { TranscriptRow(hit: $0, previous: nil, showsCompany: true) }
             case .research:
                 PagedGrid(feed: results.research) { ReportGrid(items: $0) }
             case .comments:
@@ -305,6 +318,7 @@ struct SearchPage: View {
             }
         }
         overviewSection("Presentations", feed: results.presentations, scope: .presentations) { presentationRow($0) }
+        overviewSection("Transcripts", feed: results.transcripts, scope: .transcripts) { TranscriptRow(hit: $0, previous: nil, showsCompany: true) }
         overviewSection("Research", feed: results.research, scope: .research) { reportRow($0, isComment: false) }
         overviewSection("News", feed: results.comments, scope: .comments) { reportRow($0, isComment: true) }
         overviewSection("Videos", feed: results.videos, scope: .videos) { presentationRow($0, isVideo: true) }
@@ -349,7 +363,8 @@ struct SearchPage: View {
                 caption: presentation.liveTime.formatted(day),
                 title: presentation.title,
                 isLive: presentation.isLive == true,
-                isSignedUp: SignUps.shared.isUpcoming(presentation)
+                isSignedUp: SignUps.shared.isUpcoming(presentation),
+                hasTranscript: presentation.hasTranscript
             )
         }
         .buttonStyle(.plain)
@@ -438,6 +453,7 @@ struct SearchResultRow: View {
     let title: String
     var isLive = false
     var isSignedUp = false
+    var hasTranscript = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -450,6 +466,8 @@ struct SearchResultRow: View {
                         LiveBadge()
                     } else if isSignedUp {
                         SignedUpBadge()
+                    } else if hasTranscript {
+                        TranscriptBadge(isOnImage: false)
                     }
                     Text(caption)
                         .font(.caption)

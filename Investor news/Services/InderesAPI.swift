@@ -227,7 +227,7 @@ enum InderesAPI {
         return payload.feedContent.page
     }
 
-    private static let videoFields = "... on VideoInterface { id title imgUrl liveTime isLive videoEmbedUrl htmlBody pageUrl } ... on Content { publishers { name } companies { name slug squareLogoUrl } }"
+    private static let videoFields = "... on VideoInterface { id title imgUrl liveTime isLive videoEmbedUrl htmlBody pageUrl } ... on Content { publishers { name } companies { name slug squareLogoUrl } } ... on Webcast { transcript { speakers { speakerId } } }"
 
     private static let reportFields = "... on Content { id title createdAt imgUrl htmlBody authors { name } publishers { name } companies { name slug squareLogoUrl } } ... on CompanyReport { reportUrl }"
 
@@ -247,7 +247,7 @@ enum InderesAPI {
         query($upcoming: Boolean, $order: VideoOrder, $after: String) {
           videos(first: 20, after: $after, upcoming: $upcoming, order: $order, publishers: ["HC Andersen Capital"], types: [WEBCAST]) {
             pageInfo { hasNextPage endCursor }
-            edges { node { ... on VideoInterface { id title imgUrl liveTime isLive videoEmbedUrl htmlBody pageUrl } ... on Content { companies { name slug squareLogoUrl } } } }
+            edges { node { ... on VideoInterface { id title imgUrl liveTime isLive videoEmbedUrl htmlBody pageUrl } ... on Content { companies { name slug squareLogoUrl } } ... on Webcast { transcript { speakers { speakerId } } } } }
           }
         }
         """
