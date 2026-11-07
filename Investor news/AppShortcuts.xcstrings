@@ -2,6 +2,7 @@
   "sourceLanguage" : "en",
   "strings" : {
     "Morning briefing in ${applicationName}" : {
+      "extractionState" : "stale",
       "localizations" : {
         "da" : {
           "stringUnit" : {
@@ -12,26 +13,47 @@
       }
     },
     "Open Radar in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "da" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Åbn Radar i ${applicationName}"
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Open Radar in ${applicationName}"
+            ]
           }
         }
       }
     },
     "Read my briefing in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "da" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Læs min briefing i ${applicationName}"
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Read my briefing in ${applicationName}",
+              "What's on my radar in ${applicationName}",
+              "Morning briefing in ${applicationName}"
+            ]
           }
         }
       }
     },
     "What's on my radar in ${applicationName}" : {
+      "extractionState" : "stale",
       "localizations" : {
         "da" : {
           "stringUnit" : {
