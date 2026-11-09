@@ -3759,6 +3759,16 @@
         }
       }
     },
+    "Adds results, general meetings and dividends for your stocks, and the HCA presentations you signed up for, to a calendar of its own called Investor news." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lægger regnskaber, generalforsamlinger og udbytter for dine aktier og de HCA-præsentationer, du er tilmeldt, i en kalender for sig, der hedder Investor news."
+          }
+        }
+      }
+    },
     "After a company announcement" : {
       "localizations" : {
         "da" : {
@@ -4106,6 +4116,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allocation"
+          }
+        }
+      }
+    },
+    "Allow" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillad"
+          }
+        }
+      }
+    },
+    "Allowed" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilladt"
           }
         }
       }
@@ -8293,6 +8323,16 @@
         }
       }
     },
+    "iOS asks before the app may do these things. Here is what each one is for. You can change them any time in Settings." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS spørger, før appen må gøre det her. Her kan du se, hvad hver enkelt bruges til. Du kan altid ændre det i Indstillinger."
+          }
+        }
+      }
+    },
     "IPO" : {
       "localizations" : {
         "da" : {
@@ -8714,6 +8754,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Less than the %@ you assume: the price leaves room at the same margin and WACC."
+          }
+        }
+      }
+    },
+    "Let the app keep you posted" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lad appen holde dig opdateret"
           }
         }
       }
@@ -11591,6 +11641,16 @@
         }
       }
     },
+    "Permissions" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilladelser"
+          }
+        }
+      }
+    },
     "Pharma" : {
       "localizations" : {
         "da" : {
@@ -13698,6 +13758,16 @@
         }
       }
     },
+    "Shows HCA's live presentations and Morgenbørs on the Lock Screen and in the Dynamic Island while they run." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viser HCA's livepræsentationer og Morgenbørs på låseskærmen og i Dynamic Island, mens de kører."
+          }
+        }
+      }
+    },
     "Side by side with others" : {
       "localizations" : {
         "da" : {
@@ -14395,6 +14465,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Telecommunications"
+          }
+        }
+      }
+    },
+    "Tells you when one of your stocks moves a lot, publishes an announcement or reports results. Also brings the morning and evening briefing and a reminder before HCA presentations you signed up for." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giver besked, når en af dine aktier bevæger sig meget, sender en meddelelse eller aflægger regnskab. Giver dig også morgen- og aftenbriefingen og en påmindelse før HCA-præsentationer, du er tilmeldt."
           }
         }
       }
@@ -15494,6 +15574,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn on notifications for the app in Settings to get reminders."
+          }
+        }
+      }
+    },
+    "Turned off in iOS Settings." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slået fra i iOS-indstillinger."
           }
         }
       }

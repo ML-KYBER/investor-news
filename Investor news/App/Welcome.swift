@@ -1,5 +1,6 @@
 import SwiftUI
 import TipKit
+import UserNotifications
 
 enum Welcome {
     static let key = "welcomeSeen"
@@ -57,6 +58,10 @@ struct WelcomeFlow: View {
 
     private let setup = WelcomePage.allCases.count
 
+    private var permissions: Int {
+        setup + 1
+    }
+
     init(startPage: Int = 0) {
         _page = State(initialValue: startPage)
     }
@@ -71,6 +76,8 @@ struct WelcomeFlow: View {
                 }
                 WelcomeSetup()
                     .tag(setup)
+                WelcomePermissions()
+                    .tag(permissions)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
             footer
@@ -84,7 +91,7 @@ struct WelcomeFlow: View {
     private var header: some View {
         HStack(spacing: 16) {
             HStack(spacing: 4) {
-                ForEach(0...setup, id: \.self) { index in
+                ForEach(0...permissions, id: \.self) { index in
                     Capsule()
                         .fill(index <= page ? AnyShapeStyle(.tint) : AnyShapeStyle(.quaternary))
                         .frame(height: 4)
@@ -92,7 +99,7 @@ struct WelcomeFlow: View {
             }
             .animation(.smooth, value: page)
             .accessibilityElement()
-            .accessibilityLabel(Text("Page \(page + 1) of \(setup + 1)"))
+            .accessibilityLabel(Text("Page \(page + 1) of \(permissions + 1)"))
             Button {
                 withAnimation(.smooth) {
                     page = setup
@@ -113,7 +120,7 @@ struct WelcomeFlow: View {
 
     private var footer: some View {
         Button {
-            if page < setup {
+            if page < permissions {
                 withAnimation(.smooth) {
                     page += 1
                 }
@@ -122,10 +129,10 @@ struct WelcomeFlow: View {
             }
         } label: {
             Group {
-                if page < setup - 1 {
-                    Text("Next")
-                } else if page == setup - 1 {
+                if page == setup - 1 {
                     Text("Make the app yours")
+                } else if page < permissions {
+                    Text("Next")
                 } else {
                     Text("Get started")
                 }
@@ -206,16 +213,10 @@ private struct WelcomeSetup: View {
     @State private var desk = MarketDesk.shared
     @State private var watchlist = Watchlist.shared
     @State private var isPicking = false
-    @State private var isDenied = false
-    @State private var isLiveActivitiesBlocked = false
     @State private var isRetrying = false
     @AppStorage(NewsSource.freeOnlyKey) private var freeOnly = false
     @AppStorage(NewsSource.stocksOnlyKey) private var stocksOnly = false
-    @AppStorage(RadarAlerts.key) private var alertsOn = false
-    @AppStorage(MorningBriefing.key) private var morningOn = false
-    @AppStorage(LiveActivities.key) private var liveActivities = false
     @Environment(\.locale) private var locale
-    @Environment(\.openURL) private var openURL
 
     var body: some View {
         let suggestions = MediaBarometer.stocks(desk.stocks).values
@@ -298,46 +299,6 @@ private struct WelcomeSetup: View {
                     }
                     .panel()
                 }
-                VStack(alignment: .leading, spacing: 14) {
-                    SetupHeading(title: "Notifications", detail: Text("Only what you turn on."))
-                    VStack(alignment: .leading, spacing: 14) {
-                        Toggle(isOn: Binding(get: { alertsOn }, set: { value in
-                            Task {
-                                await changeAlerts(to: value)
-                            }
-                        })) {
-                            SetupRow(title: "Alerts", detail: "Big moves, announcements and results for your stocks", symbol: "bell.badge")
-                        }
-                        Divider()
-                        Toggle(isOn: Binding(get: { morningOn }, set: { value in
-                            Task {
-                                await changeMorning(to: value)
-                            }
-                        })) {
-                            SetupRow(title: "Morning and evening briefing", detail: "Before the open and after the close", symbol: "sunrise")
-                        }
-                        Divider()
-                        Toggle(isOn: Binding(get: { liveActivities }, set: { value in
-                            Task {
-                                await changeLiveActivities(to: value)
-                            }
-                        })) {
-                            SetupRow(title: "Live Activities", detail: "HCA live on the Lock Screen", symbol: "dot.radiowaves.left.and.right")
-                        }
-                        if isDenied || isLiveActivitiesBlocked {
-                            Button {
-                                if let url = URL(string: UIApplication.openSettingsURLString) {
-                                    openURL(url)
-                                }
-                            } label: {
-                                Text("Notifications are off for the app. Turn them on in Settings.")
-                                    .font(.footnote.weight(.semibold))
-                                    .multilineTextAlignment(.leading)
-                            }
-                        }
-                    }
-                    .panel()
-                }
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 12)
@@ -352,12 +313,129 @@ private struct WelcomeSetup: View {
             }
         }
     }
+}
+
+private enum PermissionState {
+    case ask, allowed, denied
+}
+
+private struct WelcomePermissions: View {
+    @AppStorage(RadarAlerts.key) private var alertsOn = false
+    @AppStorage(MorningBriefing.key) private var morningOn = false
+    @AppStorage(LiveActivities.key) private var liveActivities = false
+    @State private var notifications = PermissionState.ask
+    @State private var live = PermissionState.ask
+    @State private var calendar = PermissionState.ask
+    @State private var isAsking = false
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 28) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Permissions")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.tint)
+                    Text("Let the app keep you posted")
+                        .font(.largeTitle.weight(.bold))
+                    Text("iOS asks before the app may do these things. Here is what each one is for. You can change them any time in Settings.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                VStack(spacing: 16) {
+                    PermissionCard(title: "Notifications", reason: "Tells you when one of your stocks moves a lot, publishes an announcement or reports results. Also brings the morning and evening briefing and a reminder before HCA presentations you signed up for.", symbol: "bell.badge", state: notifications, isAsking: isAsking) {
+                        Task {
+                            await allowNotifications()
+                        }
+                    } extra: {
+                        if notifications == .allowed {
+                            Divider()
+                            Toggle(isOn: Binding(get: { alertsOn }, set: { value in
+                                Task {
+                                    await changeAlerts(to: value)
+                                }
+                            })) {
+                                SetupRow(title: "Alerts", detail: "Big moves, announcements and results for your stocks", symbol: "bell.badge")
+                            }
+                            Divider()
+                            Toggle(isOn: Binding(get: { morningOn }, set: { value in
+                                Task {
+                                    await changeMorning(to: value)
+                                }
+                            })) {
+                                SetupRow(title: "Morning and evening briefing", detail: "Before the open and after the close", symbol: "sunrise")
+                            }
+                        }
+                    }
+                    PermissionCard(title: "Live Activities", reason: "Shows HCA's live presentations and Morgenbørs on the Lock Screen and in the Dynamic Island while they run.", symbol: "dot.radiowaves.left.and.right", state: live, isAsking: isAsking) {
+                        liveActivities = true
+                        live = .allowed
+                    } extra: {
+                        EmptyView()
+                    }
+                    PermissionCard(title: "Calendar", reason: "Adds results, general meetings and dividends for your stocks, and the HCA presentations you signed up for, to a calendar of its own called Investor news.", symbol: "calendar", state: calendar, isAsking: isAsking) {
+                        Task {
+                            await allowCalendar()
+                        }
+                    } extra: {
+                        EmptyView()
+                    }
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 12)
+        }
+        .scrollIndicators(.hidden)
+        .task {
+            await refresh()
+        }
+        .onChange(of: scenePhase) {
+            if scenePhase == .active {
+                Task {
+                    await refresh()
+                }
+            }
+        }
+    }
+
+    private func refresh() async {
+        switch await UNUserNotificationCenter.current().notificationSettings().authorizationStatus {
+        case .notDetermined:
+            notifications = .ask
+        case .denied:
+            notifications = .denied
+        default:
+            notifications = alertsOn || morningOn ? .allowed : .ask
+        }
+        live = !LiveActivities.isAllowed ? .denied : liveActivities ? .allowed : .ask
+        calendar = CalendarSync.isDenied ? .denied : CalendarSync.shared.isOn && CalendarSync.shared.hasAccess ? .allowed : .ask
+    }
+
+    private func allowNotifications() async {
+        isAsking = true
+        let granted = await RadarAlerts.enable()
+        if granted {
+            alertsOn = true
+            morningOn = await MorningBriefing.enable()
+        }
+        withAnimation(.snappy) {
+            notifications = granted ? .allowed : .denied
+        }
+        isAsking = false
+    }
+
+    private func allowCalendar() async {
+        isAsking = true
+        let granted = await CalendarSync.shared.enable()
+        withAnimation(.snappy) {
+            calendar = granted ? .allowed : CalendarSync.isDenied ? .denied : .ask
+        }
+        isAsking = false
+    }
 
     private func changeAlerts(to value: Bool) async {
         if value {
-            let granted = await RadarAlerts.enable()
-            alertsOn = granted
-            isDenied = !granted
+            alertsOn = await RadarAlerts.enable()
         } else {
             RadarAlerts.disable()
             alertsOn = false
@@ -366,24 +444,75 @@ private struct WelcomeSetup: View {
 
     private func changeMorning(to value: Bool) async {
         if value {
-            let granted = await MorningBriefing.enable()
-            morningOn = granted
-            isDenied = !granted
+            morningOn = await MorningBriefing.enable()
         } else {
             MorningBriefing.disable()
             morningOn = false
         }
     }
+}
 
-    private func changeLiveActivities(to value: Bool) async {
-        if value {
-            isLiveActivitiesBlocked = !LiveActivities.isAllowed
-            liveActivities = !isLiveActivitiesBlocked
-        } else {
-            liveActivities = false
-            isLiveActivitiesBlocked = false
-            await LiveActivities.disable()
+private struct PermissionCard<Extra: View>: View {
+    let title: LocalizedStringKey
+    let reason: LocalizedStringKey
+    let symbol: String
+    let state: PermissionState
+    let isAsking: Bool
+    let allow: () -> Void
+    @ViewBuilder let extra: () -> Extra
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: symbol)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 30, height: 30)
+                    .background(.tint, in: .rect(cornerRadius: 8))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title)
+                        .font(.headline)
+                    Text(reason)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            switch state {
+            case .ask:
+                Button(action: allow) {
+                    Text("Allow")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 4)
+                }
+                .buttonStyle(.glassProminent)
+                .disabled(isAsking)
+            case .allowed:
+                Label("Allowed", systemImage: "checkmark.circle.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.tint)
+            case .denied:
+                Button {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        openURL(url)
+                    }
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Turned off in iOS Settings.")
+                            .foregroundStyle(.secondary)
+                        Text("Open Settings")
+                            .fontWeight(.semibold)
+                    }
+                    .font(.subheadline)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .buttonStyle(.plain)
+            }
+            extra()
         }
+        .panel()
     }
 }
 
