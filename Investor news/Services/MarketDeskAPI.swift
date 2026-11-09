@@ -3,6 +3,7 @@ import Foundation
 struct ListedCompany: Decodable {
     struct Sector: Decodable {
         let sectorname: String?
+        var industry: String? = nil
     }
 
     let id: String
@@ -243,7 +244,7 @@ enum AnnouncementKind: String, CaseIterable, Identifiable {
 }
 
 extension InderesAPI {
-    private static let listedCompanyFields = "company { id name slug squareLogoUrl isCoveredBy followersCount sector { sectorname } }"
+    private static let listedCompanyFields = "company { id name slug squareLogoUrl isCoveredBy followersCount sector { sectorname industry } }"
     private static let stockFields = "id name symbol segment marketplace { name } priceData { lastPrice diff1dPercentage diff1mPercentage diff1yPercentage marketCap dailyTurnover tradeCurrency } fundamentalData { eps sales ebit dividend } \(listedCompanyFields)"
 
     static func danishStocks() async throws -> [DanishStock] {

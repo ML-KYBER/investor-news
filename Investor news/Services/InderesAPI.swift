@@ -123,7 +123,7 @@ enum InderesAPI {
                 agmInvitations { agmDate isExtra locationCity locationVenue registrationEnd invitationLink }
                 insiderTransactions { edges { node { id insider position type volume price date } } }
                 defaultInstrument {
-                  isin symbol segment marketplace { name }
+                  instrumentInsref isin symbol segment marketplace { name }
                   priceData { lastPrice livePrice diff1d diff1dPercentage tradeCurrency updatedAt yearHighPrice yearLowPrice dayHighPrice dayLowPrice dailyTurnover dailyVolume marketCap }
                   returns { day week month threeMonths sixMonths ytd year threeYears fiveYears tenYears }
                   fundamentalData { eps sales ebit dividend }

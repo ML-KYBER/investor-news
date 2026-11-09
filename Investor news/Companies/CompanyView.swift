@@ -71,6 +71,8 @@ struct CompanyView: View {
                             AgendaList(items: Array(agenda.prefix(4)), companyName: company.name)
                         }
                     }
+                    ReactionCard(profile: profile, slug: company.slug)
+                    PeerCard(company: company)
                 } else if hasLoaded {
                     ContentUnavailableView("Couldn't load", systemImage: "wifi.exclamationmark", description: error.map { Text($0.localizedDescription) })
                 } else {
@@ -177,6 +179,11 @@ struct CompanyView: View {
         do {
             profile = try await profileLoad
             error = nil
+            if let instrument = profile?.defaultInstrument?.instrumentInsref {
+                Task {
+                    _ = await ReactionStore.shared.load(slug: slug, instrument: instrument)
+                }
+            }
         } catch is CancellationError {
         } catch let error as URLError where error.code == .cancelled {
         } catch {

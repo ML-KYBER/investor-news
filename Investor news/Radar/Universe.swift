@@ -99,6 +99,7 @@ final class Universe {
         if RadarProfile.isStaff {
             await loadSignUps(desk.presentations, force: force)
         }
+        await loadReactions(radar: radar, watchlist: watchlist)
         rebuild(locale: locale, profile: profile)
         guard !Task.isCancelled else { return }
         loadedAt = .now
@@ -114,6 +115,23 @@ final class Universe {
         if let events = try? await InderesAPI.calendarEvents(from: today, through: end) {
             calendar = events
             calendarAt = .now
+        }
+    }
+
+    private func loadReactions(radar: RadarStore, watchlist: Watchlist) async {
+        let today = Calendar.current.startOfDay(for: .now)
+        let soon = today.addingTimeInterval(14 * 86_400)
+        let due = Set(calendar.filter { event in
+            guard event.type?.hasSuffix("REPORT") == true, let day = event.event.day else { return false }
+            return day >= today && day < soon
+        }.compactMap { $0.company?.slug })
+        await withTaskGroup(of: Void.self) { group in
+            for slug in watchlist.slugs where due.contains(slug) {
+                guard let instrument = radar.details[slug]?.defaultInstrument?.instrumentInsref else { continue }
+                group.addTask { @MainActor in
+                    _ = await ReactionStore.shared.load(slug: slug, instrument: instrument)
+                }
+            }
         }
     }
 
@@ -184,6 +202,7 @@ final class Universe {
             radar: RadarStore.shared,
             watchlist: Watchlist.shared,
             calendar: calendar,
+            reactions: ReactionStore.shared.reactions,
             reports: reports.items,
             morgenbors: morgenbors.items,
             signUps: signUps,

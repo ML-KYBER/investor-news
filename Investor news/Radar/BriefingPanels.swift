@@ -426,6 +426,11 @@ private struct AgendaLine: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
+                    if let detail = fact?.detail, ref.kind == .calendar {
+                        Text(verbatim: detail)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.tint)
+                    }
                     if case .event(let event)? = fact?.payload, let dividend = event.dividend, let holding = holdings.holding(ref.slug) {
                         Text("\((dividend * holding.shares).formatted(.currency(code: holding.currency).precision(.fractionLength(0)).locale(locale))) for your \(holding.shares.formatted(.number.precision(.fractionLength(0...2)).locale(locale))) shares")
                             .font(.caption.weight(.semibold))

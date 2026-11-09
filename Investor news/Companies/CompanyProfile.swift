@@ -91,6 +91,7 @@ struct CompanyProfile: Decodable {
             let edges: [Edge]
         }
 
+        let instrumentInsref: Int?
         let isin: String?
         let symbol: String?
         let segment: String?

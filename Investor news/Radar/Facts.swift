@@ -57,7 +57,7 @@ enum RadarProfile: String, CaseIterable, Identifiable {
 }
 
 nonisolated enum FactKind: String, Codable, CaseIterable, Sendable {
-    case index, breadth, sector, move, turnover, announcement, mention, buzz, theme, hcaPost, hcaReport, webcast, morgenbors, insider, short, calendar, macro, quote, listing, figure
+    case index, breadth, sector, move, turnover, announcement, mention, buzz, theme, hcaPost, hcaReport, webcast, morgenbors, insider, short, calendar, macro, quote, listing, figure, peer
 
     var title: LocalizedStringResource {
         switch self {
@@ -81,6 +81,7 @@ nonisolated enum FactKind: String, Codable, CaseIterable, Sendable {
         case .quote: "Rates and currencies"
         case .listing: "IPO"
         case .figure: "Key figures"
+        case .peer: "Peer company"
         }
     }
 
@@ -106,6 +107,7 @@ nonisolated enum FactKind: String, Codable, CaseIterable, Sendable {
         case .quote: "percent"
         case .listing: "bell"
         case .figure: "number"
+        case .peer: "arrow.triangle.branch"
         }
     }
 }

@@ -237,7 +237,11 @@ enum RadarAlerts {
             if day == today, kinds.contains(.results) {
                 alerts.append(RadarAlert(id: "event-\(event.id)", kind: .results, company: company, subtitle: nil, body: text("\(event.event.title(locale: locale)) today")))
             } else if day == tomorrow, kinds.contains(.resultsEve) {
-                alerts.append(RadarAlert(id: "eve-\(slug)-\(event.date)", kind: .resultsEve, company: company, subtitle: nil, body: text("\(event.event.title(locale: locale)) tomorrow")))
+                var body = text("\(event.event.title(locale: locale)) tomorrow")
+                if let instrument = details[slug]?.defaultInstrument?.instrumentInsref, let reactions = await ReactionStore.shared.load(slug: slug, instrument: instrument), let line = reactions.line(locale: locale) {
+                    body += ". " + line
+                }
+                alerts.append(RadarAlert(id: "eve-\(slug)-\(event.date)", kind: .resultsEve, company: company, subtitle: nil, body: body))
             }
         }
         for report in hcaLoaded ?? [] where report.createdAt.timeIntervalSinceNow > -86_400 {

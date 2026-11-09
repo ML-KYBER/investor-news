@@ -1755,6 +1755,70 @@
         }
       }
     },
+    "%@: peer %@ reported %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: sektorkollega %@ aflagde regnskab %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: peer %@ reported %@"
+          }
+        }
+      }
+    },
+    "%@: peer %@ reported %@, the share %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: sektorkollega %@ aflagde regnskab %@, aktien %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: peer %@ reported %@, the share %@"
+          }
+        }
+      }
+    },
+    "%@: peer %@ reports %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: sektorkollega %@ aflægger regnskab %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: peer %@ reports %@"
+          }
+        }
+      }
+    },
+    "%@: peer %@ reports today" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: sektorkollega %@ aflægger regnskab i dag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: peer %@ reports today"
+          }
+        }
+      }
+    },
     "%@. %@" : {
       "localizations" : {
         "en" : {
@@ -8620,6 +8684,22 @@
         }
       }
     },
+    "Last %lld reports moved the share ±%@ on the day" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seneste %lld regnskaber flyttede aktien ±%@ på dagen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last %lld reports moved the share ±%@ on the day"
+          }
+        }
+      }
+    },
     "Last 7 days" : {
       "localizations" : {
         "da" : {
@@ -8684,6 +8764,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Last result days"
+          }
+        }
+      }
+    },
+    "Last time %@ (%@)." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sidst %@ (%@)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last time %@ (%@)."
           }
         }
       }
@@ -10104,6 +10200,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Næste"
+          }
+        }
+      }
+    },
+    "Next report %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Næste regnskab %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next report %@."
           }
         }
       }
@@ -11637,6 +11749,22 @@
         }
       }
     },
+    "Peer company" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sektorkollega"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peer company"
+          }
+        }
+      }
+    },
     "Peers" : {
       "localizations" : {
         "da" : {
@@ -11665,6 +11793,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Peers: the median of %lld other %@ stocks on the Danish market. The average is the last five year ends."
+          }
+        }
+      }
+    },
+    "Peers' results" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sektorkollegers regnskaber"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peers' results"
           }
         }
       }
@@ -12742,6 +12886,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Regnskabsdag"
+          }
+        }
+      }
+    },
+    "Results days" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regnskabsdage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Results days"
           }
         }
       }
@@ -14725,6 +14885,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kalenderen Investor news kunne ikke oprettes. Slå iCloud til for Kalender, og prøv igen."
+          }
+        }
+      }
+    },
+    "The last %lld reports moved the share ±%@ on the day on average." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De seneste %lld regnskaber flyttede aktien ±%@ på dagen i gennemsnit."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The last %lld reports moved the share ±%@ on the day on average."
           }
         }
       }

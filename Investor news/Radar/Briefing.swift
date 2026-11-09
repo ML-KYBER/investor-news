@@ -639,6 +639,9 @@ struct BriefingPlanner {
                     bits.append(name + ": " + L.lowered(event.event.title(locale: locale)))
                 }
             }
+            if let fact = items.first(where: { $0.ring == .own && isReport($0) }), let detail = fact.detail, let name = fact.ref.company {
+                bits.append(name + ": " + L.lowered(detail))
+            }
             guard !bits.isEmpty else { continue }
             ref = ref ?? (items.first { $0.ring == .own } ?? macro.first ?? reports.first ?? items.first)?.ref
             parts.append(L.day(day) + ": " + bits.joined(separator: ", "))

@@ -10,6 +10,7 @@ struct UniverseBuilder {
     let radar: RadarStore
     let watchlist: Watchlist
     let calendar: [MarketEvent]
+    let reactions: [String: ReportReactions]
     let reports: [Report]
     let morgenbors: [Presentation]
     let signUps: [String: Int]
@@ -190,7 +191,11 @@ struct UniverseBuilder {
             if let dividend = event.dividend {
                 line += " (" + CompanyFormat.money(dividend, currency: event.instrument?.priceData?.tradeCurrency ?? "DKK", locale: locale) + ")"
             }
-            facts.append(make(id: "cal-\(slug)-\(event.date)-\(event.type ?? "")", kind: .calendar, title: line, source: Self.inderes, date: day, ring: ring, weight: weight(distance == 0 ? 0.9 : max(0.2, 0.6 - Double(distance) * 0.05), date: day, ring: ring), companies: [slug], names: [name], companyName: name, payload: .event(event)))
+            let reaction = event.type?.hasSuffix("REPORT") == true ? reactions[slug]?.line(locale: locale) : nil
+            facts.append(make(id: "cal-\(slug)-\(event.date)-\(event.type ?? "")", kind: .calendar, title: line, source: Self.inderes, date: day, ring: ring, weight: weight(distance == 0 ? 0.9 : max(0.2, 0.6 - Double(distance) * 0.05), date: day, ring: ring), companies: [slug], names: [name], companyName: name, payload: .event(event), detail: reaction, detailSymbol: reaction == nil ? nil : "chart.bar.xaxis"))
+        }
+        if ring != .client, let stock, let sector = stock.sector {
+            facts += peerFacts(for: slug, name: name, stock: stock, sector: sector, ring: ring)
         }
 
         if profile == .analyst, let stock {
@@ -225,6 +230,49 @@ struct UniverseBuilder {
             }
         }
         return facts
+    }
+
+    private func peerFacts(for slug: String, name: String, stock: DanishStock, sector: String, ring: FactRing) -> [Fact] {
+        let industry = stock.company?.sector?.industry
+        let peers = desk.stocks.filter { other in
+            guard let otherSlug = other.company?.slug, otherSlug != slug, other.sector == sector else { return false }
+            if let industry, let otherIndustry = other.company?.sector?.industry {
+                return industry == otherIndustry
+            }
+            return true
+        }
+        guard !peers.isEmpty else { return [] }
+        let peerSlugs = Set(peers.compactMap { $0.company?.slug })
+        let today = Calendar.current.startOfDay(for: now)
+        let recent = TradingDay.recentStart(now: now)
+        var facts: [Fact] = []
+        var covered = Set<String>()
+        let results = desk.announcements.filter { announcement in
+            announcement.kind == .results && announcement.report.createdAt > recent && announcement.report.companies?.contains { $0.slug.map(peerSlugs.contains) == true } == true
+        }
+        for announcement in results {
+            guard let peerSlug = announcement.report.companies?.compactMap(\.slug).first(where: peerSlugs.contains), covered.insert(peerSlug).inserted, let peer = peers.first(where: { $0.company?.slug == peerSlug }), let company = peer.company?.summary.company else { continue }
+            let when = L.day(announcement.report.createdAt).lowercased()
+            let change = peer.priceData?.diff1dPercentage
+            var line = change.map { L("\(name): peer \(peer.title) reported \(when), the share \(L.signed($0))") } ?? L("\(name): peer \(peer.title) reported \(when)")
+            if let guidance = desk.announcements.first(where: { $0.report.createdAt > recent && ($0.kind == .raised || $0.kind == .lowered) && $0.report.companies?.contains { $0.slug == peerSlug } == true })?.kind {
+                line += " (" + L.lowered(L.resource(guidance.title)) + ")"
+            }
+            facts.append(make(id: "peer-\(slug)-\(peerSlug)", kind: .peer, title: line, source: Self.inderes, date: announcement.report.createdAt, ring: ring, weight: weight(0.7, change: change, date: announcement.report.createdAt, ring: ring), companies: [slug], names: [name, peer.title], moves: change.map { [FactMove(text: L.signed($0), value: $0)] } ?? [], url: announcement.report.reportUrl, companyName: name, payload: .company(company)))
+        }
+        let soon = today.addingTimeInterval(3 * 86_400)
+        let upcoming = calendar.filter { event in
+            guard event.type?.hasSuffix("REPORT") == true, let day = event.event.day, day >= today, day < soon, let peerSlug = event.company?.slug else { return false }
+            return peerSlugs.contains(peerSlug) && !covered.contains(peerSlug)
+        }
+        .sorted { ($0.event.day ?? now) < ($1.event.day ?? now) }
+        for event in upcoming.prefix(2) {
+            guard let summary = event.company, let peerSlug = summary.slug, covered.insert(peerSlug).inserted, let peer = peers.first(where: { $0.company?.slug == peerSlug }), let day = event.event.day else { continue }
+            let isToday = Calendar.current.isDate(day, inSameDayAs: now)
+            let line = isToday ? L("\(name): peer \(peer.title) reports today") : L("\(name): peer \(peer.title) reports \(L.day(day).lowercased())")
+            facts.append(make(id: "peer-\(slug)-\(peerSlug)", kind: .peer, title: line, source: Self.inderes, date: day, ring: ring, weight: weight(isToday ? 0.6 : 0.35, date: day, ring: ring), companies: [slug], names: [name, peer.title], companyName: name, payload: .company(summary.company)))
+        }
+        return Array(facts.prefix(3))
     }
 
     private func webcastFact(_ presentation: Presentation, ring: FactRing, companies: [String], names: [String]) -> Fact {
