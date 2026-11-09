@@ -536,3 +536,35 @@ struct ScreenerView: View {
         }
     }
 }
+
+struct SectorsPage: View {
+    @Environment(MarketDesk.self) private var desk
+
+    var body: some View {
+        let sectors = SectorSummary.make(from: desk.stocks).sorted { $0.change > $1.change }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                if !sectors.isEmpty {
+                    SectorBars(sectors: sectors)
+                }
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 12)
+        }
+        .background(Color(.canvas))
+        .overlay {
+            if desk.stocks.isEmpty {
+                ProgressView()
+            }
+        }
+        .pageTitle(Text("Sectors today"))
+        .refreshable {
+            await desk.reloadStocks()
+        }
+        .task {
+            if desk.stocks.isEmpty {
+                await desk.reloadStocks()
+            }
+        }
+    }
+}

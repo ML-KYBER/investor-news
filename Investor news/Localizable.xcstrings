@@ -310,22 +310,6 @@
         }
       }
     },
-    "HCA clients today" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HCA-kunder i dag"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HCA clients today"
-          }
-        }
-      }
-    },
     "Health care" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4593,6 +4577,16 @@
         }
       }
     },
+    "Client health" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kundesundhed"
+          }
+        }
+      }
+    },
     "Close" : {
       "localizations" : {
         "da" : {
@@ -4657,6 +4651,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Virksomheder"
+          }
+        }
+      }
+    },
+    "Companies today" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Virksomheder i dag"
           }
         }
       }
@@ -4806,6 +4810,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kunne ikke indlæse"
+          }
+        }
+      }
+    },
+    "Couldn't load the list." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listen kunne ikke hentes."
           }
         }
       }
@@ -5969,6 +5983,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Følg virksomheder for at bygge din radar."
+          }
+        }
+      }
+    },
+    "Follow companies to see them here." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Følg virksomheder for at se dem her."
           }
         }
       }
@@ -8565,6 +8589,16 @@
         }
       }
     },
+    "Needs attention and all clients" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trænger til opmærksomhed og alle kunder"
+          }
+        }
+      }
+    },
     "neg." : {
       "localizations" : {
         "da" : {
@@ -9185,6 +9219,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingen kurser for perioden endnu"
+          }
+        }
+      }
+    },
+    "No prices right now." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen kurser lige nu."
           }
         }
       }
@@ -13699,6 +13743,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Transcripts by Inderes, machine written. Summaries, quotes and tone are written on your iPhone and checked against the text."
+          }
+        }
+      }
+    },
+    "Try again" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prøv igen"
           }
         }
       }

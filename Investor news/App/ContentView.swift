@@ -195,6 +195,8 @@ private enum DebugScreen: Identifiable {
     case event(String)
     case program(String)
     case pulse
+    case companies
+    case board
 
     init?(argument: String) {
         if argument.hasPrefix("company/") {
@@ -233,6 +235,10 @@ private enum DebugScreen: Identifiable {
             self = .program(String(argument.dropFirst(8)))
         } else if argument == "pulse" {
             self = .pulse
+        } else if argument == "companies" {
+            self = .companies
+        } else if argument == "board" {
+            self = .board
         } else {
             return nil
         }
@@ -258,6 +264,8 @@ private enum DebugScreen: Identifiable {
         case .event(let id): "event-" + id
         case .program(let name): "program-" + name
         case .pulse: "pulse"
+        case .companies: "companies"
+        case .board: "board"
         }
     }
 
@@ -282,9 +290,24 @@ private enum DebugScreen: Identifiable {
         case .event(let id): DebugContentLoader(id: id)
         case .program(let name): ProgramPage(program: name == "millionaerklubben" ? .millionaerklubben : .morgenbors)
         case .pulse: DebugPulse()
+        case .companies: CompaniesPage()
+        case .board: DebugBoard()
         }
     }
 }
+private struct DebugBoard: View {
+    var body: some View {
+        ScrollView {
+            CompanyBoard()
+                .padding()
+        }
+        .background(Color(.canvas))
+        .task {
+            await MarketDesk.shared.load(language: "da")
+        }
+    }
+}
+
 private struct DebugPulse: View {
     var body: some View {
         ScrollView {

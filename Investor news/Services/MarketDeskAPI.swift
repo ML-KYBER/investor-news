@@ -41,6 +41,7 @@ struct DanishStock: Identifiable, Decodable {
 
     let id: String
     let name: String
+    let symbol: String?
     let segment: String?
     let marketplace: Marketplace?
     let priceData: PriceData?
@@ -242,21 +243,33 @@ enum AnnouncementKind: String, CaseIterable, Identifiable {
 
 extension InderesAPI {
     private static let listedCompanyFields = "company { id name slug squareLogoUrl isCoveredBy sector { sectorname } }"
+    private static let stockFields = "id name symbol segment marketplace { name } priceData { lastPrice diff1dPercentage diff1mPercentage diff1yPercentage marketCap dailyTurnover tradeCurrency } fundamentalData { eps sales ebit dividend } \(listedCompanyFields)"
 
     static func danishStocks() async throws -> [DanishStock] {
         try await stocks(in: "DENMARK")
     }
 
-    static func stocks(in region: String) async throws -> [DanishStock] {
+    static func stocks(in region: String, segment: String? = nil) async throws -> [DanishStock] {
+        let segmentFilter = segment.map { ", segment: " + $0.filter { $0.isLetter || $0 == "_" } } ?? ""
         let query = """
             {
-              instruments(first: 1000, filter: {regions: [\(region.filter(\.isLetter))]}) {
-                edges { node { id name segment marketplace { name } priceData { lastPrice diff1dPercentage diff1mPercentage diff1yPercentage marketCap dailyTurnover tradeCurrency } fundamentalData { eps sales ebit dividend } \(listedCompanyFields) } }
+              instruments(first: 1000, filter: {regions: [\(region.filter(\.isLetter))]\(segmentFilter)}) {
+                edges { node { \(stockFields) } }
               }
             }
             """
         let payload: StocksPayload = try await send(query: query, variables: DeskNoVariables())
         return payload.instruments.edges.map(\.node).filter { $0.company != nil }
+    }
+
+    static func stocks(slugs: [String]) async throws -> [DanishStock] {
+        guard !slugs.isEmpty else { return [] }
+        let body = slugs.enumerated().map { index, slug in
+            let clean = slug.filter { $0 != "\"" && $0 != "\\" }
+            return "c\(index): company(companySlug: \"\(clean)\") { defaultInstrument { \(stockFields) } }"
+        }.joined(separator: " ")
+        let payload: [String: SlugStock?] = try await send(query: "{ \(body) }", variables: DeskNoVariables())
+        return slugs.indices.compactMap { (payload["c\($0)"] ?? nil)?.defaultInstrument }.filter { $0.company != nil }
     }
 
     static func shortedStocks() async throws -> [ShortedStock] {
@@ -314,6 +327,10 @@ extension InderesAPI {
 
     private struct StocksPayload: Decodable {
         let instruments: Connection<DanishStock>
+    }
+
+    private struct SlugStock: Decodable {
+        let defaultInstrument: DanishStock?
     }
 
     private struct ShortsPayload: Decodable {

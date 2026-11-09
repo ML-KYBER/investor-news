@@ -98,20 +98,22 @@ struct MarketPulse: View {
                 }
                 .scrollIndicators(.hidden)
                 .scrollClipDisabled()
-                NavigationLink {
-                    IndexesView()
-                } label: {
-                    VStack(alignment: .leading, spacing: 14) {
-                        PulseFigure(index: index)
-                        PulseChart(index: index)
-                            .frame(height: 150)
-                        if index.isDanish {
-                            PulseSummary(index: index)
+                VStack(alignment: .leading, spacing: 14) {
+                    NavigationLink {
+                        IndexesView()
+                    } label: {
+                        VStack(alignment: .leading, spacing: 14) {
+                            PulseFigure(index: index)
+                            PulseChart(index: index)
+                                .frame(height: 150)
                         }
+                        .contentShape(.rect)
                     }
-                    .contentShape(.rect)
+                    .buttonStyle(.plain)
+                    if index.isDanish {
+                        PulseSummary(index: index)
+                    }
                 }
-                .buttonStyle(.plain)
                 .panel()
             }
         }
@@ -242,17 +244,7 @@ private struct PulseSummary: View {
             if !lines.isEmpty {
                 VStack(alignment: .leading, spacing: 11) {
                     ForEach(lines) { line in
-                        HStack(alignment: .firstTextBaseline, spacing: 10) {
-                            Image(systemName: line.symbol)
-                                .font(.footnote.weight(.bold))
-                                .foregroundStyle(line.tint)
-                                .frame(width: 18)
-                            Text(line.text)
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .contentTransition(.opacity)
-                        }
+                        ExplainerRow(line: line)
                     }
                 }
             }
@@ -272,6 +264,61 @@ struct ExplainerLine: Identifiable, Equatable {
     let symbol: String
     let tint: Color
     let text: AttributedString
+    var target: ExplainerTarget? = nil
+}
+
+enum ExplainerTarget: Equatable {
+    case movers, sectors, calendar, announcements
+    case company(Company)
+
+    @ViewBuilder
+    var destination: some View {
+        switch self {
+        case .movers: MoversView(ranking: .gainers, segment: .all)
+        case .sectors: SectorsPage()
+        case .calendar: MarketCalendarView(dividends: false)
+        case .announcements: AnnouncementsView()
+        case .company(let company): CompanyView(company: company)
+        }
+    }
+}
+
+struct ExplainerRow: View {
+    let line: ExplainerLine
+
+    var body: some View {
+        if let target = line.target {
+            NavigationLink {
+                target.destination
+            } label: {
+                row(isLink: true)
+            }
+            .buttonStyle(.plain)
+        } else {
+            row(isLink: false)
+        }
+    }
+
+    private func row(isLink: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: line.symbol)
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(line.tint)
+                .frame(width: 18)
+            Text(line.text)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .contentTransition(.opacity)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if isLink {
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .contentShape(.rect)
+    }
 }
 
 struct MarketExplainer {
@@ -292,11 +339,11 @@ struct MarketExplainer {
             let total = changes.count
             let counts: [(text: String, value: Double)] = up == down ? [] : [("\(up)", 1), ("\(down)", -1)]
             if Double(up) >= Double(total) * 0.6 {
-                lines.append(ExplainerLine(id: "breadth", symbol: "arrow.up.circle.fill", tint: .green, text: styled(text("Broad rally: \(up) of \(total) stocks up."), moves: Array(counts.prefix(1)))))
+                lines.append(ExplainerLine(id: "breadth", symbol: "arrow.up.circle.fill", tint: .green, text: styled(text("Broad rally: \(up) of \(total) stocks up."), moves: Array(counts.prefix(1))), target: .movers))
             } else if Double(down) >= Double(total) * 0.6 {
-                lines.append(ExplainerLine(id: "breadth", symbol: "arrow.down.circle.fill", tint: .red, text: styled(text("Broad sell-off: \(down) of \(total) stocks down."), moves: Array(counts.suffix(1)))))
+                lines.append(ExplainerLine(id: "breadth", symbol: "arrow.down.circle.fill", tint: .red, text: styled(text("Broad sell-off: \(down) of \(total) stocks down."), moves: Array(counts.suffix(1))), target: .movers))
             } else {
-                lines.append(ExplainerLine(id: "breadth", symbol: "circle.lefthalf.filled", tint: .secondary, text: styled(text("Mixed: \(up) up and \(down) down."), moves: counts)))
+                lines.append(ExplainerLine(id: "breadth", symbol: "circle.lefthalf.filled", tint: .secondary, text: styled(text("Mixed: \(up) up and \(down) down."), moves: counts), target: .movers))
             }
         }
 
@@ -309,7 +356,7 @@ struct MarketExplainer {
             } else {
                 sentence = isLive ? text("\(lead.title) weighs most at \(signed(change)).") : text("\(lead.title) weighed most at \(signed(change)).")
             }
-            lines.append(ExplainerLine(id: "lead", symbol: "scalemass.fill", tint: change >= 0 ? .green : .red, text: styled(sentence, names: [lead.title], moves: [(signed(change), change)])))
+            lines.append(ExplainerLine(id: "lead", symbol: "scalemass.fill", tint: change >= 0 ? .green : .red, text: styled(sentence, names: [lead.title], moves: [(signed(change), change)]), target: lead.company.map { ExplainerTarget.company($0.summary.company) }))
         }
 
         let liquid = stocks.filter { ($0.priceData?.dailyTurnover ?? 0) >= 1_000_000 && $0.id != lead?.id }
@@ -321,7 +368,7 @@ struct MarketExplainer {
             } else {
                 sentence = isLive ? text("Top gainer is \(gainer.title) at \(signed(change)).") : text("The top gainer was \(gainer.title) at \(signed(change)).")
             }
-            lines.append(ExplainerLine(id: "gainer", symbol: "arrow.up.right", tint: .green, text: styled(sentence, names: [gainer.title], moves: [(signed(change), change)])))
+            lines.append(ExplainerLine(id: "gainer", symbol: "arrow.up.right", tint: .green, text: styled(sentence, names: [gainer.title], moves: [(signed(change), change)]), target: gainer.company.map { ExplainerTarget.company($0.summary.company) }))
         }
         if let loser = liquid.filter({ dayChange($0) < 0 }).min(by: { dayChange($0) < dayChange($1) }) {
             let change = dayChange(loser)
@@ -331,7 +378,7 @@ struct MarketExplainer {
             } else {
                 sentence = isLive ? text("Top loser is \(loser.title) at \(signed(change)).") : text("The top loser was \(loser.title) at \(signed(change)).")
             }
-            lines.append(ExplainerLine(id: "loser", symbol: "arrow.down.right", tint: .red, text: styled(sentence, names: [loser.title], moves: [(signed(change), change)])))
+            lines.append(ExplainerLine(id: "loser", symbol: "arrow.down.right", tint: .red, text: styled(sentence, names: [loser.title], moves: [(signed(change), change)]), target: loser.company.map { ExplainerTarget.company($0.summary.company) }))
         }
 
         let sectors = SectorSummary.make(from: stocks).filter { $0.count >= 3 }
@@ -339,7 +386,7 @@ struct MarketExplainer {
             let strong = sector(strongest.name)
             let weak = sector(weakest.name)
             let sentence = isLive ? text("Strongest sector is \(strong) at \(signed(strongest.change)), weakest \(weak) at \(signed(weakest.change)).") : text("Strongest sector was \(strong) at \(signed(strongest.change)), weakest \(weak) at \(signed(weakest.change)).")
-            lines.append(ExplainerLine(id: "sectors", symbol: "square.grid.2x2.fill", tint: .secondary, text: styled(sentence, names: [strong, weak], moves: [(signed(strongest.change), strongest.change), (signed(weakest.change), weakest.change)])))
+            lines.append(ExplainerLine(id: "sectors", symbol: "square.grid.2x2.fill", tint: .secondary, text: styled(sentence, names: [strong, weak], moves: [(signed(strongest.change), strongest.change), (signed(weakest.change), weakest.change)]), target: .sectors))
         }
 
         if !state.isOpen {
@@ -350,12 +397,12 @@ struct MarketExplainer {
                 .clientsFirst
                 .compactMap { $0.company?.name }
                 if !reports.isEmpty {
-                    lines.append(ExplainerLine(id: "reports", symbol: "doc.text.magnifyingglass", tint: .secondary, text: styled(text("Results today from \(list(reports))."), names: Array(reports.prefix(3)))))
+                    lines.append(ExplainerLine(id: "reports", symbol: "doc.text.magnifyingglass", tint: .secondary, text: styled(text("Results today from \(list(reports))."), names: Array(reports.prefix(3))), target: .calendar))
                 }
             }
             let overnight = desk.announcements.filter { $0.report.createdAt > TradingDay.lastClose() }.count
             if overnight > 0 {
-                lines.append(ExplainerLine(id: "overnight", symbol: "megaphone.fill", tint: .secondary, text: AttributedString(text("\(overnight) announcements since the close."))))
+                lines.append(ExplainerLine(id: "overnight", symbol: "megaphone.fill", tint: .secondary, text: AttributedString(text("\(overnight) announcements since the close.")), target: .announcements))
             }
         }
         return lines
@@ -425,28 +472,206 @@ struct MarketExplainer {
     }
 }
 
-struct ClientBoard: View {
+nonisolated enum CompanyGroup: String, CaseIterable, Identifiable {
+    case clients, c25, watchlist, stockholm, helsinki
+
+    var id: String { rawValue }
+
+    var title: Text {
+        switch self {
+        case .clients: Text("HCA clients")
+        case .c25: Text(verbatim: "C25")
+        case .watchlist: Text("Your stocks")
+        case .stockholm: Text(verbatim: "Stockholm")
+        case .helsinki: Text(verbatim: "Helsinki")
+        }
+    }
+
+    var index: String? {
+        switch self {
+        case .c25: "OMXC25"
+        case .stockholm: "OMXS30"
+        case .helsinki: "OMXH25"
+        case .clients, .watchlist: nil
+        }
+    }
+
+    var region: String? {
+        switch self {
+        case .stockholm: "SWEDEN"
+        case .helsinki: "FINLAND"
+        case .clients, .c25, .watchlist: nil
+        }
+    }
+
+    var segment: String? {
+        self == .stockholm ? "LARGE_CAP" : nil
+    }
+}
+
+struct CompanyBoard: View {
     @Environment(MarketDesk.self) private var desk
+    @AppStorage("companyBoardGroup") private var group = CompanyGroup.clients
 
     var body: some View {
-        let clients = desk.clients.byChange
-        if !clients.isEmpty {
-            let news = desk.newsSlugs
+        if desk.hasLoaded || !desk.stocks.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
-                SectionTitle(title: "HCA clients today") {
-                    ClientsPage()
+                SectionTitle(title: "Companies today") {
+                    CompaniesPage()
                 }
-                VStack(alignment: .leading, spacing: 16) {
-                    ClientSummary(stocks: clients)
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 8) {
-                        ForEach(clients) { stock in
-                            ClientTile(stock: stock, hasNews: stock.company?.slug.map { news.contains($0) } ?? false)
+                CompanyGroupChips(group: $group)
+                CompanyGroupBoard(group: group)
+                    .panel()
+            }
+        }
+    }
+}
+
+struct CompanyGroupChips: View {
+    @Binding var group: CompanyGroup
+
+    var body: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                ForEach(CompanyGroup.allCases) { entry in
+                    Chip(title: entry.title, isOn: group == entry) {
+                        withAnimation(.snappy) {
+                            group = entry
                         }
                     }
                 }
-                .panel()
             }
         }
+        .scrollIndicators(.hidden)
+        .scrollClipDisabled()
+    }
+}
+
+struct CompanyGroupBoard: View {
+    let group: CompanyGroup
+    @Environment(MarketDesk.self) private var desk
+    @State private var watchlist = Watchlist.shared
+    @State private var isPicking = false
+
+    var body: some View {
+        let stocks = desk.stocks(in: group)?.byChange
+        VStack(alignment: .leading, spacing: 16) {
+            if let stocks, !stocks.isEmpty {
+                let news = desk.newsSlugs
+                ClientSummary(stocks: stocks)
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 8) {
+                    ForEach(stocks) { stock in
+                        ClientTile(stock: stock, hasNews: stock.company?.slug.map { news.contains($0) } ?? false)
+                    }
+                }
+            } else if group == .watchlist, watchlist.companies.isEmpty {
+                Text("Follow companies to see them here.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Button {
+                    isPicking = true
+                } label: {
+                    Label("Add companies", systemImage: "plus")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(.borderedProminent)
+            } else if desk.failedGroups.contains(group) {
+                Text("Couldn't load the list.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Button("Try again") {
+                    Task {
+                        await desk.loadGroup(group, force: true)
+                    }
+                }
+                .font(.subheadline.weight(.semibold))
+            } else if stocks != nil, desk.isReady(group) {
+                Text("No prices right now.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            } else {
+                ProgressView()
+                    .frame(maxWidth: .infinity, minHeight: 120)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .task(id: group.rawValue + (group == .watchlist ? watchlist.slugs.joined(separator: ",") : "")) {
+            await desk.loadGroup(group)
+        }
+        .sheet(isPresented: $isPicking) {
+            CompanyPicker()
+        }
+    }
+}
+
+struct CompaniesPage: View {
+    @Environment(MarketDesk.self) private var desk
+    @AppStorage("companyBoardGroup") private var group = CompanyGroup.clients
+
+    var body: some View {
+        let stocks = desk.stocks(in: group)?.byChange ?? []
+        let scale = stocks.map { abs($0.dayChange ?? 0) }.max() ?? 0
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                CompanyGroupChips(group: $group)
+                if group == .clients {
+                    NavigationLink {
+                        ClientsPage()
+                    } label: {
+                        ClientHealthLink()
+                    }
+                    .buttonStyle(.plain)
+                }
+                CompanyGroupBoard(group: group)
+                    .panel()
+                if !stocks.isEmpty {
+                    GroupHeading(title: Text("Stocks"))
+                        .padding(.top, 12)
+                    BarRows(items: stocks) { stock in
+                        let change = stock.dayChange ?? 0
+                        StockRow(stock: stock)
+                            .modifier(DataBar(ratio: scale > 0 ? abs(change) / scale : 0, color: change >= 0 ? .green : .red))
+                    }
+                }
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 12)
+        }
+        .background(Color(.canvas))
+        .pageTitle(Text("Companies"))
+        .refreshable {
+            await desk.reloadStocks()
+            await desk.loadGroup(group, force: true)
+        }
+        .task {
+            if desk.stocks.isEmpty {
+                await desk.reloadStocks()
+            }
+        }
+    }
+}
+
+private struct ClientHealthLink: View {
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "heart.text.square.fill")
+                .font(.title2)
+                .foregroundStyle(.tint)
+                .frame(width: 32)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Client health")
+                    .font(.subheadline.weight(.semibold))
+                Text("Needs attention and all clients")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tertiary)
+        }
+        .contentShape(.rect)
+        .panel()
     }
 }
 
@@ -482,10 +707,11 @@ private struct ClientSummary: View {
             Text("Average \((average / 100).formatted(.percent.sign(strategy: .always()).precision(.fractionLength(1)).locale(locale)))")
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
+                .layoutPriority(1)
         }
         .font(.subheadline.weight(.semibold))
         .lineLimit(1)
-        .minimumScaleFactor(0.8)
+        .minimumScaleFactor(0.7)
     }
 }
 

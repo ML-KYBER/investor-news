@@ -291,16 +291,7 @@ struct MarketPanel: View {
                 Divider()
                 VStack(alignment: .leading, spacing: 11) {
                     ForEach(lines) { line in
-                        HStack(alignment: .firstTextBaseline, spacing: 10) {
-                            Image(systemName: line.symbol)
-                                .font(.footnote.weight(.bold))
-                                .foregroundStyle(line.tint)
-                                .frame(width: 18)
-                            Text(line.text)
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+                        ExplainerRow(line: line)
                     }
                 }
             }

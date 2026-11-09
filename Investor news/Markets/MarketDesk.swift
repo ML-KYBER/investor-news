@@ -15,6 +15,10 @@ final class MarketDesk {
     private(set) var quotes: [MarketQuote] = []
     private(set) var macro: [MacroEvent] = []
     private(set) var hasLoaded = false
+    private(set) var groupStocks: [CompanyGroup: [DanishStock]] = [:]
+    private(set) var failedGroups: Set<CompanyGroup> = []
+    private var groupTimes: [CompanyGroup: Date] = [:]
+    private var indexMembers: [String: Set<String>] = [:]
 
     private static let quietKinds: Set<AnnouncementKind> = [.buyback, .managers, .shareholder, .meeting]
     private static let tellingKinds: Set<AnnouncementKind> = [.raised, .lowered, .guidance, .results]
@@ -29,6 +33,89 @@ final class MarketDesk {
             best[id] = stock
         }
         return Array(best.values)
+    }
+
+    func stocks(in group: CompanyGroup) -> [DanishStock]? {
+        switch group {
+        case .clients:
+            return clients
+        case .watchlist:
+            return followed
+        case .c25:
+            guard let members = indexMembers["OMXC25"] else { return nil }
+            return stocks.filter { stock in stock.symbol.map { members.contains($0) } ?? false }
+        case .stockholm, .helsinki:
+            return groupStocks[group]
+        }
+    }
+
+    func isReady(_ group: CompanyGroup) -> Bool {
+        switch group {
+        case .clients: hasLoaded
+        case .c25: hasLoaded && indexMembers["OMXC25"] != nil
+        case .watchlist, .stockholm, .helsinki: groupTimes[group] != nil
+        }
+    }
+
+    private var followed: [DanishStock] {
+        let slugs = Set(Watchlist.shared.slugs)
+        var best: [String: DanishStock] = [:]
+        for stock in stocks + (groupStocks[.watchlist] ?? []) {
+            guard let slug = stock.company?.slug, slugs.contains(slug) else { continue }
+            if let current = best[slug], (current.priceData?.dailyTurnover ?? 0) >= (stock.priceData?.dailyTurnover ?? 0) {
+                continue
+            }
+            best[slug] = stock
+        }
+        return Array(best.values)
+    }
+
+    func loadGroup(_ group: CompanyGroup, force: Bool = false) async {
+        let isFresh = !force && (groupTimes[group].map { $0 > .now.addingTimeInterval(-60) } ?? false)
+        switch group {
+        case .clients:
+            return
+        case .watchlist:
+            let known = Set(stocks.compactMap(\.company?.slug))
+            let fetched = Set((groupStocks[group] ?? []).compactMap(\.company?.slug))
+            let missing = Watchlist.shared.slugs.filter { !known.contains($0) }
+            if isFresh, missing.allSatisfy({ fetched.contains($0) }) {
+                return
+            }
+            if missing.isEmpty {
+                groupStocks[group] = []
+                groupTimes[group] = .now
+            } else if let value = try? await InderesAPI.stocks(slugs: missing) {
+                groupStocks[group] = value
+                groupTimes[group] = .now
+            }
+        case .c25:
+            if await members(of: "OMXC25") == nil {
+                failedGroups.insert(group)
+            } else {
+                failedGroups.remove(group)
+            }
+        case .stockholm, .helsinki:
+            guard !isFresh, let index = group.index, let region = group.region else { return }
+            async let symbols = members(of: index)
+            async let listed = try? InderesAPI.stocks(in: region, segment: group.segment)
+            if let symbols = await symbols, let listed = await listed {
+                groupStocks[group] = listed.filter { stock in stock.symbol.map { symbols.contains($0) } ?? false }
+                groupTimes[group] = .now
+                failedGroups.remove(group)
+            } else if groupStocks[group] == nil {
+                failedGroups.insert(group)
+            }
+        }
+    }
+
+    private func members(of index: String) async -> Set<String>? {
+        if let known = indexMembers[index] {
+            return known
+        }
+        let value = await IndexMembers.symbols(index)
+        indexMembers[index] = value
+        return value
     }
 
     var newsSlugs: Set<String> {

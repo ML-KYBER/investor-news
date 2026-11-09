@@ -15,7 +15,7 @@ struct MarketsView: View {
                 LazyVStack(alignment: .leading, spacing: 36) {
                     LiveTVSection()
                     MarketPulse()
-                    ClientBoard()
+                    CompanyBoard()
                     MoversSection(stocks: desk.stocks)
                     MediaBarometerSection()
                     ExchangeDay()
@@ -247,7 +247,9 @@ private struct SectorsSection: View {
         let sectors = SectorSummary.make(from: stocks).sorted { $0.change > $1.change }
         if !sectors.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
-                SectionTitle(title: "Sectors today")
+                SectionTitle(title: "Sectors today") {
+                    SectorsPage()
+                }
                 SectorBars(sectors: sectors)
             }
         }
@@ -351,7 +353,7 @@ private struct ReturnFigure: View {
 }
 
 private enum MarketRoute: Hashable {
-    case tools, indexes, screener, announcements, shorts, stockCalendar, dividendCalendar, rates, macro, listings, meetings, transcripts
+    case tools, indexes, companies, screener, announcements, shorts, stockCalendar, dividendCalendar, rates, macro, listings, meetings, transcripts
     case analysis(AnalysisTool)
 
     @ViewBuilder
@@ -359,6 +361,7 @@ private enum MarketRoute: Hashable {
         switch self {
         case .tools: ToolsPage()
         case .indexes: IndexesView()
+        case .companies: CompaniesPage()
         case .screener: ScreenerView()
         case .announcements: AnnouncementsView()
         case .shorts: ShortsView()
@@ -393,6 +396,7 @@ struct ToolsPage: View {
                     .padding(.top, 14)
                 LazyVGrid(columns: columns, spacing: 12) {
                     ToolTile(title: "Markets", symbol: "chart.bar.fill", route: .indexes)
+                    ToolTile(title: "Companies", symbol: "building.2.fill", route: .companies)
                     ToolTile(title: "Screener", symbol: "line.3.horizontal.decrease.circle.fill", route: .screener)
                     ToolTile(title: "Company announcements", symbol: "megaphone.fill", route: .announcements)
                     ToolTile(title: "Short positions", symbol: "chart.line.downtrend.xyaxis", route: .shorts)
