@@ -117,7 +117,6 @@ struct LiveTVShelf: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Channels")
                     .font(.headline)
-                    .foregroundStyle(.secondary)
                     .padding(.horizontal, 4)
                 Shelf(fraction: 2) {
                     ForEach(LiveChannel.all) { channel in

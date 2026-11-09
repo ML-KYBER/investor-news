@@ -28,18 +28,18 @@ struct SettingsView: View {
                     NavigationLink {
                         WatchlistEditor()
                     } label: {
-                        SettingsRow("Followed companies", symbol: "star.fill", value: Text(verbatim: "\(watchlist.companies.count)"))
+                        SettingsRow("Your stocks", symbol: "star.fill", value: Text(verbatim: "\(watchlist.companies.count)"))
                     }
                     CalendarSettings()
                     NavigationLink {
                         UniverseDataPage()
                     } label: {
-                        SettingsRow("Data basis", symbol: "cylinder.split.1x2")
+                        SettingsRow("Where the data comes from", symbol: "cylinder.split.1x2")
                     }
                 } header: {
-                    Text("Your stocks")
+                    Text(verbatim: "Radar")
                 } footer: {
-                    Text("Calendar puts results, general meetings and dividends for the companies you follow, and the HCA presentations you signed up for, into the Calendar app as \"Investor news\" and keeps them updated when the Radar refreshes.")
+                    Text("Calendar puts dates for your stocks and your HCA sign-ups into the Calendar app as \"Investor news\".")
                 }
                 NotificationSettings()
                 Section("App") {
@@ -140,20 +140,22 @@ private struct AccountCard: View {
                     Text(profile.title)
                         .font(.title3.weight(.semibold))
                 }
-                Text(status)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                if let status {
+                    Text(status)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
         .padding(.vertical, 6)
     }
 
-    private var status: LocalizedStringKey {
+    private var status: LocalizedStringKey? {
         switch (inderes.isLoggedIn, account.isLoggedIn) {
         case (true, true): "Logged in to Inderes and Videosync"
         case (true, false): "Logged in to Inderes"
         case (false, true): "Logged in to Videosync"
-        case (false, false): "Not logged in"
+        case (false, false): nil
         }
     }
 }

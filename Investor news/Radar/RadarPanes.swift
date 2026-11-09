@@ -255,7 +255,7 @@ struct UniverseSection: View {
         if !groups.isEmpty {
             let total = groups.reduce(0) { $0 + $1.companies.count }
             VStack(alignment: .leading, spacing: 14) {
-                SectionTitle(title: "Your universe")
+                SectionTitle(title: "Your stocks by sector")
                 BarRows(items: groups) { group in
                     NavigationLink {
                         SectorView(sector: group.sector)

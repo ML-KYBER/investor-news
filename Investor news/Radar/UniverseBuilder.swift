@@ -573,7 +573,7 @@ struct UniverseDataPage: View {
                 }
             }
         }
-        .navigationTitle(Text("Data basis"))
+        .navigationTitle(Text("Where the data comes from"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

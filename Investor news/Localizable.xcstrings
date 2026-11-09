@@ -208,16 +208,6 @@
         }
       }
     },
-    "Coming soon. The companies you follow on Inderes will join your radar." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kommer snart. De virksomheder, du følger på Inderes, kommer med i din radar."
-          }
-        }
-      }
-    },
     "Companies today: HCA clients, C25, your stocks and the Nordics" : {
       "localizations" : {
         "da" : {
@@ -5063,6 +5053,16 @@
         }
       }
     },
+    "Calendar puts dates for your stocks and your HCA sign-ups into the Calendar app as \"Investor news\"." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalender lægger datoer for dine aktier og dine HCA-tilmeldinger i Kalender-appen som \"Investor news\"."
+          }
+        }
+      }
+    },
     "Call" : {
       "localizations" : {
         "da" : {
@@ -9428,6 +9428,16 @@
         }
       }
     },
+    "More" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mere"
+          }
+        }
+      }
+    },
     "More than the %@ you assume: the price expects acceleration at the same margin and WACC." : {
       "localizations" : {
         "da" : {
@@ -10744,6 +10754,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ikke oplyst"
+          }
+        }
+      }
+    },
+    "Nothing here yet" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet her endnu"
           }
         }
       }
@@ -14259,6 +14279,16 @@
         }
       }
     },
+    "Tap Stocks for stock news only. Play turns the top stories into full-screen stories." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryk Aktier for kun aktienyheder. Afspil viser tophistorierne som historier i fuld skærm."
+          }
+        }
+      }
+    },
     "Tap to add" : {
       "localizations" : {
         "da" : {
@@ -16214,6 +16244,16 @@
         }
       }
     },
+    "Where the data comes from" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor data kommer fra"
+          }
+        }
+      }
+    },
     "Which reports are coming this week?" : {
       "localizations" : {
         "da" : {
@@ -16924,6 +16964,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dine aktier"
+          }
+        }
+      }
+    },
+    "Your stocks by sector" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dine aktier fordelt på sektorer"
           }
         }
       }
