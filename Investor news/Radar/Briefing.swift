@@ -398,10 +398,10 @@ struct BriefingPlanner {
                 if !news.isEmpty {
                     parts.append(L("News on \(list(news))"))
                 }
-            case .earnings:
-                parts.append(list(facts.map { (name($0) ?? "") + " " + L.day($0.ref.date).lowercased() }))
+            case .earnings, .analysis:
+                break
             case .today:
-                parts.append(L("\(facts.count) events") + ": " + list(facts.map { name($0) ?? $0.ref.title }, limit: 5))
+                parts.append(L("\(facts.count) events"))
             case .media:
                 let themes = facts.filter { $0.ref.kind == .theme }.map { ($0.names.first ?? "") + ($0.value.map { " (\($0))" } ?? "") }
                 if !themes.isEmpty {
@@ -433,8 +433,6 @@ struct BriefingPlanner {
                     counts.append(L("\(webcasts) webcasts"))
                 }
                 parts.append(list(counts))
-            case .analysis:
-                parts.append(list(facts.compactMap(name), limit: 5))
             }
             let text = parts.filter { !$0.isEmpty }.joined(separator: ". ")
             guard !text.isEmpty else { return nil }

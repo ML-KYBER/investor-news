@@ -358,14 +358,37 @@ struct StockLine: View {
 
 struct AgendaPanel: View {
     let section: Briefing.Section
+    @State private var showsAll = false
 
     var body: some View {
+        let shown = showsAll ? section.facts : Array(section.facts.prefix(3))
         VStack(alignment: .leading, spacing: 14) {
-            ForEach(Array(section.facts.enumerated()), id: \.element.id) { index, ref in
+            ForEach(Array(shown.enumerated()), id: \.element.id) { index, ref in
                 if index > 0 {
                     Divider()
                 }
                 AgendaLine(ref: ref)
+            }
+            if shown.count < section.facts.count {
+                Divider()
+                Button {
+                    withAnimation(.smooth) {
+                        showsAll = true
+                    }
+                } label: {
+                    HStack {
+                        Text("Show all")
+                        Text(section.facts.count, format: .number)
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Image(systemName: "chevron.down")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.tertiary)
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
             }
         }
         .panel()
