@@ -4191,6 +4191,17 @@
         }
       }
     },
+    "Børsen on investing and personal finance" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Børsen om investering og privatøkonomi"
+          }
+        }
+      }
+    },
     "Bought" : {
       "localizations" : {
         "da" : {
@@ -5214,6 +5225,28 @@
         }
       }
     },
+    "Dansk Aktionærforening's weekly market update" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dansk Aktionærforenings ugentlige opdatering på markedet"
+          }
+        }
+      }
+    },
+    "Danske Bank's week in Danish and global economics" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danske Banks uge i dansk og international økonomi"
+          }
+        }
+      }
+    },
     "Dark" : {
       "localizations" : {
         "da" : {
@@ -5731,6 +5764,17 @@
         }
       }
     },
+    "Ekstra Bladet on money and investing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekstra Bladet om penge og investering"
+          }
+        }
+      }
+    },
     "Email" : {
       "localizations" : {
         "da" : {
@@ -5831,6 +5875,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Euro area 10-year"
+          }
+        }
+      }
+    },
+    "Euroinvestor's morning news from the markets" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Euroinvestors morgennyheder fra markederne"
           }
         }
       }
@@ -6150,6 +6205,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Financials"
+          }
+        }
+      }
+    },
+    "Finans' quick analysis of the big story" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finans' hurtige analyse af dagens store historie"
           }
         }
       }
@@ -7536,6 +7602,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Job og fyringer"
+          }
+        }
+      }
+    },
+    "Jyske Bank's market videos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jyske Banks videoer om markederne"
           }
         }
       }
@@ -9742,6 +9819,17 @@
         }
       }
     },
+    "Nordea on investing and your money" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nordea om investering og dine penge"
+          }
+        }
+      }
+    },
     "Nordic indices:" : {
       "localizations" : {
         "da" : {
@@ -9764,6 +9852,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nordics"
+          }
+        }
+      }
+    },
+    "Nordnet's weekly investment podcast" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nordnets ugentlige investeringspodcast"
           }
         }
       }
@@ -10046,6 +10145,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Now %@, below your level %@"
+          }
+        }
+      }
+    },
+    "Nykredit's chief strategist on the markets" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nykredits chefstrateg om markederne"
           }
         }
       }
@@ -10680,6 +10790,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pant frigivet"
+          }
+        }
+      }
+    },
+    "Podcasts" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podcasts"
           }
         }
       }
@@ -11966,6 +12086,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saved items move here when you open them."
+          }
+        }
+      }
+    },
+    "Saxo Bank's weekly talk on the markets" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saxo Banks ugentlige snak om markederne"
+          }
+        }
+      }
+    },
+    "Saxo's daily market call, in English" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saxos daglige markedsoverblik, på engelsk"
           }
         }
       }
@@ -13518,6 +13660,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The morning briefing before the market opens and the evening briefing after the close, as notifications on weekdays. iOS decides when the app may run, so they can arrive a little later."
+          }
+        }
+      }
+    },
+    "The morning's business news from Børsen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgenens erhvervsnyheder fra Børsen"
           }
         }
       }

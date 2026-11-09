@@ -8,8 +8,177 @@ nonisolated struct LiveEpisode: Identifiable, Equatable, Sendable {
     let duration: TimeInterval?
     let stream: URL
     let poster: URL?
+    var show = "millionaerklubben"
+    var isAudio = false
 
-    var channelID: String { "millionaerklubben-" + id }
+    var channelID: String { show + "-" + id }
+}
+
+nonisolated struct Podcast: Identifiable, Hashable {
+    let id: String
+    let name: String
+    let publisher: String
+    let blurb: String
+    let feed: URL
+
+    static let all = [
+        Podcast(id: "borssnak", name: "Børssnak", publisher: "Saxo Bank", blurb: "Saxo Bank's weekly talk on the markets", feed: URL(string: "https://feed.podbean.com/borssnak/feed.xml")!),
+        Podcast(id: "saxo-market-call", name: "Saxo Market Call", publisher: "Saxo Bank", blurb: "Saxo's daily market call, in English", feed: URL(string: "https://feed.podbean.com/saxostrats/feed.xml")!),
+        Podcast(id: "investeringspodcasten", name: "Investeringspodcasten", publisher: "Nordnet", blurb: "Nordnet's weekly investment podcast", feed: URL(string: "https://rss.buzzsprout.com/2049142.rss")!),
+        Podcast(id: "borsen-investor", name: "Børsen Investor", publisher: "Børsen", blurb: "Børsen on investing and personal finance", feed: URL(string: "https://feed.pod.space/borseninvestor")!),
+        Podcast(id: "borsen-morgenbriefing", name: "Børsen Morgenbriefing", publisher: "Børsen", blurb: "The morning's business news from Børsen", feed: URL(string: "https://feed.pod.space/borsenmorgenbriefing")!),
+        Podcast(id: "lyn-analyse", name: "Lyn-analyse", publisher: "Finans", blurb: "Finans' quick analysis of the big story", feed: URL(string: "https://www.omnycontent.com/d/playlist/87e48115-d0ce-4e9b-83f0-ae5b01244e0a/e926adbb-3c87-428a-ab8a-b118008f50e5/2c967e2f-3cec-40a1-a5ed-b2ad00a319a4/podcast.rss")!),
+        Podcast(id: "euroinvestor-morgennyheder", name: "Morgennyheder", publisher: "Euroinvestor", blurb: "Euroinvestor's morning news from the markets", feed: URL(string: "https://www.omnycontent.com/d/playlist/1283f5f4-2508-4981-a99f-acb500e64dcf/27227e3c-350d-490f-a649-aea7005a9d26/2b6fbc8d-404d-45fe-9754-aea7005af015/podcast.rss")!),
+        Podcast(id: "store-penge", name: "Store Penge", publisher: "Ekstra Bladet", blurb: "Ekstra Bladet on money and investing", feed: URL(string: "https://www.omnycontent.com/d/playlist/87e48115-d0ce-4e9b-83f0-ae5b01244e0a/3fbe8edc-3bc4-464e-9bcf-b11100854baf/077d3658-064a-4a8d-8f3d-b11100854dff/podcast.rss")!),
+        Podcast(id: "kurs-mod-ugen", name: "Kurs mod ugen", publisher: "Dansk Aktionærforening", blurb: "Dansk Aktionærforening's weekly market update", feed: URL(string: "https://rss.buzzsprout.com/2453415.rss")!),
+        Podcast(id: "markedspladsen", name: "Markedspladsen", publisher: "Danske Bank", blurb: "Danske Bank's week in Danish and global economics", feed: URL(string: "https://feeds.soundcloud.com/users/soundcloud:users:281733715/sounds.rss")!),
+        Podcast(id: "pengepulsen", name: "PengePulsen", publisher: "Nordea", blurb: "Nordea on investing and your money", feed: URL(string: "https://anchor.fm/s/f7bfca3c/podcast/rss")!),
+        Podcast(id: "investor-insights", name: "Investor Insights", publisher: "Nykredit", blurb: "Nykredit's chief strategist on the markets", feed: URL(string: "https://feeds.soundcloud.com/users/soundcloud:users:286367377/sounds.rss")!),
+        Podcast(id: "jyske-bank-tv", name: "Jyske Bank TV", publisher: "Jyske Bank", blurb: "Jyske Bank's market videos", feed: URL(string: "https://jyskebank.tv/rss/dk/video/finans/")!),
+    ]
+}
+
+nonisolated struct PodcastLatest: Identifiable {
+    let show: Podcast
+    let episode: LiveEpisode
+
+    var id: String { show.id }
+}
+
+nonisolated enum PodcastFeed {
+    struct Result: Sendable {
+        let id: String
+        let artwork: URL?
+        let episodes: [LiveEpisode]
+    }
+
+    @concurrent static func load(_ show: Podcast) async throws -> Result {
+        let (data, _) = try await URLSession.shared.data(from: show.feed)
+        let parsed = parse(data, show: show.id)
+        return Result(id: show.id, artwork: parsed.artwork, episodes: Array(parsed.episodes.prefix(60)))
+    }
+
+    static func parse(_ data: Data, show: String) -> (artwork: URL?, episodes: [LiveEpisode]) {
+        guard let xml = String(data: data, encoding: .utf8) else { return (nil, []) }
+        let parts = xml.split(separator: /<item[\s>]/)
+        guard let head = parts.first, parts.count > 1 else { return (nil, []) }
+        let artwork = image(in: head)
+        let formatters = ["EEE, dd MMM yyyy HH:mm:ss Z", "EEE, dd MMM yyyy HH:mm:ss zzz", "EEE, d MMM yyyy HH:mm:ss Z"].map { format in
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.dateFormat = format
+            return formatter
+        }
+        var episodes: [LiveEpisode] = []
+        for part in parts.dropFirst() {
+            let item = String(part)
+            guard let title = tag("title", in: item), !title.isEmpty,
+                  let stamp = tag("pubDate", in: item),
+                  let published = formatters.lazy.compactMap({ $0.date(from: stamp) }).first,
+                  let match = item.firstMatch(of: /<enclosure[^>]*url="([^"]+)"/),
+                  let url = URL(string: unescape(String(match.1)))
+            else {
+                continue
+            }
+            let type = item.firstMatch(of: /<enclosure[^>]*type="([^"]+)"/).map { String($0.1) } ?? ""
+            let isAudio = type.hasPrefix("audio") || (type.isEmpty && ["mp3", "m4a", "aac"].contains(url.pathExtension.lowercased()))
+            let id = tag("guid", in: item) ?? url.absoluteString
+            episodes.append(LiveEpisode(id: id, title: title, published: published, duration: tag("itunes:duration", in: item).flatMap(seconds), stream: url, poster: image(in: item) ?? artwork, show: show, isAudio: isAudio))
+        }
+        return (artwork, episodes.sorted { $0.published > $1.published })
+    }
+
+    private static func image(in text: Substring) -> URL? {
+        image(in: String(text))
+    }
+
+    private static func image(in text: String) -> URL? {
+        text.firstMatch(of: /<itunes:image[^>]*href="([^"]+)"/).flatMap { URL(string: unescape(String($0.1))) }
+    }
+
+    private static func seconds(_ text: String) -> TimeInterval? {
+        let parts = text.split(separator: ":")
+        let values = parts.compactMap { Double($0) }
+        guard !values.isEmpty, values.count == parts.count else { return nil }
+        return values.reduce(0) { $0 * 60 + $1 }
+    }
+
+    private static func tag(_ name: String, in item: String) -> String? {
+        guard let open = item.range(of: "<\(name)>") ?? item.range(of: "<\(name) "),
+              let openEnd = item.range(of: ">", range: open.lowerBound..<item.endIndex),
+              let close = item.range(of: "</\(name)>", range: openEnd.upperBound..<item.endIndex)
+        else {
+            return nil
+        }
+        var text = String(item[openEnd.upperBound..<close.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.hasPrefix("<![CDATA[") {
+            text = String(text.dropFirst(9).dropLast(3)).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return unescape(text)
+    }
+
+    private static func unescape(_ text: String) -> String {
+        guard text.contains("&") else { return text }
+        var result = text
+        for (entity, value) in [("&quot;", "\""), ("&apos;", "'"), ("&#39;", "'"), ("&lt;", "<"), ("&gt;", ">")] {
+            result = result.replacingOccurrences(of: entity, with: value)
+        }
+        result = result.replacing(/&#(x?)([0-9a-fA-F]+);/) { match in
+            let value = UInt32(match.2, radix: match.1.isEmpty ? 10 : 16).flatMap(Unicode.Scalar.init)
+            return value.map { String(Character($0)) } ?? String(match.0)
+        }
+        return result.replacingOccurrences(of: "&amp;", with: "&")
+    }
+}
+
+@Observable
+final class PodcastStore {
+    static let shared = PodcastStore()
+
+    private(set) var episodes: [String: [LiveEpisode]] = [:]
+    private(set) var artwork: [String: URL] = [:]
+    private(set) var hasLoaded = false
+    private var loaded: Date?
+    private var isLoading = false
+
+    var latest: [PodcastLatest] {
+        Podcast.all
+            .compactMap { show in episodes[show.id]?.first.map { PodcastLatest(show: show, episode: $0) } }
+            .sorted { $0.episode.published > $1.episode.published }
+    }
+
+    func refresh(force: Bool = false) async {
+        if !force, let loaded, loaded.timeIntervalSinceNow > -7200 {
+            return
+        }
+        guard !isLoading else { return }
+        isLoading = true
+        defer { isLoading = false }
+        let results = await withTaskGroup(of: PodcastFeed.Result?.self) { group in
+            for show in Podcast.all {
+                group.addTask {
+                    try? await PodcastFeed.load(show)
+                }
+            }
+            var all: [PodcastFeed.Result] = []
+            for await result in group {
+                if let result {
+                    all.append(result)
+                }
+            }
+            return all
+        }
+        for result in results where !result.episodes.isEmpty {
+            episodes[result.id] = result.episodes
+            if let image = result.artwork {
+                artwork[result.id] = image
+            }
+        }
+        hasLoaded = true
+        if !results.isEmpty {
+            loaded = .now
+        }
+    }
 }
 
 @Observable

@@ -312,7 +312,7 @@ private enum DebugScreen: Identifiable {
         case .search(let term): SearchPage(query: term.replacingOccurrences(of: "+", with: " "))
         case .presentations: DebugPresentations()
         case .event(let id): DebugContentLoader(id: id)
-        case .program(let name): ProgramPage(program: name == "millionaerklubben" ? .millionaerklubben : .morgenbors)
+        case .program(let name): ProgramPage(program: name == "millionaerklubben" ? .millionaerklubben : Podcast.all.first { $0.id == name }.map { .podcast($0) } ?? .morgenbors)
         case .pulse: DebugPulse()
         case .companies: CompaniesPage()
         case .board: DebugBoard()

@@ -18,8 +18,9 @@ struct LiveChannel: Identifiable, Equatable {
     let published: Date?
     let duration: TimeInterval?
     let tagline: LocalizedStringKey?
+    let isAudio: Bool
 
-    init(id: String? = nil, name: String, stream: URL, logo: String, color: Color, group: LiveGroup = .finance, isLive: Bool = true, detail: String? = nil, poster: URL? = nil, published: Date? = nil, duration: TimeInterval? = nil, tagline: LocalizedStringKey? = nil) {
+    init(id: String? = nil, name: String, stream: URL, logo: String, color: Color, group: LiveGroup = .finance, isLive: Bool = true, detail: String? = nil, poster: URL? = nil, published: Date? = nil, duration: TimeInterval? = nil, tagline: LocalizedStringKey? = nil, isAudio: Bool = false) {
         self.id = id ?? name
         self.name = name
         self.stream = stream
@@ -32,10 +33,15 @@ struct LiveChannel: Identifiable, Equatable {
         self.published = published
         self.duration = duration
         self.tagline = tagline
+        self.isAudio = isAudio
     }
 
     init(episode: LiveEpisode) {
-        self.init(id: episode.channelID, name: "Millionærklubben", stream: episode.stream, logo: "NewsLogoEuroinvestor", color: Color(red: 1, green: 0.863, blue: 0.592), group: .danish, isLive: false, detail: episode.title, poster: episode.poster, published: episode.published, duration: episode.duration)
+        if let show = Podcast.all.first(where: { $0.id == episode.show }) {
+            self.init(id: episode.channelID, name: show.name, stream: episode.stream, logo: "", color: .secondary, group: .danish, isLive: false, detail: episode.title, poster: episode.poster, published: episode.published, duration: episode.duration, isAudio: episode.isAudio)
+        } else {
+            self.init(id: episode.channelID, name: "Millionærklubben", stream: episode.stream, logo: "NewsLogoEuroinvestor", color: Color(red: 1, green: 0.863, blue: 0.592), group: .danish, isLive: false, detail: episode.title, poster: episode.poster, published: episode.published, duration: episode.duration, isAudio: episode.isAudio)
+        }
     }
 
     private static let bloomberg = Color(red: 0.169, green: 0, blue: 0.843)
@@ -74,6 +80,7 @@ struct LiveTVShelf: View {
     @State private var morgenbors: Presentation?
     @State private var watching: Presentation?
     @State private var shows = LiveShows.shared
+    @State private var podcasts = PodcastStore.shared
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -92,6 +99,20 @@ struct LiveTVShelf: View {
                     EpisodeLink(episode: episode, titleLines: 2)
                 }
             }
+            let latest = podcasts.latest
+            if !latest.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Podcasts")
+                        .font(.headline)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 4)
+                    Shelf(fraction: 2) {
+                        ForEach(latest) { item in
+                            PodcastTile(item: item)
+                        }
+                    }
+                }
+            }
             VStack(alignment: .leading, spacing: 10) {
                 Text("Channels")
                     .font(.headline)
@@ -106,6 +127,9 @@ struct LiveTVShelf: View {
         }
         .task {
             await shows.refresh()
+        }
+        .task {
+            await podcasts.refresh()
         }
         .task {
             while !Task.isCancelled {
@@ -155,7 +179,7 @@ struct LiveTVView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     VStack(spacing: 12) {
-                        StreamPlayer(player: live.player)
+                        StreamPlayer(player: live.player, artwork: live.channel?.isAudio == true ? live.channel?.poster : nil)
                             .aspectRatio(16 / 9, contentMode: .fit)
                             .background(.black)
                             .clipShape(.rect(cornerRadius: 16))
@@ -165,16 +189,18 @@ struct LiveTVView: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.horizontal, 4)
                         }
-                        Button {
-                            isFullScreen = true
-                        } label: {
-                            Label("Full screen", systemImage: "arrow.up.left.and.arrow.down.right")
-                                .font(.body.weight(.semibold))
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 6)
+                        if live.channel?.isAudio != true {
+                            Button {
+                                isFullScreen = true
+                            } label: {
+                                Label("Full screen", systemImage: "arrow.up.left.and.arrow.down.right")
+                                    .font(.body.weight(.semibold))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 6)
+                            }
+                            .buttonStyle(.glass)
+                            .controlSize(.large)
                         }
-                        .buttonStyle(.glass)
-                        .controlSize(.large)
                     }
 
                     VStack(alignment: .leading, spacing: 10) {
@@ -234,7 +260,7 @@ struct LiveTVView: View {
         .presentationDragIndicator(.visible)
         .rotates()
         .onChange(of: verticalSizeClass) {
-            if verticalSizeClass == .compact {
+            if verticalSizeClass == .compact, live.channel?.isAudio != true {
                 isFullScreen = true
             }
         }
@@ -331,7 +357,13 @@ struct LiveMiniPlayer: View {
         let live = LiveChannelPlayer.shared
         ZStack {
             if let channel = live.channel, !live.isExpanded {
-                PlayerSurface(player: live.player)
+                Group {
+                    if channel.isAudio {
+                        AudioArtwork(url: channel.poster)
+                    } else {
+                        PlayerSurface(player: live.player)
+                    }
+                }
                     .frame(width: 200, height: 112.5)
                     .background(.black)
                     .overlay(alignment: .topLeading) {
@@ -546,6 +578,7 @@ private struct DayBadge: View {
 
 struct LiveChannelsPage: View {
     @State private var shows = LiveShows.shared
+    @State private var podcasts = PodcastStore.shared
     @State private var morgenbors: Presentation?
     @State private var watching: Presentation?
     @Environment(\.locale) private var locale
@@ -579,6 +612,32 @@ struct LiveChannelsPage: View {
                         }
                     }
                 }
+                VStack(alignment: .leading, spacing: 14) {
+                    SectionTitle(title: "Podcasts")
+                    let latest = podcasts.latest
+                    if latest.isEmpty {
+                        Group {
+                            if podcasts.hasLoaded {
+                                ProgramEmpty()
+                            } else {
+                                ProgressView()
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                        .panel()
+                    } else {
+                        DividedRows(items: latest) { item in
+                            NavigationLink {
+                                ProgramPage(program: .podcast(item.show))
+                            } label: {
+                                PodcastRow(item: item)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .panel()
+                    }
+                }
                 ChannelGrid(title: "Finance TV", channels: LiveChannel.all.filter { $0.group == .finance })
                 ChannelGrid(title: "News with markets", channels: LiveChannel.all.filter { $0.group == .news })
             }
@@ -591,6 +650,9 @@ struct LiveChannelsPage: View {
             await shows.refresh()
             morgenbors = try? await InderesAPI.liveMorgenbors()
         }
+        .task {
+            await podcasts.refresh()
+        }
         .fullScreenCover(item: $watching) { episode in
             PresentationPlayerView(presentation: episode)
         }
@@ -599,11 +661,13 @@ struct LiveChannelsPage: View {
 
 enum DanishProgram: Hashable {
     case morgenbors, millionaerklubben
+    case podcast(Podcast)
 
     var name: String {
         switch self {
         case .morgenbors: "Morgenbørs"
         case .millionaerklubben: "Millionærklubben"
+        case .podcast(let show): show.name
         }
     }
 
@@ -611,6 +675,7 @@ enum DanishProgram: Hashable {
         switch self {
         case .morgenbors: "HCA's morning show, live on weekdays"
         case .millionaerklubben: "Euroinvestor's daily investment show"
+        case .podcast(let show): LocalizedStringKey(show.blurb)
         }
     }
 
@@ -618,6 +683,7 @@ enum DanishProgram: Hashable {
         switch self {
         case .morgenbors: "HCA's morning programme on the stock market, live on weekday mornings and published after the broadcast."
         case .millionaerklubben: "Millionærklubben is Euroinvestor's daily investment programme, published every weekday morning after the broadcast."
+        case .podcast(let show): LocalizedStringKey(show.blurb)
         }
     }
 }
@@ -657,6 +723,8 @@ private struct ProgramCover: View {
                     }
             case .millionaerklubben:
                 ContentImage(url: Millionaerklubben.artwork)
+            case .podcast(let show):
+                ContentImage(url: PodcastStore.shared.artwork[show.id])
             }
         }
         .frame(width: size, height: size)
@@ -721,6 +789,7 @@ private struct ProgramCard<Latest: View>: View {
 struct ProgramPage: View {
     let program: DanishProgram
     @State private var shows = LiveShows.shared
+    @State private var podcasts = PodcastStore.shared
     @State private var feed = Feed(fetch: { cursor in try await InderesAPI.morgenborsEpisodes(after: cursor) })
     @State private var watching: Presentation?
     @Environment(\.locale) private var locale
@@ -766,24 +835,24 @@ struct ProgramPage: View {
                         ProgressView()
                             .frame(maxWidth: .infinity, minHeight: 160)
                     }
-                case .millionaerklubben:
-                    if let latest = shows.episodes.first {
-                        ProgramHero(image: latest.poster, title: latest.title, caption: episodeCaption(latest, locale: locale), isPlaying: live.channel?.id == latest.channelID) {
+                case .millionaerklubben, .podcast:
+                    if let latest = onDemand.first {
+                        ProgramHero(image: latest.poster, title: latest.title, caption: episodeCaption(latest, locale: locale), isPlaying: live.channel?.id == latest.channelID, isSquare: isPodcast) {
                             playEpisode(latest)
                         }
                         .padding(.bottom, 16)
                     }
-                    ForEach(Browse.groups(Array(shows.episodes.dropFirst()), by: .month, date: \.published), id: \.start) { group in
+                    ForEach(Browse.groups(Array(onDemand.dropFirst()), by: .month, date: \.published), id: \.start) { group in
                         GroupHeading(title: Text(verbatim: Browse.month(group.start, locale: locale)))
                         DividedRows(items: group.items) { episode in
-                            ShowRow(image: episode.poster, title: episode.title, caption: episodeCaption(episode, locale: locale), isPlaying: live.channel?.id == episode.channelID) {
+                            ShowRow(image: episode.poster, title: episode.title, caption: episodeCaption(episode, locale: locale), isSquare: isPodcast, isPlaying: live.channel?.id == episode.channelID) {
                                 playEpisode(episode)
                             }
                         }
                         .panel()
                         .padding(.bottom, 10)
                     }
-                    if !shows.hasLoaded {
+                    if !(isPodcast ? podcasts.hasLoaded : shows.hasLoaded) {
                         ProgressView()
                             .frame(maxWidth: .infinity, minHeight: 160)
                     }
@@ -802,11 +871,24 @@ struct ProgramPage: View {
                 }
             case .millionaerklubben:
                 await shows.refresh()
+            case .podcast:
+                await podcasts.refresh()
             }
         }
         .fullScreenCover(item: $watching) { episode in
             PresentationPlayerView(presentation: episode)
         }
+    }
+
+    private var isPodcast: Bool {
+        if case .podcast = program { true } else { false }
+    }
+
+    private var onDemand: [LiveEpisode] {
+        if case .podcast(let show) = program {
+            return podcasts.episodes[show.id] ?? []
+        }
+        return shows.episodes
     }
 }
 
@@ -816,13 +898,16 @@ private struct ProgramHero: View {
     let title: String
     let caption: String
     let isPlaying: Bool
+    var isSquare = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 6) {
                 Group {
-                    if image == nil, let fallback {
+                    if isSquare {
+                        AudioArtwork(url: image)
+                    } else if image == nil, let fallback {
                         Color.clear
                             .overlay {
                                 Image(fallback)
@@ -873,6 +958,7 @@ private struct ShowRow: View {
     var eyebrow: LocalizedStringKey?
     var isLive = false
     var width: CGFloat = 72
+    var isSquare = false
     let isPlaying: Bool
     let action: () -> Void
 
@@ -880,7 +966,7 @@ private struct ShowRow: View {
         Button(action: action) {
             HStack(spacing: 12) {
                 ContentImage(url: image)
-                    .frame(width: width, height: (width * 9 / 16).rounded())
+                    .frame(width: isSquare ? 48 : width, height: isSquare ? 48 : (width * 9 / 16).rounded())
                     .clipShape(.rect(cornerRadius: 8))
                 VStack(alignment: .leading, spacing: 3) {
                     if isLive {
@@ -928,6 +1014,11 @@ private struct ChannelGrid: View {
 
 private struct StreamPlayer: UIViewControllerRepresentable {
     let player: AVPlayer
+    var artwork: URL?
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
 
     func makeUIViewController(context: Context) -> AVPlayerViewController {
         let controller = AVPlayerViewController()
@@ -940,6 +1031,137 @@ private struct StreamPlayer: UIViewControllerRepresentable {
         if controller.player !== player {
             controller.player = player
         }
+        context.coordinator.show(artwork, in: controller)
+    }
+
+    final class Coordinator {
+        private var host: UIHostingController<AudioArtwork>?
+
+        func show(_ artwork: URL?, in controller: AVPlayerViewController) {
+            guard let artwork else {
+                host?.view.removeFromSuperview()
+                host = nil
+                return
+            }
+            if let host {
+                host.rootView = AudioArtwork(url: artwork)
+                return
+            }
+            guard let overlay = controller.contentOverlayView else { return }
+            let host = UIHostingController(rootView: AudioArtwork(url: artwork))
+            host.view.backgroundColor = .clear
+            host.view.frame = overlay.bounds
+            host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            overlay.addSubview(host.view)
+            self.host = host
+        }
+    }
+}
+
+private struct AudioArtwork: View {
+    let url: URL?
+
+    var body: some View {
+        ZStack {
+            Color.black
+            ContentImage(url: url)
+                .blur(radius: 28)
+                .opacity(0.6)
+            ContentImage(url: url)
+                .aspectRatio(1, contentMode: .fit)
+                .clipShape(.rect(cornerRadius: 10))
+                .padding(12)
+        }
+        .clipped()
+        .accessibilityHidden(true)
+    }
+}
+
+private struct PodcastTile: View {
+    let item: PodcastLatest
+    @State private var podcasts = PodcastStore.shared
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let live = LiveChannelPlayer.shared
+        let isPlaying = live.channel?.id == item.episode.channelID
+        Button {
+            playEpisode(item.episode)
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                ContentImage(url: podcasts.artwork[item.show.id] ?? item.episode.poster)
+                    .aspectRatio(1, contentMode: .fit)
+                    .clipShape(.rect(cornerRadius: 12))
+                    .overlay(alignment: .topLeading) {
+                        DayBadge(text: Browse.day(item.episode.published, locale: locale))
+                            .padding(6)
+                    }
+                    .overlay(alignment: .bottomTrailing) {
+                        Group {
+                            if isPlaying {
+                                Image(systemName: "speaker.wave.2.fill")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(.white)
+                                    .frame(width: 28, height: 28)
+                                    .background(.black.opacity(0.5), in: .circle)
+                            } else {
+                                PlayBadge()
+                            }
+                        }
+                        .padding(6)
+                    }
+                    .overlay {
+                        if isPlaying {
+                            RoundedRectangle(cornerRadius: 12)
+                                .strokeBorder(.tint, lineWidth: 2.5)
+                        }
+                    }
+                Text(verbatim: item.show.name)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                    .padding(.horizontal, 2)
+                Text(verbatim: item.episode.title)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2, reservesSpace: true)
+                    .multilineTextAlignment(.leading)
+                    .padding(.horizontal, 2)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: item.show.name + " " + item.episode.title))
+    }
+}
+
+private struct PodcastRow: View {
+    let item: PodcastLatest
+    @State private var podcasts = PodcastStore.shared
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        HStack(spacing: 12) {
+            ContentImage(url: podcasts.artwork[item.show.id] ?? item.episode.poster)
+                .frame(width: 56, height: 56)
+                .clipShape(.rect(cornerRadius: 12))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: item.show.name)
+                    .font(.headline)
+                Text(verbatim: item.episode.title)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                Text(verbatim: item.show.publisher + ", " + Browse.day(item.episode.published, locale: locale))
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tertiary)
+        }
+        .contentShape(.rect)
     }
 }
 
