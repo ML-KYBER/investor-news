@@ -139,6 +139,11 @@ struct NewsSearchResults: View {
                     }
                 } else {
                     NewsTimeline(items: Array(results.prefix(150)))
+                    if results.count > 150 {
+                        Text("Only the newest 150 results are shown.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
             .padding(.horizontal)

@@ -6,7 +6,6 @@ struct HCAWidgets: WidgetBundle {
     var body: some Widget {
         NextPresentationWidget()
         LatestWidget()
-        RadarWidget()
         LiveEventActivity()
     }
 }

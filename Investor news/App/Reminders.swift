@@ -61,23 +61,13 @@ enum Reminders {
         let requests = await UNUserNotificationCenter.current().pendingNotificationRequests().filter { $0.identifier.hasPrefix(prefix) }
         for request in requests {
             let id = String(request.identifier.dropFirst(prefix.count))
-            if let presentation = presentations.first(where: { $0.id == id }) {
-                await update(request, for: presentation, locale: locale)
-                continue
-            }
-            do {
-                switch try await InderesAPI.content(id: id) {
-                case .presentation(let presentation)?, .video(let presentation)?:
-                    await update(request, for: presentation, locale: locale)
-                default:
-                    UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [request.identifier])
-                }
-            } catch {}
+            guard let presentation = presentations.first(where: { $0.id == id }) else { continue }
+            await update(request, for: presentation, locale: locale)
         }
     }
 
     private static func update(_ request: UNNotificationRequest, for presentation: Presentation, locale: Locale) async {
-        guard !presentation.hasStarted else {
+        guard presentation.liveTime > .now else {
             cancel(for: presentation)
             return
         }

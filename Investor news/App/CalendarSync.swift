@@ -49,8 +49,9 @@ final class CalendarSync {
         isOn = true
         if RadarStore.shared.upcoming.isEmpty {
             await RadarStore.shared.load(Watchlist.shared.slugs)
+        } else {
+            await sync()
         }
-        await sync()
         return true
     }
 
@@ -75,6 +76,7 @@ final class CalendarSync {
             String(localized: LocalizedStringResource(value, locale: locale))
         }
         let slugs = Set(Watchlist.shared.slugs)
+        let style = Date.ISO8601FormatStyle(timeZone: .current).year().month().day()
         var wanted: [String: Entry] = [:]
         for event in RadarStore.shared.upcoming {
             guard let company = event.company, let slug = company.slug, slugs.contains(slug), let day = event.event.day else { continue }
@@ -82,7 +84,7 @@ final class CalendarSync {
             wanted["event-" + event.id] = Entry(title: title, start: day, end: day, isAllDay: true, notes: text("From Investor news"))
             if event.event.isDividend, let payment = event.event.payment, let amount = event.dividend {
                 let money = amount.formatted(.currency(code: event.instrument?.priceData?.tradeCurrency ?? "DKK").locale(locale))
-                wanted["pay-" + slug + "/" + event.id] = Entry(title: company.name + ": " + text("Dividend of \(money) paid"), start: payment, end: payment, isAllDay: true, notes: text("From Investor news"))
+                wanted["pay-" + slug + "/" + day.formatted(style) + "/" + event.id] = Entry(title: company.name + ": " + text("Dividend of \(money) paid"), start: payment, end: payment, isAllDay: true, notes: text("From Investor news"))
             }
         }
         var presentationsLoaded = true
@@ -124,8 +126,9 @@ final class CalendarSync {
         func keeps(_ key: String, _ event: EKEvent) -> Bool {
             if key.hasPrefix("presentation-") { return !presentationsLoaded }
             if !radarLoaded { return true }
-            guard key.hasPrefix("pay-"), let slug = key.dropFirst(4).split(separator: "/").first, let start = event.startDate else { return false }
-            return start >= today && slugs.contains(String(slug))
+            let parts = key.dropFirst(4).split(separator: "/", maxSplits: 2)
+            guard key.hasPrefix("pay-"), parts.count == 3, let exDate = CalendarEvent.day(from: String(parts[1])), let start = event.startDate else { return false }
+            return exDate < today && start >= today && slugs.contains(String(parts[0]))
         }
         var kept = 0
         for (key, event) in existing where wanted[key] == nil {
@@ -150,10 +153,11 @@ final class CalendarSync {
             UserDefaults.standard.set(calendar.calendarIdentifier, forKey: Self.calendarKey)
             return calendar
         }
+        let iCloud = store.sources.first { $0.sourceType == .calDAV && $0.title == "iCloud" }
         let sources: [EKSource?] = [
-            store.sources.first { $0.sourceType == .calDAV && $0.title == "iCloud" },
+            iCloud,
             store.defaultCalendarForNewEvents?.source,
-            store.sources.first { $0.sourceType == .local }
+            iCloud == nil ? store.sources.first(where: { $0.sourceType == .local }) : nil
         ]
         for source in sources.compactMap({ $0 }) {
             let calendar = EKCalendar(for: .event, eventStore: store)
@@ -177,6 +181,7 @@ struct CalendarSyncButton: View {
 
     var body: some View {
         Button {
+            isFailed = false
             if sync.isOn {
                 withAnimation(.snappy) {
                     sync.disable()
@@ -199,5 +204,10 @@ struct CalendarSyncButton: View {
                 .contentTransition(.symbolEffect(.replace))
         }
         .accessibilityHint(Text(isDenied ? "Calendar access is off for the app. Turn it on in Settings." : isFailed ? "The Investor news calendar couldn't be created. Turn on iCloud for Calendar and try again." : "Keeps results, general meetings, dividends and your HCA sign-ups in the Calendar app."))
+        .alert("Couldn't add to calendar", isPresented: $isFailed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("The Investor news calendar couldn't be created. Turn on iCloud for Calendar and try again.")
+        }
     }
 }

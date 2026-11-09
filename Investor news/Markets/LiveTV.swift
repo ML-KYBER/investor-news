@@ -129,8 +129,8 @@ struct LiveTVShelf: View {
         .task {
             await shows.refresh()
         }
-        .task(id: scenePhase == .active) {
-            guard scenePhase == .active else { return }
+        .task(id: scenePhase != .background) {
+            guard scenePhase != .background else { return }
             while !Task.isCancelled {
                 do {
                     let live = try await InderesAPI.liveMorgenbors()
@@ -853,14 +853,32 @@ struct ProgramPage: View {
                         .padding(.bottom, 10)
                     }
                     if feed.canLoadMore {
-                        ProgressView()
-                            .frame(maxWidth: .infinity)
-                            .task(id: feed.items.count) {
-                                await feed.loadMore()
+                        if feed.error != nil {
+                            Button("Try again") {
+                                Task {
+                                    await feed.loadMore()
+                                }
                             }
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                        } else {
+                            ProgressView()
+                                .frame(maxWidth: .infinity)
+                                .task(id: feed.items.count) {
+                                    await feed.loadMore()
+                                }
+                        }
                     } else if !feed.hasLoaded {
                         ProgressView()
                             .frame(maxWidth: .infinity, minHeight: 160)
+                    } else if feed.items.isEmpty, feed.error != nil {
+                        Button("Try again") {
+                            Task {
+                                await feed.reload()
+                            }
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 160)
                     }
                 case .millionaerklubben, .podcast:
                     if let latest = onDemand.first {

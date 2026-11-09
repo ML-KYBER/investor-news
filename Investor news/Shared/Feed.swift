@@ -7,7 +7,7 @@ final class Feed<Item: Identifiable> {
     private(set) var error: (any Error)?
     private(set) var hasLoaded = false
     private var nextCursor: String?
-    private var isLoading = false
+    private(set) var isLoading = false
     private let fetch: (String?) async throws -> Page<Item>
 
     var canLoadMore: Bool { nextCursor != nil }
@@ -28,6 +28,7 @@ final class Feed<Item: Identifiable> {
     private func load(after cursor: String?) async {
         guard !isLoading else { return }
         isLoading = true
+        error = nil
         defer { isLoading = false }
 
         do {

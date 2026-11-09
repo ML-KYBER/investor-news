@@ -415,9 +415,16 @@ enum InderesAPI {
 
         private struct LossyEdge: Decodable {
             let edge: Edge?
+            let error: (any Error)?
 
             init(from decoder: any Decoder) throws {
-                edge = try? Edge(from: decoder)
+                do {
+                    edge = try Edge(from: decoder)
+                    error = nil
+                } catch {
+                    edge = nil
+                    self.error = error
+                }
             }
         }
 
@@ -431,7 +438,11 @@ enum InderesAPI {
         init(from decoder: any Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             pageInfo = try container.decodeIfPresent(PageInfo.self, forKey: .pageInfo)
-            edges = try container.decode([LossyEdge].self, forKey: .edges).compactMap(\.edge)
+            let lossy = try container.decode([LossyEdge].self, forKey: .edges)
+            edges = lossy.compactMap(\.edge)
+            if edges.isEmpty, let error = lossy.first?.error {
+                throw error
+            }
         }
 
         var page: Page<Item> {

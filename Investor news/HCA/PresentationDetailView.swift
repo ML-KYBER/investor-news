@@ -204,7 +204,9 @@ struct PresentationDetailView: View {
                 ContentUnavailableView {
                     Label("Sign-up isn't available here", systemImage: "person.badge.plus")
                 } actions: {
-                    if let url = presentation.shareURL {
+                    if let url = presentation.videoEmbedUrl {
+                        Link("Open event page", destination: Videosync.eventPage(url))
+                    } else if let url = presentation.shareURL {
                         Link("Sign up on inderes.dk", destination: url)
                     }
                 }

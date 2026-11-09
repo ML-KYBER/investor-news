@@ -90,6 +90,10 @@ enum RadarAlerts {
         default:
             break
         }
+        while let current = running {
+            await current.value
+        }
+        remember(slugs: [], kinds: [])
         UserDefaults.standard.set(true, forKey: key)
         await check(notify: false)
         schedule()
@@ -114,18 +118,23 @@ enum RadarAlerts {
     }
 
     static func check(notify: Bool = true) async {
-        if let current = running {
+        if notify, let current = running {
             await current.value
             return
         }
-        let task = Task { await run(notify: notify) }
+        while let current = running {
+            await current.value
+        }
+        let task = Task {
+            await run(notify: notify)
+            running = nil
+        }
         running = task
         await withTaskCancellationHandler {
             await task.value
         } onCancel: {
             task.cancel()
         }
-        running = nil
     }
 
     static func forget(_ id: String) {
@@ -165,8 +174,10 @@ enum RadarAlerts {
         let yesterday = calendar.date(byAdding: .day, value: -1, to: today) ?? today
         async let found = try? InderesAPI.radar(slugs, bodies: false)
         async let events = try? InderesAPI.calendarEvents(from: today, through: tomorrow)
-        async let fresh = kinds.contains(.hca) ? await hcaItems() : []
+        async let fresh: [Report]? = kinds.contains(.hca) ? await hcaItems() : []
         let loaded = await found
+        let reported = await events
+        let hcaLoaded = await fresh
         let details = loaded ?? [:]
         let stamp = today.formatted(.iso8601.year().month().day())
         var shorts = UserDefaults.standard.dictionary(forKey: shortKey) as? [String: Double] ?? [:]
@@ -221,7 +232,7 @@ enum RadarAlerts {
             }
         }
         let isDaytime = calendar.component(.hour, from: .now) >= 7
-        for event in await events ?? [] where isDaytime && event.type?.hasSuffix("REPORT") == true {
+        for event in reported ?? [] where isDaytime && event.type?.hasSuffix("REPORT") == true {
             guard let slug = event.company?.slug, let company = followedCompanies.first(where: { $0.slug == slug }), let day = CalendarEvent.day(from: event.date) else { continue }
             if day == today, kinds.contains(.results) {
                 alerts.append(RadarAlert(id: "event-\(event.id)", kind: .results, company: company, subtitle: nil, body: text("\(event.event.title(locale: locale)) today")))
@@ -229,7 +240,7 @@ enum RadarAlerts {
                 alerts.append(RadarAlert(id: "eve-\(slug)-\(event.date)", kind: .resultsEve, company: company, subtitle: nil, body: text("\(event.event.title(locale: locale)) tomorrow")))
             }
         }
-        for report in await fresh where report.createdAt.timeIntervalSinceNow > -86_400 {
+        for report in hcaLoaded ?? [] where report.createdAt.timeIntervalSinceNow > -86_400 {
             for slug in (report.companies ?? []).compactMap(\.slug) {
                 guard let company = followedCompanies.first(where: { $0.slug == slug }) else { continue }
                 alerts.append(RadarAlert(id: "hca-\(report.id)-\(slug)", kind: .hca, company: company, subtitle: text("New from HCA"), body: report.title))
@@ -243,8 +254,13 @@ enum RadarAlerts {
             }
         }
 
+        var unloaded: Set<AlertKind> = []
         if kinds.contains(.clientMedia), RadarProfile.current == .hca {
-            let stocks = (try? await InderesAPI.danishStocks()) ?? []
+            let fetched = try? await InderesAPI.danishStocks()
+            if fetched == nil {
+                unloaded.insert(.clientMedia)
+            }
+            let stocks = fetched ?? []
             let clientSlugs = Set(stocks.filter { $0.company?.isCoveredBy?.contains(InderesAPI.publisher) == true }.compactMap { $0.company?.slug })
             for buzz in MediaBarometer.buzz(NewsStore.shared.danish) where buzz.isUnusual && clientSlugs.contains(buzz.slug) && !followed.contains(buzz.slug) {
                 let todays = buzz.recent.filter { calendar.isDateInToday($0.date) }.count
@@ -269,21 +285,33 @@ enum RadarAlerts {
         }
         UserDefaults.standard.set(seen, forKey: seenKey)
         UserDefaults.standard.set(shorts, forKey: shortKey)
-        remember(slugs: loaded == nil ? followed.intersection(checkedSlugs) : followed, kinds: kinds)
-        let shown = posts.count > 5 ? Array(posts.prefix(4)) : posts
-        for alert in shown {
+        if loaded == nil {
+            unloaded.formUnion([.move, .announcement, .insider, .short, .yearRange])
+        }
+        if reported == nil {
+            unloaded.formUnion([.results, .resultsEve])
+        }
+        if hcaLoaded == nil {
+            unloaded.insert(.hca)
+        }
+        let seeded: Set<AlertKind> = Task.isCancelled ? [] : kinds.subtracting(unloaded)
+        remember(slugs: loaded == nil ? followed.intersection(checkedSlugs) : followed, kinds: checkedKinds.intersection(kinds).union(seeded))
+        let others = posts.filter { $0.kind != .level }
+        let shown = others.count > 5 ? Array(others.prefix(4)) : others
+        for alert in posts.filter({ $0.kind == .level }) + shown {
             await post(alert)
         }
-        if posts.count > shown.count {
-            let summary = RadarAlert(id: "summary-\(Int(Date.now.timeIntervalSince1970))", kind: .announcement, company: Company(name: text("Radar"), slug: nil, squareLogoUrl: nil), subtitle: nil, body: text("\(posts.count - shown.count) more alerts for the companies you follow"))
+        if others.count > shown.count {
+            let summary = RadarAlert(id: "summary-\(Int(Date.now.timeIntervalSince1970))", kind: .announcement, company: Company(name: text("Radar"), slug: nil, squareLogoUrl: nil), subtitle: nil, body: text("\(others.count - shown.count) more alerts for the companies you follow"))
             await post(summary)
         }
     }
 
-    private static func hcaItems() async -> [Report] {
+    private static func hcaItems() async -> [Report]? {
         async let comments = try? InderesAPI.comments(after: nil)
         async let reports = try? InderesAPI.reports(after: nil)
-        return (await comments?.items ?? []) + (await reports?.items ?? [])
+        guard let posts = await comments, let research = await reports else { return nil }
+        return posts.items + research.items
     }
 
     private static func insiderLine(_ trade: InsiderTrade, locale: Locale, text: (String.LocalizationValue) -> String) -> String {

@@ -26,6 +26,7 @@ final class MarketDesk {
     private var groupTimes: [CompanyGroup: Date] = [:]
     private var indexMembers: [String: Set<String>] = [:]
     @ObservationIgnored private var loading: Task<Void, Never>?
+    @ObservationIgnored private var reloading: Task<Void, Never>?
 
     private static let quietKinds: Set<AnnouncementKind> = [.buyback, .managers, .shareholder, .meeting]
     private static let tellingKinds: Set<AnnouncementKind> = [.raised, .lowered, .guidance, .results]
@@ -200,6 +201,11 @@ final class MarketDesk {
     }
 
     func refreshLive(language: String) async {
+        if !failedParts.isEmpty {
+            Task {
+                await reloadFailed()
+            }
+        }
         async let indexes = try? InderesAPI.marketIndexes()
         async let stocks = try? InderesAPI.danishStocks()
         async let announcements = try? InderesAPI.announcements(nil, language: language, after: nil)
@@ -213,10 +219,22 @@ final class MarketDesk {
             self.announcements = Self.collapsed(value.items + self.announcements, language: language)
                 .sorted { $0.report.createdAt > $1.report.createdAt }
         }
-        await reloadFailed()
     }
 
     func reloadFailed() async {
+        if let reloading {
+            await reloading.value
+            return
+        }
+        let task = Task {
+            await fetchFailed()
+        }
+        reloading = task
+        await task.value
+        reloading = nil
+    }
+
+    private func fetchFailed() async {
         let parts = failedParts
         if parts.contains(.dayEvents) {
             let day = TradingDay.displayDay()

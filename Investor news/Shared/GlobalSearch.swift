@@ -65,6 +65,7 @@ final class GlobalSearch {
     private(set) var hasLoadedCompanies = false
     private(set) var companiesFailed = false
     private(set) var recent = UserDefaults.standard.stringArray(forKey: recentKey) ?? []
+    private var isRetrying = false
 
     var term: String {
         query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -113,7 +114,28 @@ final class GlobalSearch {
         }
         try? await Task.sleep(for: .milliseconds(350))
         guard !Task.isCancelled, term == self.term else { return }
+        await load(term)
+    }
 
+    func retry() async {
+        let term = term
+        guard !isRetrying, !term.isEmpty else { return }
+        isRetrying = true
+        defer { isRetrying = false }
+        await load(term)
+    }
+
+    func retryCompanies() async {
+        let term = term
+        guard !isRetrying, !term.isEmpty else { return }
+        isRetrying = true
+        defer { isRetrying = false }
+        hasLoadedCompanies = false
+        companiesFailed = false
+        await loadCompanies(term)
+    }
+
+    private func load(_ term: String) async {
         let results = Results(
             presentations: Feed { try await InderesAPI.searchPresentations(term, after: $0) },
             research: Feed { try await InderesAPI.searchReports(term, after: $0) },
@@ -133,14 +155,16 @@ final class GlobalSearch {
             group.addTask { @MainActor in await results.comments.reload() }
             group.addTask { @MainActor in await results.videos.reload() }
             group.addTask { @MainActor in await results.transcripts.reload() }
-            group.addTask { @MainActor in
-                let found = try? await InderesAPI.searchCompanies(term)
-                guard !Task.isCancelled, term == self.term else { return }
-                self.companies = found ?? []
-                self.companiesFailed = found == nil
-                self.hasLoadedCompanies = true
-            }
+            group.addTask { @MainActor in await self.loadCompanies(term) }
         }
+    }
+
+    private func loadCompanies(_ term: String) async {
+        let found = try? await InderesAPI.searchCompanies(term)
+        guard !Task.isCancelled, term == self.term else { return }
+        companies = found ?? []
+        companiesFailed = found == nil
+        hasLoadedCompanies = true
     }
 }
 
@@ -293,7 +317,7 @@ struct SearchPage: View {
     private var results: some View {
         if search.hasFailed {
             LoadFailure {
-                await search.update()
+                await search.retry()
             }
         } else if search.isEmpty {
             ContentUnavailableView.search(text: search.term)
@@ -307,7 +331,7 @@ struct SearchPage: View {
                         .panel()
                 } else if search.companiesFailed {
                     LoadFailure {
-                        await search.update()
+                        await search.retryCompanies()
                     }
                 } else if search.hasLoadedCompanies {
                     ContentUnavailableView("No results", systemImage: "magnifyingglass")
@@ -444,6 +468,9 @@ private struct PagedResults<Item: Identifiable, Row: View>: View {
                 LoadFailure {
                     await feed.reload()
                 }
+            } else if feed.isLoading {
+                ProgressView()
+                    .frame(maxWidth: .infinity)
             } else {
                 ContentUnavailableView("No results", systemImage: "magnifyingglass")
             }
@@ -481,6 +508,9 @@ private struct PagedGrid<Item: Identifiable, Content: View>: View {
                 LoadFailure {
                     await feed.reload()
                 }
+            } else if feed.isLoading {
+                ProgressView()
+                    .frame(maxWidth: .infinity)
             } else {
                 ContentUnavailableView("No results", systemImage: "magnifyingglass")
             }

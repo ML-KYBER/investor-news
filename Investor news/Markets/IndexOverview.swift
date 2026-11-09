@@ -143,8 +143,8 @@ struct IndexOverview: View {
         .task(id: range) {
             await loadRange(force: false)
         }
-        .task(id: scenePhase == .active) {
-            guard scenePhase == .active else { return }
+        .task(id: scenePhase != .background) {
+            guard scenePhase != .background else { return }
             await follow()
         }
     }

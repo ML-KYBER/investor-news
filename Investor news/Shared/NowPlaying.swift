@@ -58,7 +58,10 @@ enum NowPlaying {
         let wasPlaying = current != nil
         current = nil
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
-        if wasPlaying {
+        guard wasPlaying else { return }
+        Task {
+            try? await Task.sleep(for: .milliseconds(500))
+            guard current == nil, !BriefingSpeaker.shared.isSpeaking else { return }
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         }
     }

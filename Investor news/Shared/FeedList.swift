@@ -40,9 +40,9 @@ struct FeedList<Item: Identifiable, Content: View>: View {
                         systemImage: "wifi.exclamationmark",
                         description: Text(error.localizedDescription)
                     )
-                } else if feed.hasLoaded {
+                } else if feed.hasLoaded && !feed.isLoading {
                     ContentUnavailableView(emptyTitle, systemImage: symbol)
-                } else {
+                } else if !feed.hasLoaded {
                     ProgressView()
                 }
             }

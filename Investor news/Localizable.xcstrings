@@ -229,6 +229,16 @@
         }
       }
     },
+    "Couldn't reach Videosync. Try again." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke få forbindelse til Videosync. Prøv igen."
+          }
+        }
+      }
+    },
     "Data basis" : {
       "localizations" : {
         "da" : {
@@ -5525,12 +5535,32 @@
         }
       }
     },
+    "Couldn't add to calendar" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke føje til kalender"
+          }
+        }
+      }
+    },
     "Couldn't load" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kunne ikke indlæse"
+          }
+        }
+      }
+    },
+    "Couldn't load %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke indlæse %@."
           }
         }
       }
@@ -6988,6 +7018,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "for eksempel"
+          }
+        }
+      }
+    },
+    "For HCA staff. Gives access to statistics and registrations for HCA's events." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For HCA-medarbejdere. Giver adgang til statistik og tilmeldinger for HCA's events."
           }
         }
       }
@@ -9348,6 +9388,16 @@
         }
       }
     },
+    "Monday's market" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mandagens marked"
+          }
+        }
+      }
+    },
     "Month" : {
       "localizations" : {
         "da" : {
@@ -10913,12 +10963,32 @@
         }
       }
     },
+    "Only the newest 150 results are shown." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun de 150 nyeste resultater vises."
+          }
+        }
+      }
+    },
     "Open" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Åbn"
+          }
+        }
+      }
+    },
+    "Open event page" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn eventsiden"
           }
         }
       }
@@ -14958,6 +15028,16 @@
         }
       }
     },
+    "Thursday's market" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torsdagens marked"
+          }
+        }
+      }
+    },
     "Ticker" : {
       "localizations" : {
         "da" : {
@@ -15292,6 +15372,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prøv igen"
+          }
+        }
+      }
+    },
+    "Tuesday's market" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tirsdagens marked"
           }
         }
       }
@@ -15803,6 +15893,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Webcasts"
+          }
+        }
+      }
+    },
+    "Wednesday's market" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onsdagens marked"
           }
         }
       }

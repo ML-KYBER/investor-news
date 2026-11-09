@@ -68,7 +68,7 @@ struct CompanyNumbersView: View {
             stats.append(Stat(id: "price", label: "Price", value: CompanyFormat.price(price, locale: locale) + " " + currency))
         }
         if let change = data?.diff1dPercentage {
-            stats.append(Stat(id: "today", label: "Today", value: CompanyFormat.percent(change, locale: locale, digits: 2, signed: true), color: change >= 0 ? .green : .red))
+            stats.append(Stat(id: "today", label: "\(Browse.sentence(TradingDay.moveLabel(data?.updatedAt, locale: locale), locale: locale))", value: CompanyFormat.percent(change, locale: locale, digits: 2, signed: true), color: change >= 0 ? .green : .red))
         }
         if let cap = profile.marketCap {
             stats.append(Stat(id: "cap", label: "Market value", value: CompanyFormat.compactMoney(cap, currency: currency, locale: locale)))

@@ -28,6 +28,7 @@ struct StockComparisonView: View {
             CompareSeries(name: company.name, color: Self.colors[index % Self.colors.count], points: points(for: company))
         }
         let index = CompareView.normalized((range.isWeekly ? weekly : daily).filter { $0.date >= range.start })
+        let failed: [Company] = didLoad ? companies.filter { company in company.slug.map { histories[$0] == nil } ?? false } : []
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 picked
@@ -87,19 +88,23 @@ struct StockComparisonView: View {
                                 }
                             }
                             .frame(height: 260)
-                        } else if didLoad, companies.contains(where: { company in company.slug.map { histories[$0] == nil } ?? false }) {
+                            if !failed.isEmpty {
+                                HStack(spacing: 8) {
+                                    Text("Couldn't load \(names(failed)).")
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                    Spacer(minLength: 0)
+                                    Button("Try again", action: retry)
+                                        .font(.footnote.weight(.semibold))
+                                }
+                            }
+                        } else if !failed.isEmpty {
                             VStack(spacing: 8) {
                                 Text("Couldn't load")
                                     .font(.subheadline)
                                     .foregroundStyle(.secondary)
-                                Button("Try again") {
-                                    Task {
-                                        didLoad = false
-                                        await load()
-                                        didLoad = true
-                                    }
-                                }
-                                .font(.subheadline.weight(.semibold))
+                                Button("Try again", action: retry)
+                                    .font(.subheadline.weight(.semibold))
                             }
                             .frame(maxWidth: .infinity, minHeight: 260)
                         } else if didLoad {
@@ -272,6 +277,20 @@ struct StockComparisonView: View {
                 profiles[slug] = loadedProfile
             }
         }
+    }
+
+    private func retry() {
+        Task {
+            didLoad = false
+            await load()
+            didLoad = true
+        }
+    }
+
+    private func names(_ list: [Company]) -> String {
+        let formatter = ListFormatter()
+        formatter.locale = locale
+        return formatter.string(from: list.map(\.name)) ?? list.map(\.name).joined(separator: ", ")
     }
 
     private func save() {

@@ -49,7 +49,7 @@ enum WidgetAPI {
               recent: videos(first: 2, upcoming: false, order: {field: liveTime, direction: DESC}, publishers: ["HC Andersen Capital"], types: [WEBCAST]) { \(fields) }
             }
             """
-        let result = try await cached("presentations") { () async throws -> Presentations in
+        let result = try await cached("presentations", maxAge: 86_400) { () async throws -> Presentations in
             let data: PresentationsData = try await send(query)
             return Presentations(upcoming: data.upcoming.items, recent: data.recent.items)
         }
@@ -64,7 +64,7 @@ enum WidgetAPI {
               }
             }
             """
-        let result = try await cached("latest") { () async throws -> [WidgetItem] in
+        let result = try await cached("latest", maxAge: 86_400) { () async throws -> [WidgetItem] in
             let data: LatestData = try await send(query)
             return data.feedContent.items.filter(\.isHCA)
         }
@@ -76,7 +76,7 @@ enum WidgetAPI {
         let body = slugs.enumerated().map { index, slug in
             "c\(index): company(companySlug: \"\(slug)\") { defaultInstrument { priceData { diff1dPercentage } } }"
         }.joined(separator: " ")
-        let result = try await cached("moves") { () async throws -> [String: Double] in
+        let result = try await cached("moves", maxAge: 7200, sameDay: true) { () async throws -> [String: Double] in
             let data: [String: MoveCompany?] = try await send("{ \(body) }")
             var moves: [String: Double] = [:]
             for (index, slug) in slugs.enumerated() {
@@ -95,24 +95,31 @@ enum WidgetAPI {
         let recent: [WidgetItem]
     }
 
+    private struct Cached<Value: Codable>: Codable {
+        let date: Date
+        let value: Value
+    }
+
     private static var cacheFolder: URL {
         let folder = URL.cachesDirectory.appending(path: "Widgets")
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         return folder
     }
 
-    private static func cached<Value: Codable>(_ name: String, fetch: () async throws -> Value) async throws -> (value: Value, isFresh: Bool) {
+    private static func cached<Value: Codable>(_ name: String, maxAge: TimeInterval, sameDay: Bool = false, fetch: () async throws -> Value) async throws -> (value: Value, isFresh: Bool) {
         let file = cacheFolder.appending(path: name + ".json")
         do {
             let value = try await fetch()
-            if let data = try? JSONEncoder().encode(value) {
+            if let data = try? JSONEncoder().encode(Cached(date: .now, value: value)) {
                 try? data.write(to: file, options: .atomic)
             }
             pruneImages()
             return (value, true)
         } catch {
-            guard let data = try? Data(contentsOf: file), let value = try? JSONDecoder().decode(Value.self, from: data) else { throw error }
-            return (value, false)
+            guard let data = try? Data(contentsOf: file), let cached = try? JSONDecoder().decode(Cached<Value>.self, from: data),
+                  cached.date.timeIntervalSinceNow > -maxAge, !sameDay || Calendar.current.isDateInToday(cached.date)
+            else { throw error }
+            return (cached.value, false)
         }
     }
 

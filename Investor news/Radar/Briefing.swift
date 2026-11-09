@@ -293,7 +293,7 @@ struct BriefingPlanner {
                 }
                 picked += (byKind[kind] ?? []).sorted { $0.weight > $1.weight }.prefix(limit)
             }
-            let marketTitle = sinceClose ? (TradingDay.lastCloseWasFriday(now: now) ? L("Friday's market") : L("Yesterday's market")) : L("The market")
+            let marketTitle = sinceClose ? TradingDay.lastCloseTitle(now: now, locale: locale) : L("The market")
             sections.append(Briefing.Section(kind: .market, title: marketTitle, facts: picked.map(\.ref), digests: [:]))
         }
 
@@ -630,6 +630,26 @@ extension TradingDay {
 
     static func lastCloseWasFriday(now: Date) -> Bool {
         Calendar.current.component(.weekday, from: lastClose(now: now)) == 6
+    }
+
+    static func lastCloseTitle(now: Date, locale: Locale) -> String {
+        let L = Localizer(locale: locale)
+        let calendar = Calendar.current
+        let close = lastClose(now: now)
+        let weekday = calendar.component(.weekday, from: close)
+        if weekday == 6 {
+            return L("Friday's market")
+        }
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)) ?? now
+        if calendar.isDate(close, inSameDayAs: yesterday) {
+            return L("Yesterday's market")
+        }
+        switch weekday {
+        case 2: return L("Monday's market")
+        case 3: return L("Tuesday's market")
+        case 4: return L("Wednesday's market")
+        default: return L("Thursday's market")
+        }
     }
 }
 

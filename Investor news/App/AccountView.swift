@@ -37,7 +37,6 @@ struct AccountView: View {
                     .disabled(inderes.isSyncing)
                     Button("Log out", role: .destructive) {
                         inderes.signOut()
-                        forgetSignUpDetails()
                     }
                 } else {
                     Button {
@@ -65,7 +64,6 @@ struct AccountView: View {
                 if account.isLoggedIn {
                     AccountRow(name: account.email ?? "Videosync", detail: account.accountName, symbol: "play.rectangle.fill")
                     Button("Log out", role: .destructive) {
-                        forgetSignUpDetails()
                         Task {
                             await account.signOut()
                         }
@@ -80,7 +78,7 @@ struct AccountView: View {
             } header: {
                 Text(verbatim: "Videosync")
             } footer: {
-                Text("Gives access to statistics and registrations for HCA's events.")
+                Text("For HCA staff. Gives access to statistics and registrations for HCA's events.")
             }
             Section {
                 Button("Forget sign-up details", role: .destructive) {

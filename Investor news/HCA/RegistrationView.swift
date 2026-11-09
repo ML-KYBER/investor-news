@@ -169,7 +169,10 @@ struct RegistrationView: View {
 
 extension VideosyncField {
     var isTextEntry: Bool {
-        !["checkbox", "radio", "select"].contains(type)
+        if ["text", "email", "tel", "phone", "number", "url", "textarea", "string"].contains(type) {
+            return true
+        }
+        return required && !["checkbox", "radio", "select", "hidden", "paragraph", "html"].contains(type)
     }
 }
 

@@ -268,13 +268,12 @@ nonisolated enum NewsTopic: String, CaseIterable, Identifiable, Codable {
 }
 
 nonisolated enum MarketNews {
-    @concurrent static func latest(country: NewsCountry = .denmark) async -> (headlines: [Headline], stamp: Date) {
+    @concurrent static func latest(country: NewsCountry = .denmark) async -> [Headline] {
         let sources = enabledSources(for: country)
         let names = Set(sources.map(\.name))
         var merged: [Headline] = []
         var fronts: [[Headline]] = []
-        var isUnchanged = true
-        await withTaskGroup(of: (Bool, (items: [Headline], isCached: Bool)).self) { group in
+        await withTaskGroup(of: (Bool, [Headline]).self) { group in
             for source in sources {
                 for feed in source.feeds {
                     group.addTask { (feed.url == source.frontPage, await headlines(from: feed.url, source: source, topic: feed.topic)) }
@@ -283,16 +282,12 @@ nonisolated enum MarketNews {
                     group.addTask { (true, await headlines(from: front, source: source, topic: source.topic)) }
                 }
             }
-            for await (isFront, result) in group {
-                merged += result.items
-                isUnchanged = isUnchanged && result.isCached
+            for await (isFront, items) in group {
+                merged += items
                 if isFront {
-                    fronts.append(result.items)
+                    fronts.append(items)
                 }
             }
-        }
-        if isUnchanged, let previous = last.withLock({ $0[country] }), previous.sources == names {
-            return (previous.headlines, previous.stamp)
         }
         var seen = Set<String>()
         merged = merged.filter { seen.insert($0.url.absoluteString).inserted && seen.insert($0.source + "\n" + $0.key).inserted }
@@ -306,10 +301,7 @@ nonisolated enum MarketNews {
         for index in merged.indices {
             merged[index].frontPage = positions[merged[index].source + "\n" + merged[index].key]
         }
-        let result = analyzed(withArchive(merged, country: country, sources: names))
-        let stamp = Date.now
-        last.withLock { $0[country] = (names, result, stamp) }
-        return (result, stamp)
+        return analyzed(withArchive(merged, country: country, sources: names))
     }
 
     @concurrent static func archived(country: NewsCountry) async -> [Headline] {
@@ -318,8 +310,6 @@ nonisolated enum MarketNews {
         let stored = (try? Data(contentsOf: archiveFile(country))).flatMap { try? JSONDecoder().decode([Headline].self, from: $0) } ?? []
         return analyzed(stored.filter { $0.date > cutoff && names.contains($0.source) })
     }
-
-    private static let last = Mutex<[NewsCountry: (sources: Set<String>, headlines: [Headline], stamp: Date)]>([:])
 
     private static func enabledSources(for country: NewsCountry) -> [NewsSource] {
         let hidden = NewsSource.hidden(in: UserDefaults.standard.string(forKey: NewsSource.hiddenKey) ?? "")
@@ -367,18 +357,18 @@ nonisolated enum MarketNews {
 
     private static let parsed = Mutex<[URL: Parsed]>([:])
 
-    private static func headlines(from url: URL, source: NewsSource, topic: NewsTopic) async -> (items: [Headline], isCached: Bool) {
-        guard let data = try? await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 10)).0 else { return ([], false) }
+    private static func headlines(from url: URL, source: NewsSource, topic: NewsTopic) async -> [Headline] {
+        guard let data = try? await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 10)).0 else { return [] }
         let cutoff = Date.now.addingTimeInterval(-days * 86_400)
         var hasher = Hasher()
         data.withUnsafeBytes { hasher.combine(bytes: $0) }
         let fingerprint = hasher.finalize()
         if let cached = parsed.withLock({ $0[url] }), cached.fingerprint == fingerprint {
-            return (cached.headlines.filter { $0.date > cutoff }, true)
+            return cached.headlines.filter { $0.date > cutoff }
         }
         let headlines = parse(data, source: source, topic: topic, cutoff: cutoff)
         parsed.withLock { $0[url] = Parsed(fingerprint: fingerprint, headlines: headlines) }
-        return (headlines, false)
+        return headlines
     }
 
     private static func parse(_ data: Data, source: NewsSource, topic: NewsTopic, cutoff: Date) -> [Headline] {

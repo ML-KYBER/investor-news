@@ -110,11 +110,21 @@ struct AnnouncementsView: View {
                         }
                     }
                     if feed.canLoadMore {
-                        ProgressView()
-                            .frame(maxWidth: .infinity)
-                            .task(id: feed.items.count) {
-                                await feed.loadMore()
+                        if feed.error != nil {
+                            Button("Try again") {
+                                Task {
+                                    await feed.loadMore()
+                                }
                             }
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                        } else {
+                            ProgressView()
+                                .frame(maxWidth: .infinity)
+                                .task(id: feed.items.count) {
+                                    await feed.loadMore()
+                                }
+                        }
                     }
                 }
             }
@@ -126,7 +136,7 @@ struct AnnouncementsView: View {
             if feed?.items.isEmpty ?? true {
                 if let error = feed?.error {
                     ContentUnavailableView("Couldn't load", systemImage: "wifi.exclamationmark", description: Text(error.localizedDescription))
-                } else if feed?.hasLoaded == true {
+                } else if feed?.hasLoaded == true && feed?.isLoading != true {
                     ContentUnavailableView("No announcements", systemImage: "megaphone")
                 } else {
                     ProgressView()

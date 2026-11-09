@@ -23,7 +23,6 @@ final class NewsPlay {
         let press = UILongPressGestureRecognizer(target: hold, action: #selector(NewsHold.handle(_:)))
         press.minimumPressDuration = 0.3
         press.allowableMovement = 24
-        press.cancelsTouchesInView = false
         press.delegate = hold
         bar.addGestureRecognizer(press)
     }

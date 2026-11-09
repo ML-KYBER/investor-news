@@ -43,7 +43,7 @@ struct HCAView: View {
                 if !hasContent {
                     if let error = past.error ?? reports.error ?? upcoming.error {
                         ContentUnavailableView("Couldn't load", systemImage: "wifi.exclamationmark", description: Text(error.localizedDescription))
-                    } else if past.hasLoaded && upcoming.hasLoaded && reports.hasLoaded {
+                    } else if past.hasLoaded && upcoming.hasLoaded && reports.hasLoaded && !past.isLoading && !upcoming.isLoading && !reports.isLoading {
                         ContentUnavailableView("No upcoming presentations", systemImage: "tray")
                     } else {
                         ProgressView()

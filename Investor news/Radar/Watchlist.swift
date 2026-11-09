@@ -61,7 +61,7 @@ final class Watchlist {
         let followed = Set(following.compactMap(\.slug))
         companies.removeAll { company in
             guard let slug = company.slug else { return false }
-            return fromInderes.contains(slug) && !followed.contains(slug)
+            return fromInderes.contains(slug) && !followed.contains(slug) && Holdings.shared.holding(slug) == nil
         }
         fromInderes.formIntersection(followed)
         dismissed.formIntersection(followed)
@@ -136,6 +136,8 @@ final class RadarStore {
         guard !slugs.isEmpty else {
             details = [:]
             self.upcoming = []
+            loadedSlugs = []
+            loadedAt = .now
             guard !Task.isCancelled else { return }
             await CalendarSync.shared.syncIfOn(radarLoaded: true)
             return

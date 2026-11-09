@@ -48,6 +48,7 @@ final class ReadingList {
     static let shared = ReadingList()
 
     private(set) var items: [SavedItem] = []
+    @ObservationIgnored private var isUnreadable = false
 
     private static var folder: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appending(path: "ReadingList")
@@ -60,14 +61,34 @@ final class ReadingList {
     private static let minimumArchive = 20_000
 
     init() {
-        let file = Self.file
-        guard FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) else { return }
-        if let data = try? Data(contentsOf: file), let stored = try? JSONDecoder().decode([StoredItem].self, from: data) {
-            items = stored.compactMap(\.item)
+        if load() {
             pruneArchives()
-        } else {
-            try? FileManager.default.moveItem(at: file, to: Self.folder.appending(path: "items-broken-\(Int(Date.now.timeIntervalSince1970)).json"))
         }
+    }
+
+    private func load() -> Bool {
+        let file = Self.file
+        guard FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) else { return true }
+        guard let data = try? Data(contentsOf: file) else {
+            isUnreadable = true
+            return false
+        }
+        isUnreadable = false
+        let broken = Self.folder.appending(path: "items-broken-\(Int(Date.now.timeIntervalSince1970)).json")
+        guard let stored = try? JSONDecoder().decode([StoredItem].self, from: data) else {
+            try? FileManager.default.moveItem(at: file, to: broken)
+            return true
+        }
+        var loaded = stored.compactMap(\.item)
+        if loaded.count < stored.count {
+            try? FileManager.default.copyItem(at: file, to: broken)
+        }
+        for index in loaded.indices where loaded[index].kind == .article && loaded[index].hasOffline && Self.archiveSize(for: loaded[index].id) < Self.minimumArchive {
+            loaded[index].hasOffline = false
+        }
+        let ids = Set(loaded.map(\.id))
+        items = loaded + items.filter { !ids.contains($0.id) }
+        return true
     }
 
     var unread: [SavedItem] { items.filter { $0.readAt == nil }.sorted { $0.savedAt > $1.savedAt } }
@@ -146,6 +167,10 @@ final class ReadingList {
         try? FileManager.default.removeItem(at: legacyArchiveURL(for: id))
     }
 
+    private static func archiveSize(for id: String) -> Int {
+        [archiveURL(for: id), legacyArchiveURL(for: id)].lazy.compactMap { try? $0.resourceValues(forKeys: [.fileSizeKey]).fileSize }.first ?? 0
+    }
+
     func archive(for id: String) -> Data? {
         let data = (try? Data(contentsOf: Self.archiveURL(for: id))) ?? (try? Data(contentsOf: Self.legacyArchiveURL(for: id)))
         return data.flatMap { $0.count >= Self.minimumArchive ? $0 : nil }
@@ -153,7 +178,7 @@ final class ReadingList {
 
     @discardableResult
     func storeArchive(_ data: Data, for id: String) -> Bool {
-        guard data.count >= Self.minimumArchive, let index = items.firstIndex(where: { $0.id == id }) else { return false }
+        guard data.count >= Self.minimumArchive, data.count * 2 >= Self.archiveSize(for: id), let index = items.firstIndex(where: { $0.id == id }) else { return false }
         var url = Self.archiveURL(for: id)
         guard (try? data.write(to: url, options: .atomic)) != nil else { return false }
         var values = URLResourceValues()
@@ -179,6 +204,7 @@ final class ReadingList {
     }
 
     private func persist() {
+        guard !isUnreadable || load() else { return }
         try? JSONEncoder().encode(items).write(to: Self.file, options: .atomic)
     }
 }

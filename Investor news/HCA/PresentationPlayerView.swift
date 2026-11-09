@@ -102,11 +102,13 @@ struct PresentationPlayerView: View {
             }
             await slides
             guard playback.hasEnded, !Task.isCancelled else { return }
+            await playback.playOut()
+            guard playback.isActive, !Task.isCancelled else { return }
             playback.stop()
             if let recording = playback.recording {
-                await play(recording)
+                await play(recording, autoplay: false)
             } else {
-                await waitForRecording(from: url)
+                await waitForRecording(from: url, autoplay: false)
             }
         } else if let recording = event.recording {
             await play(recording)
@@ -117,22 +119,24 @@ struct PresentationPlayerView: View {
         }
     }
 
-    private func waitForRecording(from url: URL) async {
+    private func waitForRecording(from url: URL, autoplay: Bool = true) async {
         mode = .processing
         while !Task.isCancelled {
             try? await Task.sleep(for: .seconds(30))
             if let recording = try? await Videosync.event(from: url).recording {
-                await play(recording)
+                await play(recording, autoplay: autoplay)
                 return
             }
         }
     }
 
-    private func play(_ recording: Recording) async {
+    private func play(_ recording: Recording, autoplay: Bool = true) async {
         guard !Task.isCancelled else { return }
         let playback = Playback(recording: recording)
         mode = .recording(playback)
-        playback.player.play()
+        if autoplay {
+            playback.player.play()
+        }
         NowPlaying.set(player: playback.player, title: presentation.title, subtitle: "HC Andersen Capital", isLive: false, artworkURL: presentation.imgUrl)
         if let startTime, startTime > 0 {
             await playback.player.seek(to: CMTime(seconds: startTime, preferredTimescale: 600))
@@ -201,17 +205,29 @@ private final class LivePlayback {
     private(set) var hasEnded = false
     private(set) var recording: Recording?
     private var slideURL: URL?
-    private var isActive = true
+    private(set) var isActive = true
+    private var hasPlayedToEnd = false
+    private var endObserver: (any NSObjectProtocol)?
     private let pageURL: URL
 
     init(pageURL: URL, streamURL: URL, slideURL: URL?) {
         player = AVPlayer(url: streamURL)
         self.pageURL = pageURL
         self.slideURL = slideURL
+        endObserver = NotificationCenter.default.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification, object: player.currentItem, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.hasPlayedToEnd = true
+            }
+        }
     }
 
     func stop() {
         isActive = false
+        if let endObserver {
+            NotificationCenter.default.removeObserver(endObserver)
+        }
+        endObserver = nil
         player.pause()
         player.replaceCurrentItem(with: nil)
         NowPlaying.clear(player)
@@ -219,7 +235,7 @@ private final class LivePlayback {
 
     func followSlides() async {
         var shownURL: URL?
-        while isActive && !Task.isCancelled {
+        while isActive && !hasEnded && !Task.isCancelled {
             if let slideURL, slideURL != shownURL,
                let data = try? await URLSession.shared.data(from: slideURL).0 {
                 slideImage = UIImage(data: data)
@@ -227,12 +243,23 @@ private final class LivePlayback {
             }
             try? await Task.sleep(for: .seconds(10))
             guard let event = try? await Videosync.event(from: pageURL), isActive else { continue }
-            if event.hasEnded || (event.liveStreamURL == nil && event.recording != nil) {
+            if event.hasEnded {
                 recording = event.recording
                 hasEnded = true
-                isActive = false
             } else if let url = event.liveSlideURL {
                 slideURL = url
+            }
+        }
+    }
+
+    func playOut() async {
+        var stalled = 0
+        while isActive && !hasPlayedToEnd && stalled < 45 && !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(1))
+            if player.currentItem?.status == .failed || player.timeControlStatus == .waitingToPlayAtSpecifiedRate {
+                stalled += 1
+            } else {
+                stalled = 0
             }
         }
     }

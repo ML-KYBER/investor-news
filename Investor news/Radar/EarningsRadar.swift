@@ -243,6 +243,11 @@ final class EarningsStore {
                         report.guidanceKey = key
                         reports[slug] = report
                         save(report)
+                    } else if !report.guidance.isEmpty, report.guidanceKey?.hasPrefix("\(source.id)-") != true {
+                        report.guidance = []
+                        report.guidanceKey = nil
+                        reports[slug] = report
+                        save(report)
                     }
                 }
             }
@@ -253,6 +258,11 @@ final class EarningsStore {
                     if let figures = await EarningsWriter.figures(from: html, title: results.report.title, locale: locale) {
                         report.figures = figures
                         report.figuresKey = key
+                        reports[slug] = report
+                        save(report)
+                    } else if !report.figures.isEmpty, report.figuresKey?.hasPrefix("\(results.id)-") != true {
+                        report.figures = []
+                        report.figuresKey = nil
                         reports[slug] = report
                         save(report)
                     }

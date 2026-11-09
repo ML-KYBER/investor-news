@@ -48,22 +48,22 @@ struct MarketsView: View {
                     .accessibilityLabel("Tools")
                 }
             }
-            .task(id: scenePhase == .active) {
-                guard scenePhase == .active else { return }
-                if desk.hasLoaded {
+        }
+        .environment(desk)
+        .task(id: scenePhase != .background) {
+            guard scenePhase != .background else { return }
+            if desk.hasLoaded {
+                await desk.refreshLive(language: language)
+            } else {
+                await desk.load(language: language)
+            }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(60))
+                if !Task.isCancelled {
                     await desk.refreshLive(language: language)
-                } else {
-                    await desk.load(language: language)
-                }
-                while !Task.isCancelled {
-                    try? await Task.sleep(for: .seconds(60))
-                    if !Task.isCancelled {
-                        await desk.refreshLive(language: language)
-                    }
                 }
             }
         }
-        .environment(desk)
     }
 }
 
