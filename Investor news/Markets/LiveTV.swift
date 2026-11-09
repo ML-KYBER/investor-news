@@ -80,7 +80,6 @@ struct LiveTVShelf: View {
     @State private var morgenbors: Presentation?
     @State private var watching: Presentation?
     @State private var shows = LiveShows.shared
-    @State private var podcasts = PodcastStore.shared
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -99,20 +98,6 @@ struct LiveTVShelf: View {
                     EpisodeLink(episode: episode, titleLines: 2)
                 }
             }
-            let latest = podcasts.latest
-            if !latest.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Podcasts")
-                        .font(.headline)
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 4)
-                    Shelf(fraction: 2) {
-                        ForEach(latest) { item in
-                            PodcastTile(item: item)
-                        }
-                    }
-                }
-            }
             VStack(alignment: .leading, spacing: 10) {
                 Text("Channels")
                     .font(.headline)
@@ -127,9 +112,6 @@ struct LiveTVShelf: View {
         }
         .task {
             await shows.refresh()
-        }
-        .task {
-            await podcasts.refresh()
         }
         .task {
             while !Task.isCancelled {
@@ -1074,64 +1056,6 @@ private struct AudioArtwork: View {
         }
         .clipped()
         .accessibilityHidden(true)
-    }
-}
-
-private struct PodcastTile: View {
-    let item: PodcastLatest
-    @State private var podcasts = PodcastStore.shared
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        let live = LiveChannelPlayer.shared
-        let isPlaying = live.channel?.id == item.episode.channelID
-        Button {
-            playEpisode(item.episode)
-        } label: {
-            VStack(alignment: .leading, spacing: 6) {
-                ContentImage(url: podcasts.artwork[item.show.id] ?? item.episode.poster)
-                    .aspectRatio(1, contentMode: .fit)
-                    .clipShape(.rect(cornerRadius: 12))
-                    .overlay(alignment: .topLeading) {
-                        DayBadge(text: Browse.day(item.episode.published, locale: locale))
-                            .padding(6)
-                    }
-                    .overlay(alignment: .bottomTrailing) {
-                        Group {
-                            if isPlaying {
-                                Image(systemName: "speaker.wave.2.fill")
-                                    .font(.caption.weight(.bold))
-                                    .foregroundStyle(.white)
-                                    .frame(width: 28, height: 28)
-                                    .background(.black.opacity(0.5), in: .circle)
-                            } else {
-                                PlayBadge()
-                            }
-                        }
-                        .padding(6)
-                    }
-                    .overlay {
-                        if isPlaying {
-                            RoundedRectangle(cornerRadius: 12)
-                                .strokeBorder(.tint, lineWidth: 2.5)
-                        }
-                    }
-                Text(verbatim: item.show.name)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-                    .padding(.horizontal, 2)
-                Text(verbatim: item.episode.title)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2, reservesSpace: true)
-                    .multilineTextAlignment(.leading)
-                    .padding(.horizontal, 2)
-            }
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(verbatim: item.show.name + " " + item.episode.title))
     }
 }
 

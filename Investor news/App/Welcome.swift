@@ -126,6 +126,7 @@ struct WelcomeLine {
 
 struct WelcomeFlow: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.locale) private var locale
     @AppStorage(Welcome.key) private var seen = false
     @State private var page: Int
 
@@ -150,6 +151,9 @@ struct WelcomeFlow: View {
             footer
         }
         .background(Color(.canvas))
+        .task {
+            await WelcomeData.shared.load(language: locale.language.languageCode?.identifier ?? "da")
+        }
     }
 
     private var header: some View {
