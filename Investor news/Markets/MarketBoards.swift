@@ -980,14 +980,14 @@ private struct DanishFacts: View {
         let firstNorth = Self.average(desk.stocks.filter(\.isFirstNorth))
         let shorted = desk.shorts.max { ($0.shortInterest ?? 0) < ($1.shortInterest ?? 0) }
         LazyVGrid(columns: Browse.columns, spacing: 12) {
-            if let all = desk.indexes.first(where: { $0.symbol == "OMXCPI" }), let price = all.priceData?.livePrice {
+            if let main = desk.indexes.first(where: { $0.symbol == "OMXC25" }), let price = main.priceData?.livePrice {
                 NavigationLink {
-                    IndexesView()
+                    IndexOverview(index: main)
                 } label: {
-                    FactTile(title: Text("All shares"), symbol: "chart.xyaxis.line") {
+                    FactTile(title: Text(verbatim: "C25"), symbol: "chart.xyaxis.line") {
                         figure(price.formatted(.number.precision(.fractionLength(2)).locale(locale)))
                     } detail: {
-                        PercentChange(percent: all.priceData?.diff1dprc ?? 0)
+                        PercentChange(percent: main.priceData?.diff1dprc ?? 0)
                             .font(.footnote)
                     }
                 }
