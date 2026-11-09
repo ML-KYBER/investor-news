@@ -33,7 +33,7 @@ struct NewsModeTip: Tip {
     }
 
     var message: Text? {
-        Text("Tap Stocks for stock news only. Hold the News tab and swipe up to play the news as stories.")
+        Text("Tap Stocks for stock news only. Play turns the top stories into full-screen stories.")
     }
 
     var image: Image? {

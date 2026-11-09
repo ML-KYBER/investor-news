@@ -13,13 +13,17 @@ struct RadarView: View {
         locale.language.languageCode?.identifier ?? "da"
     }
 
+    private var peek: CGFloat {
+        watchlist.companies.isEmpty ? 0 : 64
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
                     VStack(spacing: 0) {
                         RadarPane()
                             .containerRelativeFrame(.vertical) { length, _ in
-                            length - 24
+                            length - 24 - peek
                         }
                         .padding(.horizontal)
                         .padding(.vertical, 12)
@@ -30,14 +34,16 @@ struct RadarView: View {
                                 RadarFeedSection()
                                 RadarUpcomingSection()
                             }
-                            RadarAlertsCard()
+                            if !watchlist.companies.isEmpty {
+                                RadarAlertsCard()
+                            }
                         }
                         .padding(.horizontal)
                         .padding(.top, 12)
                         .padding(.bottom, 12)
                 }
             }
-            .scrollTargetBehavior(PaneSnap())
+            .scrollTargetBehavior(PaneSnap(peek: peek))
             .background(Color(.canvas))
             .refreshable {
                 await refresh(force: true)
@@ -118,7 +124,6 @@ struct RadarView: View {
 
 struct FollowInvite: View {
     let find: () -> Void
-    let logIn: () -> Void
     @Environment(MarketDesk.self) private var desk
     @State private var inderes = InderesAccount.shared
 
@@ -150,34 +155,21 @@ struct FollowInvite: View {
                         .background(.white, in: .capsule)
                 }
                 .buttonStyle(.plain)
-                if !inderes.isLoggedIn {
-                    Button(action: logIn) {
-                        Label("Log in with Inderes", systemImage: "person.crop.circle.badge.checkmark")
-                            .font(.body.weight(.semibold))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
-                            .background(.white.opacity(0.16), in: .capsule)
+                if inderes.isLoggedIn {
+                    if let problem = inderes.problem {
+                        Text(problem.message)
+                            .font(.footnote)
+                            .multilineTextAlignment(.center)
+                            .opacity(0.7)
+                    } else if inderes.isSyncing {
+                        ProgressView()
+                            .tint(.white)
+                    } else if inderes.following.isEmpty {
+                        Text("You don't follow any companies on Inderes yet.")
+                            .font(.footnote)
+                            .multilineTextAlignment(.center)
+                            .opacity(0.7)
                     }
-                    .buttonStyle(.plain)
-                    .disabled(true)
-                    .opacity(0.5)
-                    Text("Coming soon. The companies you follow on Inderes will join your radar.")
-                        .font(.footnote)
-                        .multilineTextAlignment(.center)
-                        .opacity(0.7)
-                } else if let problem = inderes.problem {
-                    Text(problem.message)
-                        .font(.footnote)
-                        .multilineTextAlignment(.center)
-                        .opacity(0.7)
-                } else if inderes.isSyncing {
-                    ProgressView()
-                        .tint(.white)
-                } else if inderes.following.isEmpty {
-                    Text("You don't follow any companies on Inderes yet.")
-                        .font(.footnote)
-                        .multilineTextAlignment(.center)
-                        .opacity(0.7)
                 }
             }
             .padding(.top, 24)

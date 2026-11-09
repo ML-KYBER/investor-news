@@ -5,15 +5,12 @@ struct RadarPane: View {
     @State private var period = RadarPeriod.today
     @State private var watchlist = Watchlist.shared
     @State private var isAdding = false
-    @State private var isLoggingIn = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             if watchlist.companies.isEmpty {
                 FollowInvite {
                     isAdding = true
-                } logIn: {
-                    isLoggingIn = true
                 }
                 .transition(.opacity)
             } else {
@@ -45,9 +42,6 @@ struct RadarPane: View {
         .background(Color.accentColor, in: .rect(cornerRadius: 28))
         .sheet(isPresented: $isAdding) {
             CompanyPicker()
-        }
-        .sheet(isPresented: $isLoggingIn) {
-            InderesLoginView()
         }
     }
 }

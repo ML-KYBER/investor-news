@@ -44,7 +44,15 @@ struct HCAView: View {
                     if let error = past.error ?? reports.error ?? upcoming.error {
                         ContentUnavailableView("Couldn't load", systemImage: "wifi.exclamationmark", description: Text(error.localizedDescription))
                     } else if past.hasLoaded && upcoming.hasLoaded && reports.hasLoaded && !past.isLoading && !upcoming.isLoading && !reports.isLoading {
-                        ContentUnavailableView("No upcoming presentations", systemImage: "tray")
+                        ContentUnavailableView {
+                            Label("Nothing here yet", systemImage: "tray")
+                        } actions: {
+                            Button("Try again") {
+                                Task {
+                                    await load()
+                                }
+                            }
+                        }
                     } else {
                         ProgressView()
                     }
@@ -79,7 +87,7 @@ struct HCAView: View {
             }
             if next.count > 1 {
                 VStack(alignment: .leading, spacing: 14) {
-                    SectionTitle(title: "All upcoming") {
+                    SectionTitle(title: "Upcoming") {
                         upcomingArchive
                     }
                     Shelf(fraction: 3) {
@@ -115,28 +123,10 @@ struct HCAView: View {
             }
             archive {
                 NavigationLink {
-                    presentationsArchive
-                } label: {
-                    ArchiveRow(title: "Presentations", subtitle: "Earlier company presentations") {
-                        SymbolTile(symbol: "play.rectangle")
-                    }
-                }
-                Divider()
-                NavigationLink {
                     TranscriptsPage()
                 } label: {
                     ArchiveRow(title: "Transcripts", subtitle: "Every call as searchable text") {
                         SymbolTile(symbol: "text.quote")
-                    }
-                }
-                Divider()
-                NavigationLink {
-                    morgenborsArchive
-                } label: {
-                    ArchiveRow(title: "Morgenbørs", subtitle: "Every episode") {
-                        Image("MorgenborsCover")
-                            .resizable()
-                            .scaledToFill()
                     }
                 }
             }
@@ -171,14 +161,6 @@ struct HCAView: View {
             }
             archive {
                 NavigationLink {
-                    researchArchive
-                } label: {
-                    ArchiveRow(title: "Research", subtitle: "Every analysis and report") {
-                        SymbolTile(symbol: "doc.text")
-                    }
-                }
-                Divider()
-                NavigationLink {
                     ExternalResearchPage()
                 } label: {
                     ArchiveRow(title: "Other research houses", subtitle: "ABG, Nordea and others on Danish companies") {
@@ -202,7 +184,7 @@ struct HCAView: View {
 
     private func archive<Rows: View>(@ViewBuilder rows: () -> Rows) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            SectionTitle(title: "All earlier")
+            SectionTitle(title: "More")
             VStack(spacing: 12) {
                 rows()
             }

@@ -136,12 +136,14 @@ struct AlertKindsList: View {
 }
 
 struct PaneSnap: ScrollTargetBehavior {
+    var peek: CGFloat = 0
+
     func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
-        let height = context.containerSize.height
+        let stop = context.containerSize.height - peek
         let y = target.rect.origin.y
-        guard height > 0, y > 0, y < height else { return }
-        let down = context.velocity.dy > 0 || (context.velocity.dy == 0 && y > height * 0.4)
-        target.rect.origin.y = down ? height : 0
+        guard stop > 0, y > 0, y < stop else { return }
+        let down = context.velocity.dy > 0 || (context.velocity.dy == 0 && y > stop * 0.4)
+        target.rect.origin.y = down ? stop : 0
     }
 }
 

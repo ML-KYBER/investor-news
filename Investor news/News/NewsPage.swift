@@ -107,10 +107,24 @@ struct NewsPage: View {
                         .scrollClipDisabled()
                     }
 
-                    if stocksOnly && (!top.isEmpty || showsFollowed) {
-                        TopStoriesSwitch(followedOnly: $followedOnly)
-                    } else if !top.isEmpty {
-                        SectionTitle(title: "Top stories")
+                    if !top.isEmpty || showsFollowed {
+                        HStack(alignment: .firstTextBaseline) {
+                            if stocksOnly {
+                                TopStoriesSwitch(followedOnly: $followedOnly)
+                            } else {
+                                SectionTitle(title: "Top stories")
+                            }
+                            if !top.isEmpty {
+                                Button {
+                                    NewsPlay.shared.isPlaying = true
+                                } label: {
+                                    Label("Play", systemImage: "play.fill")
+                                        .font(.subheadline.weight(.semibold))
+                                }
+                                .accessibilityLabel(Text("Play news"))
+                                .padding(.trailing, 4)
+                            }
+                        }
                     }
                     if let lead = top.first {
                         NewsLink(item: lead) {
@@ -168,18 +182,20 @@ struct NewsPage: View {
                     }
                 }
 
-                ForEach(NewsTopic.allCases) { topic in
+                let shelves = NewsTopic.allCases.compactMap { topic -> (topic: NewsTopic, all: [NewsItem], fresh: [NewsItem])? in
                     let all = shown.filter { !$0.isHCA && $0.topic == topic }
                     let fresh = all.filter { !usedIDs.contains($0.id) }
-                    if fresh.count >= 2 {
-                        VStack(alignment: .leading, spacing: 14) {
-                            SectionTitle(title: topic.title) {
-                                NewsListPage(title: Text(topic.title), items: all)
-                            }
-                            Shelf(fraction: 4) {
-                                ForEach(fresh.prefix(8)) { item in
-                                    NewsCard(item: item, isLarge: true)
-                                }
+                    return fresh.count >= 2 ? (topic, all, fresh) : nil
+                }
+                let busiest = Set(shelves.sorted { $0.fresh.count > $1.fresh.count }.prefix(5).map(\.topic))
+                ForEach(shelves.filter { busiest.contains($0.topic) }, id: \.topic) { shelf in
+                    VStack(alignment: .leading, spacing: 14) {
+                        SectionTitle(title: shelf.topic.title) {
+                            NewsListPage(title: Text(shelf.topic.title), items: shelf.all)
+                        }
+                        Shelf(fraction: 4) {
+                            ForEach(shelf.fresh.prefix(8)) { item in
+                                NewsCard(item: item, isLarge: true)
                             }
                         }
                     }
@@ -349,14 +365,6 @@ private struct FollowedNotice: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .panel()
-        .task {
-            guard !hasFollows else { return }
-            try? await Task.sleep(for: .seconds(5))
-            guard !Task.isCancelled else { return }
-            withAnimation(.smooth(duration: 0.35)) {
-                done()
-            }
-        }
     }
 }
 

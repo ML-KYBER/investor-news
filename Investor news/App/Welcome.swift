@@ -6,35 +6,21 @@ enum Welcome {
 }
 
 enum WelcomePage: Int, CaseIterable, Identifiable {
-    case welcome, news, filter, play, reading, hca, research, markets, live, company, radar, alerts
+    case welcome, radar
 
     var id: Int { rawValue }
 
     var chapter: LocalizedStringKey {
         switch self {
         case .welcome: "Welcome"
-        case .news, .filter, .play, .reading: "News"
-        case .hca, .research: "HCA"
-        case .markets, .live, .company: "The market"
         case .radar: "Radar"
-        case .alerts: "Always up to date"
         }
     }
 
     var title: LocalizedStringKey {
         switch self {
         case .welcome: "Everything from HC Andersen Capital in one app"
-        case .news: "The day's news from every outlet"
-        case .filter: "Your news, your way"
-        case .play: "Play the news as stories"
-        case .reading: "Save it for later"
-        case .hca: "HCA's presentations, live and on demand"
-        case .research: "Research and the people behind it"
-        case .markets: "The market at a glance"
-        case .live: "Live TV, podcasts and tools"
-        case .company: "Every company has its own page"
         case .radar: "Your own radar"
-        case .alerts: "Alerts that find you"
         }
     }
 
@@ -47,73 +33,12 @@ enum WelcomePage: Int, CaseIterable, Identifiable {
                 WelcomeLine(symbol: "chart.line.uptrend.xyaxis", text: "Prices, companies and tools on The market"),
                 WelcomeLine(symbol: "dot.radiowaves.left.and.right", text: "Radar follows your stocks for you"),
             ]
-        case .news:
-            [
-                WelcomeLine(symbol: "square.stack.3d.up", text: "Top stories are grouped across outlets, without duplicates"),
-                WelcomeLine(symbol: "arrow.left.arrow.right", text: "Tap Stocks at the top for stock news only"),
-                WelcomeLine(symbol: "star", text: "Followed shows the latest news on your companies"),
-            ]
-        case .filter:
-            [
-                WelcomeLine(symbol: "line.3.horizontal.decrease", text: "The filter picks topics, country and day"),
-                WelcomeLine(symbol: "lock.open", text: "Free articles only hides paywalled stories"),
-                WelcomeLine(symbol: "checklist", text: "Choose which outlets you see under Sources"),
-            ]
-        case .play:
-            [
-                WelcomeLine(symbol: "hand.tap", text: "Hold the News tab and swipe up"),
-                WelcomeLine(symbol: "rectangle.portrait.on.rectangle.portrait", text: "Stories play full screen from your own sources"),
-                WelcomeLine(symbol: "arrow.up.arrow.down", text: "Swipe up and down between stories"),
-            ]
-        case .reading:
-            [
-                WelcomeLine(symbol: "bookmark", text: "Save articles and research with the bookmark"),
-                WelcomeLine(symbol: "highlighter", text: "Highlight the lines that matter"),
-                WelcomeLine(symbol: "arrow.down.circle", text: "Saved items can be read offline"),
-            ]
-        case .hca:
-            [
-                WelcomeLine(symbol: "arrow.left.arrow.right", text: "Switch between Presentations and Research at the top"),
-                WelcomeLine(symbol: "person.badge.plus", text: "Sign up and get a reminder before the start"),
-                WelcomeLine(symbol: "text.quote", text: "Flip through the slides and read the transcript"),
-            ]
-        case .research:
-            [
-                WelcomeLine(symbol: "doc.text", text: "HCA's reports and comments, with the full PDF"),
-                WelcomeLine(symbol: "person.2", text: "HCA team shows who covers which companies"),
-                WelcomeLine(symbol: "building.columns", text: "Other research houses sit after HCA's own"),
-            ]
-        case .markets:
-            [
-                WelcomeLine(symbol: "text.alignleft", text: "C25 explained in short lines you can tap"),
-                WelcomeLine(symbol: "square.grid.2x2", text: "Companies today: HCA clients, C25, your stocks and the Nordics"),
-                WelcomeLine(symbol: "calendar", text: "Movers, sectors, calendar and announcements"),
-            ]
-        case .live:
-            [
-                WelcomeLine(symbol: "tv", text: "Bloomberg, Morgenbørs and Millionærklubben"),
-                WelcomeLine(symbol: "headphones", text: "Podcasts from Saxo, Nordnet, Børsen and more"),
-                WelcomeLine(symbol: "wrench.and.screwdriver", text: "Tools: compare stocks, results season and more"),
-            ]
-        case .company:
-            [
-                WelcomeLine(symbol: "chart.xyaxis.line", text: "Price, key figures, estimates and research"),
-                WelcomeLine(symbol: "wrench.and.screwdriver", text: "The wrench measures between two points and adds RSI and MACD"),
-                WelcomeLine(symbol: "bell.badge", text: "The bell sets a price alert"),
-            ]
         case .radar:
             [
                 WelcomeLine(symbol: "star", text: "Follow companies with Follow on their page"),
                 WelcomeLine(symbol: "sunrise", text: "A morning briefing written for your stocks"),
                 WelcomeLine(symbol: "flame", text: "Why a stock moves, and how much the media write about it"),
-                WelcomeLine(symbol: "briefcase", text: "Add your holdings and follow the portfolio"),
-            ]
-        case .alerts:
-            [
                 WelcomeLine(symbol: "bell.badge", text: "Alerts for big moves, announcements, results and insider trades"),
-                WelcomeLine(symbol: "dot.radiowaves.left.and.right", text: "Live Activities while HCA is live"),
-                WelcomeLine(symbol: "square.grid.2x2", text: "Widgets, Siri and your calendar"),
-                WelcomeLine(symbol: "magnifyingglass", text: "Search everything with the magnifying glass"),
             ]
         }
     }
