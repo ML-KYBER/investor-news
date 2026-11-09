@@ -1,5 +1,6 @@
 import Charts
 import SwiftUI
+import TipKit
 
 @Observable
 final class ChartTools {
@@ -281,9 +282,11 @@ struct ChartSelection<X: Plottable & Comparable>: ViewModifier {
 
 struct ChartToolsButton: View {
     @State private var tools = ChartTools.shared
+    private let tip = ChartToolsTip()
 
     var body: some View {
         Button {
+            tip.invalidate(reason: .actionPerformed)
             withAnimation(.snappy) {
                 tools.isOn.toggle()
             }
@@ -298,6 +301,14 @@ struct ChartToolsButton: View {
         .glassEffect(tools.isOn ? .regular.tint(.accentColor).interactive() : .regular.interactive(), in: .circle)
         .accessibilityLabel("Chart tools")
         .accessibilityAddTraits(tools.isOn ? .isSelected : [])
+        .popoverTip(tip)
+        .task {
+            for await status in tip.statusUpdates {
+                if case .invalidated = status {
+                    PriceAlertTip.isChartTipDone = true
+                }
+            }
+        }
     }
 }
 

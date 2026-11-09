@@ -1,5 +1,6 @@
 import Charts
 import SwiftUI
+import TipKit
 
 struct CompanyView: View {
     let company: Company
@@ -121,11 +122,13 @@ struct CompanyView: View {
                 }
                 .accessibilityLabel(Text("Tools"))
                 Button {
+                    PriceAlertTip().invalidate(reason: .actionPerformed)
                     showsAlerts = true
                 } label: {
                     Image(systemName: "bell.badge")
                 }
                 .accessibilityLabel(Text("Price alerts"))
+                .popoverTip(PriceAlertTip())
                 .disabled(profile?.price == nil || company.slug == nil)
                 if OnDeviceAI.isAvailable(locale: locale) {
                     Button {

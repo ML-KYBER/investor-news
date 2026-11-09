@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 import WidgetKit
 
 struct NewsView: View {
@@ -67,6 +68,10 @@ struct NewsPage: View {
     @State private var position = ScrollPosition(edge: .top)
     @State private var followedOnly = false
     @State private var watchlist = Watchlist.shared
+    @State private var tips = TipGroup(.ordered) {
+        NewsModeTip()
+        NewsFilterTip()
+    }
 
     var body: some View {
         let dayItems = day.map { day in items.filter { Calendar.current.isDate($0.date, inSameDayAs: day) } } ?? items
@@ -236,18 +241,24 @@ struct NewsPage: View {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 NewsModeSwitch(stocksOnly: $stocksOnly)
+                    .popoverTip(tips.currentTip as? NewsModeTip)
             }
             .sharedBackgroundVisibility(.hidden)
         }
         .expandingSearch(text: $query, prompt: "Search news") {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
+                    NewsFilterTip().invalidate(reason: .actionPerformed)
                     isPickingSources = true
                 } label: {
                     Image(systemName: hiddenSources.isEmpty && hiddenTopics.isEmpty && day == nil && country == .denmark ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill")
                 }
                 .accessibilityLabel("Filter")
+                .popoverTip(tips.currentTip as? NewsFilterTip)
             }
+        }
+        .onChange(of: stocksOnly) {
+            NewsModeTip().invalidate(reason: .actionPerformed)
         }
         .sheet(isPresented: $isPickingSources) {
             FilterSheet(items: items, day: $day)

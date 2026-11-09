@@ -5,6 +5,7 @@ struct SettingsView: View {
     @AppStorage("appearance") private var appearance = Appearance.system
     @AppStorage("language") private var language = AppLanguage.preferred
     @State private var watchlist = Watchlist.shared
+    @State private var showsWelcome = false
 
     private var version: String {
         let info = Bundle.main.infoDictionary
@@ -60,11 +61,21 @@ struct SettingsView: View {
                     .pickerStyle(.navigationLink)
                 }
                 Section("About") {
+                    Button {
+                        AppTips.resetOnNextLaunch()
+                        showsWelcome = true
+                    } label: {
+                        SettingsRow("Welcome tour", symbol: "sparkles")
+                    }
+                    .foregroundStyle(.primary)
                     SettingsRow("Version", symbol: "info.circle", value: Text(verbatim: version))
                 }
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
+            .fullScreenCover(isPresented: $showsWelcome) {
+                WelcomeFlow()
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(role: .close) {

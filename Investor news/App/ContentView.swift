@@ -16,11 +16,20 @@ struct ContentView: View {
     @State private var hasEntered = false
     @State private var showsSettings = false
     @State private var debugScreen: DebugScreen?
+    @State private var showsWelcome = false
+    @State private var welcomeStart = 0
+    @State private var opensWelcome = false
+    @AppStorage(Welcome.key) private var welcomeSeen = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init() {
+        AppTips.configure()
         #if DEBUG
         let arguments = ProcessInfo.processInfo.arguments
+        if let index = arguments.firstIndex(of: "-welcomePage"), index + 1 < arguments.count {
+            _welcomeStart = State(initialValue: Int(arguments[index + 1]) ?? 0)
+            _opensWelcome = State(initialValue: true)
+        }
         if let index = arguments.firstIndex(of: "-tab"), index + 1 < arguments.count {
             let wanted: AppTab? = switch arguments[index + 1] {
             case "hca": .hca
@@ -143,10 +152,24 @@ struct ContentView: View {
                     }
                 } onFinish: {
                     isLaunching = false
+                    if opensWelcome || (!welcomeSeen && debugScreen == nil && !showsSettings && !Self.isScripted) {
+                        showsWelcome = true
+                    }
                 }
             }
         }
         .statusBarHidden(!hasEntered)
+        .fullScreenCover(isPresented: $showsWelcome) {
+            WelcomeFlow(startPage: welcomeStart)
+        }
+    }
+
+    private static var isScripted: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-tab")
+        #else
+        false
+        #endif
     }
 }
 

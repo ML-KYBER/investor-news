@@ -119,17 +119,9 @@ enum WelcomePage: Int, CaseIterable, Identifiable {
     }
 }
 
-struct WelcomeLine: Hashable {
+struct WelcomeLine {
     let symbol: String
     let text: LocalizedStringKey
-
-    static func == (lhs: WelcomeLine, rhs: WelcomeLine) -> Bool {
-        lhs.symbol == rhs.symbol
-    }
-
-    func hash(into hasher: inout Hasher) {
-        hasher.combine(symbol)
-    }
 }
 
 struct WelcomeFlow: View {
@@ -248,7 +240,7 @@ private struct WelcomePageView: View {
                     .font(.title2.weight(.bold))
                     .fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: 9) {
-                    ForEach(page.lines, id: \.self) { line in
+                    ForEach(Array(page.lines.enumerated()), id: \.offset) { _, line in
                         HStack(alignment: .firstTextBaseline, spacing: 10) {
                             Image(systemName: line.symbol)
                                 .font(.subheadline.weight(.semibold))
