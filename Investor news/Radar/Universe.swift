@@ -41,7 +41,7 @@ final class Universe {
     func load(locale: Locale, profile: RadarProfile? = nil, force: Bool = false) async {
         let profile = profile ?? RadarProfile.current
         let language = locale.language.languageCode?.identifier ?? "da"
-        let key = language + "\n" + profile.rawValue + (RadarProfile.isStaff ? "\nhca" : "")
+        let key = language + "\n" + profile.rawValue + (RadarProfile.isStaff ? "\nhca" : "") + "\n" + Watchlist.shared.companies.compactMap(\.slug).joined(separator: ",")
         if !force, loadedKey == key, let loadedAt, loadedAt.timeIntervalSinceNow > -300 {
             if facts.isEmpty { rebuild(locale: locale, profile: profile) }
             return

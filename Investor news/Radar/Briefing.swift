@@ -94,6 +94,7 @@ nonisolated struct Briefing: Codable, Equatable, Sendable {
     var variant: BriefingVariant
     var factCount: Int
     var sourceCount: Int
+    var slugs: [String]? = nil
 
     var isWritten: Bool {
         sections.contains { !$0.digests.isEmpty }
@@ -138,9 +139,11 @@ struct BriefingPlan {
     let targets: [Target]
     let leads: [Lead]
     let market: Briefing.Point?
+    let ownLine: Briefing.Point?
     let extra: Briefing.Point?
     let headline: String
     let watch: Fact?
+    let agenda: (text: String, ref: FactRef)?
     let factCount: Int
     let sourceCount: Int
 
@@ -161,6 +164,9 @@ struct BriefingPlan {
             }
             guard !text.isEmpty else { continue }
             points.append(Briefing.Point(id: "lead-\(lead.slug)", label: lead.name, text: text, sources: sources, isWritten: isWritten))
+        }
+        if points.isEmpty, let ownLine {
+            points.append(ownLine)
         }
         if let market {
             points.append(market)
@@ -217,9 +223,12 @@ struct BriefingPlanner {
         let recent = TradingDay.recentStart(now: now)
         let horizon = today.addingTimeInterval(8 * 86_400)
         func shown(_ group: Group, limit: Int) -> [FactRef] {
-            let picked = sinceClose ? group.facts.filter { fact in
+            let useful = group.facts.filter { fact in
+                !fact.isRoutine && !(profile == .analyst && (fact.ref.kind == .figure || fact.ref.kind == .sector))
+            }
+            let picked = sinceClose ? useful.filter { fact in
                 fact.ref.kind == .move || (Self.newsKinds.contains(fact.ref.kind) && fact.ref.date > recent) || (Self.aheadKinds.contains(fact.ref.kind) && fact.ref.date >= today && fact.ref.date < horizon)
-            } : group.facts
+            } : useful
             return Self.ordered(picked, now: now).prefix(limit).map(\.ref)
         }
 
@@ -343,10 +352,18 @@ struct BriefingPlanner {
         let index = facts.first { $0.ref.kind == .index && $0.id == "index-c25" }
         let breadth = facts.first { $0.ref.kind == .breadth }
         var marketPoint: Briefing.Point?
-        if let index {
+        let topMover = facts.filter { $0.ring == .market && $0.ref.kind == .move }
+            .max { ($0.detail == nil ? 0 : 1, abs($0.moves.first?.value ?? 0)) < ($1.detail == nil ? 0 : 1, abs($1.moves.first?.value ?? 0)) }
+        let story = [topMover, facts.first { $0.id == "sectors" }].compactMap { $0 }
+        let marketLabel = sinceClose ? TradingDay.lastCloseTitle(now: now, locale: locale) : L("The market")
+        if !story.isEmpty {
+            marketPoint = Briefing.Point(id: "market", label: marketLabel, text: story.map(\.line).joined(separator: ". ") + ".", sources: story.map(\.ref), isWritten: false)
+        } else if let index {
             let text = [index.line, breadth?.line].compactMap { $0 }.joined(separator: ". ") + "."
-            marketPoint = Briefing.Point(id: "market", label: L("The market"), text: text, sources: [index.ref] + (breadth.map { [$0.ref] } ?? []), isWritten: false)
+            marketPoint = Briefing.Point(id: "market", label: marketLabel, text: text, sources: [index.ref] + (breadth.map { [$0.ref] } ?? []), isWritten: false)
         }
+        let moved = own.filter { $0.move != nil }.sorted { abs($0.change) > abs($1.change) }.prefix(4)
+        let ownLine = sinceClose || moved.isEmpty ? nil : Briefing.Point(id: "own-moves", label: L("Your stocks"), text: moved.map { "\($0.name) \(L.signed($0.change))" }.joined(separator: ", ") + ".", sources: moved.compactMap { $0.move?.ref }, isWritten: false)
         let extraFact = facts.first { $0.ring == .market && ($0.ref.kind == .announcement || $0.ref.kind == .mention) && (!sinceClose || $0.ref.date > recent) }
         let extra = extraFact.map { fact in
             Briefing.Point(id: "extra-\(fact.id)", label: fact.ref.company ?? fact.ref.source, text: Self.newsText(fact, locale: locale), sources: [fact.ref], isWritten: false)
@@ -362,9 +379,11 @@ struct BriefingPlanner {
             targets: targets,
             leads: leads,
             market: marketPoint,
+            ownLine: ownLine,
             extra: extra,
             headline: headline(own: own, index: index, variant: variant),
             watch: watch(facts: facts, variant: variant, today: today),
+            agenda: agenda(facts: facts, start: variant == .evening ? window.start : now),
             factCount: facts.count,
             sourceCount: universe.sources.count
         )
@@ -551,27 +570,81 @@ struct BriefingPlanner {
             } else {
                 news = friday ? L("News on \(list) since Friday's close") : L("News on \(list) since yesterday's close")
             }
-            return market.map { news + ". " + $0 } ?? news
+            return news
         }
-        let movers = own.filter { $0.move != nil && abs($0.change) >= 0.1 }
-            .sorted { ($0.isTelling ? 1 : 0, abs($0.change)) > ($1.isTelling ? 1 : 0, abs($1.change)) }
-            .prefix(2)
-        var parts: [String] = []
-        for (position, group) in movers.enumerated() {
+        let moved = own.filter { $0.move != nil }
+        guard !moved.isEmpty else {
+            return index?.moves.first.map { Self.phrase("C25", change: $0.value, variant: variant, locale: locale) } ?? L("Today's market")
+        }
+        func lead(_ group: Group) -> String {
             var text = Self.phrase(group.name, change: group.change, variant: variant, locale: locale)
-            if position == 0, group.isTelling, let reason = group.move?.detail {
+            if group.isTelling, let reason = group.move?.detail {
                 text += " " + L.lowered(reason)
             }
-            parts.append(text)
+            return text
         }
-        let market = index?.moves.first.map { Self.phrase("C25", change: $0.value, variant: variant, locale: locale) }
-        guard !parts.isEmpty else {
-            return market ?? L("Today's market")
+        if moved.count == 1, let only = moved.first {
+            return lead(only)
+        }
+        let average = moved.map(\.change).reduce(0, +) / Double(moved.count)
+        let summary = abs(average) < 0.3 ? L("A quiet day for your stocks") : Self.phrase(L("Your stocks"), change: average, variant: variant, locale: locale)
+        let top = moved.filter { $0.isTelling || abs($0.change) >= 1 }
+            .max { ($0.isTelling ? 1 : 0, abs($0.change)) < ($1.isTelling ? 1 : 0, abs($1.change)) }
+        return [summary, top.map(lead)].compactMap { $0 }.joined(separator: ". ")
+    }
+
+    private func agenda(facts: [Fact], start: Date) -> (text: String, ref: FactRef)? {
+        let L = Localizer(locale: locale)
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: now)
+        let first = calendar.startOfDay(for: start)
+        let end = today.addingTimeInterval(8 * 86_400)
+        let upcoming = facts.filter { fact in
+            switch fact.ref.kind {
+            case .calendar: return fact.ref.date >= first && fact.ref.date < end
+            case .macro: return fact.ref.date >= start && fact.ref.date > now && fact.ref.date < end
+            default: return false
+            }
+        }
+        let byDay = Dictionary(grouping: upcoming) { calendar.startOfDay(for: $0.ref.date) }
+        var days = Array(byDay.keys.sorted().prefix(2))
+        if let ownDay = upcoming.filter({ $0.ring == .own }).map({ calendar.startOfDay(for: $0.ref.date) }).min(), !days.contains(ownDay) {
+            days.append(ownDay)
         }
         let formatter = ListFormatter()
         formatter.locale = locale
-        let list = formatter.string(from: parts) ?? parts.joined(separator: ", ")
-        return market.map { list + ". " + $0 } ?? list
+        func list(_ names: [String]) -> String {
+            formatter.string(from: names) ?? names.joined(separator: ", ")
+        }
+        func isReport(_ fact: Fact) -> Bool {
+            if case .event(let event) = fact.payload {
+                return event.type?.hasSuffix("REPORT") == true
+            }
+            return false
+        }
+        var parts: [String] = []
+        var ref: FactRef?
+        for day in days {
+            let items = (byDay[day] ?? []).sorted { ($0.ring == .own ? 0 : 1, $1.weight) < ($1.ring == .own ? 0 : 1, $0.weight) }
+            var bits: [String] = []
+            let macro = items.filter { $0.ref.kind == .macro }.prefix(2)
+            bits += macro.map { ($0.names.first ?? $0.ref.title) + " " + L.time($0.ref.date) }
+            let reports = items.filter(isReport)
+            let names = Array(reports.compactMap { $0.ref.company ?? $0.names.first }.uniqued().prefix(4))
+            if !names.isEmpty {
+                bits.append(L("\(list(names)) report results"))
+            }
+            for fact in items.filter({ $0.ring == .own && $0.ref.kind == .calendar && !isReport($0) }).prefix(2) {
+                if case .event(let event) = fact.payload, let name = fact.ref.company {
+                    bits.append(name + ": " + L.lowered(event.event.title(locale: locale)))
+                }
+            }
+            guard !bits.isEmpty else { continue }
+            ref = ref ?? (items.first { $0.ring == .own } ?? macro.first ?? reports.first ?? items.first)?.ref
+            parts.append(L.day(day) + ": " + bits.joined(separator: ", "))
+        }
+        guard let ref, !parts.isEmpty else { return nil }
+        return (parts.joined(separator: ". ") + ".", ref)
     }
 
     private func watch(facts: [Fact], variant: BriefingVariant, today: Date) -> Fact? {
@@ -689,7 +762,7 @@ final class BriefingStore {
 
     private func needsRefresh(locale: Locale) -> Bool {
         let language = locale.language.languageCode?.identifier ?? "da"
-        guard let briefing, briefing.language == language, briefing.profile == RadarProfile.signature, briefing.variant == BriefingVariant.current(), Calendar.current.isDateInToday(briefing.createdAt) else { return true }
+        guard let briefing, briefing.language == language, briefing.profile == RadarProfile.signature, briefing.slugs == Self.slugs, briefing.variant == BriefingVariant.current(), Calendar.current.isDateInToday(briefing.createdAt) else { return true }
         let age = -briefing.createdAt.timeIntervalSinceNow
         return briefing.isWritten ? age > 3 * 3600 : age > 15 * 60
     }
@@ -782,8 +855,8 @@ final class BriefingStore {
         return Briefing(
             headline: plan.headline,
             points: plan.points(digests: digests),
-            watch: plan.watch?.line,
-            watchRef: plan.watch?.ref,
+            watch: plan.agenda?.text ?? plan.watch?.line,
+            watchRef: plan.agenda?.ref ?? plan.watch?.ref,
             sections: sections,
             overview: plan.overview,
             createdAt: .now,
@@ -791,8 +864,13 @@ final class BriefingStore {
             profile: RadarProfile.signature,
             variant: plan.variant,
             factCount: plan.factCount,
-            sourceCount: plan.sourceCount
+            sourceCount: plan.sourceCount,
+            slugs: Self.slugs
         )
+    }
+
+    private static var slugs: [String] {
+        Watchlist.shared.companies.compactMap(\.slug).sorted()
     }
 
     private func save(_ briefing: Briefing) {

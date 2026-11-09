@@ -1447,6 +1447,22 @@
         }
       }
     },
+    "%@ report results" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ aflægger regnskab"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ report results"
+          }
+        }
+      }
+    },
     "%@ reports %@: %@" : {
       "localizations" : {
         "da" : {
@@ -3579,6 +3595,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En morgenbriefing skrevet til dine aktier"
+          }
+        }
+      }
+    },
+    "A quiet day for your stocks" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En rolig dag for dine aktier"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A quiet day for your stocks"
           }
         }
       }

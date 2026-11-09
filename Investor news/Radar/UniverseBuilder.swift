@@ -247,7 +247,7 @@ struct UniverseBuilder {
         let ring = FactRing.market
 
         if let index = desk.indexes.first(where: { $0.symbol == "OMXC25" }), let change = index.priceData?.diff1dprc {
-            var line = L("C25 \(L.signed(change)) on the latest trading day")
+            var line = BriefingVariant.current(now: now).sinceClose ? L("C25 \(L.signed(change)) on the latest trading day") : L("\("C25 " + L.signed(change)) today")
             var moves = [FactMove(text: L.signed(change), value: change)]
             if let ytd = index.returns?.ytd {
                 line += ", " + L("\(L.signed(ytd)) this year")
@@ -387,13 +387,20 @@ struct UniverseBuilder {
 
         for event in desk.macro.filter({ $0.date >= today && $0.date < today.addingTimeInterval(4 * 86_400) && ($0.isKey || !$0.isStatistics) }).prefix(5) {
             let title: String
+            let short: String
             switch event.kind {
-            case .ecb: title = L("ECB rate decision")
-            case .fed: title = L("Fed rate decision")
-            case .statistics(let name): title = L("Statistics Denmark: \(name)") + (event.period.map { " (\($0))" } ?? "")
+            case .ecb:
+                title = L("ECB rate decision")
+                short = title
+            case .fed:
+                title = L("Fed rate decision")
+                short = title
+            case .statistics(let name):
+                title = L("Statistics Denmark: \(name)") + (event.period.map { " (\($0))" } ?? "")
+                short = name
             }
             let line = "\(title) " + L.day(event.date).lowercased() + " " + L.time(event.date)
-            facts.append(make(id: "macro-\(event.id)", kind: .macro, title: line, source: event.source, date: event.date, ring: ring, weight: weight(event.isStatistics ? 0.4 : 0.9, date: event.date, ring: ring)))
+            facts.append(make(id: "macro-\(event.id)", kind: .macro, title: line, source: event.source, date: event.date, ring: ring, weight: weight(event.isStatistics ? 0.4 : 0.9, date: event.date, ring: ring), names: [short]))
         }
 
         let reportsToday = desk.dayEvents.clientsFirst.filter { $0.company != nil && EventGroup(type: $0.type) == .reports }.prefix(8)

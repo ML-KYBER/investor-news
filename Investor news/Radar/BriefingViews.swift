@@ -96,10 +96,6 @@ struct BriefingPane: View {
                     Text(note)
                         .font(.caption)
                         .opacity(0.75)
-                } else if let shown {
-                    Text("\(watchlist.companies.count) companies, \(shown.factCount) facts from \(shown.sourceCount) sources")
-                        .font(.caption)
-                        .opacity(0.75)
                 }
                 HStack(spacing: 10) {
                     if shown != nil {
@@ -140,6 +136,9 @@ struct BriefingPane: View {
             store.start(locale: locale, force: false)
         }
         .onChange(of: isStaff) {
+            store.start(locale: locale, force: false)
+        }
+        .onChange(of: watchlist.companies) {
             store.start(locale: locale, force: false)
         }
     }
