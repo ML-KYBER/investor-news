@@ -51,6 +51,12 @@ struct ReportDetailView: View {
                     list.save(report)
                 }
                 HighlightsButton(id: SavedItem.id(for: report))
+                if let url = report.shareURL {
+                    ShareLink(item: url, subject: Text(verbatim: report.title)) {
+                        Image(systemName: "square.and.arrow.up")
+                    }
+                    .accessibilityLabel("Share")
+                }
             }
             if report.reportUrl != nil {
                 ToolbarItem(placement: .topBarTrailing) {

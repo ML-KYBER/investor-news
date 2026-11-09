@@ -243,7 +243,7 @@ enum InderesAPI {
 
     static let videoFields = "... on VideoInterface { id title imgUrl liveTime isLive videoEmbedUrl htmlBody pageUrl } ... on Content { publishers { name } companies { name slug squareLogoUrl } } ... on Webcast { transcript { speakers { speakerId } } }"
 
-    static let reportFields = "... on Content { id title createdAt imgUrl htmlBody authors { name slug } publishers { name } companies { name slug squareLogoUrl } } ... on CompanyReport { reportUrl }"
+    static let reportFields = "... on Content { id title createdAt imgUrl htmlBody pageUrl authors { name slug imgUrl } publishers { name } companies { name slug squareLogoUrl } } ... on CompanyReport { reportUrl }"
 
     static func send<Variables: Encodable, Payload: Decodable>(query: String, variables: Variables) async throws -> Payload {
         var request = URLRequest(url: endpoint)
@@ -279,7 +279,7 @@ enum InderesAPI {
         query($after: String) {
           companyReports(first: 20, after: $after, publishers: ["HC Andersen Capital"]) {
             pageInfo { hasNextPage endCursor }
-            edges { node { id title createdAt imgUrl htmlBody authors { name slug } companies { name slug squareLogoUrl } ... on CompanyReport { reportUrl } } }
+            edges { node { id title createdAt imgUrl htmlBody pageUrl authors { name slug imgUrl } companies { name slug squareLogoUrl } ... on CompanyReport { reportUrl } } }
           }
         }
         """
@@ -288,7 +288,7 @@ enum InderesAPI {
         query($after: String) {
           feedContent(first: 20, after: $after, filter: {types: [ANALYST_COMMENT], regions: [DENMARK]}) {
             pageInfo { hasNextPage endCursor }
-            edges { node { ... on Content { id title createdAt imgUrl htmlBody authors { name slug } publishers { name } companies { name slug squareLogoUrl } } } }
+            edges { node { ... on Content { id title createdAt imgUrl htmlBody pageUrl authors { name slug imgUrl } publishers { name } companies { name slug squareLogoUrl } } } }
           }
         }
         """

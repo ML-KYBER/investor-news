@@ -458,11 +458,11 @@ struct AuthorLinks: View {
                         NavigationLink {
                             AnalystPage(slug: slug)
                         } label: {
-                            chip(author.name, isLink: true)
+                            chip(author, isLink: true)
                         }
                         .buttonStyle(.plain)
                     } else {
-                        chip(author.name, isLink: false)
+                        chip(author, isLink: false)
                     }
                 }
             }
@@ -471,11 +471,10 @@ struct AuthorLinks: View {
         .scrollClipDisabled()
     }
 
-    private func chip(_ name: String, isLink: Bool) -> some View {
-        HStack(spacing: 6) {
-            Image(systemName: "person.crop.circle.fill")
-                .foregroundStyle(.tint)
-            Text(verbatim: name)
+    private func chip(_ author: Report.Name, isLink: Bool) -> some View {
+        HStack(spacing: 8) {
+            PersonPhoto(url: author.imgUrl, name: author.name, size: 30)
+            Text(verbatim: author.name)
             if isLink {
                 Image(systemName: "chevron.right")
                     .font(.caption2.weight(.bold))
@@ -483,8 +482,9 @@ struct AuthorLinks: View {
             }
         }
         .font(.subheadline.weight(.semibold))
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
+        .padding(.leading, 4)
+        .padding(.trailing, 12)
+        .padding(.vertical, 4)
         .background(.quaternary.opacity(0.6), in: .capsule)
     }
 }

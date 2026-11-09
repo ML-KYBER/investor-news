@@ -10,6 +10,7 @@ nonisolated struct Report: Identifiable, Codable, Published {
     nonisolated struct Name: Codable {
         let name: String
         var slug: String? = nil
+        var imgUrl: URL? = nil
     }
 
     let id: String
@@ -23,8 +24,13 @@ nonisolated struct Report: Identifiable, Codable, Published {
     let reportUrl: URL?
     var lang: String?
     var preview: String? = nil
+    var pageUrl: String? = nil
 
     var company: Company? {
         companies?.first { $0.squareLogoUrl != nil }
+    }
+
+    var shareURL: URL? {
+        pageUrl.flatMap { URL(string: "https://www.inderes.dk" + $0) } ?? reportUrl
     }
 }
