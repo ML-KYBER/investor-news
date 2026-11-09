@@ -4,6 +4,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage("appearance") private var appearance = Appearance.system
     @AppStorage("language") private var language = AppLanguage.preferred
+    @AppStorage(NewsSource.freeOnlyKey) private var freeOnly = false
     @State private var watchlist = Watchlist.shared
     @State private var showsWelcome = false
 
@@ -40,6 +41,15 @@ struct SettingsView: View {
                     Text(verbatim: "Radar")
                 } footer: {
                     Text("Calendar puts dates for your stocks and your HCA sign-ups into the Calendar app as \"Investor news\".")
+                }
+                Section {
+                    Toggle(isOn: $freeOnly) {
+                        SettingsRow("Free articles only", symbol: "lock.open")
+                    }
+                } header: {
+                    Text("News")
+                } footer: {
+                    Text("Hides articles behind a paywall. A story from a paid outlet shows from a free one when it also covers it.")
                 }
                 NotificationSettings()
                 Section("App") {
