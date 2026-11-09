@@ -84,11 +84,40 @@ private struct AuthorVariables: Encodable {
     let after: String?
 }
 
+@Observable
+final class TeamStore {
+    static let shared = TeamStore()
+
+    private(set) var people: [Analyst] = []
+    private(set) var hasLoaded = false
+    private var loadedAt: Date?
+    private var isLoading = false
+
+    func load(force: Bool = false) async {
+        if !force, let loadedAt, Date.now.timeIntervalSince(loadedAt) < 3600 { return }
+        guard !isLoading else { return }
+        isLoading = true
+        defer { isLoading = false }
+        if let value = try? await InderesAPI.team() {
+            people = value
+            loadedAt = .now
+            prefetchPhotos(value)
+        }
+        hasLoaded = true
+    }
+
+    private func prefetchPhotos(_ people: [Analyst]) {
+        for url in people.compactMap(\.imgUrl) {
+            URLSession.shared.dataTask(with: url).resume()
+        }
+    }
+}
+
 struct TeamPage: View {
-    @State private var people: [Analyst] = []
-    @State private var hasLoaded = false
+    @State private var store = TeamStore.shared
 
     var body: some View {
+        let people = store.people
         let analysts = people.filter { !$0.coverage.isEmpty }.sorted { $0.coverage.count > $1.coverage.count }
         let others = people.filter { $0.coverage.isEmpty }.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
         ScrollView {
@@ -102,11 +131,12 @@ struct TeamPage: View {
             }
             .padding(.horizontal)
             .padding(.vertical, 12)
+            .animation(.easeOut(duration: 0.25), value: people)
         }
         .background(Color(.canvas))
         .overlay {
             if people.isEmpty {
-                if hasLoaded {
+                if store.hasLoaded {
                     ContentUnavailableView("No people found", systemImage: "person.2")
                 } else {
                     ProgressView()
@@ -115,12 +145,10 @@ struct TeamPage: View {
         }
         .pageTitle(Text("HCA team"))
         .refreshable {
-            await load()
+            await store.load(force: true)
         }
         .task {
-            if !hasLoaded {
-                await load()
-            }
+            await store.load()
         }
     }
 
@@ -137,13 +165,7 @@ struct TeamPage: View {
             }
             .panel()
         }
-    }
-
-    private func load() async {
-        if let value = try? await InderesAPI.team() {
-            people = value
-        }
-        hasLoaded = true
+        .transition(.opacity)
     }
 }
 
@@ -182,20 +204,34 @@ struct PersonPhoto: View {
     let size: CGFloat
 
     var body: some View {
-        AsyncImage(url: url) { image in
-            image
-                .resizable()
-                .scaledToFill()
-        } placeholder: {
-            Text(verbatim: initials)
-                .font(.system(size: size * 0.36, weight: .semibold))
-                .foregroundStyle(.tint)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(.tint.opacity(0.12))
+        AsyncImage(url: url, transaction: Transaction(animation: .easeOut(duration: 0.2))) { phase in
+            switch phase {
+            case .success(let image):
+                image
+                    .resizable()
+                    .scaledToFill()
+                    .transition(.opacity)
+            case .failure:
+                initialsView
+            default:
+                if url == nil {
+                    initialsView
+                } else {
+                    Color.secondary.opacity(0.12)
+                }
+            }
         }
         .frame(width: size, height: size)
         .clipShape(.circle)
         .accessibilityHidden(true)
+    }
+
+    private var initialsView: some View {
+        Text(verbatim: initials)
+            .font(.system(size: size * 0.36, weight: .semibold))
+            .foregroundStyle(.tint)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(.tint.opacity(0.12))
     }
 
     private var initials: String {

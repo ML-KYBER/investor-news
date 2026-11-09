@@ -193,6 +193,9 @@ struct HCAView: View {
                         SymbolTile(symbol: "person.2.fill")
                     }
                 }
+                .task {
+                    await TeamStore.shared.load()
+                }
             }
         }
     }
