@@ -214,7 +214,6 @@ struct PaneStat: View {
 
 struct BriefingPage: View {
     @State private var store = BriefingStore.shared
-    @State private var speaker = BriefingSpeaker.shared
     @State private var universe = Universe.shared
     @AppStorage(RadarProfile.key) private var profile = RadarProfile.investor
     @State private var isChoosingProfile = false
@@ -287,21 +286,6 @@ struct BriefingPage: View {
                                     .opacity(0.75)
                             }
                             HStack(spacing: 12) {
-                                if let briefing = store.briefing, !isWorking {
-                                    let listen: LocalizedStringKey = speaker.isSpeaking ? "Stop" : "Listen"
-                                    Button {
-                                        speaker.toggle(briefing.spoken, locale: locale)
-                                    } label: {
-                                        Label(listen, systemImage: speaker.isSpeaking ? "stop.fill" : "play.fill")
-                                            .font(.subheadline.weight(.semibold))
-                                            .padding(.horizontal, 16)
-                                            .padding(.vertical, 9)
-                                            .foregroundStyle(Color.accentColor)
-                                            .background(.white, in: .capsule)
-                                            .contentTransition(.symbolEffect(.replace))
-                                    }
-                                    .buttonStyle(.plain)
-                                }
                                 Spacer(minLength: 0)
                                 Button {
                                     store.start(locale: locale, force: true)

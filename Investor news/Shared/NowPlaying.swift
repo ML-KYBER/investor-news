@@ -61,7 +61,7 @@ enum NowPlaying {
         guard wasPlaying else { return }
         Task {
             try? await Task.sleep(for: .milliseconds(500))
-            guard current == nil, !BriefingSpeaker.shared.isSpeaking else { return }
+            guard current == nil else { return }
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         }
     }

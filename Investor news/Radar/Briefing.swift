@@ -1,4 +1,3 @@
-import AVFoundation
 import FoundationModels
 import SwiftUI
 
@@ -100,26 +99,6 @@ nonisolated struct Briefing: Codable, Equatable, Sendable {
         sections.contains { !$0.digests.isEmpty }
     }
 
-    var spoken: String {
-        var lines = [headline]
-        lines += points.map { "\($0.label). \($0.text)" }
-        for section in sections {
-            for slug in section.facts.compactMap(\.slug).uniqued() {
-                if let digest = section.digests[slug] {
-                    lines.append((digest.ref.company ?? section.title) + ".")
-                    lines += digest.points
-                }
-            }
-            if let roundup = section.digests[Self.roundup] {
-                lines.append(roundup.ref.title + ".")
-                lines += roundup.points
-            }
-        }
-        if let watch, !watch.isEmpty {
-            lines.append(watch)
-        }
-        return lines.joined(separator: "\n")
-    }
 }
 
 nonisolated extension Array where Element: Hashable {
@@ -822,58 +801,5 @@ final class BriefingStore {
         self.briefing = briefing
         UserDefaults.standard.set(try? JSONEncoder().encode(briefing), forKey: Self.storageKey)
         RadarShare.update()
-    }
-}
-
-@Observable
-final class BriefingSpeaker {
-    static let shared = BriefingSpeaker()
-
-    private(set) var isSpeaking = false
-    @ObservationIgnored private let synthesizer = AVSpeechSynthesizer()
-    @ObservationIgnored private let delegate = SpeechDelegate()
-
-    init() {
-        synthesizer.delegate = delegate
-        delegate.onFinish = { [weak self] in
-            self?.finish()
-        }
-    }
-
-    func toggle(_ text: String, locale: Locale) {
-        if isSpeaking {
-            synthesizer.stopSpeaking(at: .immediate)
-            finish()
-            return
-        }
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .spokenAudio)
-        try? session.setActive(true)
-        let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: locale.language.languageCode?.identifier == "da" ? "da-DK" : "en-GB")
-        synthesizer.speak(utterance)
-        isSpeaking = true
-    }
-
-    private func finish() {
-        guard isSpeaking else { return }
-        isSpeaking = false
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-    }
-}
-
-private final class SpeechDelegate: NSObject, AVSpeechSynthesizerDelegate {
-    var onFinish: (() -> Void)?
-
-    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        Task { @MainActor in
-            self.onFinish?()
-        }
-    }
-
-    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-        Task { @MainActor in
-            self.onFinish?()
-        }
     }
 }
