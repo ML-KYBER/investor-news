@@ -157,7 +157,7 @@ struct PeriodPane: View {
         if busy, store.phase == .loading, report != nil {
             Text("Updating \(store.done) of \(store.total)")
         } else if busy, store.phase == .writing, store.steps > 0 {
-            Text("Writing \(store.step) of \(store.steps)")
+            AIProgress(step: store.step, steps: store.steps, fill: AnyShapeStyle(.foreground))
         } else if let note = store.note, store.period == period, !busy {
             Text(note)
         } else if let report {
@@ -332,9 +332,8 @@ private struct PeriodHero: View {
                 }
             }
             if store.isBusy(report.period), store.phase == .writing, store.steps > 0 {
-                Text("Writing \(store.step) of \(store.steps)")
+                AIProgress(step: store.step, steps: store.steps, fill: AnyShapeStyle(.foreground))
                     .font(.caption)
-                    .opacity(0.75)
             }
         }
         .foregroundStyle(.white)

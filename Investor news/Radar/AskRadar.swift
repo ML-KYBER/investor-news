@@ -350,12 +350,8 @@ struct AskRadarSection: View {
                 .padding(.vertical, 10)
                 .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 18))
                 if assistant.isAnswering {
-                    HStack(spacing: 8) {
-                        ProgressView()
-                        Text("Looking through the data")
-                    }
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    AIProgress(step: 1, steps: 1, label: "Looking through the data", pace: 10)
+                        .font(.subheadline)
                 }
                 if let answer = assistant.answer {
                     VStack(alignment: .leading, spacing: 10) {

@@ -208,6 +208,7 @@ struct TranscriptDetail: View {
     @State private var insight: TranscriptInsight?
     @State private var previousTone: String?
     @State private var isWriting = false
+    @State private var writingStep = 0
     @State private var hasLoaded = false
     @State private var query = ""
     @State private var playFrom: Double?
@@ -320,15 +321,9 @@ struct TranscriptDetail: View {
                         }
                     }
                     if isWriting {
-                        HStack(spacing: 8) {
-                            Image(systemName: "apple.intelligence")
-                                .foregroundStyle(.tint)
-                                .symbolEffect(.pulse)
-                            Text("Reading the call")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
-                        .padding(.horizontal, 4)
+                        AIProgress(step: writingStep, steps: 3, label: "Reading the call", pace: 10)
+                            .font(.subheadline)
+                            .padding(.horizontal, 4)
                     }
                     searchSection(transcript)
                     Text("Transcript by Inderes, machine written and possibly with errors. Quotes are copied from the text; the tone and expectations are read from it on your iPhone. Check the recording before you act on it.")
@@ -361,8 +356,10 @@ struct TranscriptDetail: View {
                 insight = cached
             } else {
                 isWriting = true
+                writingStep = 0
                 insight = await TranscriptAnalysis.insight(for: presentation, transcript: transcript, locale: locale) { partial in
                     insight = partial
+                    writingStep += 1
                 }
                 isWriting = false
             }

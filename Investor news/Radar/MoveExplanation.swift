@@ -243,6 +243,7 @@ struct MoveCard: View {
     @State private var desk = MarketDesk.shared
     @State private var news = NewsStore.shared
     @State private var points: [String]?
+    @State private var isWriting = false
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -266,6 +267,10 @@ struct MoveCard: View {
                         if let context = explanation.context(name: company.name, locale: locale) {
                             Text(verbatim: context)
                                 .font(.subheadline)
+                        }
+                        if isWriting, points == nil {
+                            AIProgress(step: 1, steps: 1)
+                                .font(.caption)
                         }
                         if let points, !points.isEmpty {
                             VStack(alignment: .leading, spacing: 8) {
@@ -356,7 +361,9 @@ struct MoveCard: View {
                 .task(id: explanation.source?.id) {
                     points = nil
                     guard let announcement = explanation.source, let html = announcement.report.htmlBody, OnDeviceAI.isAvailable(locale: locale) else { return }
+                    isWriting = TextSummary.cachedKeyPoints(id: "digest-" + announcement.id, locale: locale) == nil
                     points = await TextSummary.keyPoints(id: "digest-" + announcement.id, title: announcement.report.title, text: html.htmlPlainText, locale: locale)
+                    isWriting = false
                 }
             }
         }

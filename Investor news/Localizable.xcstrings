@@ -4342,6 +4342,16 @@
         }
       }
     },
+    "Apple Intelligence is writing" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence skriver"
+          }
+        }
+      }
+    },
     "Apple Intelligence isn't available, so the overview is put together from the data." : {
       "localizations" : {
         "da" : {
@@ -14045,6 +14055,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Status i dag"
+          }
+        }
+      }
+    },
+    "Still working. Apple Intelligence can take a while, especially the first time." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbejder stadig. Apple Intelligence kan tage lidt tid, især første gang."
           }
         }
       }

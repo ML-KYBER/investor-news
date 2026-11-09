@@ -189,12 +189,6 @@ struct SummaryCard: View {
                     Text(heading)
                         .font(.headline)
                     Spacer()
-                    if points == nil, !failed, total > 1 {
-                        Text("\(done) of \(total)")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .monospacedDigit()
-                    }
                 }
                 if let points {
                     VStack(alignment: .leading, spacing: 8) {
@@ -214,17 +208,8 @@ struct SummaryCard: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 } else {
-                    VStack(alignment: .leading, spacing: 10) {
-                        ForEach(0..<3, id: \.self) { line in
-                            RoundedRectangle(cornerRadius: 6)
-                                .fill(.quaternary)
-                                .frame(height: 12)
-                                .frame(maxWidth: line == 2 ? 180 : .infinity, alignment: .leading)
-                        }
-                    }
-                    .phaseAnimator([0.5, 1]) { content, opacity in
-                        content.opacity(opacity)
-                    }
+                    AIProgress(step: max(done, 1), steps: max(total, 1), pace: 7)
+                        .font(.subheadline)
                 }
                 Text(footnote)
                     .font(.caption2)
@@ -423,6 +408,7 @@ struct CompanyStatusCard: View {
     let isHidden: Bool
     @State private var universe = Universe.shared
     @State private var points: [String]?
+    @State private var isWriting = false
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -450,6 +436,12 @@ struct CompanyStatusCard: View {
                     if !facts.isEmpty {
                         Divider()
                     }
+                } else if isWriting {
+                    AIProgress(step: 1, steps: 1)
+                        .font(.subheadline)
+                    if !facts.isEmpty {
+                        Divider()
+                    }
                 }
                 ForEach(facts) { fact in
                     FactLine(ref: fact.ref, strip: company.name)
@@ -460,7 +452,9 @@ struct CompanyStatusCard: View {
         }
         .task(id: target?.id) {
             guard let target, OnDeviceAI.isAvailable(locale: locale) else { return }
+            isWriting = TextSummary.cachedKeyPoints(id: target.id, locale: locale) == nil
             points = await TextSummary.keyPoints(id: target.id, title: target.title, text: target.text, locale: locale)
+            isWriting = false
         }
     }
 }

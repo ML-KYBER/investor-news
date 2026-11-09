@@ -101,9 +101,8 @@ struct BriefingPane: View {
                     }
                 }
                 if store.phase == .writing, store.steps > 0 {
-                    Text("Writing \(store.step) of \(store.steps)")
+                    AIProgress(step: store.step, steps: store.steps, fill: AnyShapeStyle(.foreground))
                         .font(.caption)
-                        .opacity(0.75)
                 } else if let note = store.note, !isWorking {
                     Text(note)
                         .font(.caption)
@@ -280,9 +279,8 @@ struct BriefingPage: View {
                                 .disabled(shown.watchRef == nil)
                             }
                             if store.phase == .writing, store.steps > 0 {
-                                Text("Writing \(store.step) of \(store.steps)")
+                                AIProgress(step: store.step, steps: store.steps, fill: AnyShapeStyle(.foreground))
                                     .font(.caption)
-                                    .opacity(0.75)
                             } else if let note = store.note, !isWorking {
                                 Text(note)
                                     .font(.caption)
