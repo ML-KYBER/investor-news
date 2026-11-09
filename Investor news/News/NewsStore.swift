@@ -210,7 +210,7 @@ final class NewsStore {
         let members = headline.outlets.compactMap { outlet in
             batch.first { $0.story == story && $0.source == outlet }
         }
-        return members.isEmpty ? [headline] : members
+        return members.isEmpty ? [headline] : members.sorted { $0.date < $1.date }
     }
 
     func items(for country: NewsCountry) -> [NewsItem] {
