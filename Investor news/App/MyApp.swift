@@ -28,12 +28,14 @@ import UserNotifications
         }
         .backgroundTask(.appRefresh(RadarAlerts.task)) {
             await RadarAlerts.runInBackground()
+            await LiveActivities.runInBackground()
         }
         .backgroundTask(.appRefresh(LiveActivities.task)) {
             await LiveActivities.runInBackground()
         }
         .backgroundTask(.appRefresh(MorningBriefing.task)) {
             await MorningBriefing.runInBackground()
+            await LiveActivities.runInBackground()
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {

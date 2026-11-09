@@ -143,6 +143,7 @@ enum RadarAlerts {
             guard let slug = company.slug, let detail = details[slug] else { continue }
             let isFollowed = followed.contains(slug)
             let data = detail.defaultInstrument?.priceData
+            let tradedToday = !calendar.isDateInWeekend(.now) && (data?.updatedAt.map { calendar.isDateInToday($0) } ?? true)
             if kinds.contains(.level), let current = data?.livePrice ?? data?.lastPrice {
                 for level in levels where level.slug == slug && ((level.isAbove && current >= level.price) || (!level.isAbove && current <= level.price)) {
                     let shown = CompanyFormat.price(current, locale: locale)
@@ -151,7 +152,7 @@ enum RadarAlerts {
                     PriceLevels.shared.markHit(level.id)
                 }
             }
-            if isFollowed, kinds.contains(.yearRange), let data, let current = data.livePrice ?? data.lastPrice {
+            if isFollowed, tradedToday, kinds.contains(.yearRange), let data, let current = data.livePrice ?? data.lastPrice {
                 if let high = data.yearHighPrice, (data.dayHighPrice ?? current) >= high {
                     alerts.append(RadarAlert(id: "yearhigh-\(slug)-\(stamp)", company: company, subtitle: text("52-week high"), body: text("New 52-week high at \(CompanyFormat.price(data.dayHighPrice ?? current, locale: locale))")))
                 }
@@ -159,7 +160,7 @@ enum RadarAlerts {
                     alerts.append(RadarAlert(id: "yearlow-\(slug)-\(stamp)", company: company, subtitle: text("52-week low"), body: text("New 52-week low at \(CompanyFormat.price(data.dayLowPrice ?? current, locale: locale))")))
                 }
             }
-            if isFollowed, kinds.contains(.move), let change = detail.defaultInstrument?.priceData?.diff1dPercentage, abs(change) >= 5 {
+            if isFollowed, tradedToday, kinds.contains(.move), let change = detail.defaultInstrument?.priceData?.diff1dPercentage, abs(change) >= 5 {
                 let value = (abs(change) / 100).formatted(.percent.precision(.fractionLength(1)).locale(locale))
                 alerts.append(RadarAlert(id: "move-\(slug)-\(stamp)-\(change > 0 ? "up" : "down")", company: company, subtitle: nil, body: change > 0 ? text("Up \(value) today") : text("Down \(value) today")))
             }

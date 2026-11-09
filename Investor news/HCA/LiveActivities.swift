@@ -33,6 +33,7 @@ enum LiveActivities {
     }
 
     static func runInBackground() async {
+        guard Activity<LiveEventAttributes>.activities.contains(where: { $0.isShowing }) else { return }
         await refresh(canStart: false)
         schedule()
     }
