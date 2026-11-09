@@ -8,6 +8,7 @@ struct NewsView: View {
     @State private var day: Date?
     @State private var isLoadingDay = false
     @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack {
@@ -25,7 +26,8 @@ struct NewsView: View {
                 await loadComments(until: day)
                 isLoadingDay = false
             }
-            .task(id: country.rawValue + "\n" + hiddenSources) {
+            .task(id: country.rawValue + "\n" + hiddenSources + "\n" + String(scenePhase == .active)) {
+                guard scenePhase == .active else { return }
                 if let last = store.loadedAt[country.rawValue + "\n" + hiddenSources] {
                     try? await Task.sleep(for: .seconds(max(0, 120 + last.timeIntervalSinceNow)))
                 }
@@ -231,7 +233,7 @@ struct NewsPage: View {
         }
         .overlay {
             let isSearching = !query.trimmingCharacters(in: .whitespaces).isEmpty
-            NewsSearchResults(items: NewsItem.visible(items, hiddenSources: hiddenSources, hiddenTopics: "", freeOnly: freeOnly, stocksOnly: stocksOnly), query: query)
+            NewsSearchResults(items: isSearching ? NewsItem.visible(items, hiddenSources: hiddenSources, hiddenTopics: "", freeOnly: freeOnly, stocksOnly: stocksOnly) : [], query: query)
                 .opacity(isSearching ? 1 : 0)
                 .allowsHitTesting(isSearching)
                 .accessibilityHidden(!isSearching)
@@ -395,6 +397,9 @@ private struct NewsModeSwitch: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
+        .accessibilityAction(named: "Play news") {
+            NewsPlay.shared.isPlaying = true
+        }
     }
 }
 

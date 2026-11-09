@@ -283,7 +283,10 @@ enum InderesAPI {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .custom { decoder in
             let string = try decoder.singleValueContainer().decode(String.self)
-            return try Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(string)
+            if let date = try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(string) {
+                return date
+            }
+            return try Date.ISO8601FormatStyle().parse(string)
         }
         return decoder
     }()
@@ -410,8 +413,26 @@ enum InderesAPI {
             let node: Item
         }
 
+        private struct LossyEdge: Decodable {
+            let edge: Edge?
+
+            init(from decoder: any Decoder) throws {
+                edge = try? Edge(from: decoder)
+            }
+        }
+
+        private enum CodingKeys: String, CodingKey {
+            case pageInfo, edges
+        }
+
         let pageInfo: PageInfo?
         let edges: [Edge]
+
+        init(from decoder: any Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            pageInfo = try container.decodeIfPresent(PageInfo.self, forKey: .pageInfo)
+            edges = try container.decode([LossyEdge].self, forKey: .edges).compactMap(\.edge)
+        }
 
         var page: Page<Item> {
             Page(items: edges.map(\.node), nextCursor: pageInfo?.hasNextPage == true ? pageInfo?.endCursor : nil)

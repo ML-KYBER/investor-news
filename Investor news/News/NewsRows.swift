@@ -69,8 +69,7 @@ struct ArticleView: View {
         let id = SavedItem.id(for: headline)
         WebContainer(url: headline.url, archive: archive, onReady: { webView = $0 }, onHighlight: { text in
             if !list.contains(id) {
-                list.save(headline, fetchArchive: webView == nil)
-                storeArchive(id)
+                save(id)
             }
             list.addHighlight(text, to: id)
         })
@@ -80,8 +79,7 @@ struct ArticleView: View {
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     SaveButton(id: id) {
-                        list.save(headline, fetchArchive: webView == nil)
-                        storeArchive(id)
+                        save(id)
                     }
                     HighlightsButton(id: id)
                     ShareLink(item: headline.url)
@@ -93,11 +91,22 @@ struct ArticleView: View {
             }
     }
 
+    private func save(_ id: String) {
+        let isLoaded = archive == nil && webView.map { !$0.isLoading } == true
+        list.save(headline, fetchArchive: !isLoaded)
+        if isLoaded {
+            storeArchive(id)
+        }
+    }
+
     private func storeArchive(_ id: String) {
         guard let webView, archive == nil else { return }
         webView.createWebArchiveData { result in
-            if case .success(let data) = result {
-                list.storeArchive(data, for: id)
+            if case .success(let data) = result, list.storeArchive(data, for: id) {
+                return
+            }
+            if let item = list.item(id) {
+                ArchiveFetcher.shared.fetch(item)
             }
         }
     }

@@ -238,20 +238,24 @@ final class EarningsStore {
                 let key = "\(source.id)-\(language)"
                 if report.guidanceKey != key {
                     writing.insert(slug)
-                    report.guidance = await EarningsWriter.guidance(from: html, locale: locale)
-                    report.guidanceKey = key
-                    reports[slug] = report
-                    save(report)
+                    if let guidance = await EarningsWriter.guidance(from: html, locale: locale) {
+                        report.guidance = guidance
+                        report.guidanceKey = key
+                        reports[slug] = report
+                        save(report)
+                    }
                 }
             }
             if phase == .scorecard, let results = report.results, let html = results.report.htmlBody {
                 let key = "\(results.id)-\(language)"
                 if report.figuresKey != key {
                     writing.insert(slug)
-                    report.figures = await EarningsWriter.figures(from: html, title: results.report.title, locale: locale)
-                    report.figuresKey = key
-                    reports[slug] = report
-                    save(report)
+                    if let figures = await EarningsWriter.figures(from: html, title: results.report.title, locale: locale) {
+                        report.figures = figures
+                        report.figuresKey = key
+                        reports[slug] = report
+                        save(report)
+                    }
                 }
             }
             writing.remove(slug)
@@ -337,11 +341,11 @@ enum EarningsWriter {
         return sentences
     }
 
-    static func guidance(from html: String, locale: Locale) async -> [GuidanceLine] {
+    static func guidance(from html: String, locale: Locale) async -> [GuidanceLine]? {
         guard let text = guidanceText(from: html) else { return [] }
         let instructions = "You read a Danish listed company's announcement and extract the company's own expectations for the financial year. Expectations are forward-looking statements (expects, outlook, guidance); figures already achieved in a past period are not expectations. Use only the text. Copy every figure exactly as it is written, with its unit and currency. Write the metric names in the language of the text. Leave the list empty when the text gives no expectations."
         let session = LanguageModelSession(model: SystemLanguageModel(guardrails: .permissiveContentTransformations), instructions: instructions)
-        guard let response = try? await session.respond(to: "Text:\n" + text + "\n\nExtract the company's expectations for the financial year.", generating: GuidanceDraft.self, includeSchemaInPrompt: true, options: GenerationOptions(temperature: 0.1, maximumResponseTokens: 240)) else { return [] }
+        guard let response = try? await session.respond(to: "Text:\n" + text + "\n\nExtract the company's expectations for the financial year.", generating: GuidanceDraft.self, includeSchemaInPrompt: true, options: GenerationOptions(temperature: 0.1, maximumResponseTokens: 240)) else { return nil }
         let sentences = forwardSentences(in: text)
         var lines: [GuidanceLine] = []
         for draft in response.content.lines {
@@ -353,11 +357,11 @@ enum EarningsWriter {
         return lines
     }
 
-    static func figures(from html: String, title: String, locale: Locale) async -> [ResultsFigure] {
+    static func figures(from html: String, title: String, locale: Locale) async -> [ResultsFigure]? {
         let text = String(html.htmlPlainText.prefix(4500))
         let instructions = "You read a Danish listed company's results announcement and extract the headline figures for the period. Use only the text. Copy each figure exactly as it is written, with its unit and currency, and the change against the same period last year exactly as written when the text gives it. Write the metric names in the language of the text."
         let session = LanguageModelSession(model: SystemLanguageModel(guardrails: .permissiveContentTransformations), instructions: instructions)
-        guard let response = try? await session.respond(to: "Title: \(title)\nText:\n" + text + "\n\nExtract the headline figures for the period.", generating: ResultsDraft.self, includeSchemaInPrompt: true, options: GenerationOptions(temperature: 0.1, maximumResponseTokens: 240)) else { return [] }
+        guard let response = try? await session.respond(to: "Title: \(title)\nText:\n" + text + "\n\nExtract the headline figures for the period.", generating: ResultsDraft.self, includeSchemaInPrompt: true, options: GenerationOptions(temperature: 0.1, maximumResponseTokens: 240)) else { return nil }
         var figures: [ResultsFigure] = []
         for draft in response.content.figures {
             let metric = OnDeviceAI.clean(draft.metric)

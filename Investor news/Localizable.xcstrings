@@ -686,6 +686,16 @@
         }
       }
     },
+    "Open Radar in the app" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn Radar i appen"
+          }
+        }
+      }
+    },
     "Other research houses sit after HCA's own" : {
       "localizations" : {
         "da" : {
@@ -922,6 +932,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skruenøglen måler mellem to punkter og viser RSI og MACD"
+          }
+        }
+      }
+    },
+    "This Videosync account has no access to these events." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne Videosync-konto har ikke adgang til disse events."
           }
         }
       }
@@ -2568,6 +2588,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld andre"
+          }
+        }
+      }
+    },
+    "%lld more alerts for the companies you follow" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld flere varsler om de selskaber, du følger"
           }
         }
       }
@@ -5505,6 +5535,16 @@
         }
       }
     },
+    "Couldn't load suggestions." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forslagene kunne ikke hentes."
+          }
+        }
+      }
+    },
     "Couldn't load the list." : {
       "localizations" : {
         "da" : {
@@ -6088,6 +6128,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ned %@ i dag"
+          }
+        }
+      }
+    },
+    "Download again" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hent igen"
           }
         }
       }
@@ -6938,6 +6988,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "for eksempel"
+          }
+        }
+      }
+    },
+    "Forget sign-up details" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glem tilmeldingsoplysninger"
           }
         }
       }
@@ -10450,6 +10510,16 @@
         }
       }
     },
+    "No video for this presentation" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen video til denne præsentation"
+          }
+        }
+      }
+    },
     "No videos yet" : {
       "localizations" : {
         "da" : {
@@ -11447,6 +11517,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afspil"
+          }
+        }
+      }
+    },
+    "Play news" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afspil nyheder"
           }
         }
       }
@@ -13478,6 +13558,16 @@
         }
       }
     },
+    "Show my name to other participants" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vis mit navn for andre deltagere"
+          }
+        }
+      }
+    },
     "Show stories" : {
       "localizations" : {
         "da" : {
@@ -13504,6 +13594,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tilmeld"
+          }
+        }
+      }
+    },
+    "Sign up on inderes.dk" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilmeld dig på inderes.dk"
+          }
+        }
+      }
+    },
+    "Sign-up isn't available here" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilmelding er ikke mulig her"
           }
         }
       }
@@ -14305,6 +14415,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The exchange is open"
+          }
+        }
+      }
+    },
+    "The Investor news calendar couldn't be created. Turn on iCloud for Calendar and try again." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalenderen Investor news kunne ikke oprettes. Slå iCloud til for Kalender, og prøv igen."
           }
         }
       }
@@ -16066,6 +16186,16 @@
         }
       }
     },
+    "With %@ growth and a %@ EBIT margin the model gives %@ per share." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Med %1$@ vækst og en EBIT-margin på %2$@ giver modellen %3$@ pr. aktie."
+          }
+        }
+      }
+    },
     "With %@ WACC, %@ growth and %@ terminal growth." : {
       "localizations" : {
         "da" : {
@@ -16654,6 +16784,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your portfolio swings roughly like C25: about %@ a year against %@."
+          }
+        }
+      }
+    },
+    "Your sign-up answers, like name and email, are kept on this iPhone to fill in the next sign-up." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dine svar fra tilmeldinger, som navn og e-mail, gemmes på denne iPhone og udfyldes ved næste tilmelding."
           }
         }
       }

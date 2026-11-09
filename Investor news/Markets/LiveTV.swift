@@ -55,12 +55,21 @@ final class LiveChannelPlayer {
     static let shared = LiveChannelPlayer()
 
     private(set) var channel: LiveChannel?
+    private(set) var hasFailed = false
     var isExpanded = false
     let player = AVPlayer()
+    @ObservationIgnored private var observation: NSKeyValueObservation?
 
     func play(_ channel: LiveChannel) {
-        if self.channel != channel {
-            player.replaceCurrentItem(with: AVPlayerItem(url: channel.stream))
+        if self.channel != channel || hasFailed || player.currentItem == nil {
+            let item = AVPlayerItem(url: channel.stream)
+            observation = item.observe(\.status) { @Sendable _, _ in
+                Task { @MainActor in
+                    LiveChannelPlayer.shared.updateFailure()
+                }
+            }
+            hasFailed = false
+            player.replaceCurrentItem(with: item)
             self.channel = channel
         }
         player.play()
@@ -70,9 +79,15 @@ final class LiveChannelPlayer {
     func stop() {
         player.pause()
         player.replaceCurrentItem(with: nil)
+        observation = nil
+        hasFailed = false
         channel = nil
         isExpanded = false
         NowPlaying.clear(player)
+    }
+
+    private func updateFailure() {
+        hasFailed = player.currentItem?.status == .failed
     }
 }
 
@@ -81,6 +96,7 @@ struct LiveTVShelf: View {
     @State private var watching: Presentation?
     @State private var shows = LiveShows.shared
     @Environment(\.locale) private var locale
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -113,7 +129,8 @@ struct LiveTVShelf: View {
         .task {
             await shows.refresh()
         }
-        .task {
+        .task(id: scenePhase == .active) {
+            guard scenePhase == .active else { return }
             while !Task.isCancelled {
                 do {
                     let live = try await InderesAPI.liveMorgenbors()
@@ -137,7 +154,7 @@ private struct ChannelLink: View {
         let live = LiveChannelPlayer.shared
         Button {
             withAnimation(.snappy) {
-                if live.channel == channel {
+                if live.channel == channel, !live.hasFailed {
                     live.isExpanded = true
                 } else {
                     live.play(channel)
@@ -164,6 +181,17 @@ struct LiveTVView: View {
                         StreamPlayer(player: live.player, artwork: live.channel?.isAudio == true ? live.channel?.poster : nil)
                             .aspectRatio(16 / 9, contentMode: .fit)
                             .background(.black)
+                            .overlay {
+                                if live.hasFailed, let channel = live.channel {
+                                    Button {
+                                        live.play(channel)
+                                    } label: {
+                                        Label("Try again", systemImage: "arrow.clockwise")
+                                            .font(.body.weight(.semibold))
+                                    }
+                                    .buttonStyle(.glass)
+                                }
+                            }
                             .clipShape(.rect(cornerRadius: 16))
                         if let detail = live.channel?.detail {
                             Text(verbatim: detail)
@@ -348,6 +376,23 @@ struct LiveMiniPlayer: View {
                 }
                     .frame(width: 200, height: 112.5)
                     .background(.black)
+                    .overlay {
+                        if live.hasFailed {
+                            Button {
+                                withAnimation(.snappy) {
+                                    live.play(channel)
+                                }
+                            } label: {
+                                Label("Try again", systemImage: "arrow.clockwise")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(.black.opacity(0.55), in: .capsule)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
                     .overlay(alignment: .topLeading) {
                         if channel.isLive {
                             LiveBadge()
@@ -535,7 +580,7 @@ private struct EpisodeLink: View {
         let isPlaying = live.channel?.id == episode.channelID
         ShowTile(image: episode.poster, day: Browse.day(episode.published, locale: locale), name: "Millionærklubben", title: episode.title, isPlaying: isPlaying, titleLines: titleLines) {
             withAnimation(.snappy) {
-                if isPlaying {
+                if isPlaying, !live.hasFailed {
                     live.isExpanded = true
                 } else {
                     live.play(LiveChannel(episode: episode))
@@ -681,7 +726,7 @@ private func episodeCaption(_ episode: LiveEpisode, locale: Locale) -> String {
 private func playEpisode(_ episode: LiveEpisode) {
     let live = LiveChannelPlayer.shared
     withAnimation(.snappy) {
-        if live.channel?.id == episode.channelID {
+        if live.channel?.id == episode.channelID, !live.hasFailed {
             live.isExpanded = true
         } else {
             live.play(LiveChannel(episode: episode))

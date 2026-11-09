@@ -174,6 +174,7 @@ struct PresentationDetailView: View {
             }
         }
         .task {
+            await Reminders.reconcile(presentation, locale: locale)
             hasReminder = await Reminders.isScheduled(for: presentation)
             guard let url = presentation.videoEmbedUrl else { return }
             let loaded = try? await Videosync.event(from: url)
@@ -192,13 +193,22 @@ struct PresentationDetailView: View {
             transcript = try? await InderesAPI.transcript(id: presentation.id)
         }
         .sheet(isPresented: $isRegistering) {
-            if let event {
+            if let event, event.registration != nil {
                 RegistrationView(event: event) {
                     SignUps.shared.add(presentation)
                     withAnimation(.smooth) {
                         isRegistered = true
                     }
                 }
+            } else if hasLoadedEvent {
+                ContentUnavailableView {
+                    Label("Sign-up isn't available here", systemImage: "person.badge.plus")
+                } actions: {
+                    if let url = presentation.shareURL {
+                        Link("Sign up on inderes.dk", destination: url)
+                    }
+                }
+                .presentationDetents([.medium])
             } else {
                 ProgressView()
                     .presentationDetents([.medium])

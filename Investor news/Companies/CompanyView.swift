@@ -411,7 +411,7 @@ private struct PriceCard: View {
                                 .monospacedDigit()
                                 .foregroundStyle(percent >= 0 ? .green : .red)
                         }
-                        Text("today")
+                        Text(verbatim: TradingDay.moveLabel(data?.updatedAt, locale: locale))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }

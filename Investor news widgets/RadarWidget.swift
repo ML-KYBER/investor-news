@@ -20,6 +20,10 @@ struct RadarShared: Decodable {
     let createdAt: Date?
     let companies: [Company]
 
+    static var isLinked: Bool {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.io.github.ml-kyber.investornews") != nil
+    }
+
     static func load() -> RadarShared? {
         guard let folder = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.io.github.ml-kyber.investornews"),
               let data = try? Data(contentsOf: folder.appending(path: "radar.json"))
@@ -48,6 +52,8 @@ struct RadarEntry: TimelineEntry {
     let hasCompanies: Bool
     let up: Int
     let down: Int
+    var isLinked = true
+    var hasMoves = true
 }
 
 struct RadarProvider: TimelineProvider {
@@ -66,21 +72,23 @@ struct RadarProvider: TimelineProvider {
 
     func getSnapshot(in context: Context, completion: @escaping (RadarEntry) -> Void) {
         Task {
-            completion(await entry())
+            completion(await entry().entry)
         }
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<RadarEntry>) -> Void) {
         Task {
-            completion(Timeline(entries: [await entry()], policy: .after(nextRefresh())))
+            let result = await entry()
+            completion(Timeline(entries: [result.entry], policy: .after(result.isFresh ? nextRefresh() : .now.addingTimeInterval(300))))
         }
     }
 
-    private func entry() async -> RadarEntry {
+    private func entry() async -> (entry: RadarEntry, isFresh: Bool) {
         guard let shared = RadarShared.load() else {
-            return RadarEntry(date: .now, title: String(localized: "Radar"), headline: nil, points: [], movers: [], hasCompanies: false, up: 0, down: 0)
+            return (RadarEntry(date: .now, title: String(localized: "Radar"), headline: nil, points: [], movers: [], hasCompanies: false, up: 0, down: 0, isLinked: RadarShared.isLinked), true)
         }
-        let moves = (try? await WidgetAPI.moves(slugs: shared.companies.map(\.slug))) ?? [:]
+        let fetched = try? await WidgetAPI.moves(slugs: shared.companies.map(\.slug))
+        let moves = fetched?.moves ?? [:]
         let ranked = Array(shared.companies.sorted { abs(moves[$0.slug] ?? 0) > abs(moves[$1.slug] ?? 0) }.prefix(6))
         let logos = await withTaskGroup(of: (String, UIImage?).self) { group in
             for company in ranked {
@@ -93,7 +101,7 @@ struct RadarProvider: TimelineProvider {
             return logos
         }
         let changes = moves.values
-        return RadarEntry(
+        let entry = RadarEntry(
             date: .now,
             title: shared.title,
             headline: shared.headline,
@@ -101,8 +109,10 @@ struct RadarProvider: TimelineProvider {
             movers: ranked.map { .init(slug: $0.slug, name: $0.name, change: moves[$0.slug], logo: logos[$0.slug]) },
             hasCompanies: !shared.companies.isEmpty,
             up: changes.filter { $0 > 0 }.count,
-            down: changes.filter { $0 < 0 }.count
+            down: changes.filter { $0 < 0 }.count,
+            hasMoves: fetched != nil
         )
+        return (entry, fetched?.isFresh ?? false)
     }
 
     private func nextRefresh() -> Date {
@@ -151,6 +161,9 @@ struct RadarWidgetView: View {
         if let headline = entry.headline {
             return headline
         }
+        if !entry.isLinked {
+            return String(localized: "Open Radar in the app")
+        }
         return entry.hasCompanies ? String(localized: "Open the app for today's briefing") : String(localized: "Follow companies in Radar, and the briefing shows up here")
     }
 
@@ -168,7 +181,7 @@ struct RadarWidgetView: View {
                 .lineLimit(5)
                 .minimumScaleFactor(0.85)
             Spacer(minLength: 0)
-            if entry.hasCompanies {
+            if entry.hasCompanies && entry.hasMoves {
                 breadth
             }
         }

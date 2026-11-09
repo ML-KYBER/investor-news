@@ -196,13 +196,18 @@ final class LiveShows {
         }
         async let latest = Millionaerklubben.latest()
         async let page = InderesAPI.morgenborsEpisodes(after: nil)
+        var fetched = false
         if let fresh = try? await latest, !fresh.isEmpty {
             episodes = fresh
+            fetched = true
         }
         if let fresh = try? await page, !fresh.items.isEmpty {
             morgenbors = fresh.items
+            fetched = true
         }
         hasLoaded = true
-        loaded = .now
+        if fetched {
+            loaded = .now
+        }
     }
 }

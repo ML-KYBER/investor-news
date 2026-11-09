@@ -50,6 +50,10 @@ final class GlobalSearch {
         var isEmpty: Bool {
             presentations.items.isEmpty && research.items.isEmpty && external.items.isEmpty && comments.items.isEmpty && videos.items.isEmpty && transcripts.items.isEmpty
         }
+
+        var hasFailed: Bool {
+            presentations.error != nil && research.error != nil && external.error != nil && comments.error != nil && videos.error != nil && transcripts.error != nil
+        }
     }
 
     private static let recentKey = "recentSearches"
@@ -59,6 +63,7 @@ final class GlobalSearch {
     private(set) var results: Results?
     private(set) var companies: [CompanySummary] = []
     private(set) var hasLoadedCompanies = false
+    private(set) var companiesFailed = false
     private(set) var recent = UserDefaults.standard.stringArray(forKey: recentKey) ?? []
 
     var term: String {
@@ -77,6 +82,11 @@ final class GlobalSearch {
     var isEmpty: Bool {
         guard let results, !isLoading else { return false }
         return companies.isEmpty && results.isEmpty
+    }
+
+    var hasFailed: Bool {
+        guard let results, isEmpty else { return false }
+        return companiesFailed && results.hasFailed
     }
 
     func remember() {
@@ -98,10 +108,11 @@ final class GlobalSearch {
             results = nil
             companies = []
             hasLoadedCompanies = false
+            companiesFailed = false
             return
         }
         try? await Task.sleep(for: .milliseconds(350))
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled, term == self.term else { return }
 
         let results = Results(
             presentations: Feed { try await InderesAPI.searchPresentations(term, after: $0) },
@@ -113,6 +124,7 @@ final class GlobalSearch {
         )
         self.results = results
         hasLoadedCompanies = false
+        companiesFailed = false
 
         await withDiscardingTaskGroup { group in
             group.addTask { @MainActor in await results.presentations.reload() }
@@ -123,8 +135,9 @@ final class GlobalSearch {
             group.addTask { @MainActor in await results.transcripts.reload() }
             group.addTask { @MainActor in
                 let found = try? await InderesAPI.searchCompanies(term)
-                guard !Task.isCancelled else { return }
+                guard !Task.isCancelled, term == self.term else { return }
                 self.companies = found ?? []
+                self.companiesFailed = found == nil
                 self.hasLoadedCompanies = true
             }
         }
@@ -278,7 +291,11 @@ struct SearchPage: View {
 
     @ViewBuilder
     private var results: some View {
-        if search.isEmpty {
+        if search.hasFailed {
+            LoadFailure {
+                await search.update()
+            }
+        } else if search.isEmpty {
             ContentUnavailableView.search(text: search.term)
         } else if let results = search.results {
             switch search.scope {
@@ -288,6 +305,10 @@ struct SearchPage: View {
                 if !search.companies.isEmpty {
                     DividedRows(items: search.companies) { CompanyRow(summary: $0) }
                         .panel()
+                } else if search.companiesFailed {
+                    LoadFailure {
+                        await search.update()
+                    }
                 } else if search.hasLoadedCompanies {
                     ContentUnavailableView("No results", systemImage: "magnifyingglass")
                 }
@@ -419,17 +440,33 @@ private struct PagedResults<Item: Identifiable, Row: View>: View {
 
     var body: some View {
         if feed.items.isEmpty && feed.hasLoaded && !feed.canLoadMore {
-            ContentUnavailableView("No results", systemImage: "magnifyingglass")
+            if feed.error != nil {
+                LoadFailure {
+                    await feed.reload()
+                }
+            } else {
+                ContentUnavailableView("No results", systemImage: "magnifyingglass")
+            }
         } else if !feed.items.isEmpty {
             DividedRows(items: feed.items, row: row)
                 .panel()
         }
         if feed.canLoadMore {
-            ProgressView()
-                .frame(maxWidth: .infinity)
-                .task(id: feed.items.count) {
-                    await feed.loadMore()
+            if feed.error != nil {
+                Button("Try again") {
+                    Task {
+                        await feed.loadMore()
+                    }
                 }
+                .font(.subheadline.weight(.semibold))
+                .frame(maxWidth: .infinity)
+            } else {
+                ProgressView()
+                    .frame(maxWidth: .infinity)
+                    .task(id: feed.items.count) {
+                        await feed.loadMore()
+                    }
+            }
         }
     }
 }
@@ -440,16 +477,48 @@ private struct PagedGrid<Item: Identifiable, Content: View>: View {
 
     var body: some View {
         if feed.items.isEmpty && feed.hasLoaded && !feed.canLoadMore {
-            ContentUnavailableView("No results", systemImage: "magnifyingglass")
+            if feed.error != nil {
+                LoadFailure {
+                    await feed.reload()
+                }
+            } else {
+                ContentUnavailableView("No results", systemImage: "magnifyingglass")
+            }
         } else if !feed.items.isEmpty {
             content(feed.items)
         }
         if feed.canLoadMore {
-            ProgressView()
-                .frame(maxWidth: .infinity)
-                .task(id: feed.items.count) {
-                    await feed.loadMore()
+            if feed.error != nil {
+                Button("Try again") {
+                    Task {
+                        await feed.loadMore()
+                    }
                 }
+                .font(.subheadline.weight(.semibold))
+                .frame(maxWidth: .infinity)
+            } else {
+                ProgressView()
+                    .frame(maxWidth: .infinity)
+                    .task(id: feed.items.count) {
+                        await feed.loadMore()
+                    }
+            }
+        }
+    }
+}
+
+private struct LoadFailure: View {
+    let retry: () async -> Void
+
+    var body: some View {
+        ContentUnavailableView {
+            Label("Couldn't load", systemImage: "wifi.exclamationmark")
+        } actions: {
+            Button("Try again") {
+                Task {
+                    await retry()
+                }
+            }
         }
     }
 }

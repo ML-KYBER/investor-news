@@ -42,8 +42,8 @@ enum MorningBriefing {
     static func nextRun(after now: Date) -> Date {
         let calendar = Calendar.current
         var day = calendar.startOfDay(for: now)
-        for _ in 0..<5 {
-            if !calendar.isDateInWeekend(day) {
+        for _ in 0..<8 {
+            if !TradingDay.isClosed(day) {
                 for slot in slots {
                     if let candidate = calendar.date(bySettingHour: slot.hour, minute: slot.minute, second: 0, of: day), candidate > now {
                         return candidate
@@ -57,7 +57,7 @@ enum MorningBriefing {
 
     static func isPostingTime(now: Date = .now) -> Bool {
         let calendar = Calendar.current
-        guard !calendar.isDateInWeekend(now) else { return false }
+        guard !TradingDay.isClosed(now) else { return false }
         let minutes = calendar.component(.hour, from: now) * 60 + calendar.component(.minute, from: now)
         return (minutes >= 6 * 60 + 30 && minutes < 9 * 60) || (minutes >= 17 * 60 + 15 && minutes < 20 * 60)
     }
@@ -79,7 +79,7 @@ enum MorningBriefing {
             group.cancelAll()
             return first
         }
-        guard let briefing, isPostingTime() else { return }
+        guard let briefing, isPostingTime(), Calendar.current.isDateInToday(briefing.createdAt), briefing.variant == BriefingVariant.current() else { return }
         await post(briefing, locale: locale)
     }
 

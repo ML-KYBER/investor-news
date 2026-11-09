@@ -55,9 +55,12 @@ struct RadarView: View {
             }
             .task(id: watchlist.slugs) {
                 await refresh(force: false)
+            }
+            .task(id: scenePhase == .active) {
+                guard scenePhase == .active else { return }
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .seconds(60))
-                    if scenePhase == .active {
+                    if !Task.isCancelled {
                         await desk.refreshLive(language: language)
                     }
                 }

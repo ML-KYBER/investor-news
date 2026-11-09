@@ -5,6 +5,10 @@ import Observation
 final class MarketDesk {
     static let shared = MarketDesk()
 
+    nonisolated enum Part {
+        case dayEvents, shorts, quotes, presentations, listings
+    }
+
     private(set) var indexes: [MarketIndex] = []
     private(set) var stocks: [DanishStock] = []
     private(set) var shorts: [ShortedStock] = []
@@ -15,10 +19,13 @@ final class MarketDesk {
     private(set) var quotes: [MarketQuote] = []
     private(set) var macro: [MacroEvent] = []
     private(set) var hasLoaded = false
+    private(set) var failedParts: Set<Part> = []
+    private(set) var stocksUpdated: Date?
     private(set) var groupStocks: [CompanyGroup: [DanishStock]] = [:]
     private(set) var failedGroups: Set<CompanyGroup> = []
     private var groupTimes: [CompanyGroup: Date] = [:]
     private var indexMembers: [String: Set<String>] = [:]
+    @ObservationIgnored private var loading: Task<Void, Never>?
 
     private static let quietKinds: Set<AnnouncementKind> = [.buyback, .managers, .shareholder, .meeting]
     private static let tellingKinds: Set<AnnouncementKind> = [.raised, .lowered, .guidance, .results]
@@ -85,9 +92,13 @@ final class MarketDesk {
             if missing.isEmpty {
                 groupStocks[group] = []
                 groupTimes[group] = .now
+                failedGroups.remove(group)
             } else if let value = try? await InderesAPI.stocks(slugs: missing) {
                 groupStocks[group] = value
                 groupTimes[group] = .now
+                failedGroups.remove(group)
+            } else {
+                failedGroups.insert(group)
             }
         case .c25:
             if await members(of: "OMXC25") == nil {
@@ -138,6 +149,19 @@ final class MarketDesk {
     }
 
     func load(language: String) async {
+        if let loading {
+            await loading.value
+            return
+        }
+        let task = Task {
+            await fetchAll(language: language)
+        }
+        loading = task
+        await task.value
+        loading = nil
+    }
+
+    private func fetchAll(language: String) async {
         let day = TradingDay.displayDay()
         async let indexes = try? InderesAPI.marketIndexes()
         async let stocks = try? InderesAPI.danishStocks()
@@ -149,24 +173,29 @@ final class MarketDesk {
         async let upcoming = try? InderesAPI.presentations(upcoming: true, after: nil)
         async let past = try? InderesAPI.presentations(upcoming: false, after: nil)
         async let listings = try? InderesAPI.stockListings()
+        var failed: Set<Part> = []
         if let value = await indexes { self.indexes = value }
         if let value = await stocks {
             self.stocks = value
+            stocksUpdated = .now
             FollowerHistory.shared.record(value)
         }
-        if let value = await dayEvents { self.dayEvents = value }
+        if let value = await dayEvents { self.dayEvents = value } else { failed.insert(.dayEvents) }
         if let value = await announcements { self.announcements = value }
-        if let value = await shorts { self.shorts = value }
+        if let value = await shorts { self.shorts = value } else { failed.insert(.shorts) }
         let quoteValues = await quotes
-        if !quoteValues.isEmpty { self.quotes = quoteValues }
+        if !quoteValues.isEmpty { self.quotes = quoteValues } else { failed.insert(.quotes) }
         let macroValues = await macro
         if !macroValues.isEmpty { self.macro = macroValues }
         let next = await upcoming
         let recent = await past
         if next != nil || recent != nil {
             self.presentations = (next?.items ?? []) + (recent?.items ?? [])
+        } else {
+            failed.insert(.presentations)
         }
-        if let value = await listings { self.listings = value.upcoming + value.latest }
+        if let value = await listings { self.listings = value.upcoming + value.latest } else { failed.insert(.listings) }
+        failedParts = failed
         hasLoaded = true
     }
 
@@ -177,11 +206,44 @@ final class MarketDesk {
         if let value = await indexes { self.indexes = value }
         if let value = await stocks {
             self.stocks = value
+            stocksUpdated = .now
             FollowerHistory.shared.record(value)
         }
         if let value = await announcements {
             self.announcements = Self.collapsed(value.items + self.announcements, language: language)
                 .sorted { $0.report.createdAt > $1.report.createdAt }
+        }
+        await reloadFailed()
+    }
+
+    func reloadFailed() async {
+        let parts = failedParts
+        if parts.contains(.dayEvents) {
+            let day = TradingDay.displayDay()
+            if let value = try? await InderesAPI.calendarEvents(from: day, through: day) {
+                dayEvents = value
+                failedParts.remove(.dayEvents)
+            }
+        }
+        if parts.contains(.shorts) {
+            await reloadShorts()
+        }
+        if parts.contains(.quotes) {
+            await reloadQuotes()
+        }
+        if parts.contains(.presentations) {
+            async let upcoming = try? InderesAPI.presentations(upcoming: true, after: nil)
+            async let past = try? InderesAPI.presentations(upcoming: false, after: nil)
+            let next = await upcoming
+            let recent = await past
+            if next != nil || recent != nil {
+                presentations = (next?.items ?? []) + (recent?.items ?? [])
+                failedParts.remove(.presentations)
+            }
+        }
+        if parts.contains(.listings), let value = try? await InderesAPI.stockListings() {
+            listings = value.upcoming + value.latest
+            failedParts.remove(.listings)
         }
     }
 
@@ -208,17 +270,24 @@ final class MarketDesk {
     func reloadStocks() async {
         if let value = try? await InderesAPI.danishStocks() {
             stocks = value
+            stocksUpdated = .now
             FollowerHistory.shared.record(value)
         }
     }
 
     func reloadShorts() async {
-        if let value = try? await InderesAPI.shortedStocks() { shorts = value }
+        if let value = try? await InderesAPI.shortedStocks() {
+            shorts = value
+            failedParts.remove(.shorts)
+        }
     }
 
     func reloadQuotes() async {
         let value = await OpenMarketData.all()
-        if !value.isEmpty { quotes = value }
+        if !value.isEmpty {
+            quotes = value
+            failedParts.remove(.quotes)
+        }
     }
 
     func reloadMacro() async {

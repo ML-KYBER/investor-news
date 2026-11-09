@@ -48,7 +48,8 @@ struct MarketsView: View {
                     .accessibilityLabel("Tools")
                 }
             }
-            .task {
+            .task(id: scenePhase == .active) {
+                guard scenePhase == .active else { return }
                 if desk.hasLoaded {
                     await desk.refreshLive(language: language)
                 } else {
@@ -56,20 +57,13 @@ struct MarketsView: View {
                 }
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .seconds(60))
-                    if scenePhase == .active {
+                    if !Task.isCancelled {
                         await desk.refreshLive(language: language)
                     }
                 }
             }
         }
         .environment(desk)
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active, desk.hasLoaded {
-                Task {
-                    await desk.refreshLive(language: language)
-                }
-            }
-        }
     }
 }
 
@@ -139,10 +133,14 @@ struct ExchangeState {
             guard parts.count >= 2 else { return nil }
             return calendar.date(bySettingHour: parts[0], minute: parts[1], second: 0, of: day)
         }
+        let danish = index.region == "DENMARK"
+        func isClosed(_ day: Date) -> Bool {
+            danish ? TradingDay.isClosed(day, in: calendar) : calendar.isDateInWeekend(day)
+        }
         let open = time(index.marketOpen, on: now)
         let close = time(index.marketClose, on: now)
         let updated = index.priceData?.updatedAt ?? .distantPast
-        if !calendar.isDateInWeekend(now), let open, let close, now >= open, now < close,
+        if !isClosed(now), let open, let close, now >= open, now < close,
            now.timeIntervalSince(updated) < 30 * 60 || now.timeIntervalSince(open) < 15 * 60 {
             isOpen = true
             opens = nil
@@ -154,7 +152,7 @@ struct ExchangeState {
         var day = now
         var next: Date?
         for _ in 0..<8 {
-            if !calendar.isDateInWeekend(day), let candidate = time(index.marketOpen, on: day), candidate > now {
+            if !isClosed(day), let candidate = time(index.marketOpen, on: day), candidate > now {
                 next = candidate
                 break
             }

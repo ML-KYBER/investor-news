@@ -34,8 +34,9 @@ enum Reminders {
         content.title = presentation.title
         content.body = String(localized: beforeStart ? LocalizedStringResource("Starts in 5 minutes", locale: locale) : LocalizedStringResource("Starting now", locale: locale))
         content.sound = .default
-        content.userInfo = ["contentID": presentation.id]
-        let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: fireDate)
+        content.userInfo = ["contentID": presentation.id, "liveTime": presentation.liveTime.timeIntervalSince1970]
+        var components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: fireDate)
+        components.timeZone = Calendar.current.timeZone
         let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
         let request = UNNotificationRequest(identifier: identifier(for: presentation), content: content, trigger: trigger)
         do {
@@ -50,8 +51,46 @@ enum Reminders {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [identifier(for: presentation)])
     }
 
+    static func reconcile(_ presentation: Presentation, locale: Locale) async {
+        let requests = await UNUserNotificationCenter.current().pendingNotificationRequests()
+        guard let request = requests.first(where: { $0.identifier == identifier(for: presentation) }) else { return }
+        await update(request, for: presentation, locale: locale)
+    }
+
+    static func reconcile(_ presentations: [Presentation], locale: Locale) async {
+        let requests = await UNUserNotificationCenter.current().pendingNotificationRequests().filter { $0.identifier.hasPrefix(prefix) }
+        for request in requests {
+            let id = String(request.identifier.dropFirst(prefix.count))
+            if let presentation = presentations.first(where: { $0.id == id }) {
+                await update(request, for: presentation, locale: locale)
+                continue
+            }
+            do {
+                switch try await InderesAPI.content(id: id) {
+                case .presentation(let presentation)?, .video(let presentation)?:
+                    await update(request, for: presentation, locale: locale)
+                default:
+                    UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [request.identifier])
+                }
+            } catch {}
+        }
+    }
+
+    private static func update(_ request: UNNotificationRequest, for presentation: Presentation, locale: Locale) async {
+        guard !presentation.hasStarted else {
+            cancel(for: presentation)
+            return
+        }
+        guard request.content.userInfo["liveTime"] as? Double != presentation.liveTime.timeIntervalSince1970 else { return }
+        let result = await schedule(for: presentation, locale: locale)
+        if case .scheduled = result { return }
+        cancel(for: presentation)
+    }
+
+    private static let prefix = "reminder-"
+
     private static func identifier(for presentation: Presentation) -> String {
-        "reminder-" + presentation.id
+        prefix + presentation.id
     }
 }
 

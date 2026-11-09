@@ -161,6 +161,7 @@ private struct AccountCard: View {
 private struct CalendarSettings: View {
     @State private var sync = CalendarSync.shared
     @State private var isDenied = false
+    @State private var isFailed = false
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -168,11 +169,13 @@ private struct CalendarSettings: View {
             if value {
                 Task {
                     let granted = await sync.enable()
-                    isDenied = !granted
+                    isDenied = !granted && !sync.hasAccess
+                    isFailed = !granted && sync.hasAccess
                 }
             } else {
                 sync.disable()
                 isDenied = false
+                isFailed = false
             }
         })) {
             SettingsRow("Calendar", symbol: "calendar", value: sync.isOn && sync.eventCount > 0 ? Text(verbatim: "\(sync.eventCount)") : nil)
@@ -187,6 +190,11 @@ private struct CalendarSettings: View {
                     .font(.footnote.weight(.semibold))
                     .multilineTextAlignment(.leading)
             }
+        }
+        if isFailed {
+            Text("The Investor news calendar couldn't be created. Turn on iCloud for Calendar and try again.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
         }
     }
 }

@@ -48,6 +48,7 @@ final class PriceLevels {
     func rearm(_ id: String) {
         guard let index = levels.firstIndex(where: { $0.id == id }) else { return }
         levels[index].hitAt = nil
+        RadarAlerts.forget("level-\(id)")
         save()
     }
 

@@ -23,6 +23,7 @@ final class NewsPlay {
         let press = UILongPressGestureRecognizer(target: hold, action: #selector(NewsHold.handle(_:)))
         press.minimumPressDuration = 0.3
         press.allowableMovement = 24
+        press.cancelsTouchesInView = false
         press.delegate = hold
         bar.addGestureRecognizer(press)
     }
@@ -39,11 +40,7 @@ final class NewsHold: NSObject, UIGestureRecognizerDelegate {
         let point = press.location(in: nil)
         switch press.state {
         case .began:
-            guard let item = Self.newsItem(in: bar, at: press.location(in: bar)) else {
-                press.isEnabled = false
-                press.isEnabled = true
-                return
-            }
+            guard let item = Self.newsItem(in: bar, at: press.location(in: bar)) else { return }
             start = point
             impact.impactOccurred()
             withAnimation(.spring(duration: 0.35, bounce: 0.25)) {
@@ -75,6 +72,11 @@ final class NewsHold: NSObject, UIGestureRecognizerDelegate {
                 play.isArmed = false
             }
         }
+    }
+
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        guard let bar = gestureRecognizer.view else { return false }
+        return Self.newsItem(in: bar, at: gestureRecognizer.location(in: bar)) != nil
     }
 
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {

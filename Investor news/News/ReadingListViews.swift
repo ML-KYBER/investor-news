@@ -253,8 +253,8 @@ private struct SavedRow: View {
             Button(item.readAt == nil ? "Mark as read" : "Mark as unread", systemImage: item.readAt == nil ? "checkmark.circle" : "circle") {
                 list.markRead(item.id, read: item.readAt == nil)
             }
-            if item.kind == .article, !item.hasOffline {
-                Button("Download for offline", systemImage: "arrow.down.circle") {
+            if item.kind == .article {
+                Button(item.hasOffline ? "Download again" : "Download for offline", systemImage: "arrow.down.circle") {
                     fetcher.fetch(item)
                 }
             }

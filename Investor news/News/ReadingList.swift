@@ -1,3 +1,4 @@
+import CryptoKit
 import SwiftUI
 import WebKit
 
@@ -34,6 +35,14 @@ nonisolated struct SavedItem: Codable, Identifiable, Equatable {
     }
 }
 
+private nonisolated struct StoredItem: Decodable {
+    let item: SavedItem?
+
+    init(from decoder: any Decoder) throws {
+        item = try? SavedItem(from: decoder)
+    }
+}
+
 @Observable
 final class ReadingList {
     static let shared = ReadingList()
@@ -48,9 +57,16 @@ final class ReadingList {
 
     private static var file: URL { folder.appending(path: "items.json") }
 
+    private static let minimumArchive = 20_000
+
     init() {
-        if let data = try? Data(contentsOf: Self.file), let stored = try? JSONDecoder().decode([SavedItem].self, from: data) {
-            items = stored
+        let file = Self.file
+        guard FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) else { return }
+        if let data = try? Data(contentsOf: file), let stored = try? JSONDecoder().decode([StoredItem].self, from: data) {
+            items = stored.compactMap(\.item)
+            pruneArchives()
+        } else {
+            try? FileManager.default.moveItem(at: file, to: Self.folder.appending(path: "items-broken-\(Int(Date.now.timeIntervalSince1970)).json"))
         }
     }
 
@@ -92,7 +108,7 @@ final class ReadingList {
 
     func remove(_ id: String) {
         items.removeAll { $0.id == id }
-        try? FileManager.default.removeItem(at: Self.archiveURL(for: id))
+        Self.removeArchive(for: id)
         persist()
     }
 
@@ -116,19 +132,50 @@ final class ReadingList {
     }
 
     static func archiveURL(for id: String) -> URL {
+        let name = SHA256.hash(data: Data(id.utf8)).map { String(format: "%02x", $0) }.joined()
+        return folder.appending(path: name + ".webarchive")
+    }
+
+    private static func legacyArchiveURL(for id: String) -> URL {
         let name = id.data(using: .utf8)!.base64EncodedString().replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "+", with: "-").prefix(180)
         return folder.appending(path: String(name) + ".webarchive")
     }
 
-    func archive(for id: String) -> Data? {
-        try? Data(contentsOf: Self.archiveURL(for: id))
+    private static func removeArchive(for id: String) {
+        try? FileManager.default.removeItem(at: archiveURL(for: id))
+        try? FileManager.default.removeItem(at: legacyArchiveURL(for: id))
     }
 
-    func storeArchive(_ data: Data, for id: String) {
-        guard let index = items.firstIndex(where: { $0.id == id }) else { return }
-        try? data.write(to: Self.archiveURL(for: id), options: .atomic)
+    func archive(for id: String) -> Data? {
+        let data = (try? Data(contentsOf: Self.archiveURL(for: id))) ?? (try? Data(contentsOf: Self.legacyArchiveURL(for: id)))
+        return data.flatMap { $0.count >= Self.minimumArchive ? $0 : nil }
+    }
+
+    @discardableResult
+    func storeArchive(_ data: Data, for id: String) -> Bool {
+        guard data.count >= Self.minimumArchive, let index = items.firstIndex(where: { $0.id == id }) else { return false }
+        var url = Self.archiveURL(for: id)
+        guard (try? data.write(to: url, options: .atomic)) != nil else { return false }
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try? url.setResourceValues(values)
+        try? FileManager.default.removeItem(at: Self.legacyArchiveURL(for: id))
         items[index].hasOffline = true
         persist()
+        return true
+    }
+
+    private func pruneArchives() {
+        let cutoff = Date.now.addingTimeInterval(-30 * 86_400)
+        var isPruned = false
+        for index in items.indices where items[index].kind == .article && items[index].hasOffline && (items[index].readAt ?? .distantFuture) < cutoff {
+            Self.removeArchive(for: items[index].id)
+            items[index].hasOffline = false
+            isPruned = true
+        }
+        if isPruned {
+            persist()
+        }
     }
 
     private func persist() {
@@ -142,10 +189,20 @@ final class ArchiveFetcher: NSObject, WKNavigationDelegate {
 
     private(set) var pending: Set<String> = []
     private var views: [ObjectIdentifier: (id: String, view: WKWebView)] = [:]
+    private var queue: [SavedItem] = []
 
     func fetch(_ item: SavedItem) {
-        guard item.kind == .article, let url = item.url, !item.hasOffline, !pending.contains(item.id) else { return }
+        guard item.kind == .article, item.url != nil, !pending.contains(item.id) else { return }
         pending.insert(item.id)
+        if views.count < 2 {
+            start(item)
+        } else {
+            queue.append(item)
+        }
+    }
+
+    private func start(_ item: SavedItem) {
+        guard let url = item.url else { return }
         let configuration = WKWebViewConfiguration()
         configuration.mediaTypesRequiringUserActionForPlayback = .all
         let view = WKWebView(frame: CGRect(x: 0, y: 0, width: 390, height: 844), configuration: configuration)
@@ -184,6 +241,9 @@ final class ArchiveFetcher: NSObject, WKNavigationDelegate {
             }
         } else {
             pending.remove(entry.id)
+        }
+        if !queue.isEmpty {
+            start(queue.removeFirst())
         }
     }
 }

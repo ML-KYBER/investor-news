@@ -42,14 +42,6 @@ final class Holdings {
         save()
     }
 
-    func prune(keeping slugs: [String]) {
-        let keep = Set(slugs)
-        let kept = items.filter { keep.contains($0.key) }
-        guard kept.count != items.count else { return }
-        items = kept
-        save()
-    }
-
     private func save() {
         UserDefaults.standard.set(try? JSONEncoder().encode(items), forKey: Self.key)
     }
@@ -89,7 +81,7 @@ final class Holdings {
     }
 
     func positions(stocks: [String: DanishStock], details: [String: RadarCompany]) -> [Position] {
-        items.values.sorted { $0.slug < $1.slug }.compactMap { holding in
+        items.values.filter { Watchlist.shared.contains($0.slug) }.sorted { $0.slug < $1.slug }.compactMap { holding in
             if let stock = stocks[holding.slug], let price = stock.priceData?.lastPrice {
                 return Position(holding: holding, price: price, change: stock.dayChange)
             }
@@ -112,7 +104,7 @@ final class Holdings {
 
     static func quote(for slug: String?) -> (price: Double, currency: String)? {
         guard let slug else { return nil }
-        if let stock = MarketDesk.shared.stocks.first(where: { $0.company?.slug == slug }), let price = stock.priceData?.lastPrice {
+        if let stock = MediaBarometer.stocks(MarketDesk.shared.stocks)[slug], let price = stock.priceData?.lastPrice {
             return (price, stock.currency)
         }
         if let data = RadarStore.shared.details[slug]?.defaultInstrument?.priceData, let price = data.lastPrice {

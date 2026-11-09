@@ -6,6 +6,7 @@ struct RegistrationView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var fields: [VideosyncField]
     @State private var privacyAccepted = false
+    @State private var isVisible = false
     @State private var isSubmitting = false
     @State private var failed = false
 
@@ -39,7 +40,7 @@ struct RegistrationView: View {
             default: return !(field.value ?? "").trimmingCharacters(in: .whitespaces).isEmpty
             }
         }
-        return fieldsValid && (privacyText == nil || privacyAccepted) && !isSubmitting
+        return !fields.isEmpty && fieldsValid && (privacyText == nil || privacyAccepted) && !isSubmitting
     }
 
     var body: some View {
@@ -50,7 +51,7 @@ struct RegistrationView: View {
                         if field.isTextEntry {
                             TextField(field.title, text: Binding(get: { field.value ?? "" }, set: { field.value = $0 }))
                                 .textContentType(contentType(for: field))
-                                .keyboardType(field.type == "email" ? .emailAddress : .default)
+                                .keyboardType(keyboard(for: field))
                                 .textInputAutocapitalization(field.type == "email" ? .never : .words)
                                 .autocorrectionDisabled()
                         }
@@ -81,6 +82,12 @@ struct RegistrationView: View {
                                 }
                             }
                         }
+                    }
+                }
+
+                if event.registration?.showsInParticipants == true {
+                    Section {
+                        Toggle("Show my name to other participants", isOn: $isVisible)
                     }
                 }
 
@@ -132,12 +139,20 @@ struct RegistrationView: View {
         }
     }
 
+    private func keyboard(for field: VideosyncField) -> UIKeyboardType {
+        switch field.type {
+        case "email": .emailAddress
+        case "phone", "tel": .phonePad
+        default: .default
+        }
+    }
+
     private func submit() {
         isSubmitting = true
         failed = false
         Task {
             do {
-                try await Videosync.register(for: event, fields: fields)
+                try await Videosync.register(for: event, fields: fields, visible: isVisible)
                 for field in fields where field.isTextEntry {
                     UserDefaults.standard.set(field.value, forKey: "registration." + field.key)
                 }
@@ -154,7 +169,25 @@ struct RegistrationView: View {
 
 extension VideosyncField {
     var isTextEntry: Bool {
-        type == "text" || type == "email"
+        !["checkbox", "radio", "select"].contains(type)
+    }
+}
+
+enum RegistrationAnswers {
+    private static let prefix = "registration."
+
+    private static var keys: [String] {
+        UserDefaults.standard.dictionaryRepresentation().keys.filter { $0.hasPrefix(prefix) }
+    }
+
+    static var isEmpty: Bool {
+        keys.isEmpty
+    }
+
+    static func forget() {
+        for key in keys {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
     }
 }
 

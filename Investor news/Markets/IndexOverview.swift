@@ -108,6 +108,7 @@ struct IndexOverview: View {
     @State private var hasLoadedStocks = false
     @State private var order = StockOrder.largest
     @State private var segment = StockSegment.all
+    @Environment(\.scenePhase) private var scenePhase
 
     init(index: MarketIndex) {
         _index = State(initialValue: index)
@@ -142,7 +143,8 @@ struct IndexOverview: View {
         .task(id: range) {
             await loadRange(force: false)
         }
-        .task {
+        .task(id: scenePhase == .active) {
+            guard scenePhase == .active else { return }
             await follow()
         }
     }
@@ -235,7 +237,7 @@ private struct IndexPanel: View {
                 HStack(spacing: 8) {
                     if let today {
                         ChangePill(percent: today)
-                        Text("today")
+                        Text(verbatim: TradingDay.moveLabel(index.priceData?.updatedAt, locale: locale))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }

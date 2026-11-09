@@ -40,6 +40,7 @@ final class Watchlist {
         if let index = companies.firstIndex(where: { $0.slug == slug }) {
             companies.remove(at: index)
             forget(slug)
+            Holdings.shared.remove(slug)
         } else {
             companies.append(company)
             dismissed.remove(slug)
@@ -50,6 +51,7 @@ final class Watchlist {
     func remove(atOffsets offsets: IndexSet) {
         for slug in offsets.compactMap({ companies[$0].slug }) {
             forget(slug)
+            Holdings.shared.remove(slug)
         }
         companies.remove(atOffsets: offsets)
         save()
@@ -83,7 +85,6 @@ final class Watchlist {
     }
 
     private func save() {
-        Holdings.shared.prune(keeping: slugs)
         UserDefaults.standard.set(try? JSONEncoder().encode(companies), forKey: Self.storageKey)
         UserDefaults.standard.set(Array(fromInderes), forKey: Self.importedKey)
         UserDefaults.standard.set(Array(dismissed), forKey: Self.dismissedKey)
@@ -134,6 +135,9 @@ final class RadarStore {
     func load(_ slugs: [String]) async {
         guard !slugs.isEmpty else {
             details = [:]
+            self.upcoming = []
+            guard !Task.isCancelled else { return }
+            await CalendarSync.shared.syncIfOn(radarLoaded: true)
             return
         }
         let today = Calendar.current.startOfDay(for: .now)
@@ -143,12 +147,15 @@ final class RadarStore {
         if let value = await details {
             self.details = value
         }
+        var eventsLoaded = false
         if let value = await upcoming {
             self.upcoming = value
+            eventsLoaded = true
         }
         loadedSlugs = slugs
         loadedAt = .now
-        await CalendarSync.shared.syncIfOn()
+        guard !Task.isCancelled else { return }
+        await CalendarSync.shared.syncIfOn(radarLoaded: eventsLoaded)
     }
 
     func loadIfStale(_ slugs: [String]) async {
@@ -160,9 +167,9 @@ final class RadarStore {
 }
 
 extension InderesAPI {
-    static func radar(_ slugs: [String]) async throws -> [String: RadarCompany] {
+    static func radar(_ slugs: [String], bodies: Bool = true) async throws -> [String: RadarCompany] {
         guard !slugs.isEmpty else { return [:] }
-        let content = "... on Content { id title createdAt imgUrl lang htmlBody authors { name } publishers { name } } ... on StockExchangeRelease { reportUrl category guidanceDirection } ... on PressRelease { reportUrl }"
+        let content = "... on Content { id title createdAt imgUrl lang \(bodies ? "htmlBody " : "")authors { name } publishers { name } } ... on StockExchangeRelease { reportUrl category guidanceDirection } ... on PressRelease { reportUrl }"
         let fields = "insiderTransactions { edges { node { id insider position type volume price date } } } defaultInstrument { shortInterest priceData { lastPrice livePrice diff1dPercentage tradeCurrency yearHighPrice yearLowPrice dayHighPrice dayLowPrice updatedAt } } contentFeed(first: 8, filter: $filter) { edges { node { \(content) } } }"
         let declarations = (["$filter: ContentFeedFilter"] + slugs.indices.map { "$s\($0): String" }).joined(separator: ", ")
         let body = slugs.indices.map { "c\($0): company(companySlug: $s\($0)) { \(fields) }" }.joined(separator: " ")

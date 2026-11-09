@@ -31,7 +31,11 @@ final class Feed<Item: Identifiable> {
         defer { isLoading = false }
 
         do {
-            let page = try await fetch(cursor)
+            var page = try await fetch(cursor)
+            for _ in 1..<5 {
+                guard page.items.isEmpty, let next = page.nextCursor else { break }
+                page = try await fetch(next)
+            }
             items = cursor == nil ? page.items : items + page.items
             nextCursor = page.nextCursor
             error = nil

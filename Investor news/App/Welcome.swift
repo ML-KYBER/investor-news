@@ -283,6 +283,7 @@ private struct WelcomeSetup: View {
     @State private var isPicking = false
     @State private var isDenied = false
     @State private var isLiveActivitiesBlocked = false
+    @State private var isRetrying = false
     @AppStorage(NewsSource.freeOnlyKey) private var freeOnly = false
     @AppStorage(NewsSource.stocksOnlyKey) private var stocksOnly = false
     @AppStorage(RadarAlerts.key) private var alertsOn = false
@@ -311,7 +312,22 @@ private struct WelcomeSetup: View {
                 VStack(alignment: .leading, spacing: 14) {
                     SetupHeading(title: "Follow companies", detail: watchlist.companies.isEmpty ? Text("They make up your Radar and your briefing.") : Text("\(watchlist.companies.count) followed"))
                     VStack(spacing: 16) {
-                        if suggestions.isEmpty {
+                        if suggestions.isEmpty && desk.hasLoaded && !isRetrying {
+                            VStack(spacing: 10) {
+                                Text("Couldn't load suggestions.")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                                Button("Try again") {
+                                    Task {
+                                        isRetrying = true
+                                        await desk.load(language: locale.language.languageCode?.identifier ?? "da")
+                                        isRetrying = false
+                                    }
+                                }
+                                .font(.subheadline.weight(.semibold))
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 120)
+                        } else if suggestions.isEmpty {
                             ProgressView()
                                 .frame(maxWidth: .infinity, minHeight: 120)
                         } else {

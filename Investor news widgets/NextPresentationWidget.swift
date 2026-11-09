@@ -35,19 +35,20 @@ struct NextPresentationProvider: TimelineProvider {
 
     func getSnapshot(in context: Context, completion: @escaping (NextPresentationEntry) -> Void) {
         Task {
-            completion(await entry() ?? placeholder(in: context))
+            completion(await entry()?.entry ?? placeholder(in: context))
         }
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<NextPresentationEntry>) -> Void) {
         Task {
             let now = Date.now
-            guard let entry = await entry() else {
-                completion(Timeline(entries: [NextPresentationEntry(date: now, presentation: nil)], policy: .after(now.addingTimeInterval(1800))))
+            guard let result = await self.entry() else {
+                completion(Timeline(entries: [NextPresentationEntry(date: now, presentation: nil)], policy: .after(now.addingTimeInterval(300))))
                 return
             }
+            let entry = result.entry
             var entries = [entry]
-            var reload = now.addingTimeInterval(entry.presentation.map { $0.start.timeIntervalSince(now) > 86_400 } == true ? 3600 : 1800)
+            var reload = now.addingTimeInterval(!result.isFresh ? 300 : entry.presentation.map { $0.start.timeIntervalSince(now) > 86_400 } == true ? 3600 : 1800)
             if let presentation = entry.presentation, presentation.start > now {
                 entries.append(NextPresentationEntry(date: presentation.start, presentation: presentation))
                 reload = min(reload, presentation.start.addingTimeInterval(600))
@@ -56,12 +57,12 @@ struct NextPresentationProvider: TimelineProvider {
         }
     }
 
-    private func entry() async -> NextPresentationEntry? {
+    private func entry() async -> (entry: NextPresentationEntry, isFresh: Bool)? {
         guard let lists = try? await WidgetAPI.presentations() else { return nil }
-        let live = lists.recent.first { $0.isLive == true } ?? lists.upcoming.first { $0.isLive == true }
+        let live = lists.isFresh ? (lists.recent.first(where: { $0.isLive == true }) ?? lists.upcoming.first(where: { $0.isLive == true })) : nil
         guard let item = live ?? lists.upcoming.first(where: { ($0.liveTime ?? .distantPast) > .now.addingTimeInterval(-3600) }),
               let start = item.liveTime
-        else { return NextPresentationEntry(date: .now, presentation: nil) }
+        else { return (NextPresentationEntry(date: .now, presentation: nil), lists.isFresh) }
 
         async let logo = WidgetAPI.image(item.company?.squareLogoUrl, pixels: 120)
         async let cover = WidgetAPI.image(item.imgUrl, pixels: 700)
@@ -70,11 +71,11 @@ struct NextPresentationProvider: TimelineProvider {
             title: item.title,
             company: item.company?.name,
             start: start,
-            isLive: item.isLive == true,
+            isLive: lists.isFresh && item.isLive == true,
             logo: await logo,
             cover: await cover
         )
-        return NextPresentationEntry(date: .now, presentation: presentation)
+        return (NextPresentationEntry(date: .now, presentation: presentation), lists.isFresh)
     }
 }
 

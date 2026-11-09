@@ -188,9 +188,10 @@ final class PortfolioRisk {
         }
         let since = Calendar.current.date(byAdding: .year, value: -1, to: .now) ?? .now
         let missing = values.map(\.slug).filter { histories[$0] == nil }
-        if force || !missing.isEmpty || market.isEmpty || (loadedAt?.timeIntervalSinceNow ?? -.infinity) < -3600 {
+        let stale = (loadedAt?.timeIntervalSinceNow ?? -.infinity) < -3600
+        if force || stale || !missing.isEmpty || market.isEmpty {
             isLoading = report == nil
-            let wanted = force ? values.map(\.slug) : missing
+            let wanted = force || stale ? values.map(\.slug) : missing
             let fetched = await withTaskGroup(of: (String, [PricePoint]).self, returning: [String: [PricePoint]].self) { group in
                 for slug in wanted {
                     group.addTask {
@@ -203,10 +204,10 @@ final class PortfolioRisk {
                 }
                 return result
             }
-            for (slug, points) in fetched {
+            for (slug, points) in fetched where !points.isEmpty {
                 histories[slug] = points
             }
-            if force || market.isEmpty, let points = try? await InderesAPI.indexHistory("OMXC25", scale: .day, from: since) {
+            if force || stale || market.isEmpty, let points = try? await InderesAPI.indexHistory("OMXC25", scale: .day, from: since) {
                 market = points.map { PricePoint(price: $0.value, date: $0.date) }
             }
             loadedAt = .now

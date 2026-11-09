@@ -90,6 +90,11 @@ final class ClientHealthStore {
         isLoading = false
     }
 
+    func rebuild(stocks: [DanishStock], shorts: [ShortedStock], headlines: [Headline]) {
+        guard loadedAt != nil, !stocks.isEmpty else { return }
+        clients = build(stocks: stocks, shorts: shorts, headlines: headlines)
+    }
+
     func posts(for slug: String, days: Int) -> [Report] {
         let cutoff = Date.now.addingTimeInterval(-Double(days) * 86_400)
         return hcaPosts.filter { $0.createdAt >= cutoff && $0.companies?.contains { $0.slug == slug } == true }

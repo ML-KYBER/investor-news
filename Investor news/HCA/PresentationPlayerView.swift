@@ -30,8 +30,12 @@ struct PresentationPlayerView: View {
                 case .processing:
                     ContentUnavailableView("Recording on its way", systemImage: "film", description: Text("The broadcast has ended. The recording starts here as soon as it is ready."))
                 case .web:
-                    WebContainer(url: presentation.videoEmbedUrl.map(Videosync.eventPage))
-                        .ignoresSafeArea(edges: .bottom)
+                    if let url = presentation.videoEmbedUrl {
+                        WebContainer(url: Videosync.eventPage(url))
+                            .ignoresSafeArea(edges: .bottom)
+                    } else {
+                        ContentUnavailableView("No video for this presentation", systemImage: "film")
+                    }
                 }
             }
             .background(.black)
@@ -71,8 +75,8 @@ struct PresentationPlayerView: View {
         }
         .onDisappear {
             switch mode {
-            case .recording(let playback): playback.player.pause()
-            case .live(let playback): playback.player.pause()
+            case .recording(let playback): playback.stop()
+            case .live(let playback): playback.stop()
             default: break
             }
         }
@@ -84,6 +88,7 @@ struct PresentationPlayerView: View {
             mode = .web
             return
         }
+        guard !Task.isCancelled else { return }
         if let streamURL = event.liveStreamURL {
             let playback = LivePlayback(pageURL: url, streamURL: streamURL, slideURL: event.liveSlideURL)
             mode = .live(playback)
@@ -96,23 +101,35 @@ struct PresentationPlayerView: View {
                 mode = .web
             }
             await slides
+            guard playback.hasEnded, !Task.isCancelled else { return }
+            playback.stop()
+            if let recording = playback.recording {
+                await play(recording)
+            } else {
+                await waitForRecording(from: url)
+            }
         } else if let recording = event.recording {
             await play(recording)
         } else if event.hasEnded {
-            mode = .processing
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(30))
-                if let recording = try? await Videosync.event(from: url).recording {
-                    await play(recording)
-                    return
-                }
-            }
+            await waitForRecording(from: url)
         } else {
             mode = .web
         }
     }
 
+    private func waitForRecording(from url: URL) async {
+        mode = .processing
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(30))
+            if let recording = try? await Videosync.event(from: url).recording {
+                await play(recording)
+                return
+            }
+        }
+    }
+
     private func play(_ recording: Recording) async {
+        guard !Task.isCancelled else { return }
         let playback = Playback(recording: recording)
         mode = .recording(playback)
         playback.player.play()
@@ -137,6 +154,12 @@ private final class Playback {
     init(recording: Recording) {
         player = AVPlayer(url: recording.videoURL)
         slides = recording.slides
+    }
+
+    func stop() {
+        player.pause()
+        player.replaceCurrentItem(with: nil)
+        NowPlaying.clear(player)
     }
 
     func showSlide(_ index: Int) {
@@ -175,6 +198,8 @@ private final class Playback {
 private final class LivePlayback {
     let player: AVPlayer
     private(set) var slideImage: UIImage?
+    private(set) var hasEnded = false
+    private(set) var recording: Recording?
     private var slideURL: URL?
     private var isActive = true
     private let pageURL: URL
@@ -188,6 +213,8 @@ private final class LivePlayback {
     func stop() {
         isActive = false
         player.pause()
+        player.replaceCurrentItem(with: nil)
+        NowPlaying.clear(player)
     }
 
     func followSlides() async {
@@ -199,7 +226,12 @@ private final class LivePlayback {
                 shownURL = slideURL
             }
             try? await Task.sleep(for: .seconds(10))
-            if let event = try? await Videosync.event(from: pageURL), let url = event.liveSlideURL {
+            guard let event = try? await Videosync.event(from: pageURL), isActive else { continue }
+            if event.hasEnded || (event.liveStreamURL == nil && event.recording != nil) {
+                recording = event.recording
+                hasEnded = true
+                isActive = false
+            } else if let url = event.liveSlideURL {
                 slideURL = url
             }
         }

@@ -120,6 +120,9 @@ struct ClientsPage: View {
             guard !desk.clients.isEmpty else { return }
             await board.load(stocks: desk.clients, shorts: desk.shorts, headlines: news.danish)
         }
+        .onChange(of: desk.stocksUpdated) {
+            board.rebuild(stocks: desk.clients, shorts: desk.shorts, headlines: news.danish)
+        }
         .sheet(item: $reporting) { client in
             ClientReportSheet(client: client)
         }

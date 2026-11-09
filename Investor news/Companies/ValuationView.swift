@@ -26,7 +26,9 @@ struct ValuationView: View {
                     inputsPanel
                     projection(inputs, result)
                     sensitivity(inputs)
-                    impliedCard(inputs, implied)
+                    if inputs.price > 0 {
+                        impliedCard(inputs, implied)
+                    }
                     multiples(inputs)
                     explanationCard(inputs, result, implied)
                     Text("A simplified DCF: free cash flow is EBIT after tax less the share reinvested, discounted for five years plus a terminal value at the terminal growth rate. Net debt is enterprise value less market value at the last year end. It is a thinking tool, not a target price.")
@@ -60,7 +62,8 @@ struct ValuationView: View {
         .task {
             guard !hasLoaded, let slug = company.slug else { return }
             statements = try? await InderesAPI.statements(slug)
-            let built = ValuationInputs.defaults(statements: statements, price: profile?.price ?? 0, shares: profile?.shares, estimates: OwnEstimates.shared.estimates(for: company.slug))
+            let comparable = statements.map { $0.currency == profile?.currency } ?? true
+            let built = ValuationInputs.defaults(statements: statements, price: comparable ? profile?.price ?? 0 : 0, shares: profile?.shares, estimates: OwnEstimates.shared.estimates(for: company.slug))
             defaults = built
             inputs = built
             hasLoaded = true
@@ -80,7 +83,7 @@ struct ValuationView: View {
                     .minimumScaleFactor(0.6)
                     .contentTransition(.numericText(value: result.perShare ?? 0))
                     .animation(.snappy, value: result.perShare)
-                Text(verbatim: profile?.currency ?? "DKK")
+                Text(verbatim: statements?.currency ?? profile?.currency ?? "DKK")
                     .font(.headline)
                     .foregroundStyle(.secondary)
             }
@@ -270,12 +273,14 @@ struct ValuationView: View {
                         }
                     }
                 }
-                HStack(spacing: 14) {
-                    legend(color: .green.opacity(0.18), title: "Above the price")
-                    legend(color: .red.opacity(0.18), title: "Below the price")
+                if inputs.price > 0 {
+                    HStack(spacing: 14) {
+                        legend(color: .green.opacity(0.18), title: "Above the price")
+                        legend(color: .red.opacity(0.18), title: "Below the price")
+                    }
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
                 }
-                .font(.caption2)
-                .foregroundStyle(.secondary)
             }
             .panel()
         }
@@ -406,7 +411,7 @@ struct ValuationView: View {
                     Text(plainReading(inputs, result, implied))
                         .font(.subheadline)
                 }
-                if OnDeviceAI.isAvailable(locale: locale), explanation == nil {
+                if OnDeviceAI.isAvailable(locale: locale), explanation == nil, result.upside != nil {
                     Button {
                         Task {
                             isExplaining = true
@@ -436,7 +441,9 @@ struct ValuationView: View {
 
     private func plainReading(_ inputs: ValuationInputs, _ result: ValuationInputs.Result, _ implied: Double?) -> LocalizedStringKey {
         let value = result.perShare.map { CompanyFormat.price($0, locale: locale) } ?? "-"
-        let upside = result.upside.map { CompanyFormat.percent($0, locale: locale, signed: true) } ?? "-"
+        guard let upside = result.upside.map({ CompanyFormat.percent($0, locale: locale, signed: true) }) else {
+            return "With \(percent(inputs.growth)) growth and a \(percent(inputs.margin)) EBIT margin the model gives \(value) per share."
+        }
         if let implied {
             return "With \(percent(inputs.growth)) growth and a \(percent(inputs.margin)) EBIT margin the model gives \(value) per share, \(upside) against the price. The price itself implies \(percent(implied)) growth a year."
         }

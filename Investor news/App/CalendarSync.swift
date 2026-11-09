@@ -8,6 +8,7 @@ final class CalendarSync {
     private static let calendarKey = "calendarSyncIdentifier"
     private static let scheme = "hca"
     private static let host = "calendar"
+    private static let title = "Investor news"
 
     private let store = EKEventStore()
     var isOn: Bool { didSet { UserDefaults.standard.set(isOn, forKey: Self.key) } }
@@ -33,13 +34,17 @@ final class CalendarSync {
         }
     }
 
-    private var hasAccess: Bool {
+    var hasAccess: Bool {
         EKEventStore.authorizationStatus(for: .event) == .fullAccess
     }
 
     func enable() async -> Bool {
         if !hasAccess {
             guard (try? await store.requestFullAccessToEvents()) == true else { return false }
+        }
+        guard calendar() != nil else {
+            isOn = false
+            return false
         }
         isOn = true
         if RadarStore.shared.upcoming.isEmpty {
@@ -57,12 +62,12 @@ final class CalendarSync {
         eventCount = 0
     }
 
-    func syncIfOn() async {
+    func syncIfOn(radarLoaded: Bool = true) async {
         guard isOn, hasAccess else { return }
-        await sync()
+        await sync(radarLoaded: radarLoaded)
     }
 
-    func sync() async {
+    func sync(radarLoaded: Bool = true) async {
         guard hasAccess, let calendar = calendar() else { return }
         let language = UserDefaults.standard.string(forKey: "language") ?? AppLanguage.preferred.rawValue
         let locale = (AppLanguage(rawValue: language) ?? .danish).locale
@@ -77,13 +82,17 @@ final class CalendarSync {
             wanted["event-" + event.id] = Entry(title: title, start: day, end: day, isAllDay: true, notes: text("From Investor news"))
             if event.event.isDividend, let payment = event.event.payment, let amount = event.dividend {
                 let money = amount.formatted(.currency(code: event.instrument?.priceData?.tradeCurrency ?? "DKK").locale(locale))
-                wanted["pay-" + event.id] = Entry(title: company.name + ": " + text("Dividend of \(money) paid"), start: payment, end: payment, isAllDay: true, notes: text("From Investor news"))
+                wanted["pay-" + slug + "/" + event.id] = Entry(title: company.name + ": " + text("Dividend of \(money) paid"), start: payment, end: payment, isAllDay: true, notes: text("From Investor news"))
             }
         }
-        if let page = try? await InderesAPI.presentations(upcoming: true, after: nil) {
+        var presentationsLoaded = true
+        do {
+            let page = try await InderesAPI.presentations(upcoming: true, after: nil)
             for presentation in page.items where SignUps.shared.contains(presentation) && presentation.liveTime > .now {
                 wanted["presentation-" + presentation.id] = Entry(title: presentation.title, start: presentation.liveTime, end: presentation.liveTime.addingTimeInterval(3600), isAllDay: false, notes: [text("HCA presentation"), presentation.shareURL?.absoluteString].compactMap { $0 }.joined(separator: "\n"))
             }
+        } catch {
+            presentationsLoaded = false
         }
 
         let now = Date.now
@@ -111,8 +120,18 @@ final class CalendarSync {
                 changed = true
             }
         }
+        let today = Calendar.current.startOfDay(for: now)
+        func keeps(_ key: String, _ event: EKEvent) -> Bool {
+            if key.hasPrefix("presentation-") { return !presentationsLoaded }
+            if !radarLoaded { return true }
+            guard key.hasPrefix("pay-"), let slug = key.dropFirst(4).split(separator: "/").first, let start = event.startDate else { return false }
+            return start >= today && slugs.contains(String(slug))
+        }
+        var kept = 0
         for (key, event) in existing where wanted[key] == nil {
-            if (try? store.remove(event, span: .thisEvent, commit: false)) != nil {
+            if keeps(key, event) {
+                kept += 1
+            } else if (try? store.remove(event, span: .thisEvent, commit: false)) != nil {
                 changed = true
             }
         }
@@ -120,27 +139,40 @@ final class CalendarSync {
             try? store.commit()
         }
         lastSynced = .now
-        eventCount = wanted.count
+        eventCount = wanted.count + kept
     }
 
     private func calendar() -> EKCalendar? {
         if let identifier = UserDefaults.standard.string(forKey: Self.calendarKey), let calendar = store.calendar(withIdentifier: identifier) {
             return calendar
         }
-        let calendar = EKCalendar(for: .event, eventStore: store)
-        calendar.title = "Investor news"
-        calendar.cgColor = UIColor(Color.accentColor).cgColor
-        guard let source = store.defaultCalendarForNewEvents?.source ?? store.sources.first(where: { $0.sourceType == .calDAV }) ?? store.sources.first(where: { $0.sourceType == .local }) else { return nil }
-        calendar.source = source
-        guard (try? store.saveCalendar(calendar, commit: true)) != nil else { return nil }
-        UserDefaults.standard.set(calendar.calendarIdentifier, forKey: Self.calendarKey)
-        return calendar
+        if let calendar = store.calendars(for: .event).first(where: { $0.title == Self.title && $0.allowsContentModifications }) {
+            UserDefaults.standard.set(calendar.calendarIdentifier, forKey: Self.calendarKey)
+            return calendar
+        }
+        let sources: [EKSource?] = [
+            store.sources.first { $0.sourceType == .calDAV && $0.title == "iCloud" },
+            store.defaultCalendarForNewEvents?.source,
+            store.sources.first { $0.sourceType == .local }
+        ]
+        for source in sources.compactMap({ $0 }) {
+            let calendar = EKCalendar(for: .event, eventStore: store)
+            calendar.title = Self.title
+            calendar.cgColor = UIColor(Color.accentColor).cgColor
+            calendar.source = source
+            if (try? store.saveCalendar(calendar, commit: true)) != nil {
+                UserDefaults.standard.set(calendar.calendarIdentifier, forKey: Self.calendarKey)
+                return calendar
+            }
+        }
+        return nil
     }
 }
 
 struct CalendarSyncButton: View {
     @State private var sync = CalendarSync.shared
     @State private var isDenied = false
+    @State private var isFailed = false
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -153,7 +185,8 @@ struct CalendarSyncButton: View {
                 Task {
                     let granted = await sync.enable()
                     withAnimation(.snappy) {
-                        isDenied = !granted
+                        isDenied = !granted && !sync.hasAccess
+                        isFailed = !granted && sync.hasAccess
                     }
                     if !granted, let url = URL(string: UIApplication.openSettingsURLString), CalendarSync.isDenied {
                         openURL(url)
@@ -165,6 +198,6 @@ struct CalendarSyncButton: View {
                 .font(.subheadline.weight(.semibold))
                 .contentTransition(.symbolEffect(.replace))
         }
-        .accessibilityHint(Text(isDenied ? "Calendar access is off for the app. Turn it on in Settings." : "Keeps results, general meetings, dividends and your HCA sign-ups in the Calendar app."))
+        .accessibilityHint(Text(isDenied ? "Calendar access is off for the app. Turn it on in Settings." : isFailed ? "The Investor news calendar couldn't be created. Turn on iCloud for Calendar and try again." : "Keeps results, general meetings, dividends and your HCA sign-ups in the Calendar app."))
     }
 }

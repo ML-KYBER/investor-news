@@ -1,7 +1,7 @@
 import Foundation
 
-struct MacroEvent: Identifiable {
-    enum Kind {
+nonisolated struct MacroEvent: Identifiable, Sendable {
+    nonisolated enum Kind: Sendable {
         case ecb, fed, statistics(String)
     }
 
@@ -20,7 +20,7 @@ struct MacroEvent: Identifiable {
     }
 }
 
-enum MacroCalendar {
+nonisolated enum MacroCalendar {
     private static let ecbDecisions = [
         "2026-12-17",
         "2027-02-04", "2027-03-18", "2027-04-29", "2027-06-10", "2027-07-22", "2027-09-09", "2027-10-28", "2027-12-16",
@@ -58,7 +58,7 @@ enum MacroCalendar {
             .sorted { $0.date < $1.date }
     }
 
-    private static func releases(page: Int) async -> [MacroEvent] {
+    @concurrent private static func releases(page: Int) async -> [MacroEvent] {
         guard let url = URL(string: "https://www.dst.dk/da/Statistik/planlagte?days=b&page=\(page)"),
               let data = try? await URLSession.shared.data(from: url).0,
               let html = String(data: data, encoding: .utf8)

@@ -9,6 +9,7 @@ struct StockComparisonView: View {
     @State private var daily: [MarketIndex.Point] = []
     @State private var weekly: [MarketIndex.Point] = []
     @State private var isPicking = false
+    @State private var didLoad = false
     @Environment(\.locale) private var locale
 
     private static let storageKey = "comparedCompanies"
@@ -86,6 +87,26 @@ struct StockComparisonView: View {
                                 }
                             }
                             .frame(height: 260)
+                        } else if didLoad, companies.contains(where: { company in company.slug.map { histories[$0] == nil } ?? false }) {
+                            VStack(spacing: 8) {
+                                Text("Couldn't load")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                                Button("Try again") {
+                                    Task {
+                                        didLoad = false
+                                        await load()
+                                        didLoad = true
+                                    }
+                                }
+                                .font(.subheadline.weight(.semibold))
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 260)
+                        } else if didLoad {
+                            Text("No prices right now.")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity, minHeight: 260)
                         } else {
                             ProgressView()
                                 .frame(maxWidth: .infinity, minHeight: 260)
@@ -116,7 +137,11 @@ struct StockComparisonView: View {
         }
         .task(id: companies.compactMap(\.slug).joined(separator: ",")) {
             save()
+            didLoad = false
             await load()
+            if !Task.isCancelled {
+                didLoad = true
+            }
             if MarketDesk.shared.stocks.isEmpty {
                 await MarketDesk.shared.reloadStocks()
             }

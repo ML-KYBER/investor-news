@@ -47,6 +47,9 @@ final class Universe {
         }
         while isLoading {
             try? await Task.sleep(for: .milliseconds(150))
+            if Task.isCancelled {
+                return
+            }
             if !force, loadedKey == key, let loadedAt, loadedAt.timeIntervalSinceNow > -300 {
                 return
             }
@@ -96,6 +99,7 @@ final class Universe {
             await loadSignUps(desk.presentations, force: force)
         }
         rebuild(locale: locale, profile: profile)
+        guard !Task.isCancelled else { return }
         loadedAt = .now
         loadedKey = key
     }

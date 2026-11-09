@@ -149,18 +149,45 @@ final class NewsStore {
     let comments = Feed(fetch: { cursor in try await InderesAPI.comments(after: cursor) })
     var hasLoaded = false
     var loadedAt: [String: Date] = [:]
+    @ObservationIgnored private var running: [String: Task<Void, Never>] = [:]
+    @ObservationIgnored private var stamps: [NewsCountry: Date] = [:]
 
     var danish: [Headline] {
         headlines[.denmark] ?? []
     }
 
     func refresh(country: NewsCountry, hiddenSources: String) async {
+        let key = country.rawValue + "\n" + hiddenSources
+        if let task = running[key] {
+            await task.value
+            return
+        }
+        let task = Task {
+            await load(country: country, hiddenSources: hiddenSources)
+            running[key] = nil
+        }
+        running[key] = task
+        await task.value
+    }
+
+    private func load(country: NewsCountry, hiddenSources: String) async {
         let newest = comments.items.first?.id
         async let latest = MarketNews.latest(country: country)
         async let commentsLoad: Void = comments.reload()
-        headlines[country] = await latest
-        if country == .denmark {
-            MentionArchive.shared.record(headlines[country] ?? [])
+        if headlines[country] == nil {
+            let archived = await MarketNews.archived(country: country)
+            if headlines[country] == nil, !archived.isEmpty {
+                headlines[country] = archived
+            }
+        }
+        let fresh = await latest
+        guard !Task.isCancelled else { return }
+        if stamps[country] != fresh.stamp {
+            stamps[country] = fresh.stamp
+            headlines[country] = fresh.headlines
+            if country == .denmark {
+                MentionArchive.shared.record(fresh.headlines)
+            }
         }
         await commentsLoad
         if comments.items.first?.id != newest {

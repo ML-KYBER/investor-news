@@ -233,6 +233,9 @@ struct HCAView: View {
         async let episodesLoad: Void = morgenbors.reload()
         async let reportsLoad: Void = reports.reload()
         _ = await (upcomingLoad, pastLoad, episodesLoad, reportsLoad)
+        if upcoming.error == nil {
+            await Reminders.reconcile(next, locale: locale)
+        }
     }
 
     private func card(_ presentation: Presentation) -> some View {

@@ -160,16 +160,21 @@ enum TranscriptAnalysis {
         insight.exchanges = exchanges(in: transcript)
         progress?(insight)
         guard OnDeviceAI.isAvailable(locale: locale) else {
-            save(insight, id: presentation.id, locale: locale)
             return insight
         }
-        insight.guidance = await EarningsWriter.guidance(from: transcript.text, locale: locale)
+        let guidance = await EarningsWriter.guidance(from: transcript.text, locale: locale)
+        insight.guidance = guidance ?? []
         progress?(insight)
-        insight.quotes = await quotes(in: transcript, title: presentation.title, locale: locale)
+        let picked = await quotes(in: transcript, title: presentation.title, locale: locale)
+        insight.quotes = picked ?? []
         progress?(insight)
-        if let tone = await tone(of: transcript, locale: locale) {
-            insight.tone = tone.tone
-            insight.toneReason = tone.reason
+        let judged = await tone(of: transcript, locale: locale)
+        if let judged {
+            insight.tone = judged.tone
+            insight.toneReason = judged.reason
+        }
+        guard !Task.isCancelled, guidance != nil, picked != nil, judged != nil else {
+            return insight
         }
         save(insight, id: presentation.id, locale: locale)
         return insight
@@ -238,13 +243,13 @@ enum TranscriptAnalysis {
         return result
     }
 
-    private static func quotes(in transcript: Transcript, title: String, locale: Locale) async -> [TranscriptInsight.Quote] {
+    private static func quotes(in transcript: Transcript, title: String, locale: Locale) async -> [TranscriptInsight.Quote]? {
         let danish = locale.language.languageCode?.identifier == "da"
         let body = String(transcript.text.prefix(9000))
         let instructions = "You read the transcript of a listed company's investor call and pick the quotes that matter most to an investor. Copy each quote word for word from the text, never rephrase, never translate, never add words. Prefer sentences with numbers, outlook, strategy or risks."
         let session = LanguageModelSession(model: SystemLanguageModel(guardrails: .permissiveContentTransformations), instructions: instructions)
         let prompt = (danish ? "Titel: \(title)\nTransskription:\n" : "Title: \(title)\nTranscript:\n") + body + "\n\nPick the quotes."
-        guard let response = try? await session.respond(to: prompt, generating: QuotesDraft.self, includeSchemaInPrompt: true, options: GenerationOptions(temperature: 0.1, maximumResponseTokens: 400)) else { return [] }
+        guard let response = try? await session.respond(to: prompt, generating: QuotesDraft.self, includeSchemaInPrompt: true, options: GenerationOptions(temperature: 0.1, maximumResponseTokens: 400)) else { return nil }
         let sentences = transcript.segments.flatMap { segment in
             segment.sentences.map { (text: $0.text, normalized: normalize($0.text), speaker: transcript.name(of: segment), start: $0.start) }
         }

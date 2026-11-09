@@ -34,20 +34,21 @@ struct LatestProvider: TimelineProvider {
 
     func getSnapshot(in context: Context, completion: @escaping (LatestEntry) -> Void) {
         Task {
-            completion(await entry() ?? placeholder(in: context))
+            completion(await entry()?.entry ?? placeholder(in: context))
         }
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<LatestEntry>) -> Void) {
         Task {
-            let entry = await entry() ?? LatestEntry(date: .now, items: [])
-            completion(Timeline(entries: [entry], policy: .after(.now.addingTimeInterval(900))))
+            let result = await self.entry()
+            let entry = result?.entry ?? LatestEntry(date: .now, items: [])
+            completion(Timeline(entries: [entry], policy: .after(.now.addingTimeInterval(result?.isFresh == true ? 900 : 300))))
         }
     }
 
-    private func entry() async -> LatestEntry? {
-        guard let items = try? await WidgetAPI.latest() else { return nil }
-        let recent = Array(items.prefix(6))
+    private func entry() async -> (entry: LatestEntry, isFresh: Bool)? {
+        guard let latest = try? await WidgetAPI.latest() else { return nil }
+        let recent = Array(latest.items.prefix(6))
         let logos = await withTaskGroup(of: (Int, UIImage?).self) { group in
             for (index, item) in recent.enumerated() where item.typename != "Video" {
                 group.addTask { (index, await WidgetAPI.image(item.company?.squareLogoUrl, pixels: 96)) }
@@ -58,7 +59,7 @@ struct LatestProvider: TimelineProvider {
             }
             return logos
         }
-        return LatestEntry(date: .now, items: recent.enumerated().map { index, item in
+        let entry = LatestEntry(date: .now, items: recent.enumerated().map { index, item in
             let kind: LatestEntry.Item.Kind = switch item.typename {
             case "AnalystComment": .comment
             case "Video": item.title.localizedCaseInsensitiveContains("Morgenbørs") ? .morgenbors : .video
@@ -66,6 +67,7 @@ struct LatestProvider: TimelineProvider {
             }
             return .init(id: item.id, kind: kind, title: item.title, date: item.createdAt ?? .now, logo: logos[index])
         })
+        return (entry, latest.isFresh)
     }
 }
 

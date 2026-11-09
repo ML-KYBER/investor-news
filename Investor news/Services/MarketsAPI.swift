@@ -90,7 +90,7 @@ struct MarketEvent: Identifiable, Decodable {
     let instrument: Instrument?
 
     var event: CalendarEvent {
-        CalendarEvent(date: date, type: type, period: period)
+        CalendarEvent(date: date, type: type, period: period, paymentDate: paymentDate)
     }
 
     var company: CompanySummary? {
@@ -164,19 +164,21 @@ extension InderesAPI {
         return Movers(gainers: payload.gainers.edges.map(\.node), losers: payload.losers.edges.map(\.node))
     }
 
-    private static let calendarQuery = """
+    private static func calendarQuery(first: Int) -> String {
+        """
         query($after: String, $filter: CalendarEventFilter) {
-          calendarEvents(first: 30, after: $after, filter: $filter) {
+          calendarEvents(first: \(first), after: $after, filter: $filter) {
             pageInfo { hasNextPage endCursor }
             edges { node { id date type period dividend paymentDate instrument { priceData { tradeCurrency lastPrice } company { \(companyFields) } } } }
           }
         }
         """
+    }
 
     static func calendar(dividends: Bool, after cursor: String?) async throws -> Page<MarketEvent> {
         let today = Date.now.formatted(.iso8601.year().month().day())
         let variables = CalendarVariables(after: cursor, filter: .init(regions: ["DENMARK"], date_gte: today, type: dividends ? dividendTypes : eventTypes))
-        let payload: CalendarPayload = try await send(query: calendarQuery, variables: variables)
+        let payload: CalendarPayload = try await send(query: calendarQuery(first: 30), variables: variables)
         return payload.calendarEvents.page
     }
 
@@ -186,7 +188,7 @@ extension InderesAPI {
         var cursor: String?
         for _ in 0..<8 {
             let variables = CalendarVariables(after: cursor, filter: .init(regions: ["DENMARK"], date_gte: start.formatted(style), type: eventTypes + dividendTypes, date_lte: end.formatted(style)))
-            let payload: CalendarPayload = try await send(query: calendarQuery, variables: variables)
+            let payload: CalendarPayload = try await send(query: calendarQuery(first: 100), variables: variables)
             let page = payload.calendarEvents.page
             items += page.items
             guard let next = page.nextCursor else { break }

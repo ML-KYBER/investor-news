@@ -1,13 +1,14 @@
+import CryptoKit
 import Foundation
 import UIKit
 
-struct WidgetItem: Decodable {
-    struct Company: Decodable {
+struct WidgetItem: Codable {
+    struct Company: Codable {
         let name: String
         let squareLogoUrl: String?
     }
 
-    struct Name: Decodable {
+    struct Name: Codable {
         let name: String
     }
 
@@ -40,7 +41,7 @@ struct WidgetItem: Decodable {
 }
 
 enum WidgetAPI {
-    static func presentations() async throws -> (upcoming: [WidgetItem], recent: [WidgetItem]) {
+    static func presentations() async throws -> (upcoming: [WidgetItem], recent: [WidgetItem], isFresh: Bool) {
         let fields = "edges { node { ... on VideoInterface { id title liveTime isLive imgUrl } ... on Content { companies { name squareLogoUrl } } } }"
         let query = """
             {
@@ -48,11 +49,14 @@ enum WidgetAPI {
               recent: videos(first: 2, upcoming: false, order: {field: liveTime, direction: DESC}, publishers: ["HC Andersen Capital"], types: [WEBCAST]) { \(fields) }
             }
             """
-        let data: PresentationsData = try await send(query)
-        return (data.upcoming.items, data.recent.items)
+        let result = try await cached("presentations") { () async throws -> Presentations in
+            let data: PresentationsData = try await send(query)
+            return Presentations(upcoming: data.upcoming.items, recent: data.recent.items)
+        }
+        return (result.value.upcoming, result.value.recent, result.isFresh)
     }
 
-    static func latest() async throws -> [WidgetItem] {
+    static func latest() async throws -> (items: [WidgetItem], isFresh: Bool) {
         let query = """
             {
               feedContent(first: 20, filter: {types: [ANALYST_COMMENT, COMPANY_REPORT, VIDEO], regions: [DENMARK], hideUpcomingVideos: true}) {
@@ -60,23 +64,64 @@ enum WidgetAPI {
               }
             }
             """
-        let data: LatestData = try await send(query)
-        return data.feedContent.items.filter(\.isHCA)
+        let result = try await cached("latest") { () async throws -> [WidgetItem] in
+            let data: LatestData = try await send(query)
+            return data.feedContent.items.filter(\.isHCA)
+        }
+        return (result.value, result.isFresh)
     }
 
-    static func moves(slugs: [String]) async throws -> [String: Double] {
-        guard !slugs.isEmpty else { return [:] }
+    static func moves(slugs: [String]) async throws -> (moves: [String: Double], isFresh: Bool) {
+        guard !slugs.isEmpty else { return ([:], true) }
         let body = slugs.enumerated().map { index, slug in
             "c\(index): company(companySlug: \"\(slug)\") { defaultInstrument { priceData { diff1dPercentage } } }"
         }.joined(separator: " ")
-        let data: [String: MoveCompany?] = try await send("{ \(body) }")
-        var result: [String: Double] = [:]
-        for (index, slug) in slugs.enumerated() {
-            if let change = (data["c\(index)"] ?? nil)?.defaultInstrument?.priceData?.diff1dPercentage {
-                result[slug] = change
+        let result = try await cached("moves") { () async throws -> [String: Double] in
+            let data: [String: MoveCompany?] = try await send("{ \(body) }")
+            var moves: [String: Double] = [:]
+            for (index, slug) in slugs.enumerated() {
+                if let change = (data["c\(index)"] ?? nil)?.defaultInstrument?.priceData?.diff1dPercentage {
+                    moves[slug] = change
+                }
             }
+            return moves
         }
-        return result
+        let wanted = Set(slugs)
+        return (result.value.filter { wanted.contains($0.key) }, result.isFresh)
+    }
+
+    private struct Presentations: Codable {
+        let upcoming: [WidgetItem]
+        let recent: [WidgetItem]
+    }
+
+    private static var cacheFolder: URL {
+        let folder = URL.cachesDirectory.appending(path: "Widgets")
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder
+    }
+
+    private static func cached<Value: Codable>(_ name: String, fetch: () async throws -> Value) async throws -> (value: Value, isFresh: Bool) {
+        let file = cacheFolder.appending(path: name + ".json")
+        do {
+            let value = try await fetch()
+            if let data = try? JSONEncoder().encode(value) {
+                try? data.write(to: file, options: .atomic)
+            }
+            pruneImages()
+            return (value, true)
+        } catch {
+            guard let data = try? Data(contentsOf: file), let value = try? JSONDecoder().decode(Value.self, from: data) else { throw error }
+            return (value, false)
+        }
+    }
+
+    private static func pruneImages() {
+        let cutoff = Date.now.addingTimeInterval(-30 * 86_400)
+        let files = (try? FileManager.default.contentsOfDirectory(at: cacheFolder, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
+        for file in files where file.pathExtension == "png" && ((try? file.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .now) < cutoff {
+            try? FileManager.default.removeItem(at: file)
+        }
     }
 
     private struct MoveCompany: Decodable {
@@ -92,18 +137,25 @@ enum WidgetAPI {
     }
 
     static func image(_ string: String?, pixels: CGFloat) async -> UIImage? {
-        guard let string, let url = URL(string: string),
-              let (data, _) = try? await URLSession.shared.data(from: url),
+        guard let string, let url = URL(string: string) else { return nil }
+        let name = SHA256.hash(data: Data((string + "\n" + String(Int(pixels))).utf8)).map { String(format: "%02x", $0) }.joined()
+        let file = cacheFolder.appending(path: name + ".png")
+        guard let (data, _) = try? await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 15)),
               let image = UIImage(data: data)
-        else { return nil }
+        else { return (try? Data(contentsOf: file)).flatMap { UIImage(data: $0) } }
         let scale = min(1, pixels / max(image.size.width, image.size.height))
         let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
-        return image.preparingThumbnail(of: size) ?? image
+        let thumbnail = image.preparingThumbnail(of: size) ?? image
+        if !FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) {
+            try? thumbnail.pngData()?.write(to: file, options: .atomic)
+        }
+        return thumbnail
     }
 
     private static func send<Payload: Decodable>(_ query: String) async throws -> Payload {
         var request = URLRequest(url: URL(string: "https://www.inderes.dk/api/graphql")!)
         request.httpMethod = "POST"
+        request.timeoutInterval = 15
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONSerialization.data(withJSONObject: ["query": query])
         let (data, _) = try await URLSession.shared.data(for: request)

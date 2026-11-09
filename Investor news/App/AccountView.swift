@@ -6,6 +6,7 @@ struct AccountView: View {
     @AppStorage(RadarProfile.key) private var profile = RadarProfile.investor
     @State private var isLoggingInToInderes = false
     @State private var isLoggingIn = false
+    @State private var hasSignUpDetails = !RegistrationAnswers.isEmpty
 
     var body: some View {
         List {
@@ -36,6 +37,7 @@ struct AccountView: View {
                     .disabled(inderes.isSyncing)
                     Button("Log out", role: .destructive) {
                         inderes.signOut()
+                        forgetSignUpDetails()
                     }
                 } else {
                     Button {
@@ -63,6 +65,7 @@ struct AccountView: View {
                 if account.isLoggedIn {
                     AccountRow(name: account.email ?? "Videosync", detail: account.accountName, symbol: "play.rectangle.fill")
                     Button("Log out", role: .destructive) {
+                        forgetSignUpDetails()
                         Task {
                             await account.signOut()
                         }
@@ -79,6 +82,14 @@ struct AccountView: View {
             } footer: {
                 Text("Gives access to statistics and registrations for HCA's events.")
             }
+            Section {
+                Button("Forget sign-up details", role: .destructive) {
+                    forgetSignUpDetails()
+                }
+                .disabled(!hasSignUpDetails)
+            } footer: {
+                Text("Your sign-up answers, like name and email, are kept on this iPhone to fill in the next sign-up.")
+            }
         }
         .navigationTitle("Account")
         .navigationBarTitleDisplayMode(.inline)
@@ -88,6 +99,11 @@ struct AccountView: View {
         .sheet(isPresented: $isLoggingInToInderes) {
             InderesLoginView()
         }
+    }
+
+    private func forgetSignUpDetails() {
+        RegistrationAnswers.forget()
+        hasSignUpDetails = false
     }
 }
 

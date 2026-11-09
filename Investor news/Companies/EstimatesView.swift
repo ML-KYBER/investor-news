@@ -24,7 +24,7 @@ struct EstimatesView: View {
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 4)
                     table(slug: slug, actuals: actuals, futureYears: futureYears, currency: statements.currency)
-                    derived(actuals: actuals, futureYears: futureYears, slug: slug)
+                    derived(actuals: actuals, futureYears: futureYears, slug: slug, price: comparablePrice(statements))
                     marketCard(statements: statements, futureYears: futureYears, slug: slug)
                     if !scores.isEmpty {
                         scorecard(scores)
@@ -136,7 +136,12 @@ struct EstimatesView: View {
         }
     }
 
-    private func derived(actuals: [StatementPeriod], futureYears: [Int], slug: String) -> some View {
+    private func comparablePrice(_ statements: Statements) -> Double {
+        guard let profile, profile.currency == statements.currency else { return 0 }
+        return profile.price ?? 0
+    }
+
+    private func derived(actuals: [StatementPeriod], futureYears: [Int], slug: String, price: Double) -> some View {
         let baseRevenue = actuals.last?.figures.revenue.map { $0 / 1_000_000 }
         let first = estimates.estimate(for: slug, year: futureYears[0])
         let second = estimates.estimate(for: slug, year: futureYears[1])
@@ -150,7 +155,7 @@ struct EstimatesView: View {
                 derivedLine("EBIT margin \(String(futureYears[0]))", first?.margin.map { CompanyFormat.percent($0, locale: locale) })
                 Divider()
                 derivedLine("EBIT margin \(String(futureYears[1]))", second?.margin.map { CompanyFormat.percent($0, locale: locale) })
-                if let price = profile?.price, price > 0 {
+                if price > 0 {
                     Divider()
                     derivedLine("P/E on your \(String(futureYears[0])) EPS", first?.eps.flatMap { $0 > 0 ? CompanyFormat.ratio(price / $0, locale: locale) : nil })
                 }
@@ -178,7 +183,7 @@ struct EstimatesView: View {
     }
 
     private func marketCard(statements: Statements, futureYears: [Int], slug: String) -> some View {
-        let inputs = ValuationInputs.defaults(statements: statements, price: profile?.price ?? 0, shares: profile?.shares)
+        let inputs = ValuationInputs.defaults(statements: statements, price: comparablePrice(statements), shares: profile?.shares)
         let implied = inputs.revenue > 0 && inputs.shares > 0 ? inputs.impliedGrowth() : nil
         let baseRevenue = statements.years.last?.figures.revenue.map { $0 / 1_000_000 }
         let own = estimates.estimate(for: slug, year: futureYears[0])?.revenue.flatMap { value in baseRevenue.flatMap { $0 > 0 ? (value / $0 - 1) * 100 : nil } }

@@ -757,6 +757,10 @@ final class BriefingStore {
         case .unavailable:
             note = "This iPhone can't run Apple Intelligence, so the briefing is put together from the data."
         }
+        guard !Task.isCancelled else {
+            finish()
+            return
+        }
         save(assemble(plan, digests: digests))
         finish()
     }

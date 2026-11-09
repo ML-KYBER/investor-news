@@ -91,7 +91,7 @@ enum Videosync {
                 var field = field
                 if ["checkbox", "radio", "select"].contains(field.type) {
                     field.choices = (field.values ?? "").split(separator: "\n").map { .init(value: String($0), selected: false) }
-                    if field.type != "checkbox", let first = field.choices?.first {
+                    if field.type == "select", let first = field.choices?.first {
                         field.choices?[0].selected = true
                         field.value = first.value
                     }

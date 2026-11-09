@@ -90,6 +90,7 @@ struct NewsSearchResults: View {
     let query: String
     @State private var source: String?
     @State private var topic: NewsTopic?
+    @State private var debounced = ""
 
     var body: some View {
         let matches = matches
@@ -132,10 +133,12 @@ struct NewsSearchResults: View {
                 }
 
                 if results.isEmpty {
-                    ContentUnavailableView.search(text: query)
-                        .padding(.top, 40)
+                    if !debounced.isEmpty {
+                        ContentUnavailableView.search(text: debounced)
+                            .padding(.top, 40)
+                    }
                 } else {
-                    NewsTimeline(items: results)
+                    NewsTimeline(items: Array(results.prefix(150)))
                 }
             }
             .padding(.horizontal)
@@ -143,10 +146,19 @@ struct NewsSearchResults: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Color(.canvas))
+        .task(id: query) {
+            guard !query.isEmpty else {
+                debounced = ""
+                return
+            }
+            try? await Task.sleep(for: .milliseconds(250))
+            guard !Task.isCancelled else { return }
+            debounced = query
+        }
     }
 
     private var matches: [NewsItem] {
-        let terms = query.split(whereSeparator: \.isWhitespace)
+        let terms = debounced.split(whereSeparator: \.isWhitespace)
         guard !terms.isEmpty else { return [] }
         return items.filter { item in
             let text = [item.title, item.source, item.company ?? ""].joined(separator: " ")
@@ -239,7 +251,7 @@ private struct NewsRows: View {
     let items: [NewsItem]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        LazyVStack(alignment: .leading, spacing: 12) {
             ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                 if index > 0 {
                     Divider()

@@ -55,8 +55,12 @@ enum NowPlaying {
     static func clear(_ player: AVPlayer? = nil) {
         if let player, current !== player { return }
         artworkTask?.cancel()
+        let wasPlaying = current != nil
         current = nil
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+        if wasPlaying {
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
     }
 
     private static func update(_ change: (inout [String: Any]) -> Void) {
