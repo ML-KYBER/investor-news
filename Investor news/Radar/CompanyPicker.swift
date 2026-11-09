@@ -9,6 +9,8 @@ struct CompanyPicker: View {
     @State private var isScrolling = false
     @State private var isScrubbing = false
     @State private var showsIndex = false
+    @State private var others: [CompanySummary] = []
+    @State private var othersTerm = ""
 
     var body: some View {
         let order: (DanishStock, DanishStock) -> Bool = { $0.title.compare($1.title, options: .caseInsensitive, locale: locale) == .orderedAscending }
@@ -27,6 +29,15 @@ struct CompanyPicker: View {
                         ForEach(sections) { section in
                             PickerGroup(title: section.letter.isEmpty ? nil : Text(verbatim: section.letter), stocks: section.stocks)
                                 .id(section.letter)
+                        }
+                        if !trimmed.isEmpty, othersTerm == trimmed, !others.isEmpty {
+                            OtherMarkets(count: others.count, isOpenAlways: matches.isEmpty) {
+                                PickerGrid {
+                                    ForEach(others) { summary in
+                                        PickerTile(company: summary.company, title: summary.name)
+                                    }
+                                }
+                            }
                         }
                     }
                     .padding(.horizontal, 16)
@@ -63,7 +74,11 @@ struct CompanyPicker: View {
                 if stocks.isEmpty {
                     ProgressView()
                 } else if matches.isEmpty && !trimmed.isEmpty {
-                    ContentUnavailableView.search(text: trimmed)
+                    if trimmed.count >= 2, othersTerm != trimmed {
+                        ProgressView()
+                    } else if others.isEmpty {
+                        ContentUnavailableView.search(text: trimmed)
+                    }
                 }
             }
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search companies"))
@@ -76,6 +91,19 @@ struct CompanyPicker: View {
                         dismiss()
                     }
                 }
+            }
+            .task(id: trimmed) {
+                guard trimmed.count >= 2 else {
+                    others = []
+                    othersTerm = trimmed
+                    return
+                }
+                try? await Task.sleep(for: .milliseconds(300))
+                guard !Task.isCancelled else { return }
+                let found = try? await InderesAPI.searchCompanies(trimmed)
+                guard !Task.isCancelled else { return }
+                others = found?.other ?? []
+                othersTerm = trimmed
             }
             .task {
                 if !desk.hasLoaded {
@@ -122,61 +150,72 @@ private struct PickerGroup: View {
                     .font(.title3.weight(.bold))
                     .padding(.horizontal, 4)
             }
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 12)], spacing: 12) {
+            PickerGrid {
                 ForEach(stocks) { stock in
-                    PickerTile(stock: stock)
+                    if let company = stock.company?.summary.company {
+                        PickerTile(company: company, title: stock.title)
+                    }
                 }
             }
         }
     }
 }
 
+private struct PickerGrid<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 12)], spacing: 12) {
+            content()
+        }
+    }
+}
+
 private struct PickerTile: View {
-    let stock: DanishStock
+    let company: Company
+    let title: String
     @State private var watchlist = Watchlist.shared
 
     var body: some View {
-        if let company = stock.company?.summary.company {
-            let isFollowing = watchlist.contains(company.slug)
-            Button {
-                withAnimation(.snappy) {
-                    watchlist.toggle(company)
-                }
-            } label: {
-                VStack(spacing: 10) {
-                    CompanyAvatar(company: company, size: 60)
-                        .shadow(color: .black.opacity(0.06), radius: 6, y: 2)
-                    Text(verbatim: stock.title)
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.primary)
-                        .multilineTextAlignment(.center)
-                        .lineLimit(2, reservesSpace: true)
-                        .minimumScaleFactor(0.85)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.top, 18)
-                .padding(.bottom, 12)
-                .padding(.horizontal, 8)
-                .background(isFollowing ? AnyShapeStyle(Color.accentColor.opacity(0.1)) : AnyShapeStyle(Color(.secondarySystemGroupedBackground)), in: .rect(cornerRadius: 20))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 20)
-                        .strokeBorder(Color.accentColor.opacity(isFollowing ? 1 : 0), lineWidth: 2)
-                }
-                .overlay(alignment: .topTrailing) {
-                    Image(systemName: isFollowing ? "checkmark.circle.fill" : "plus.circle.fill")
-                        .font(.title3)
-                        .symbolRenderingMode(.palette)
-                        .foregroundStyle(.white, isFollowing ? Color.accentColor : Color(.systemGray3))
-                        .contentTransition(.symbolEffect(.replace))
-                        .padding(8)
-                }
-                .contentShape(.rect(cornerRadius: 20))
+        let isFollowing = watchlist.contains(company.slug)
+        Button {
+            withAnimation(.snappy) {
+                watchlist.toggle(company)
             }
-            .buttonStyle(.plain)
-            .sensoryFeedback(.selection, trigger: isFollowing)
-            .accessibilityLabel(Text(verbatim: stock.title))
-            .accessibilityAddTraits(isFollowing ? .isSelected : [])
+        } label: {
+            VStack(spacing: 10) {
+                CompanyAvatar(company: company, size: 60)
+                    .shadow(color: .black.opacity(0.06), radius: 6, y: 2)
+                Text(verbatim: title)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2, reservesSpace: true)
+                    .minimumScaleFactor(0.85)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, 18)
+            .padding(.bottom, 12)
+            .padding(.horizontal, 8)
+            .background(isFollowing ? AnyShapeStyle(Color.accentColor.opacity(0.1)) : AnyShapeStyle(Color(.secondarySystemGroupedBackground)), in: .rect(cornerRadius: 20))
+            .overlay {
+                RoundedRectangle(cornerRadius: 20)
+                    .strokeBorder(Color.accentColor.opacity(isFollowing ? 1 : 0), lineWidth: 2)
+            }
+            .overlay(alignment: .topTrailing) {
+                Image(systemName: isFollowing ? "checkmark.circle.fill" : "plus.circle.fill")
+                    .font(.title3)
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(.white, isFollowing ? Color.accentColor : Color(.systemGray3))
+                    .contentTransition(.symbolEffect(.replace))
+                    .padding(8)
+            }
+            .contentShape(.rect(cornerRadius: 20))
         }
+        .buttonStyle(.plain)
+        .sensoryFeedback(.selection, trigger: isFollowing)
+        .accessibilityLabel(Text(verbatim: title))
+        .accessibilityAddTraits(isFollowing ? .isSelected : [])
     }
 }
 

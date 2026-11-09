@@ -7709,6 +7709,22 @@
         }
       }
     },
+    "Hidden" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skjult"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hidden"
+          }
+        }
+      }
+    },
     "Hide stories behind a paywall" : {
       "localizations" : {
         "da" : {
@@ -11309,6 +11325,22 @@
         }
       }
     },
+    "Other markets" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andre markeder"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other markets"
+          }
+        }
+      }
+    },
     "Other research houses" : {
       "localizations" : {
         "da" : {
@@ -13754,6 +13786,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vis nyheder"
+          }
+        }
+      }
+    },
+    "Shown" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vist"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shown"
           }
         }
       }
