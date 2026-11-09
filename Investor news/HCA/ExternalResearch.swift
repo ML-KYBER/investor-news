@@ -169,24 +169,6 @@ struct ExternalReportView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .panel()
                 }
-                if report.reportUrl != nil {
-                    Button {
-                        isReading = true
-                    } label: {
-                        Group {
-                            if let house = report.house {
-                                Label("Read the full report from \(house)", systemImage: "doc.text.magnifyingglass")
-                            } else {
-                                Label("Read the full report", systemImage: "doc.text.magnifyingglass")
-                            }
-                        }
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                }
                 Group {
                     if let house = report.house {
                         Text("Research from \(house), published on Inderes. It is not HCA research.")
@@ -205,6 +187,17 @@ struct ExternalReportView: View {
             if let url = report.reportUrl {
                 ToolbarItem(placement: .topBarTrailing) {
                     ShareLink(item: url)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        isReading = true
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "doc.text")
+                            Text("Read report")
+                        }
+                    }
+                    .buttonStyle(.glassProminent)
                 }
             }
         }

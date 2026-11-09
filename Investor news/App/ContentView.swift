@@ -71,7 +71,7 @@ struct ContentView: View {
         }
         .fullScreenCover(item: $debugScreen) { screen in
             NavigationStack {
-                screen.view
+                TempPush { screen.view }
             }
             .environment(MarketDesk.shared)
         }
@@ -434,3 +434,17 @@ private struct DebugScreen: Identifiable {
     var view: some View { EmptyView() }
 }
 #endif
+
+private struct TempPush<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+    @State private var go = false
+    var body: some View {
+        List { Text(verbatim: "root") }
+            .pageTitle(Text(verbatim: "Root"))
+            .task {
+                try? await Task.sleep(for: .seconds(2.5))
+                go = true
+            }
+            .navigationDestination(isPresented: $go) { content() }
+    }
+}

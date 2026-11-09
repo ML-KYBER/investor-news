@@ -483,26 +483,6 @@
         }
       }
     },
-    "Read the full report" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Læs hele analysen"
-          }
-        }
-      }
-    },
-    "Read the full report from %@" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Læs hele analysen fra %@"
-          }
-        }
-      }
-    },
     "Registrations come from HCA's Videosync account." : {
 
     },
@@ -5752,7 +5732,6 @@
       }
     },
     "Email" : {
-      "extractionState" : "stale",
       "localizations" : {
         "da" : {
           "stringUnit" : {
