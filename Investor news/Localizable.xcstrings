@@ -54,6 +54,26 @@
         }
       }
     },
+    "Add your holdings and follow the portfolio" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilføj din beholdning, og følg porteføljen"
+          }
+        }
+      }
+    },
+    "Alerts that find you" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varsler, der finder dig"
+          }
+        }
+      }
+    },
     "All earlier" : {
       "localizations" : {
         "da" : {
@@ -90,6 +110,16 @@
         }
       }
     },
+    "Always up to date" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altid opdateret"
+          }
+        }
+      }
+    },
     "Asia" : {
       "localizations" : {
         "da" : {
@@ -122,6 +152,26 @@
         }
       }
     },
+    "Bloomberg, Morgenbørs and Millionærklubben" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloomberg, Morgenbørs og Millionærklubben"
+          }
+        }
+      }
+    },
+    "C25 explained in short lines you can tap" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C25 forklaret i korte linjer, du kan trykke på"
+          }
+        }
+      }
+    },
     "Calendar puts results, general meetings and dividends for the companies you follow, and the HCA presentations you signed up for, into the Calendar app as \"Investor news\" and keeps them updated when the Radar refreshes." : {
       "localizations" : {
         "da" : {
@@ -134,6 +184,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calendar puts results, general meetings and dividends for the companies you follow, and the HCA presentations you signed up for, into the Calendar app as \"Investor news\" and keeps them updated when the Radar refreshes."
+          }
+        }
+      }
+    },
+    "Choose which outlets you see under Sources" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg under Kilder, hvilke medier du ser"
+          }
+        }
+      }
+    },
+    "Companies today: HCA clients, C25, your stocks and the Nordics" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Virksomheder i dag: HCA-kunder, C25, dine aktier og Norden"
           }
         }
       }
@@ -251,12 +321,42 @@
         }
       }
     },
+    "Every company has its own page" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hver virksomhed har sin egen side"
+          }
+        }
+      }
+    },
     "Every episode" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alle afsnit"
+          }
+        }
+      }
+    },
+    "Everything from HC Andersen Capital in one app" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alt fra HC Andersen Capital i én app"
+          }
+        }
+      }
+    },
+    "Flip through the slides and read the transcript" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bladr i slides, og læs transskriptionen"
           }
         }
       }
@@ -268,6 +368,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Følg HCA's præsentationer og Morgenbørs på låseskærmen og i Dynamic Island, mens de er live."
+          }
+        }
+      }
+    },
+    "Followed shows the latest news on your companies" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fulgte viser de seneste nyheder om dine virksomheder"
+          }
+        }
+      }
+    },
+    "Free articles only hides paywalled stories" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun gratis artikler skjuler historier bag betalingsmur"
           }
         }
       }
@@ -310,6 +430,46 @@
         }
       }
     },
+    "HCA live on the Lock Screen" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA live på låseskærmen"
+          }
+        }
+      }
+    },
+    "HCA team shows who covers which companies" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA-teamet viser, hvem der dækker hvilke virksomheder"
+          }
+        }
+      }
+    },
+    "HCA's presentations, live and on demand" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA's præsentationer, live og bagefter"
+          }
+        }
+      }
+    },
+    "HCA's reports and comments, with the full PDF" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA's rapporter og kommentarer, med hele PDF'en"
+          }
+        }
+      }
+    },
     "Health care" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -321,12 +481,52 @@
         }
       }
     },
+    "Highlight the lines that matter" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fremhæv de linjer, der betyder noget"
+          }
+        }
+      }
+    },
+    "Hold the News tab and swipe up" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold fanen Nyheder, og stryg op"
+          }
+        }
+      }
+    },
     "Listen" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lyt"
+          }
+        }
+      }
+    },
+    "Live Activities while HCA is live" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-aktiviteter, mens HCA sender live"
+          }
+        }
+      }
+    },
+    "Live TV, podcasts and tools" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-tv, podcasts og værktøjer"
           }
         }
       }
@@ -430,6 +630,16 @@
         }
       }
     },
+    "Movers, sectors, calendar and announcements" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagens bevægelser, sektorer, kalender og meddelelser"
+          }
+        }
+      }
+    },
     "Not logged in" : {
       "localizations" : {
         "da" : {
@@ -466,6 +676,56 @@
         }
       }
     },
+    "Only what you turn on." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun det, du slår til."
+          }
+        }
+      }
+    },
+    "Other research houses sit after HCA's own" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andre analysehuse står efter HCA's egne"
+          }
+        }
+      }
+    },
+    "Play the news as stories" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afspil nyhederne som historier"
+          }
+        }
+      }
+    },
+    "Podcasts from Saxo, Nordnet, Børsen and more" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podcasts fra Saxo, Nordnet, Børsen og flere"
+          }
+        }
+      }
+    },
+    "Price, key figures, estimates and research" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurs, nøgletal, estimater og analyser"
+          }
+        }
+      }
+    },
     "Radar alerts and the morning briefing arrive as notifications. Live Activities follow HCA's presentations and Morgenbørs on the Lock Screen and in the Dynamic Island while they're live." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -486,6 +746,66 @@
     "Registrations come from HCA's Videosync account." : {
 
     },
+    "Research and the people behind it" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyserne og folkene bag"
+          }
+        }
+      }
+    },
+    "Save articles and research with the bookmark" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gem artikler og analyser med bogmærket"
+          }
+        }
+      }
+    },
+    "Save it for later" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gem til senere"
+          }
+        }
+      }
+    },
+    "Saved items can be read offline" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det gemte kan læses uden net"
+          }
+        }
+      }
+    },
+    "Search everything with the magnifying glass" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Søg i alt med forstørrelsesglasset"
+          }
+        }
+      }
+    },
+    "Sign up and get a reminder before the start" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilmeld dig, og få en påmindelse før start"
+          }
+        }
+      }
+    },
     "Stop" : {
       "localizations" : {
         "da" : {
@@ -496,12 +816,132 @@
         }
       }
     },
+    "Stories play full screen from your own sources" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historierne afspilles i fuld skærm fra dine egne kilder"
+          }
+        }
+      }
+    },
+    "Swipe up and down between stories" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stryg op og ned mellem historierne"
+          }
+        }
+      }
+    },
+    "Switch between Presentations and Research at the top" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skift mellem Præsentationer og Analyser øverst"
+          }
+        }
+      }
+    },
+    "Tap Stocks at the top for stock news only" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryk Aktier øverst for kun aktienyheder"
+          }
+        }
+      }
+    },
+    "Tap Stocks for stock news only. Hold the News tab and swipe up to play the news as stories." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryk Aktier for kun aktienyheder. Hold fanen Nyheder, og stryg op for at afspille nyhederne som historier."
+          }
+        }
+      }
+    },
+    "The bell sets a price alert" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klokken sætter en kursalarm"
+          }
+        }
+      }
+    },
+    "The day's news from every outlet" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagens nyheder fra alle medier"
+          }
+        }
+      }
+    },
+    "The filter picks topics, country and day" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filteret vælger emner, land og dag"
+          }
+        }
+      }
+    },
     "The login didn't finish. Try again." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Login blev ikke gennemført. Prøv igen."
+          }
+        }
+      }
+    },
+    "The market at a glance" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markedet på et øjeblik"
+          }
+        }
+      }
+    },
+    "The wrench measures between two points and adds RSI and MACD" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skruenøglen måler mellem to punkter og viser RSI og MACD"
+          }
+        }
+      }
+    },
+    "Tools: compare stocks, results season and more" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Værktøjer: sammenlign aktier, regnskabssæson og mere"
+          }
+        }
+      }
+    },
+    "Top stories are grouped across outlets, without duplicates" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tophistorier samles på tværs af medier, uden dubletter"
           }
         }
       }
@@ -580,6 +1020,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "When C25 moves 1 %, your portfolio tends to move %@ %."
+          }
+        }
+      }
+    },
+    "Widgets, Siri and your calendar" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets, Siri og din kalender"
           }
         }
       }
@@ -3073,6 +3523,16 @@
         }
       }
     },
+    "A morning briefing written for your stocks" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En morgenbriefing skrevet til dine aktier"
+          }
+        }
+      }
+    },
     "A simplified DCF: free cash flow is EBIT after tax less the share reinvested, discounted for five years plus a terminal value at the terminal growth rate. Net debt is enterprise value less market value at the last year end. It is a thinking tool, not a target price." : {
       "localizations" : {
         "da" : {
@@ -3416,6 +3876,16 @@
         }
       }
     },
+    "Alerts for big moves, announcements, results and insider trades" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varsler om store udsving, meddelelser, regnskaber og insiderhandler"
+          }
+        }
+      }
+    },
     "All" : {
       "localizations" : {
         "da" : {
@@ -3518,6 +3988,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alle nyheder"
+          }
+        }
+      }
+    },
+    "All news, or stock news only" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle nyheder eller kun aktienyheder"
           }
         }
       }
@@ -4067,6 +4547,16 @@
         }
       }
     },
+    "Before the open and after the close" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Før åbningen og efter lukketid"
+          }
+        }
+      }
+    },
     "Below" : {
       "localizations" : {
         "da" : {
@@ -4137,6 +4627,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Beta to C25"
+          }
+        }
+      }
+    },
+    "Big moves, announcements and results for your stocks" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Store udsving, meddelelser og regnskaber for dine aktier"
           }
         }
       }
@@ -6160,6 +6660,16 @@
         }
       }
     },
+    "Filter the news" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtrér nyhederne"
+          }
+        }
+      }
+    },
     "Finance TV" : {
       "localizations" : {
         "da" : {
@@ -6240,6 +6750,16 @@
         }
       }
     },
+    "Find more companies" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find flere virksomheder"
+          }
+        }
+      }
+    },
     "First trading day" : {
       "localizations" : {
         "da" : {
@@ -6282,6 +6802,16 @@
         }
       }
     },
+    "Follow companies" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Følg virksomheder"
+          }
+        }
+      }
+    },
     "Follow companies on the Radar tab, and Followed gathers the latest news about them here." : {
       "localizations" : {
         "da" : {
@@ -6308,6 +6838,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Følg virksomheder for at se dem her."
+          }
+        }
+      }
+    },
+    "Follow companies with Follow on their page" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Følg virksomheder med Følg på deres side"
           }
         }
       }
@@ -6634,6 +7174,26 @@
         }
       }
     },
+    "Get a notification when the share reaches a price you choose." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Få besked, når aktien når en kurs, du vælger."
+          }
+        }
+      }
+    },
+    "Get started" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kom i gang"
+          }
+        }
+      }
+    },
     "Gift given" : {
       "localizations" : {
         "da" : {
@@ -6681,7 +7241,14 @@
       }
     },
     "HCA" : {
-
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA"
+          }
+        }
+      }
     },
     "HCA %lld days ago" : {
       "localizations" : {
@@ -6945,6 +7512,16 @@
         }
       }
     },
+    "HCA's presentations, Morgenbørs and research" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA's præsentationer, Morgenbørs og analyser"
+          }
+        }
+      }
+    },
     "HCA's research" : {
       "localizations" : {
         "da" : {
@@ -6968,6 +7545,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Health Care"
+          }
+        }
+      }
+    },
+    "Hide stories behind a paywall" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skjul historier bag betalingsmur"
           }
         }
       }
@@ -7101,6 +7688,16 @@
         }
       }
     },
+    "Hold two points to measure the change between them, and turn on RSI, MACD and moving averages." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold på to punkter for at måle ændringen mellem dem, og slå RSI, MACD og glidende gennemsnit til."
+          }
+        }
+      }
+    },
     "Holding" : {
       "localizations" : {
         "da" : {
@@ -7137,6 +7734,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hvor meget de danske medier skriver om hvert børsnoteret selskab, talt i dine nyhedskilder. Sammenlign med aktiekursen for at finde bevægelser uden nyheder og nyheder uden bevægelse."
+          }
+        }
+      }
+    },
+    "How the News tab opens." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sådan åbner fanen Nyheder."
           }
         }
       }
@@ -8317,6 +8924,16 @@
         }
       }
     },
+    "Make the app yours" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gør appen til din"
+          }
+        }
+      }
+    },
     "Managers' transactions" : {
       "localizations" : {
         "da" : {
@@ -9167,6 +9784,16 @@
         }
       }
     },
+    "News from Danish and international media" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyheder fra danske og internationale medier"
+          }
+        }
+      }
+    },
     "News on %@" : {
       "localizations" : {
         "da" : {
@@ -9197,6 +9824,16 @@
         }
       }
     },
+    "News or stocks" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyheder eller aktier"
+          }
+        }
+      }
+    },
     "News with markets" : {
       "localizations" : {
         "da" : {
@@ -9209,6 +9846,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "News with markets"
+          }
+        }
+      }
+    },
+    "Next" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Næste"
           }
         }
       }
@@ -10550,6 +11197,16 @@
         }
       }
     },
+    "Page %lld of %lld" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Side %1$lld af %2$lld"
+          }
+        }
+      }
+    },
     "Paid %@" : {
       "localizations" : {
         "da" : {
@@ -10760,6 +11417,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pharma og biotek"
+          }
+        }
+      }
+    },
+    "Pick topics, country and day. Under Sources you choose your outlets and can hide paywalled stories." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg emner, land og dag. Under Kilder vælger du dine medier og kan skjule historier bag betalingsmur."
+          }
+        }
+      }
+    },
+    "Pick what suits you now. You can change all of it later in Settings." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg det, der passer dig nu. Du kan ændre det hele senere i Indstillinger."
           }
         }
       }
@@ -11016,6 +11693,16 @@
         }
       }
     },
+    "Prices, companies and tools on The market" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurser, virksomheder og værktøjer under Markedet"
+          }
+        }
+      }
+    },
     "Profile" : {
       "localizations" : {
         "da" : {
@@ -11116,6 +11803,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Radar alerts and the briefings arrive as notifications: the morning briefing before the market opens, the evening briefing after the close. Live Activities follow HCA's presentations and Morgenbørs on the Lock Screen and in the Dynamic Island while they're live."
+          }
+        }
+      }
+    },
+    "Radar follows your stocks for you" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radar holder øje med dine aktier for dig"
           }
         }
       }
@@ -12406,6 +13103,16 @@
         }
       }
     },
+    "Set up" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opsætning"
+          }
+        }
+      }
+    },
     "Settings" : {
       "localizations" : {
         "da" : {
@@ -12844,6 +13551,16 @@
         }
       }
     },
+    "Skip" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spring over"
+          }
+        }
+      }
+    },
     "Slide %lld of %lld" : {
       "localizations" : {
         "da" : {
@@ -12974,6 +13691,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start"
+          }
+        }
+      }
+    },
+    "Start in" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start i"
           }
         }
       }
@@ -14065,6 +14792,16 @@
         }
       }
     },
+    "They make up your Radar and your briefing." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De udgør din Radar og din briefing."
+          }
+        }
+      }
+    },
     "This iPhone can't run Apple Intelligence, so the briefing is put together from the data." : {
       "localizations" : {
         "da" : {
@@ -15002,6 +15739,26 @@
         }
       }
     },
+    "Welcome" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velkommen"
+          }
+        }
+      }
+    },
+    "Welcome tour" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velkomsttur"
+          }
+        }
+      }
+    },
     "What happened to my stocks today?" : {
       "localizations" : {
         "da" : {
@@ -15233,6 +15990,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hvem er i medierne i dag?"
+          }
+        }
+      }
+    },
+    "Why a stock moves, and how much the media write about it" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvorfor en aktie bevæger sig, og hvor meget medierne skriver om den"
           }
         }
       }
@@ -15799,6 +16566,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your move per 1 % in C25"
+          }
+        }
+      }
+    },
+    "Your news, your way" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dine nyheder, på din måde"
+          }
+        }
+      }
+    },
+    "Your own radar" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din egen radar"
           }
         }
       }
