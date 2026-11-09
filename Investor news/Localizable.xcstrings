@@ -4,16 +4,6 @@
     "" : {
 
     },
-    "%@ in 7 days" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ på 7 dage"
-          }
-        }
-      }
-    },
     "%@ · Recording" : {
       "localizations" : {
         "da" : {
@@ -2236,6 +2226,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld af %lld selskaber"
+          }
+        }
+      }
+    },
+    "%lld of %lld gained in 7 days" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld af %2$lld fik flere på 7 dage"
           }
         }
       }
@@ -6313,6 +6313,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Følgere på Inderes"
+          }
+        }
+      }
+    },
+    "Followers, median" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Følgere, median"
           }
         }
       }

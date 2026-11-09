@@ -15,8 +15,9 @@ struct ClientsPage: View {
         let reporting7 = clients.filter { $0.reportsSoon != nil }
         let shorted = clients.filter { ($0.short ?? 0) >= 0.5 }
         let attention = clients.flatMap { client in client.attention.map { (client: client, item: $0) } }
-        let followers = clients.compactMap { $0.stock.company?.followersCount }.reduce(0, +)
-        let followerChanges = clients.compactMap { FollowerHistory.shared.change($0.stock.company?.slug, days: 7) }
+        let counts = clients.compactMap { $0.stock.company?.followersCount }.sorted()
+        let medianFollowers = counts.isEmpty ? 0 : counts.count % 2 == 1 ? counts[counts.count / 2] : (counts[counts.count / 2 - 1] + counts[counts.count / 2]) / 2
+        let followerChanges = clients.compactMap { FollowerHistory.shared.change($0.slug, days: 7) }
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
                 BreadthBar(stocks: desk.clients, title: "Today")
@@ -48,12 +49,11 @@ struct ClientsPage: View {
                                 Text("Over 0.5 % of the shares")
                             }
                         }
-                        FactTile(title: Text("Followers on Inderes"), symbol: "person.2.fill") {
-                            figure(followers.formatted(.number.locale(locale)))
+                        FactTile(title: Text("Followers, median"), symbol: "person.2.fill") {
+                            figure(medianFollowers.formatted(.number.locale(locale)))
                         } detail: {
                             if !followerChanges.isEmpty {
-                                let change = followerChanges.reduce(0, +)
-                                Text("\((change > 0 ? "+" : "") + change.formatted(.number.locale(locale))) in 7 days")
+                                Text("\(followerChanges.filter { $0 > 0 }.count) of \(followerChanges.count) gained in 7 days")
                             } else if let first = FollowerHistory.shared.firstDay {
                                 Text("Tracked since \(Browse.dayInline(first, locale: locale))")
                             }

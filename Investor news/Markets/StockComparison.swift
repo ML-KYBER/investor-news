@@ -117,6 +117,9 @@ struct StockComparisonView: View {
         .task(id: companies.compactMap(\.slug).joined(separator: ",")) {
             save()
             await load()
+            if MarketDesk.shared.stocks.isEmpty {
+                await MarketDesk.shared.reloadStocks()
+            }
         }
         .task(id: range.isWeekly) {
             if range.isWeekly, weekly.isEmpty {
@@ -185,7 +188,7 @@ struct StockComparisonView: View {
                         .gridColumnAlignment(.leading)
                     ForEach(Array(companies.enumerated()), id: \.element.slug) { index, company in
                         VStack(spacing: 4) {
-                            CompanyAvatar(company: company, size: 28)
+                            CompanyAvatar(company: withLogo(company), size: 28)
                             Capsule()
                                 .fill(Self.colors[index % Self.colors.count])
                                 .frame(width: 22, height: 3)
@@ -219,6 +222,11 @@ struct StockComparisonView: View {
             }
             .panel()
         }
+    }
+
+    private func withLogo(_ company: Company) -> Company {
+        guard company.squareLogoUrl == nil, let url = MarketDesk.shared.stocks.first(where: { $0.company?.slug == company.slug })?.company?.squareLogoUrl else { return company }
+        return Company(name: company.name, slug: company.slug, squareLogoUrl: url)
     }
 
     private func points(for company: Company) -> [MarketIndex.Point] {

@@ -268,6 +268,9 @@ struct AnalystPage: View {
         if force || !feed.hasLoaded {
             await feed.reload()
         }
+        if desk.stocks.isEmpty {
+            await desk.reloadStocks()
+        }
     }
 
     private func header(_ person: Analyst) -> some View {
@@ -351,10 +354,14 @@ private struct CoverageTile: View {
                 .font(.caption.weight(.semibold))
                 .lineLimit(2, reservesSpace: true)
                 .multilineTextAlignment(.center)
-            if let change {
-                PercentChange(percent: change)
-                    .font(.caption)
+            Group {
+                if let change {
+                    PercentChange(percent: change)
+                } else {
+                    Text(verbatim: " ")
+                }
             }
+            .font(.caption)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)

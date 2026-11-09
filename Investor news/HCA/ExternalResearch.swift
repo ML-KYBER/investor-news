@@ -264,7 +264,7 @@ struct ExternalResearchPage: View {
             }
             ForEach(Browse.groups(shown, by: .month, date: \.createdAt), id: \.start) { group in
                 VStack(alignment: .leading, spacing: 14) {
-                    GroupHeading(title: Text(verbatim: group.start.formatted(.dateTime.month(.wide).year().locale(locale))))
+                    GroupHeading(title: Text(verbatim: month(group.start)))
                     DividedRows(items: group.items) { report in
                         ExternalReportRow(report: report, showsCompany: company == nil)
                     }
@@ -273,5 +273,10 @@ struct ExternalResearchPage: View {
             }
         }
         .pageTitle(Text("Other research houses"))
+    }
+
+    private func month(_ date: Date) -> String {
+        let text = date.formatted(.dateTime.month(.wide).year().locale(locale))
+        return text.prefix(1).uppercased() + text.dropFirst()
     }
 }
