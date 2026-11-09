@@ -159,7 +159,9 @@ struct FollowInvite: View {
                             .background(.white.opacity(0.16), in: .capsule)
                     }
                     .buttonStyle(.plain)
-                    Text("Do you already follow companies on Inderes? Log in, and they join your radar.")
+                    .disabled(true)
+                    .opacity(0.5)
+                    Text("Coming soon. The companies you follow on Inderes will join your radar.")
                         .font(.footnote)
                         .multilineTextAlignment(.center)
                         .opacity(0.7)

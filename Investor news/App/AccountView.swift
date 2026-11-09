@@ -42,8 +42,9 @@ struct AccountView: View {
                     Button {
                         isLoggingInToInderes = true
                     } label: {
-                        SettingsRow("Log in with Inderes", symbol: "person.badge.key.fill")
+                        SettingsRow("Log in with Inderes", symbol: "person.badge.key.fill", value: Text("Coming soon"))
                     }
+                    .disabled(true)
                 }
                 if let problem = inderes.problem {
                     Text(problem.message)

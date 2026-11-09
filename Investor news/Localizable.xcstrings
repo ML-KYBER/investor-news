@@ -198,6 +198,26 @@
         }
       }
     },
+    "Coming soon" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommer snart"
+          }
+        }
+      }
+    },
+    "Coming soon. The companies you follow on Inderes will join your radar." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommer snart. De virksomheder, du følger på Inderes, kommer med i din radar."
+          }
+        }
+      }
+    },
     "Companies today: HCA clients, C25, your stocks and the Nordics" : {
       "localizations" : {
         "da" : {
