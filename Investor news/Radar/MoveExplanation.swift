@@ -57,6 +57,7 @@ struct MoveExplanation {
     let price: Double?
     let turnover: Double?
     let currency: String
+    let isForeign: Bool
 
     private static let quietKinds: Set<AnnouncementKind> = [.buyback, .managers, .shareholder, .meeting]
     private static let tellingOrder: [AnnouncementKind] = [.raised, .lowered, .results, .guidance]
@@ -93,7 +94,7 @@ struct MoveExplanation {
         if let change, let sectorChange, abs(sectorChange) >= 1, change * sectorChange > 0, abs(change) <= 2.5 * abs(sectorChange) {
             return .sector
         }
-        if let change, abs(change) >= 3 {
+        if let change, abs(change) >= 3, !isForeign {
             return .quiet
         }
         return nil
@@ -104,7 +105,7 @@ struct MoveExplanation {
     }
 
     var isNotable: Bool {
-        guard let change else { return false }
+        guard let change, !isForeign || reason != nil else { return false }
         return abs(change) >= 1.5 || announcements.contains(where: \.isTelling)
     }
 
@@ -132,10 +133,11 @@ struct MoveExplanation {
         let posts = news.comments.items.filter { $0.createdAt > start && $0.companies?.contains { $0.slug == slug } == true }
         let events = desk.dayEvents.filter { $0.company?.slug == slug }
         let stock = MediaBarometer.stocks(desk.stocks)[slug]
+        let isForeign = !desk.stocks.isEmpty && stock == nil
         var weighted = 0.0
         var total = 0.0
         var count = 0
-        if let sector {
+        if let sector, !isForeign {
             for other in desk.stocks where other.sector == sector && other.company?.slug != slug {
                 guard let move = other.priceData?.diff1dPercentage, let cap = other.priceData?.marketCap, cap > 0 else { continue }
                 weighted += move * cap
@@ -152,10 +154,11 @@ struct MoveExplanation {
             events: events,
             sectorName: sector,
             sectorChange: count >= 2 && total > 0 ? weighted / total : nil,
-            indexChange: desk.indexes.first { $0.symbol == "OMXC25" }?.priceData?.diff1dprc,
+            indexChange: isForeign ? nil : desk.indexes.first { $0.symbol == "OMXC25" }?.priceData?.diff1dprc,
             price: priceData?.lastPrice ?? stock?.priceData?.lastPrice,
-            turnover: priceData?.dailyTurnover ?? stock?.priceData?.dailyTurnover,
-            currency: priceData?.tradeCurrency ?? stock?.currency ?? "DKK"
+            turnover: isForeign ? nil : priceData?.dailyTurnover ?? stock?.priceData?.dailyTurnover,
+            currency: priceData?.tradeCurrency ?? stock?.currency ?? "DKK",
+            isForeign: isForeign
         )
     }
 
