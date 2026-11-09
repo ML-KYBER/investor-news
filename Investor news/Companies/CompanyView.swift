@@ -56,6 +56,9 @@ struct CompanyView: View {
                             TranscriptCard(presentation: webcast, transcript: resultsTranscript)
                         }
                     }
+                    if let feeds {
+                        CompanyContent(company: company, feeds: feeds, hidden: hero?.id, part: .updates)
+                    }
                     CompanyStatusCard(company: company, isHidden: isNotable(change: change, profile: profile))
                     ReturnsSection(profile: profile)
                     KeyFactsSection(profile: profile) {
@@ -78,7 +81,7 @@ struct CompanyView: View {
                 CompanyMediaSection(company: company)
 
                 if let feeds {
-                    CompanyContent(company: company, feeds: feeds, hidden: hero?.id)
+                    CompanyContent(company: company, feeds: feeds, hidden: hero?.id, part: .library)
                 }
 
                 if let profile {
@@ -109,12 +112,6 @@ struct CompanyView: View {
         }
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                Button {
-                    showsNumbers = true
-                } label: {
-                    Image(systemName: "chart.bar.doc.horizontal")
-                }
-                .accessibilityLabel(Text("Key figures"))
                 Button {
                     showsTools = true
                 } label: {
@@ -715,11 +712,49 @@ private struct KeyFactsSection: View {
 }
 
 private struct CompanyContent: View {
+    enum Part {
+        case updates, library
+    }
+
     let company: Company
     let feeds: CompanyFeeds
     let hidden: String?
+    let part: Part
 
     var body: some View {
+        switch part {
+        case .updates: updates
+        case .library: library
+        }
+    }
+
+    @ViewBuilder private var updates: some View {
+        if !feeds.announcements.items.isEmpty {
+            VStack(alignment: .leading, spacing: 14) {
+                SectionTitle(title: "Announcements") {
+                    CompanyAnnouncementsPage(company: company, feed: feeds.announcements)
+                }
+                DividedRows(items: Array(feeds.announcements.items.prefix(3))) { announcement in
+                    CompanyAnnouncementLine(announcement: announcement)
+                }
+                .panel()
+            }
+        }
+
+        if !feeds.comments.items.isEmpty {
+            VStack(alignment: .leading, spacing: 14) {
+                SectionTitle(title: "News") {
+                    CompanyNewsPage(company: company, feed: feeds.comments)
+                }
+                DividedRows(items: Array(feeds.comments.items.prefix(3))) { report in
+                    NewsLine(report: report)
+                }
+                .panel()
+            }
+        }
+    }
+
+    @ViewBuilder private var library: some View {
         let presentations = feeds.presentations.items.filter { $0.id != hidden }
         if !presentations.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
@@ -764,30 +799,6 @@ private struct CompanyContent: View {
                 }
                 DividedRows(items: Array(feeds.external.items.prefix(3))) { report in
                     ExternalReportRow(report: report, showsCompany: false)
-                }
-                .panel()
-            }
-        }
-
-        if !feeds.comments.items.isEmpty {
-            VStack(alignment: .leading, spacing: 14) {
-                SectionTitle(title: "News") {
-                    CompanyNewsPage(company: company, feed: feeds.comments)
-                }
-                DividedRows(items: Array(feeds.comments.items.prefix(3))) { report in
-                    NewsLine(report: report)
-                }
-                .panel()
-            }
-        }
-
-        if !feeds.announcements.items.isEmpty {
-            VStack(alignment: .leading, spacing: 14) {
-                SectionTitle(title: "Announcements") {
-                    CompanyAnnouncementsPage(company: company, feed: feeds.announcements)
-                }
-                DividedRows(items: Array(feeds.announcements.items.prefix(3))) { announcement in
-                    CompanyAnnouncementLine(announcement: announcement)
                 }
                 .panel()
             }

@@ -291,7 +291,7 @@ struct ChartToolsButton: View {
                 tools.isOn.toggle()
             }
         } label: {
-            Image(systemName: "wrench.and.screwdriver.fill")
+            Image(systemName: "ruler.fill")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(tools.isOn ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
                 .frame(width: 34, height: 34)

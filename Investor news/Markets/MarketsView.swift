@@ -13,16 +13,17 @@ struct MarketsView: View {
         NavigationStack {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 36) {
-                    LiveTVSection()
                     MarketPulse()
                     CompanyBoard()
                     MoversSection(stocks: desk.stocks)
+                    AnnouncementsSection(announcements: desk.announcements)
+                    LiveTVSection()
                     MediaBarometerSection()
                     ExchangeDay()
-                    AnnouncementsSection(announcements: desk.announcements)
-                    CapitalMarketsSection()
                     SectorsSection(stocks: desk.stocks)
+                    CapitalMarketsSection()
                     QuotesSection(quotes: desk.quotes)
+                    ToolsSection()
                 }
                 .padding(.horizontal)
                 .padding(.vertical, 12)
@@ -373,6 +374,24 @@ private enum MarketRoute: Hashable {
         case .meetings: GeneralMeetingsView()
         case .transcripts: TranscriptsPage()
         case .analysis(let tool): AnalysisCompanyPicker(tool: tool)
+        }
+    }
+}
+
+private struct ToolsSection: View {
+    private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            SectionTitle(title: "Tools") {
+                ToolsPage()
+            }
+            LazyVGrid(columns: columns, spacing: 12) {
+                ToolTile(title: "Compare stocks", symbol: "square.split.2x1.fill", route: .compare)
+                ToolTile(title: "Screener", symbol: "line.3.horizontal.decrease.circle.fill", route: .screener)
+                ToolTile(title: "Results season", symbol: "chart.bar.doc.horizontal.fill", route: .season)
+                ToolTile(title: "Stock calendar", symbol: "calendar", route: .stockCalendar)
+            }
         }
     }
 }
