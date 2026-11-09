@@ -288,11 +288,26 @@ private struct StoryRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if let change {
-                ChangePill(percent: change)
-                    .scaleEffect(0.75)
-                    .frame(width: 60)
+                SmallPill(percent: change)
             }
         }
+    }
+}
+
+private struct SmallPill: View {
+    let percent: Double
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        Text(verbatim: percentText(percent, locale: locale))
+            .font(.caption2.weight(.bold))
+            .monospacedDigit()
+            .foregroundStyle(.white)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 7)
+            .padding(.vertical, 3)
+            .background(percent >= 0 ? Color.green : Color.red, in: .capsule)
     }
 }
 
@@ -422,12 +437,14 @@ private struct NewsScene: View {
                 if let lead = stories.first {
                     MockPanel {
                         ContentImage(url: lead.imageURL)
-                            .aspectRatio(16 / 8, contentMode: .fit)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 92)
                             .clipShape(.rect(cornerRadius: 12))
                         OutletStrip(item: lead)
                         Text(verbatim: lead.title)
                             .font(.subheadline.weight(.semibold))
-                            .lineLimit(3)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .id(lead.id)
                     .transition(.opacity)
