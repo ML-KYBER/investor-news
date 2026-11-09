@@ -28,6 +28,7 @@ struct BriefingPane: View {
     @State private var store = BriefingStore.shared
     @State private var watchlist = Watchlist.shared
     @AppStorage(RadarProfile.key) private var profile = RadarProfile.investor
+    @AppStorage(RadarProfile.staffKey) private var isStaff = false
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -136,6 +137,9 @@ struct BriefingPane: View {
             store.start(locale: locale, force: false)
         }
         .onChange(of: profile) {
+            store.start(locale: locale, force: false)
+        }
+        .onChange(of: isStaff) {
             store.start(locale: locale, force: false)
         }
     }

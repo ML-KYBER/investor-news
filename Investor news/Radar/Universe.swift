@@ -11,6 +11,7 @@ final class Universe {
     private(set) var signUps: [String: Int] = [:]
     private(set) var isLoading = false
     private(set) var profile = RadarProfile.current
+    private(set) var includesClients = RadarProfile.isStaff
     let reports = Feed(fetch: { cursor in try await InderesAPI.reports(after: cursor) })
     let morgenbors = Feed(fetch: { cursor in try await InderesAPI.morgenborsEpisodes(after: cursor) })
     private var index: [String: Fact] = [:]
@@ -40,7 +41,7 @@ final class Universe {
     func load(locale: Locale, profile: RadarProfile? = nil, force: Bool = false) async {
         let profile = profile ?? RadarProfile.current
         let language = locale.language.languageCode?.identifier ?? "da"
-        let key = language + "\n" + profile.rawValue
+        let key = language + "\n" + profile.rawValue + (RadarProfile.isStaff ? "\nhca" : "")
         if !force, loadedKey == key, let loadedAt, loadedAt.timeIntervalSinceNow > -300 {
             if facts.isEmpty { rebuild(locale: locale, profile: profile) }
             return
@@ -95,7 +96,7 @@ final class Universe {
         }()
         async let calendarLoad: Void = loadCalendar(force: force)
         _ = await (deskLoad, newsLoad, radarLoad, reportsLoad, morgenborsLoad, calendarLoad)
-        if profile == .hca {
+        if RadarProfile.isStaff {
             await loadSignUps(desk.presentations, force: force)
         }
         rebuild(locale: locale, profile: profile)
@@ -151,6 +152,7 @@ final class Universe {
 
     func rebuild(locale: Locale, profile: RadarProfile = RadarProfile.current, now: Date = .now) {
         self.profile = profile
+        includesClients = RadarProfile.isStaff
         facts = builder(locale: locale, profile: profile, now: now).build()
         index = Dictionary(facts.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         builtAt = now
@@ -176,6 +178,7 @@ final class Universe {
             locale: locale,
             now: now,
             profile: profile,
+            staff: includesClients,
             desk: MarketDesk.shared,
             news: NewsStore.shared,
             radar: RadarStore.shared,

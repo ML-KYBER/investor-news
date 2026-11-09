@@ -11,6 +11,9 @@ struct AccountView: View {
     var body: some View {
         List {
             Section {
+                StaffToggle()
+            }
+            Section {
                 ProfileOptions(profile: $profile)
             } header: {
                 Text("Profile")
@@ -131,6 +134,29 @@ private struct AccountRow: View {
             }
         }
         .padding(.vertical, 2)
+    }
+}
+
+struct StaffToggle: View {
+    @AppStorage(RadarProfile.staffKey) private var isStaff = false
+
+    var body: some View {
+        Toggle(isOn: $isStaff) {
+            HStack(spacing: 14) {
+                Image(systemName: "building.2.crop.circle")
+                    .font(.title2)
+                    .foregroundStyle(.tint)
+                    .frame(width: 36)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("HCA staff")
+                        .font(.headline)
+                    Text("HCA's clients on top of your stocks: who reports, who is in the media, who moved, and sign-ups for events.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .padding(.vertical, 4)
+        }
     }
 }
 

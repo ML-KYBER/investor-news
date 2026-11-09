@@ -1,9 +1,10 @@
 import SwiftUI
 
 enum RadarProfile: String, CaseIterable, Identifiable {
-    case investor, analyst, hca
+    case investor, analyst
 
     static let key = "radarProfile"
+    static let staffKey = "radarHCAStaff"
 
     var id: String { rawValue }
 
@@ -11,11 +12,25 @@ enum RadarProfile: String, CaseIterable, Identifiable {
         RadarProfile(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? .investor
     }
 
+    static var isStaff: Bool {
+        UserDefaults.standard.bool(forKey: staffKey)
+    }
+
+    static var signature: String {
+        current.rawValue + (isStaff ? "+hca" : "")
+    }
+
+    static func migrate() {
+        let defaults = UserDefaults.standard
+        guard defaults.string(forKey: key) == "hca" else { return }
+        defaults.set(true, forKey: staffKey)
+        defaults.set(RadarProfile.investor.rawValue, forKey: key)
+    }
+
     var title: LocalizedStringResource {
         switch self {
         case .investor: "Investor"
         case .analyst: "Analyst"
-        case .hca: "HCA staff"
         }
     }
 
@@ -23,7 +38,6 @@ enum RadarProfile: String, CaseIterable, Identifiable {
         switch self {
         case .investor: "person.crop.circle"
         case .analyst: "chart.bar.doc.horizontal"
-        case .hca: "building.2.crop.circle"
         }
     }
 
@@ -31,7 +45,6 @@ enum RadarProfile: String, CaseIterable, Identifiable {
         switch self {
         case .investor: "person.fill"
         case .analyst: "chart.bar.fill"
-        case .hca: "building.2.fill"
         }
     }
 
@@ -39,7 +52,6 @@ enum RadarProfile: String, CaseIterable, Identifiable {
         switch self {
         case .investor: "Your stocks first, in plain language: prices, reasons and what comes next."
         case .analyst: "Deeper: key figures, sector peers, short interest, transcripts and research summaries."
-        case .hca: "HCA's clients on top of your stocks: who reports, who is in the media, who moved, and sign-ups for events."
         }
     }
 }

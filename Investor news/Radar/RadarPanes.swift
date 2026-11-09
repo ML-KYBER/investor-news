@@ -111,7 +111,7 @@ struct AlertKindsList: View {
     @Binding var kinds: Set<AlertKind>
 
     var body: some View {
-        ForEach(AlertKind.allCases.filter { $0 != .clientMedia || RadarProfile.current == .hca }) { kind in
+        ForEach(AlertKind.allCases.filter { $0 != .clientMedia || RadarProfile.isStaff }) { kind in
             Toggle(isOn: Binding(get: { kinds.contains(kind) }, set: { on in
                 if on {
                     kinds.insert(kind)

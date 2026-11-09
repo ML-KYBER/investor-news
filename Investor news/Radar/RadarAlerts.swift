@@ -255,7 +255,7 @@ enum RadarAlerts {
         }
 
         var unloaded: Set<AlertKind> = []
-        if kinds.contains(.clientMedia), RadarProfile.current == .hca {
+        if kinds.contains(.clientMedia), RadarProfile.isStaff {
             let fetched = try? await InderesAPI.danishStocks()
             if fetched == nil {
                 unloaded.insert(.clientMedia)

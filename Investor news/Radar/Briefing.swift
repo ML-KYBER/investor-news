@@ -228,7 +228,7 @@ struct BriefingPlanner {
             sections.append(Briefing.Section(kind: .stocks, title: L("Your stocks"), facts: own.flatMap { shown($0, limit: 6) }, digests: [:]))
             targets += own.compactMap { Self.target(slug: $0.slug, facts: $0.facts, section: .stocks, now: now) }.prefix(4)
         }
-        if profile == .hca {
+        if universe.includesClients {
             let clients = Self.groups(facts.filter { $0.ring == .client }, now: now)
                 .filter { group in !group.news.isEmpty || (!sinceClose && abs(group.change) >= 3) || group.facts.contains { $0.ref.kind == .calendar && $0.ref.date >= today && $0.ref.date < today.addingTimeInterval((weekend ? 3 : 2) * 86_400) } }
                 .prefix(10)
@@ -238,7 +238,7 @@ struct BriefingPlanner {
             }
         }
 
-        let earningsGroups = own + (profile == .hca ? Self.groups(facts.filter { $0.ring == .client }, now: now) : [])
+        let earningsGroups = own + (universe.includesClients ? Self.groups(facts.filter { $0.ring == .client }, now: now) : [])
         let earnings = earningsGroups.compactMap { group -> FactRef? in
             if let results = group.facts.first(where: { fact in
                 if case .announcement(let announcement) = fact.payload, announcement.kind == .results, fact.ref.date > now.addingTimeInterval(-EarningsReport.after) { return true }
@@ -589,7 +589,7 @@ struct BriefingPlanner {
         if let macro = earliest(facts.filter { $0.ref.kind == .macro && upcoming($0, within: 3) }) {
             return macro
         }
-        if profile == .hca, let client = earliest(facts.filter { $0.ring == .client && upcoming($0, within: 3) }) {
+        if universe.includesClients, let client = earliest(facts.filter { $0.ring == .client && upcoming($0, within: 3) }) {
             return client
         }
         return earliest(facts.filter { $0.ref.kind == .webcast && upcoming($0, within: 4) })
@@ -689,7 +689,7 @@ final class BriefingStore {
 
     private func needsRefresh(locale: Locale) -> Bool {
         let language = locale.language.languageCode?.identifier ?? "da"
-        guard let briefing, briefing.language == language, briefing.profile == RadarProfile.current.rawValue, briefing.variant == BriefingVariant.current(), Calendar.current.isDateInToday(briefing.createdAt) else { return true }
+        guard let briefing, briefing.language == language, briefing.profile == RadarProfile.signature, briefing.variant == BriefingVariant.current(), Calendar.current.isDateInToday(briefing.createdAt) else { return true }
         let age = -briefing.createdAt.timeIntervalSinceNow
         return briefing.isWritten ? age > 3 * 3600 : age > 15 * 60
     }
@@ -788,7 +788,7 @@ final class BriefingStore {
             overview: plan.overview,
             createdAt: .now,
             language: plan.language,
-            profile: plan.profile.rawValue,
+            profile: RadarProfile.signature,
             variant: plan.variant,
             factCount: plan.factCount,
             sourceCount: plan.sourceCount

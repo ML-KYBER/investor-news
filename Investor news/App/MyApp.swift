@@ -9,6 +9,7 @@ import UserNotifications
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        RadarProfile.migrate()
         UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
     }
 

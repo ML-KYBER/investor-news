@@ -204,6 +204,9 @@ struct ProfileSheet: View {
         NavigationStack {
             List {
                 Section {
+                    StaffToggle()
+                }
+                Section {
                     ProfileOptions(profile: $profile) {
                         dismiss()
                     }

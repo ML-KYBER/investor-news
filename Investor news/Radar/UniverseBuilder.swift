@@ -4,6 +4,7 @@ struct UniverseBuilder {
     let locale: Locale
     let now: Date
     let profile: RadarProfile
+    let staff: Bool
     let desk: MarketDesk
     let news: NewsStore
     let radar: RadarStore
@@ -32,7 +33,7 @@ struct UniverseBuilder {
             guard let slug = company.slug, covered.insert(slug).inserted else { continue }
             facts += companyFacts(company, stock: stocks[slug], ring: .own)
         }
-        if profile == .hca {
+        if staff {
             for stock in desk.clients.sorted(by: { ($0.priceData?.marketCap ?? 0) > ($1.priceData?.marketCap ?? 0) }) {
                 guard let summary = stock.company?.summary.company, let slug = summary.slug, covered.insert(slug).inserted else { continue }
                 facts += companyFacts(summary, stock: stocks[slug], ring: .client)
