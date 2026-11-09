@@ -125,7 +125,7 @@ struct MarketPulse: View {
                 .scrollClipDisabled()
                 VStack(alignment: .leading, spacing: 14) {
                     NavigationLink {
-                        IndexesView()
+                        IndexOverview(index: index)
                     } label: {
                         VStack(alignment: .leading, spacing: 14) {
                             PulseFigure(index: index)
