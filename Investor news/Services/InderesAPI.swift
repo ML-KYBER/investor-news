@@ -101,10 +101,10 @@ enum InderesAPI {
         let query = """
             query($slug: String) {
               company(companySlug: $slug) {
-                name description websiteUrl isCoveredBy
+                name description websiteUrl isCoveredBy followersCount
                 sector { sectorname industry }
                 marketData { marketCap numberOfShares }
-                analysts { name }
+                analysts { name slug }
                 topOwners { source holders { name capitalPercent votingPowerPercent } }
                 agmInvitations { agmDate isExtra locationCity locationVenue registrationEnd invitationLink }
                 insiderTransactions { edges { node { id insider position type volume price date } } }
@@ -182,7 +182,7 @@ enum InderesAPI {
     }
 
     static func companyAnnouncements(_ slug: String, language: String, after cursor: String?) async throws -> Page<Announcement> {
-        let fields = "... on Content { id title createdAt imgUrl lang htmlBody authors { name } publishers { name } } ... on StockExchangeRelease { reportUrl category guidanceDirection } ... on PressRelease { reportUrl }"
+        let fields = "... on Content { id title createdAt imgUrl lang htmlBody authors { name slug } publishers { name } } ... on StockExchangeRelease { reportUrl category guidanceDirection } ... on PressRelease { reportUrl }"
         let page: Page<Announcement> = try await companyContent(slug, types: ["STOCK_EXCHANGE_RELEASE", "PRESS_RELEASE"], fields: fields, after: cursor)
         let translated = Set(page.items.filter { $0.report.lang == language }.map(\.report.createdAt))
         return Page(items: page.items.filter { $0.report.lang == language || !translated.contains($0.report.createdAt) }, nextCursor: page.nextCursor)
@@ -227,9 +227,9 @@ enum InderesAPI {
         return payload.feedContent.page
     }
 
-    private static let videoFields = "... on VideoInterface { id title imgUrl liveTime isLive videoEmbedUrl htmlBody pageUrl } ... on Content { publishers { name } companies { name slug squareLogoUrl } } ... on Webcast { transcript { speakers { speakerId } } }"
+    static let videoFields = "... on VideoInterface { id title imgUrl liveTime isLive videoEmbedUrl htmlBody pageUrl } ... on Content { publishers { name } companies { name slug squareLogoUrl } } ... on Webcast { transcript { speakers { speakerId } } }"
 
-    private static let reportFields = "... on Content { id title createdAt imgUrl htmlBody authors { name } publishers { name } companies { name slug squareLogoUrl } } ... on CompanyReport { reportUrl }"
+    static let reportFields = "... on Content { id title createdAt imgUrl htmlBody authors { name slug } publishers { name } companies { name slug squareLogoUrl } } ... on CompanyReport { reportUrl }"
 
     static func send<Variables: Encodable, Payload: Decodable>(query: String, variables: Variables) async throws -> Payload {
         var request = URLRequest(url: endpoint)
@@ -265,7 +265,7 @@ enum InderesAPI {
         query($after: String) {
           companyReports(first: 20, after: $after, publishers: ["HC Andersen Capital"]) {
             pageInfo { hasNextPage endCursor }
-            edges { node { id title createdAt imgUrl htmlBody authors { name } companies { name slug squareLogoUrl } ... on CompanyReport { reportUrl } } }
+            edges { node { id title createdAt imgUrl htmlBody authors { name slug } companies { name slug squareLogoUrl } ... on CompanyReport { reportUrl } } }
           }
         }
         """
@@ -274,7 +274,7 @@ enum InderesAPI {
         query($after: String) {
           feedContent(first: 20, after: $after, filter: {types: [ANALYST_COMMENT], regions: [DENMARK]}) {
             pageInfo { hasNextPage endCursor }
-            edges { node { ... on Content { id title createdAt imgUrl htmlBody authors { name } publishers { name } companies { name slug squareLogoUrl } } } }
+            edges { node { ... on Content { id title createdAt imgUrl htmlBody authors { name slug } publishers { name } companies { name slug squareLogoUrl } } } }
           }
         }
         """

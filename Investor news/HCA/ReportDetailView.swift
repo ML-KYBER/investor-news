@@ -7,12 +7,6 @@ struct ReportDetailView: View {
     @State private var isReading = false
     @State private var list = ReadingList.shared
 
-    private var authors: String {
-        let formatter = ListFormatter()
-        formatter.locale = locale
-        return formatter.string(from: (report.authors ?? []).map(\.name)) ?? ""
-    }
-
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -28,10 +22,9 @@ struct ReportDetailView: View {
                         .foregroundStyle(.secondary)
                     Text(report.title)
                         .font(.title2.weight(.semibold))
-                    if !authors.isEmpty {
-                        Text(authors)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                    if let authors = report.authors, !authors.isEmpty {
+                        AuthorLinks(authors: authors)
+                            .padding(.top, 4)
                     }
                 }
 

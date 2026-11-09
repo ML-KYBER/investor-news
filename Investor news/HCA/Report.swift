@@ -9,6 +9,7 @@ nonisolated struct Company: Codable, Hashable {
 nonisolated struct Report: Identifiable, Codable, Published {
     nonisolated struct Name: Codable {
         let name: String
+        var slug: String? = nil
     }
 
     let id: String
@@ -21,6 +22,7 @@ nonisolated struct Report: Identifiable, Codable, Published {
     let companies: [Company]?
     let reportUrl: URL?
     var lang: String?
+    var preview: String? = nil
 
     var company: Company? {
         companies?.first { $0.squareLogoUrl != nil }

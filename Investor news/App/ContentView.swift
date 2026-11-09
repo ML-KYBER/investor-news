@@ -156,7 +156,7 @@ extension ContentView {
     }
 }
 
-private struct ContentDetail: View {
+struct ContentDetail: View {
     let hit: SearchHit
 
     var body: some View {
@@ -197,6 +197,12 @@ private enum DebugScreen: Identifiable {
     case pulse
     case companies
     case board
+    case team
+    case analyst(String)
+    case external
+    case externalCompany(String)
+    case season
+    case compare
 
     init?(argument: String) {
         if argument.hasPrefix("company/") {
@@ -239,6 +245,18 @@ private enum DebugScreen: Identifiable {
             self = .companies
         } else if argument == "board" {
             self = .board
+        } else if argument == "team" {
+            self = .team
+        } else if argument.hasPrefix("analyst/") {
+            self = .analyst(String(argument.dropFirst(8)))
+        } else if argument == "external" {
+            self = .external
+        } else if argument.hasPrefix("external/") {
+            self = .externalCompany(String(argument.dropFirst(9)))
+        } else if argument == "season" {
+            self = .season
+        } else if argument == "compare" {
+            self = .compare
         } else {
             return nil
         }
@@ -266,6 +284,12 @@ private enum DebugScreen: Identifiable {
         case .pulse: "pulse"
         case .companies: "companies"
         case .board: "board"
+        case .team: "team"
+        case .analyst(let slug): "analyst-" + slug
+        case .external: "external"
+        case .externalCompany(let slug): "external-" + slug
+        case .season: "season"
+        case .compare: "compare"
         }
     }
 
@@ -292,6 +316,12 @@ private enum DebugScreen: Identifiable {
         case .pulse: DebugPulse()
         case .companies: CompaniesPage()
         case .board: DebugBoard()
+        case .team: TeamPage()
+        case .analyst(let slug): AnalystPage(slug: slug)
+        case .external: ExternalResearchPage()
+        case .externalCompany(let slug): ExternalResearchPage(company: Company(name: slug.replacingOccurrences(of: "-", with: " "), slug: slug, squareLogoUrl: nil))
+        case .season: ResultsSeasonView()
+        case .compare: StockComparisonView()
         }
     }
 }

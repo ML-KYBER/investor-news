@@ -15,6 +15,8 @@ struct ClientsPage: View {
         let reporting7 = clients.filter { $0.reportsSoon != nil }
         let shorted = clients.filter { ($0.short ?? 0) >= 0.5 }
         let attention = clients.flatMap { client in client.attention.map { (client: client, item: $0) } }
+        let followers = clients.compactMap { $0.stock.company?.followersCount }.reduce(0, +)
+        let followerChanges = clients.compactMap { FollowerHistory.shared.change($0.stock.company?.slug, days: 7) }
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
                 BreadthBar(stocks: desk.clients, title: "Today")
@@ -46,6 +48,16 @@ struct ClientsPage: View {
                                 Text("Over 0.5 % of the shares")
                             }
                         }
+                        FactTile(title: Text("Followers on Inderes"), symbol: "person.2.fill") {
+                            figure(followers.formatted(.number.locale(locale)))
+                        } detail: {
+                            if !followerChanges.isEmpty {
+                                let change = followerChanges.reduce(0, +)
+                                Text("\((change > 0 ? "+" : "") + change.formatted(.number.locale(locale))) in 7 days")
+                            } else if let first = FollowerHistory.shared.firstDay {
+                                Text("Tracked since \(Browse.dayInline(first, locale: locale))")
+                            }
+                        }
                     }
                     if !attention.isEmpty {
                         VStack(alignment: .leading, spacing: 14) {
@@ -66,6 +78,7 @@ struct ClientsPage: View {
                         Picker("Order", selection: $order) {
                             Text("Attention").tag(ClientOrder.attention)
                             Text("Today's move").tag(ClientOrder.change)
+                            Text("Followers").tag(ClientOrder.followers)
                             Text("Name").tag(ClientOrder.name)
                         }
                         .pickerStyle(.segmented)
@@ -121,6 +134,8 @@ struct ClientsPage: View {
             }
         case .change:
             clients.sorted { ($0.stock.dayChange ?? -.infinity) > ($1.stock.dayChange ?? -.infinity) }
+        case .followers:
+            clients.sorted { ($0.stock.company?.followersCount ?? 0) > ($1.stock.company?.followersCount ?? 0) }
         case .name:
             clients.sorted { $0.stock.title.localizedCaseInsensitiveCompare($1.stock.title) == .orderedAscending }
         }
@@ -235,6 +250,9 @@ private struct ClientHealthRow: View {
                             if let short = client.short, short > 0 {
                                 fact("Short", CompanyFormat.percent(short, locale: locale))
                             }
+                            if let count = client.stock.company?.followersCount {
+                                followers(count, change: FollowerHistory.shared.change(client.slug, days: 7))
+                            }
                         }
                         HStack(spacing: 10) {
                             if let count = client.buzz?.week.count, count > 0 {
@@ -271,6 +289,26 @@ private struct ClientHealthRow: View {
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Weekly report"))
         }
+    }
+
+    private func followers(_ count: Int, change: Int?) -> some View {
+        HStack(spacing: 3) {
+            Image(systemName: "person.2.fill")
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            Text(verbatim: count.formatted(.number.locale(locale)))
+                .fontWeight(.semibold)
+                .monospacedDigit()
+            if let change, change != 0 {
+                Text(verbatim: (change > 0 ? "+" : "") + change.formatted(.number.locale(locale)))
+                    .monospacedDigit()
+                    .foregroundStyle(change > 0 ? .green : .red)
+            }
+        }
+        .font(.caption)
+        .lineLimit(1)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text("\(count) followers on Inderes"))
     }
 
     private func fact(_ label: String, _ value: String, tint: Color = .primary) -> some View {

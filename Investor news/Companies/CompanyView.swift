@@ -81,7 +81,7 @@ struct CompanyView: View {
                 }
 
                 if let profile {
-                    AboutSection(profile: profile)
+                    AboutSection(profile: profile, slug: company.slug)
                     if !profile.owners.isEmpty {
                         VStack(alignment: .leading, spacing: 14) {
                             if profile.owners.count > 5 {
@@ -211,6 +211,7 @@ private struct CompanyFeeds {
     let presentations: Feed<Presentation>
     let videos: Feed<Presentation>
     let research: Feed<Report>
+    let external: Feed<Report>
     let announcements: Feed<Announcement>
 
     init(slug: String, language: String) {
@@ -218,6 +219,7 @@ private struct CompanyFeeds {
         presentations = Feed { cursor in try await InderesAPI.companyPresentations(slug, after: cursor) }
         videos = Feed { cursor in try await InderesAPI.companyVideos(slug, after: cursor) }
         research = Feed { cursor in try await InderesAPI.companyReports(slug, after: cursor) }
+        external = Feed { cursor in try await InderesAPI.companyExternalReports(slug, after: cursor) }
         announcements = Feed { cursor in try await InderesAPI.companyAnnouncements(slug, language: language, after: cursor) }
     }
 
@@ -235,6 +237,7 @@ private struct CompanyFeeds {
             group.addTask { @MainActor in await presentations.reload() }
             group.addTask { @MainActor in await videos.reload() }
             group.addTask { @MainActor in await research.reload() }
+            group.addTask { @MainActor in await external.reload() }
             group.addTask { @MainActor in await announcements.reload() }
         }
     }
@@ -751,6 +754,18 @@ private struct CompanyContent: View {
             }
         }
 
+        if !feeds.external.items.isEmpty {
+            VStack(alignment: .leading, spacing: 14) {
+                SectionTitle(title: "Other research houses") {
+                    ExternalResearchPage(company: company, feed: feeds.external)
+                }
+                DividedRows(items: Array(feeds.external.items.prefix(3))) { report in
+                    ExternalReportRow(report: report, showsCompany: false)
+                }
+                .panel()
+            }
+        }
+
         if !feeds.comments.items.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
                 SectionTitle(title: "News") {
@@ -797,12 +812,12 @@ private struct CompanyContent: View {
 
 private struct AboutSection: View {
     let profile: CompanyProfile
+    let slug: String?
     @Environment(\.locale) private var locale
     @State private var isExpanded = false
 
     var body: some View {
         let description = profile.description?.htmlPlainText ?? ""
-        let analysts = (profile.analysts ?? []).map(\.name)
         VStack(alignment: .leading, spacing: 14) {
             SectionTitle(title: "About")
             VStack(alignment: .leading, spacing: 14) {
@@ -841,8 +856,32 @@ private struct AboutSection: View {
                     if let isin = profile.defaultInstrument?.isin {
                         fact("ISIN", value: Text(verbatim: isin))
                     }
-                    if !analysts.isEmpty {
-                        fact(analysts.count == 1 ? "Analyst" : "Analysts", value: Text(verbatim: joined(analysts)))
+                    if let followers = profile.followersCount {
+                        fact("Followers on Inderes", value: followersText(followers))
+                    }
+                    ForEach(profile.analysts ?? [], id: \.name) { analyst in
+                        if let slug = analyst.slug {
+                            NavigationLink {
+                                AnalystPage(slug: slug)
+                            } label: {
+                                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                                    Text("Analyst")
+                                        .foregroundStyle(.secondary)
+                                    Spacer(minLength: 8)
+                                    Text(verbatim: analyst.name)
+                                        .fontWeight(.medium)
+                                        .foregroundStyle(.tint)
+                                    Image(systemName: "chevron.right")
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(.tertiary)
+                                }
+                                .font(.subheadline)
+                                .contentShape(.rect)
+                            }
+                            .buttonStyle(.plain)
+                        } else {
+                            fact("Analyst", value: Text(verbatim: analyst.name))
+                        }
                     }
                 }
                 if let website = profile.website {
@@ -875,9 +914,11 @@ private struct AboutSection: View {
         .font(.subheadline)
     }
 
-    private func joined(_ names: [String]) -> String {
-        let formatter = ListFormatter()
-        formatter.locale = locale
-        return formatter.string(from: names) ?? ""
+    private func followersText(_ count: Int) -> Text {
+        let total = count.formatted(.number.locale(locale))
+        if let change = FollowerHistory.shared.change(slug, days: 30), change != 0 {
+            return Text("\(total), \((change > 0 ? "+" : "") + change.formatted(.number.locale(locale))) in 30 days")
+        }
+        return Text(verbatim: total)
     }
 }

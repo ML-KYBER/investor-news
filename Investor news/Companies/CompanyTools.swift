@@ -57,6 +57,11 @@ struct CompanyToolsView: View {
                                 CompanyToolTile(title: "Compare with C25", symbol: "chart.xyaxis.line", detail: Text("Against the market"))
                             }
                         }
+                        tool {
+                            StockComparisonView(companies: [company])
+                        } label: {
+                            CompanyToolTile(title: "Compare stocks", symbol: "square.split.2x1.fill", detail: Text("Side by side with others"))
+                        }
                         if let sector = profile.sector?.sectorname {
                             tool {
                                 PeersView(company: company, sector: sector)
@@ -472,7 +477,7 @@ private struct MeetingLine: View {
     }
 }
 
-private enum CompareRange: String, CaseIterable, Identifiable {
+enum CompareRange: String, CaseIterable, Identifiable {
     case month, quarter, ytd, year, threeYears, fiveYears
 
     var id: String { rawValue }
@@ -634,7 +639,7 @@ struct CompareView: View {
             .minimumScaleFactor(0.6)
     }
 
-    private static func normalized(_ points: [MarketIndex.Point]) -> [MarketIndex.Point] {
+    static func normalized(_ points: [MarketIndex.Point]) -> [MarketIndex.Point] {
         guard let base = points.first?.value, base > 0 else { return [] }
         let step = max(1, points.count / 260)
         var sampled = stride(from: 0, to: points.count, by: step).map { points[$0] }

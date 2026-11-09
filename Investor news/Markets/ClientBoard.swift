@@ -56,7 +56,7 @@ struct ClientHealth: Identifiable {
 }
 
 enum ClientOrder: CaseIterable, Identifiable {
-    case attention, change, name
+    case attention, change, followers, name
 
     var id: Self { self }
 }

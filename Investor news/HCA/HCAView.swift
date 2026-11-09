@@ -177,6 +177,22 @@ struct HCAView: View {
                         SymbolTile(symbol: "doc.text")
                     }
                 }
+                Divider()
+                NavigationLink {
+                    ExternalResearchPage()
+                } label: {
+                    ArchiveRow(title: "Other research houses", subtitle: "ABG, Nordea and others on Danish companies") {
+                        SymbolTile(symbol: "building.columns")
+                    }
+                }
+                Divider()
+                NavigationLink {
+                    TeamPage()
+                } label: {
+                    ArchiveRow(title: "HCA team", subtitle: "Analysts, coverage and contact") {
+                        SymbolTile(symbol: "person.2.fill")
+                    }
+                }
             }
         }
     }

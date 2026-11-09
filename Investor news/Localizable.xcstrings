@@ -4,6 +4,16 @@
     "" : {
 
     },
+    "%@ in 7 days" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ på 7 dage"
+          }
+        }
+      }
+    },
     "%@ · Recording" : {
       "localizations" : {
         "da" : {
@@ -479,6 +489,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Radar alerts and the morning briefing arrive as notifications. Live Activities follow HCA's presentations and Morgenbørs on the Lock Screen and in the Dynamic Island while they're live."
+          }
+        }
+      }
+    },
+    "Read the full report" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Læs hele analysen"
+          }
+        }
+      }
+    },
+    "Read the full report from %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Læs hele analysen fra %@"
           }
         }
       }
@@ -1155,6 +1185,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@ %3$@: %4$@"
+          }
+        }
+      }
+    },
+    "%@, %@ in 30 days" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ på 30 dage"
           }
         }
       }
@@ -1860,12 +1900,62 @@
         }
       }
     },
+    "%lld fell" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld faldt"
+          }
+        }
+      }
+    },
     "%lld followed" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld fulgt"
+          }
+        }
+      }
+    },
+    "%lld followers on Inderes" : {
+      "localizations" : {
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld følger på Inderes"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld følgere på Inderes"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld follower on Inderes"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld followers on Inderes"
+                }
+              }
+            }
           }
         }
       }
@@ -2150,6 +2240,16 @@
         }
       }
     },
+    "%lld of %lld reported" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld af %2$lld har aflagt"
+          }
+        }
+      }
+    },
     "%lld of %lld sources" : {
       "localizations" : {
         "da" : {
@@ -2380,6 +2480,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld rising"
+          }
+        }
+      }
+    },
+    "%lld rose" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld steg"
           }
         }
       }
@@ -3015,6 +3125,16 @@
         }
       }
     },
+    "ABG, Nordea and others on Danish companies" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ABG, Nordea og andre om danske virksomheder"
+          }
+        }
+      }
+    },
     "About" : {
       "localizations" : {
         "da" : {
@@ -3083,12 +3203,32 @@
         }
       }
     },
+    "Add" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilføj"
+          }
+        }
+      }
+    },
     "Add companies" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tilføj virksomheder"
+          }
+        }
+      }
+    },
+    "Add company" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilføj virksomhed"
           }
         }
       }
@@ -3552,6 +3692,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Analytikere"
+          }
+        }
+      }
+    },
+    "Analysts, coverage and contact" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analytikere, dækning og kontakt"
           }
         }
       }
@@ -4031,6 +4181,16 @@
         }
       }
     },
+    "Biggest reactions" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Største reaktioner"
+          }
+        }
+      }
+    },
     "Board member" : {
       "localizations" : {
         "da" : {
@@ -4352,6 +4512,16 @@
         }
       }
     },
+    "Call" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ring op"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "da" : {
@@ -4551,6 +4721,16 @@
         }
       }
     },
+    "Choose up to four companies to compare their returns and key figures." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg op til fire virksomheder og sammenlign afkast og nøgletal."
+          }
+        }
+      }
+    },
     "Clear" : {
       "localizations" : {
         "da" : {
@@ -4625,6 +4805,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Closes at %@"
+          }
+        }
+      }
+    },
+    "Coming up" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommende"
           }
         }
       }
@@ -4747,6 +4937,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Virksomhedspræsentation"
+          }
+        }
+      }
+    },
+    "Compare stocks" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sammenlign aktier"
           }
         }
       }
@@ -4874,6 +5074,46 @@
         }
       }
     },
+    "Covers %lld companies" : {
+      "localizations" : {
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dækker %lld virksomhed"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dækker %lld virksomheder"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Covers %lld company"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Covers %lld companies"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Crypto" : {
       "localizations" : {
         "da" : {
@@ -4938,6 +5178,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Daily reference rates from the ECB, Statistics Denmark and the US Treasury. Brent from the US EIA via FRED, Bitcoin live from Coinbase."
+          }
+        }
+      }
+    },
+    "Danish companies" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danske virksomheder"
           }
         }
       }
@@ -5666,6 +5916,16 @@
         }
       }
     },
+    "Every report, the reaction and HCA's comments" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle regnskaber, reaktionen og HCA's kommentarer"
+          }
+        }
+      }
+    },
     "Everything the briefing, the company status and Ask Radar can use right now. The model never sees anything that is not on this page." : {
       "localizations" : {
         "da" : {
@@ -5776,6 +6036,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fed rate decision"
+          }
+        }
+      }
+    },
+    "Fell most" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faldt mest"
           }
         }
       }
@@ -6023,6 +6293,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fulgte virksomheder"
+          }
+        }
+      }
+    },
+    "Followers" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Følgere"
+          }
+        }
+      }
+    },
+    "Followers on Inderes" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Følgere på Inderes"
           }
         }
       }
@@ -6494,6 +6784,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "HCA-medarbejder"
+          }
+        }
+      }
+    },
+    "HCA team" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HCA-teamet"
           }
         }
       }
@@ -8847,6 +9147,16 @@
         }
       }
     },
+    "Next: %@ %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Næste: %1$@ %2$@"
+          }
+        }
+      }
+    },
     "No announcements" : {
       "localizations" : {
         "da" : {
@@ -9213,6 +9523,16 @@
         }
       }
     },
+    "No people found" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen personer fundet"
+          }
+        }
+      }
+    },
     "No prices for the period yet" : {
       "localizations" : {
         "da" : {
@@ -9269,6 +9589,16 @@
         }
       }
     },
+    "No research from other houses" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen analyser fra andre huse"
+          }
+        }
+      }
+    },
     "No research yet" : {
       "localizations" : {
         "da" : {
@@ -9285,6 +9615,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingen resultater"
+          }
+        }
+      }
+    },
+    "No results in this period." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen regnskaber i perioden."
           }
         }
       }
@@ -9559,6 +9899,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Intet nyt siden fredag: %@"
+          }
+        }
+      }
+    },
+    "Nothing published yet" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet udgivet endnu"
           }
         }
       }
@@ -9949,6 +10299,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Other events"
+          }
+        }
+      }
+    },
+    "Other house" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andet hus"
+          }
+        }
+      }
+    },
+    "Other houses" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andre huse"
+          }
+        }
+      }
+    },
+    "Other research houses" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andre analysehuse"
           }
         }
       }
@@ -10377,6 +10757,26 @@
         }
       }
     },
+    "Presentation" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Præsentation"
+          }
+        }
+      }
+    },
+    "Presentation and transcript" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Præsentation og transskription"
+          }
+        }
+      }
+    },
     "Presentations" : {
       "localizations" : {
         "da" : {
@@ -10451,6 +10851,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kun kursudvikling, uden udbytte, kurtage og skat."
+          }
+        }
+      }
+    },
+    "Price development without dividends, against C25. Key figures from Inderes; P/E and P/S use the latest reported year." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kursudvikling uden udbytte, mod C25. Nøgletal fra Inderes; P/E og P/S bruger seneste regnskabsår."
           }
         }
       }
@@ -10675,6 +11085,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Renter og valuta"
+          }
+        }
+      }
+    },
+    "Reaction is the share's move on the report day. Reports from the last six weeks and the next five, from Inderes." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reaktionen er aktiens bevægelse på regnskabsdagen. Regnskaber fra de seneste seks uger og de næste fem, fra Inderes."
+          }
+        }
+      }
+    },
+    "Reactions" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reaktioner"
           }
         }
       }
@@ -10980,6 +11410,16 @@
         }
       }
     },
+    "Remove %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fjern %@"
+          }
+        }
+      }
+    },
     "Remove from reading list" : {
       "localizations" : {
         "da" : {
@@ -11012,6 +11452,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rapport (PDF)"
+          }
+        }
+      }
+    },
+    "Reported" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aflagt"
           }
         }
       }
@@ -11090,6 +11540,36 @@
         }
       }
     },
+    "Research from %@, published on Inderes. It is not HCA research." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyse fra %@, udgivet på Inderes. Det er ikke en analyse fra HCA."
+          }
+        }
+      }
+    },
+    "Research from another house, published on Inderes. It is not HCA research." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyse fra et andet analysehus, udgivet på Inderes. Det er ikke en analyse fra HCA."
+          }
+        }
+      }
+    },
+    "Research from other houses on Danish companies, as published on Inderes. HCA's own research comes first under Research." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyser af danske virksomheder fra andre analysehuse, som de udgives på Inderes. HCA's egne analyser står først under Analyser."
+          }
+        }
+      }
+    },
     "Reset" : {
       "localizations" : {
         "da" : {
@@ -11132,6 +11612,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Regnskabsdag"
+          }
+        }
+      }
+    },
+    "Results season" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regnskabssæson"
           }
         }
       }
@@ -11384,6 +11874,16 @@
         }
       }
     },
+    "Rose most" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steg mest"
+          }
+        }
+      }
+    },
     "Routine: %@" : {
       "localizations" : {
         "da" : {
@@ -11549,6 +12049,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Søg i nyheder"
+          }
+        }
+      }
+    },
+    "Search other houses" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Søg i andre analysehuse"
           }
         }
       }
@@ -12140,6 +12650,16 @@
         }
       }
     },
+    "Side by side with others" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Side om side med andre"
+          }
+        }
+      }
+    },
     "Sign up" : {
       "localizations" : {
         "da" : {
@@ -12713,6 +13233,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tax rate"
+          }
+        }
+      }
+    },
+    "Team" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Team"
           }
         }
       }
@@ -13655,6 +14185,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tophistorier"
+          }
+        }
+      }
+    },
+    "Tracked since %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Måles siden %@"
           }
         }
       }

@@ -10,6 +10,7 @@ struct ListedCompany: Decodable {
     let slug: String?
     let squareLogoUrl: URL?
     let isCoveredBy: [String]?
+    let followersCount: Int?
     let sector: Sector?
 
     var summary: CompanySummary {
@@ -242,7 +243,7 @@ enum AnnouncementKind: String, CaseIterable, Identifiable {
 }
 
 extension InderesAPI {
-    private static let listedCompanyFields = "company { id name slug squareLogoUrl isCoveredBy sector { sectorname } }"
+    private static let listedCompanyFields = "company { id name slug squareLogoUrl isCoveredBy followersCount sector { sectorname } }"
     private static let stockFields = "id name symbol segment marketplace { name } priceData { lastPrice diff1dPercentage diff1mPercentage diff1yPercentage marketCap dailyTurnover tradeCurrency } fundamentalData { eps sales ebit dividend } \(listedCompanyFields)"
 
     static func danishStocks() async throws -> [DanishStock] {

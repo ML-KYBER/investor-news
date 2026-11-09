@@ -353,7 +353,7 @@ private struct ReturnFigure: View {
 }
 
 private enum MarketRoute: Hashable {
-    case tools, indexes, companies, screener, announcements, shorts, stockCalendar, dividendCalendar, rates, macro, listings, meetings, transcripts
+    case tools, indexes, companies, season, compare, screener, announcements, shorts, stockCalendar, dividendCalendar, rates, macro, listings, meetings, transcripts
     case analysis(AnalysisTool)
 
     @ViewBuilder
@@ -362,6 +362,8 @@ private enum MarketRoute: Hashable {
         case .tools: ToolsPage()
         case .indexes: IndexesView()
         case .companies: CompaniesPage()
+        case .season: ResultsSeasonView()
+        case .compare: StockComparisonView()
         case .screener: ScreenerView()
         case .announcements: AnnouncementsView()
         case .shorts: ShortsView()
@@ -397,6 +399,8 @@ struct ToolsPage: View {
                 LazyVGrid(columns: columns, spacing: 12) {
                     ToolTile(title: "Markets", symbol: "chart.bar.fill", route: .indexes)
                     ToolTile(title: "Companies", symbol: "building.2.fill", route: .companies)
+                    ToolTile(title: "Results season", symbol: "chart.bar.doc.horizontal.fill", route: .season)
+                    ToolTile(title: "Compare stocks", symbol: "square.split.2x1.fill", route: .compare)
                     ToolTile(title: "Screener", symbol: "line.3.horizontal.decrease.circle.fill", route: .screener)
                     ToolTile(title: "Company announcements", symbol: "megaphone.fill", route: .announcements)
                     ToolTile(title: "Short positions", symbol: "chart.line.downtrend.xyaxis", route: .shorts)

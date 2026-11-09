@@ -158,6 +158,7 @@ struct CompanyProfile: Decodable {
     let description: String?
     let websiteUrl: String?
     let isCoveredBy: [String]?
+    let followersCount: Int?
     let sector: Sector?
     let marketData: MarketData?
     let analysts: [Report.Name]?

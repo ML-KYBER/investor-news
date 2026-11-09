@@ -4,7 +4,7 @@ import SwiftUI
 @Observable
 final class GlobalSearch {
     enum Scope: CaseIterable, Identifiable {
-        case all, companies, presentations, transcripts, research, comments, videos
+        case all, companies, presentations, transcripts, research, external, comments, videos
 
         var id: Self { self }
 
@@ -15,6 +15,7 @@ final class GlobalSearch {
             case .presentations: "Presentations"
             case .transcripts: "Transcripts"
             case .research: "Research"
+            case .external: "Other houses"
             case .comments: "News"
             case .videos: "Videos"
             }
@@ -27,6 +28,7 @@ final class GlobalSearch {
             case .presentations: "Search presentations"
             case .transcripts: "Search transcripts"
             case .research: "Search research"
+            case .external: "Search other houses"
             case .comments: "Search news"
             case .videos: "Search videos"
             }
@@ -36,16 +38,17 @@ final class GlobalSearch {
     struct Results {
         let presentations: Feed<Presentation>
         let research: Feed<Report>
+        let external: Feed<Report>
         let comments: Feed<Report>
         let videos: Feed<Presentation>
         let transcripts: Feed<TranscriptHit>
 
         var hasLoaded: Bool {
-            presentations.hasLoaded && research.hasLoaded && comments.hasLoaded && videos.hasLoaded && transcripts.hasLoaded
+            presentations.hasLoaded && research.hasLoaded && external.hasLoaded && comments.hasLoaded && videos.hasLoaded && transcripts.hasLoaded
         }
 
         var isEmpty: Bool {
-            presentations.items.isEmpty && research.items.isEmpty && comments.items.isEmpty && videos.items.isEmpty && transcripts.items.isEmpty
+            presentations.items.isEmpty && research.items.isEmpty && external.items.isEmpty && comments.items.isEmpty && videos.items.isEmpty && transcripts.items.isEmpty
         }
     }
 
@@ -103,6 +106,7 @@ final class GlobalSearch {
         let results = Results(
             presentations: Feed { try await InderesAPI.searchPresentations(term, after: $0) },
             research: Feed { try await InderesAPI.searchReports(term, after: $0) },
+            external: Feed { try await InderesAPI.externalReports(search: term, after: $0) },
             comments: Feed { try await InderesAPI.searchComments(term, after: $0) },
             videos: Feed { try await InderesAPI.searchVideos(term, after: $0) },
             transcripts: Feed { _ in Page(items: try await InderesAPI.transcripts(search: term), nextCursor: nil) }
@@ -113,6 +117,7 @@ final class GlobalSearch {
         await withDiscardingTaskGroup { group in
             group.addTask { @MainActor in await results.presentations.reload() }
             group.addTask { @MainActor in await results.research.reload() }
+            group.addTask { @MainActor in await results.external.reload() }
             group.addTask { @MainActor in await results.comments.reload() }
             group.addTask { @MainActor in await results.videos.reload() }
             group.addTask { @MainActor in await results.transcripts.reload() }
@@ -292,6 +297,8 @@ struct SearchPage: View {
                 PagedResults(feed: results.transcripts) { TranscriptRow(hit: $0, previous: nil, showsCompany: true) }
             case .research:
                 PagedGrid(feed: results.research) { ReportGrid(items: $0) }
+            case .external:
+                PagedResults(feed: results.external) { ExternalReportRow(report: $0) }
             case .comments:
                 PagedResults(feed: results.comments) { reportRow($0, isComment: true) }
             case .videos:
@@ -320,6 +327,7 @@ struct SearchPage: View {
         overviewSection("Presentations", feed: results.presentations, scope: .presentations) { presentationRow($0) }
         overviewSection("Transcripts", feed: results.transcripts, scope: .transcripts) { TranscriptRow(hit: $0, previous: nil, showsCompany: true) }
         overviewSection("Research", feed: results.research, scope: .research) { reportRow($0, isComment: false) }
+        overviewSection("Other research houses", feed: results.external, scope: .external) { ExternalReportRow(report: $0) }
         overviewSection("News", feed: results.comments, scope: .comments) { reportRow($0, isComment: true) }
         overviewSection("Videos", feed: results.videos, scope: .videos) { presentationRow($0, isVideo: true) }
     }

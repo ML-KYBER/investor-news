@@ -893,6 +893,30 @@ struct ExchangeDay: View {
                     }
                 }
                 .panel()
+                NavigationLink {
+                    ResultsSeasonView()
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "chart.bar.doc.horizontal.fill")
+                            .font(.title3)
+                            .foregroundStyle(.tint)
+                            .frame(width: 32)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Results season")
+                                .font(.subheadline.weight(.semibold))
+                            Text("Every report, the reaction and HCA's comments")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        Image(systemName: "chevron.right")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.tertiary)
+                    }
+                    .contentShape(.rect)
+                    .panel()
+                }
+                .buttonStyle(.plain)
             }
         }
     }

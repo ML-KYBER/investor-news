@@ -150,7 +150,10 @@ final class MarketDesk {
         async let past = try? InderesAPI.presentations(upcoming: false, after: nil)
         async let listings = try? InderesAPI.stockListings()
         if let value = await indexes { self.indexes = value }
-        if let value = await stocks { self.stocks = value }
+        if let value = await stocks {
+            self.stocks = value
+            FollowerHistory.shared.record(value)
+        }
         if let value = await dayEvents { self.dayEvents = value }
         if let value = await announcements { self.announcements = value }
         if let value = await shorts { self.shorts = value }
@@ -172,7 +175,10 @@ final class MarketDesk {
         async let stocks = try? InderesAPI.danishStocks()
         async let announcements = try? InderesAPI.announcements(nil, language: language, after: nil)
         if let value = await indexes { self.indexes = value }
-        if let value = await stocks { self.stocks = value }
+        if let value = await stocks {
+            self.stocks = value
+            FollowerHistory.shared.record(value)
+        }
         if let value = await announcements {
             self.announcements = Self.collapsed(value.items + self.announcements, language: language)
                 .sorted { $0.report.createdAt > $1.report.createdAt }
@@ -200,7 +206,10 @@ final class MarketDesk {
     }
 
     func reloadStocks() async {
-        if let value = try? await InderesAPI.danishStocks() { stocks = value }
+        if let value = try? await InderesAPI.danishStocks() {
+            stocks = value
+            FollowerHistory.shared.record(value)
+        }
     }
 
     func reloadShorts() async {
