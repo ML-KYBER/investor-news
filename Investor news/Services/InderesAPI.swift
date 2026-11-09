@@ -83,18 +83,32 @@ enum InderesAPI {
         return payload.content
     }
 
-    static func searchCompanies(_ term: String) async throws -> [CompanySummary] {
-        let fields = "id name slug squareLogoUrl isCoveredBy defaultInstrument { symbol marketplace { name } }"
+    struct CompanySearch {
+        var main: [CompanySummary] = []
+        var other: [CompanySummary] = []
+
+        var all: [CompanySummary] {
+            main + other
+        }
+    }
+
+    static func searchCompanies(_ term: String) async throws -> CompanySearch {
+        let fields = "id name slug squareLogoUrl isCoveredBy regions defaultInstrument { symbol marketplace { name } }"
         let query = """
             query($term: String) {
               clients: companies(first: 5, filter: {searchQuery: $term, isCoveredBy: "HC Andersen Capital"}) { pageInfo { hasNextPage endCursor } edges { node { \(fields) } } }
               danish: companies(first: 8, filter: {searchQuery: $term, regions: [DENMARK]}) { pageInfo { hasNextPage endCursor } edges { node { \(fields) } } }
+              other: companies(first: 20, filter: {searchQuery: $term}) { pageInfo { hasNextPage endCursor } edges { node { \(fields) } } }
             }
             """
         let payload: CompanySearchPayload = try await send(query: query, variables: TermVariables(term: term))
         let clients = payload.clients.edges.map(\.node)
-        let others = payload.danish.edges.map(\.node).filter { company in !clients.contains { $0.id == company.id } }
-        return Array((clients + others).prefix(10))
+        let danish = payload.danish.edges.map(\.node).filter { company in !clients.contains { $0.id == company.id } }
+        let known = Set((clients + danish).map(\.id))
+        let other = payload.other.edges.map(\.node).filter { company in
+            !known.contains(company.id) && company.slug != nil && company.defaultInstrument != nil && company.regions?.contains("DENMARK") != true
+        }
+        return CompanySearch(main: Array((clients + danish).prefix(10)), other: Array(other.prefix(10)))
     }
 
     static func companyProfile(_ slug: String) async throws -> CompanyProfile? {
@@ -352,6 +366,7 @@ enum InderesAPI {
     private struct CompanySearchPayload: Decodable {
         let clients: Connection<CompanySummary>
         let danish: Connection<CompanySummary>
+        let other: Connection<CompanySummary>
     }
 
     private struct CompanyPayload<Company: Decodable>: Decodable {

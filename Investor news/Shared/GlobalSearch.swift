@@ -62,6 +62,7 @@ final class GlobalSearch {
     var scope = Scope.all
     private(set) var results: Results?
     private(set) var companies: [CompanySummary] = []
+    private(set) var otherCompanies: [CompanySummary] = []
     private(set) var hasLoadedCompanies = false
     private(set) var companiesFailed = false
     private(set) var recent = UserDefaults.standard.stringArray(forKey: recentKey) ?? []
@@ -82,7 +83,7 @@ final class GlobalSearch {
 
     var isEmpty: Bool {
         guard let results, !isLoading else { return false }
-        return companies.isEmpty && results.isEmpty
+        return companies.isEmpty && otherCompanies.isEmpty && results.isEmpty
     }
 
     var hasFailed: Bool {
@@ -108,6 +109,7 @@ final class GlobalSearch {
         guard !term.isEmpty else {
             results = nil
             companies = []
+            otherCompanies = []
             hasLoadedCompanies = false
             companiesFailed = false
             return
@@ -162,7 +164,8 @@ final class GlobalSearch {
     private func loadCompanies(_ term: String) async {
         let found = try? await InderesAPI.searchCompanies(term)
         guard !Task.isCancelled, term == self.term else { return }
-        companies = found ?? []
+        companies = found?.main ?? []
+        otherCompanies = found?.other ?? []
         companiesFailed = found == nil
         hasLoadedCompanies = true
     }
@@ -326,9 +329,14 @@ struct SearchPage: View {
             case .all:
                 overview(results)
             case .companies:
-                if !search.companies.isEmpty {
-                    DividedRows(items: search.companies) { CompanyRow(summary: $0) }
-                        .panel()
+                if !search.companies.isEmpty || !search.otherCompanies.isEmpty {
+                    VStack(alignment: .leading, spacing: 14) {
+                        if !search.companies.isEmpty {
+                            DividedRows(items: search.companies) { CompanyRow(summary: $0) }
+                                .panel()
+                        }
+                        otherMarkets
+                    }
                 } else if search.companiesFailed {
                     LoadFailure {
                         await search.retryCompanies()
@@ -359,14 +367,29 @@ struct SearchPage: View {
     }
 
     @ViewBuilder
+    private var otherMarkets: some View {
+        if !search.otherCompanies.isEmpty {
+            OtherMarkets(count: search.otherCompanies.count, isOpenAlways: search.companies.isEmpty) {
+                DividedRows(items: search.otherCompanies) { CompanyRow(summary: $0) }
+                    .panel()
+            }
+        }
+    }
+
+    @ViewBuilder
     private func overview(_ results: GlobalSearch.Results) -> some View {
-        if !search.companies.isEmpty {
-            SearchSection(title: "Companies") {
-                if search.companies.count > 4 {
-                    showAll(.companies)
+        if !search.companies.isEmpty || !search.otherCompanies.isEmpty {
+            VStack(alignment: .leading, spacing: 14) {
+                if !search.companies.isEmpty {
+                    SearchSection(title: "Companies") {
+                        if search.companies.count > 4 {
+                            showAll(.companies)
+                        }
+                    } content: {
+                        DividedRows(items: Array(search.companies.prefix(4))) { CompanyRow(summary: $0) }
+                    }
                 }
-            } content: {
-                DividedRows(items: Array(search.companies.prefix(4))) { CompanyRow(summary: $0) }
+                otherMarkets
             }
         }
         overviewSection("Presentations", feed: results.presentations, scope: .presentations) { presentationRow($0) }

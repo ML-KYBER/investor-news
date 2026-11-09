@@ -28,6 +28,7 @@ struct CompanySummary: Identifiable, Decodable {
     let squareLogoUrl: URL?
     let isCoveredBy: [String]?
     let defaultInstrument: Listing?
+    var regions: [String]? = nil
 
     var company: Company {
         Company(name: name, slug: slug, squareLogoUrl: squareLogoUrl)

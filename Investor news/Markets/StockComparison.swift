@@ -441,7 +441,7 @@ struct ComparePicker: View {
                 }
                 try? await Task.sleep(for: .milliseconds(300))
                 guard !Task.isCancelled else { return }
-                remote = ((try? await InderesAPI.searchCompanies(term)) ?? []).map(\.company)
+                remote = ((try? await InderesAPI.searchCompanies(term))?.all ?? []).map(\.company)
             }
             .task {
                 if desk.stocks.isEmpty {
