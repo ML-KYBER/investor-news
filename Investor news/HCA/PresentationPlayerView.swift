@@ -84,13 +84,16 @@ struct PresentationPlayerView: View {
 
     private func start() async {
         LiveChannelPlayer.shared.stop()
-        guard let url = presentation.videoEmbedUrl, let event = try? await Videosync.event(from: url) else {
-            mode = .web
-            return
+        let studio = MorgenborsLive.shared.stream(for: presentation)
+        let url = presentation.videoEmbedUrl
+        var event: VideosyncEvent?
+        if let url {
+            event = try? await Videosync.event(from: url)
         }
         guard !Task.isCancelled else { return }
-        if let streamURL = event.liveStreamURL {
-            let playback = LivePlayback(pageURL: url, streamURL: streamURL, slideURL: event.liveSlideURL)
+        let isOver = event?.hasEnded == true || event?.recording != nil
+        if let streamURL = event?.liveStreamURL ?? (isOver ? nil : studio) {
+            let playback = LivePlayback(pageURL: url, streamURL: streamURL, slideURL: event?.liveSlideURL)
             mode = .live(playback)
             playback.player.play()
             NowPlaying.set(player: playback.player, title: presentation.title, subtitle: String(localized: "Live"), isLive: true, artworkURL: presentation.imgUrl)
@@ -107,15 +110,35 @@ struct PresentationPlayerView: View {
             playback.stop()
             if let recording = playback.recording {
                 await play(recording, autoplay: false)
-            } else {
+            } else if let url {
                 await waitForRecording(from: url, autoplay: false)
+            } else {
+                await waitForEpisode()
             }
-        } else if let recording = event.recording {
+        } else if let recording = event?.recording {
             await play(recording)
-        } else if event.hasEnded {
+        } else if let url, event?.hasEnded == true {
             await waitForRecording(from: url)
+        } else if presentation.id.hasPrefix(MorgenborsLive.prefix) {
+            await waitForEpisode()
         } else {
             mode = .web
+        }
+    }
+
+    private func waitForEpisode() async {
+        mode = .processing
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(30))
+            guard let episode = try? await InderesAPI.morgenborsEpisodes(after: nil).items.first,
+                  Calendar.current.isDateInToday(episode.liveTime),
+                  let url = episode.videoEmbedUrl,
+                  let recording = try? await Videosync.event(from: url).recording
+            else {
+                continue
+            }
+            await play(recording, autoplay: false)
+            return
         }
     }
 
@@ -208,11 +231,13 @@ private final class LivePlayback {
     private(set) var isActive = true
     private var hasPlayedToEnd = false
     private var endObserver: (any NSObjectProtocol)?
-    private let pageURL: URL
+    private let pageURL: URL?
+    private let streamURL: URL
 
-    init(pageURL: URL, streamURL: URL, slideURL: URL?) {
+    init(pageURL: URL?, streamURL: URL, slideURL: URL?) {
         player = AVPlayer(url: streamURL)
         self.pageURL = pageURL
+        self.streamURL = streamURL
         self.slideURL = slideURL
         endObserver = NotificationCenter.default.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification, object: player.currentItem, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
@@ -242,6 +267,13 @@ private final class LivePlayback {
                 shownURL = slideURL
             }
             try? await Task.sleep(for: .seconds(10))
+            guard let pageURL else {
+                await MorgenborsLive.shared.refresh()
+                if isActive, MorgenborsLive.shared.broadcast?.stream != streamURL {
+                    hasEnded = true
+                }
+                continue
+            }
             guard let event = try? await Videosync.event(from: pageURL), isActive else { continue }
             if event.hasEnded {
                 recording = event.recording

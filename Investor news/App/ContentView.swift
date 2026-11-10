@@ -7,6 +7,7 @@ enum AppTab: Hashable {
 struct ContentView: View {
     @Environment(\.locale) private var locale
     @State private var opened: SearchHit?
+    @State private var watching: Presentation?
     @State private var tab = AppTab.news
     @State private var live = LiveChannelPlayer.shared
     @State private var reminders = ReminderRouter.shared
@@ -129,8 +130,21 @@ struct ContentView: View {
             }
             guard url.host() == "content", let id = url.pathComponents.dropFirst().first else { return }
             Task {
-                opened = try? await InderesAPI.content(id: id)
+                guard id.hasPrefix(MorgenborsLive.prefix) else {
+                    opened = try? await InderesAPI.content(id: id)
+                    return
+                }
+                await MorgenborsLive.shared.refresh()
+                if let episode = MorgenborsLive.shared.episode {
+                    watching = episode
+                } else {
+                    await LiveShows.shared.refresh()
+                    opened = LiveShows.shared.morgenbors.first.map { .video($0) }
+                }
             }
+        }
+        .fullScreenCover(item: $watching) { episode in
+            PresentationPlayerView(presentation: episode)
         }
         .sheet(item: $opened) { hit in
             NavigationStack {

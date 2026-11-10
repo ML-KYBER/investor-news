@@ -213,3 +213,101 @@ final class LiveShows {
         }
     }
 }
+
+@Observable
+final class MorgenborsLive {
+    struct Broadcast {
+        let id: String
+        let title: String
+        let stream: URL
+        let since: Date
+    }
+
+    static let shared = MorgenborsLive()
+    static let prefix = "studio-"
+
+    private(set) var listed: Presentation?
+    private(set) var broadcast: Broadcast?
+    private var hasMissed = false
+    private var checked: Date?
+    private var pending: Task<Void, Never>?
+
+    var episode: Presentation? {
+        if let listed {
+            return listed
+        }
+        guard let broadcast else { return nil }
+        return Presentation(id: Self.prefix + broadcast.id, title: broadcast.title, imgUrl: nil, liveTime: broadcast.since, isLive: true, videoEmbedUrl: nil, htmlBody: nil, publishers: nil, companies: nil, pageUrl: nil)
+    }
+
+    func stream(for presentation: Presentation) -> URL? {
+        presentation.id == episode?.id ? broadcast?.stream : nil
+    }
+
+    func refresh() async {
+        if let pending {
+            await pending.value
+            return
+        }
+        if let checked, checked.timeIntervalSinceNow > -45 {
+            return
+        }
+        let task = Task {
+            await load()
+        }
+        pending = task
+        await task.value
+        pending = nil
+    }
+
+    private func load() async {
+        async let inderes = InderesAPI.liveMorgenbors()
+        async let website = Self.onAir()
+        do {
+            listed = try await inderes
+        } catch {}
+        do {
+            if let event = try await website {
+                hasMissed = false
+                if broadcast?.id != event.id || broadcast?.stream != event.hls {
+                    broadcast = Broadcast(id: event.id, title: event.title, stream: event.hls, since: .now)
+                }
+            } else if hasMissed {
+                broadcast = nil
+            } else {
+                hasMissed = true
+            }
+        } catch {}
+        checked = .now
+    }
+
+    private static let endpoint = URL(string: "https://hcandersencapital.dk/wp-json/hca/v1/tv-live")!
+
+    private static func onAir() async throws -> Reply.Live? {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Copenhagen") ?? .current
+        let now = calendar.dateComponents([.weekday, .hour], from: .now)
+        guard (2...6).contains(now.weekday ?? 1), (8..<12).contains(now.hour ?? 0) else { return nil }
+        var request = URLRequest(url: endpoint)
+        request.timeoutInterval = 15
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        let (data, response) = try await URLSession.shared.data(for: request)
+        let reply = try JSONDecoder().decode(Reply.self, from: data)
+        guard (response as? HTTPURLResponse)?.statusCode == 200, reply.error == nil else {
+            throw URLError(.badServerResponse)
+        }
+        guard let live = reply.live, live.title.localizedCaseInsensitiveContains("morgenb") else { return nil }
+        return live
+    }
+
+    private struct Reply: Decodable {
+        struct Live: Decodable {
+            let id: String
+            let title: String
+            let hls: URL
+        }
+
+        let live: Live?
+        let error: String?
+    }
+}

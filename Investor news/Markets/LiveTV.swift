@@ -92,7 +92,7 @@ final class LiveChannelPlayer {
 }
 
 struct LiveTVShelf: View {
-    @State private var morgenbors: Presentation?
+    @State private var studio = MorgenborsLive.shared
     @State private var watching: Presentation?
     @State private var shows = LiveShows.shared
     @Environment(\.locale) private var locale
@@ -101,7 +101,7 @@ struct LiveTVShelf: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: 2), spacing: 12) {
-                if let morgenbors {
+                if let morgenbors = studio.episode {
                     ShowTile(image: morgenbors.imgUrl, fallback: "MorgenborsCover", name: "Morgenbørs", title: morgenbors.title, isLive: true, titleLines: 2) {
                         watching = morgenbors
                     }
@@ -114,6 +114,7 @@ struct LiveTVShelf: View {
                     EpisodeLink(episode: episode, titleLines: 2)
                 }
             }
+            .animation(.snappy, value: studio.episode?.id)
             VStack(alignment: .leading, spacing: 10) {
                 Text("Channels")
                     .font(.headline)
@@ -131,12 +132,7 @@ struct LiveTVShelf: View {
         .task(id: scenePhase != .background) {
             guard scenePhase != .background else { return }
             while !Task.isCancelled {
-                do {
-                    let live = try await InderesAPI.liveMorgenbors()
-                    withAnimation(.snappy) {
-                        morgenbors = live
-                    }
-                } catch {}
+                await studio.refresh()
                 try? await Task.sleep(for: .seconds(60))
             }
         }
@@ -605,7 +601,7 @@ private struct DayBadge: View {
 struct LiveChannelsPage: View {
     @State private var shows = LiveShows.shared
     @State private var podcasts = PodcastStore.shared
-    @State private var morgenbors: Presentation?
+    @State private var studio = MorgenborsLive.shared
     @State private var watching: Presentation?
     @Environment(\.locale) private var locale
 
@@ -615,9 +611,9 @@ struct LiveChannelsPage: View {
             VStack(alignment: .leading, spacing: 36) {
                 VStack(alignment: .leading, spacing: 14) {
                     SectionTitle(title: "Danish shows")
-                    ProgramCard(program: .morgenbors, isLoading: !shows.hasLoaded && morgenbors == nil) {
-                        if let morgenbors {
-                            ShowRow(image: morgenbors.imgUrl, title: morgenbors.title, caption: Browse.day(morgenbors.liveTime, locale: locale), isLive: true, width: 112, isPlaying: false) {
+                    ProgramCard(program: .morgenbors, isLoading: !shows.hasLoaded && studio.episode == nil) {
+                        if let morgenbors = studio.episode {
+                            ShowRow(image: morgenbors.imgUrl, fallback: "MorgenborsCover", title: morgenbors.title, caption: Browse.day(morgenbors.liveTime, locale: locale), isLive: true, width: 112, isPlaying: false) {
                                 watching = morgenbors
                             }
                         } else if let latest = shows.morgenbors.first {
@@ -674,7 +670,7 @@ struct LiveChannelsPage: View {
         .pageTitle(Text("Live finance"))
         .task {
             await shows.refresh()
-            morgenbors = try? await InderesAPI.liveMorgenbors()
+            await studio.refresh()
         }
         .task {
             await podcasts.refresh()
@@ -997,6 +993,7 @@ private struct ProgramHero: View {
 
 private struct ShowRow: View {
     let image: URL?
+    var fallback: String?
     let title: String
     let caption: String
     var eyebrow: LocalizedStringKey?
@@ -1009,7 +1006,18 @@ private struct ShowRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                ContentImage(url: image)
+                Group {
+                    if image == nil, let fallback {
+                        Color.clear
+                            .overlay {
+                                Image(fallback)
+                                    .resizable()
+                                    .scaledToFill()
+                            }
+                    } else {
+                        ContentImage(url: image)
+                    }
+                }
                     .frame(width: isSquare ? 48 : width, height: isSquare ? 48 : (width * 9 / 16).rounded())
                     .clipShape(.rect(cornerRadius: 8))
                 VStack(alignment: .leading, spacing: 3) {
