@@ -110,13 +110,14 @@ struct ShortedStock: Identifiable, Decodable {
     let shortInterest: Double?
     let currentShortPositions: [Position]?
     let company: ListedCompany?
+    var shortPositionJurisdiction: String? = nil
 
     var title: String {
         name.trimmingCharacters(in: .whitespaces)
     }
 
     var isDanish: Bool {
-        isin?.hasPrefix("DK") ?? true
+        (shortPositionJurisdiction ?? "DENMARK") == "DENMARK"
     }
 
     var positions: [Position] {
@@ -282,7 +283,7 @@ extension InderesAPI {
         let query = """
             {
               instruments(first: 100, filter: {regions: [DENMARK], hasShortPositions: true}, orderBy: {field: shortPercent, direction: DESC, ignoreNullSortValues: true}) {
-                edges { node { id name isin shortInterest currentShortPositions { positionHolder netShortPercent positionDate } \(listedCompanyFields) } }
+                edges { node { id name isin shortInterest shortPositionJurisdiction currentShortPositions { positionHolder netShortPercent positionDate } \(listedCompanyFields) } }
               }
             }
             """

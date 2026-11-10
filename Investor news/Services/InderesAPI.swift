@@ -128,6 +128,7 @@ enum InderesAPI {
                   returns { day week month threeMonths sixMonths ytd year threeYears fiveYears tenYears }
                   fundamentalData { eps sales ebit dividend }
                   shortInterest
+                  shortPositionJurisdiction
                   currentShortPositions { positionHolder netShortPercent positionDate }
                   calendarEvents(first: 12) { edges { node { date type period dividend paymentDate } } }
                   recentEarningsEvent { date type period marketReaction }

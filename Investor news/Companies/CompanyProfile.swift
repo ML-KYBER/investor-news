@@ -100,6 +100,7 @@ struct CompanyProfile: Decodable {
         let returns: Returns?
         let fundamentalData: Fundamentals?
         let shortInterest: Double?
+        let shortPositionJurisdiction: String?
         let currentShortPositions: [ShortHolder]?
         let calendarEvents: Events?
         let recentEarningsEvent: CalendarEvent?
@@ -226,7 +227,7 @@ struct CompanyProfile: Decodable {
             guard let name = holder.positionHolder, let percent = holder.netShortPercent else { return nil }
             return ShortedStock.Position(positionHolder: name, netShortPercent: percent, positionDate: holder.positionDate)
         }
-        return ShortedStock(id: defaultInstrument?.isin ?? name, name: name, isin: defaultInstrument?.isin, shortInterest: defaultInstrument?.shortInterest ?? 0, currentShortPositions: positions, company: nil)
+        return ShortedStock(id: defaultInstrument?.isin ?? name, name: name, isin: defaultInstrument?.isin, shortInterest: defaultInstrument?.shortInterest ?? 0, currentShortPositions: positions, company: nil, shortPositionJurisdiction: defaultInstrument?.shortPositionJurisdiction)
     }
 }
 

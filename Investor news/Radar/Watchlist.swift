@@ -115,6 +115,7 @@ struct RadarCompany: Decodable {
         let instrumentInsref: Int?
         let isin: String?
         let shortInterest: Double?
+        let shortPositionJurisdiction: String?
         let currentShortPositions: [ShortHolder]?
         let priceData: PriceData?
     }
@@ -134,7 +135,7 @@ struct RadarCompany: Decodable {
         }
         guard !positions.isEmpty, let slug = company.slug else { return nil }
         let listed = ListedCompany(id: slug, name: company.name, slug: slug, squareLogoUrl: company.squareLogoUrl, isCoveredBy: nil, followersCount: nil, sector: nil)
-        return ShortedStock(id: defaultInstrument?.isin ?? slug, name: company.name, isin: defaultInstrument?.isin, shortInterest: defaultInstrument?.shortInterest, currentShortPositions: positions, company: listed)
+        return ShortedStock(id: defaultInstrument?.isin ?? slug, name: company.name, isin: defaultInstrument?.isin, shortInterest: defaultInstrument?.shortInterest, currentShortPositions: positions, company: listed, shortPositionJurisdiction: defaultInstrument?.shortPositionJurisdiction)
     }
 
     var announcements: [Announcement] {
@@ -229,7 +230,7 @@ extension InderesAPI {
     static func radar(_ slugs: [String], bodies: Bool = true) async throws -> [String: RadarCompany] {
         guard !slugs.isEmpty else { return [:] }
         let content = "... on Content { id title createdAt imgUrl lang \(bodies ? "htmlBody " : "")authors { name } publishers { name } } ... on StockExchangeRelease { reportUrl category guidanceDirection } ... on PressRelease { reportUrl }"
-        let fields = "insiderTransactions { edges { node { id insider position type volume price date } } } defaultInstrument { instrumentInsref isin shortInterest currentShortPositions { positionHolder netShortPercent positionDate } priceData { lastPrice livePrice diff1dPercentage tradeCurrency yearHighPrice yearLowPrice dayHighPrice dayLowPrice updatedAt } } contentFeed(first: 8, filter: $filter) { edges { node { \(content) } } }"
+        let fields = "insiderTransactions { edges { node { id insider position type volume price date } } } defaultInstrument { instrumentInsref isin shortInterest shortPositionJurisdiction currentShortPositions { positionHolder netShortPercent positionDate } priceData { lastPrice livePrice diff1dPercentage tradeCurrency yearHighPrice yearLowPrice dayHighPrice dayLowPrice updatedAt } } contentFeed(first: 8, filter: $filter) { edges { node { \(content) } } }"
         let declarations = (["$filter: ContentFeedFilter"] + slugs.indices.map { "$s\($0): String" }).joined(separator: ", ")
         let body = slugs.indices.map { "c\($0): company(companySlug: $s\($0)) { \(fields) }" }.joined(separator: " ")
         let payload: [String: RadarCompany?] = try await send(query: "query(\(declarations)) { \(body) }", variables: RadarVariables(slugs: slugs))

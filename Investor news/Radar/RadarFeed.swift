@@ -440,7 +440,7 @@ struct RadarInboxFooter: View {
     private func origin(_ kind: RadarEvent.Group, _ L: Localizer) -> String {
         switch kind {
         case .announcements, .insiders, .upcoming: "Inderes"
-        case .shorts: radar.details.values.contains { $0.defaultInstrument?.isin?.hasPrefix("DK") == false } ? L("Regulators via Inderes") : L("Danish FSA via Inderes")
+        case .shorts: radar.details.values.contains { ($0.defaultInstrument?.shortPositionJurisdiction ?? "DENMARK") != "DENMARK" } ? L("Regulators via Inderes") : L("Danish FSA via Inderes")
         case .media: L("Your news sources")
         case .hca: "HC Andersen Capital"
         }
