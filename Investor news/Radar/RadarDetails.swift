@@ -76,7 +76,7 @@ struct InsiderTradePage: View {
                         FactTile(title: Text("Trade date"), symbol: "calendar") {
                             figure(L.shortDate(day), color: .primary)
                         } detail: {
-                            Text(verbatim: day.formatted(.dateTime.weekday(.wide).year().locale(locale)))
+                            Text(verbatim: Browse.sentence(day.formatted(.dateTime.weekday(.wide).locale(locale)) + " " + day.formatted(.dateTime.year().locale(locale)), locale: locale))
                         }
                     }
                 }

@@ -226,12 +226,12 @@ struct RadarEvent: Identifiable {
                 events.append(RadarEvent(id: "w-" + slug + webcast.id, keys: [contentKey(webcast.id)], company: company, date: webcast.liveTime, hasTime: true, isAhead: webcast.liveTime > now, kind: .webcast(webcast)))
             }
             for trade in detail?.insiderTrades ?? [] {
-                guard let day = trade.day, day > weekAgo else { continue }
+                guard let day = trade.day, day > weekAgo, day <= now else { continue }
                 events.append(RadarEvent(id: "i-" + slug + trade.id, keys: [insiderKey(trade.id)], company: company, date: day, hasTime: false, isAhead: false, kind: .insider(trade)))
             }
             if let stock = detail?.shortStock(company) {
                 for position in stock.positions {
-                    guard let day = position.day, day > weekAgo else { continue }
+                    guard let day = position.day, day > weekAgo, day <= now else { continue }
                     events.append(RadarEvent(id: "s-" + slug + position.id, keys: [shortKey(slug, position)], company: company, date: day, hasTime: false, isAhead: false, kind: .short(stock, position)))
                 }
             }

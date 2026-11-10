@@ -243,6 +243,10 @@ private enum DebugScreen: Identifiable {
     case externalCompany(String)
     case season
     case compare
+    case ledger
+    case inbox(Bool)
+    case insider(String)
+    case short(String)
 
     init?(argument: String) {
         if argument.hasPrefix("company/") {
@@ -297,6 +301,16 @@ private enum DebugScreen: Identifiable {
             self = .season
         } else if argument == "compare" {
             self = .compare
+        } else if argument == "ledger" {
+            self = .ledger
+        } else if argument == "inbox" {
+            self = .inbox(false)
+        } else if argument == "inbox/end" {
+            self = .inbox(true)
+        } else if argument.hasPrefix("insider/") {
+            self = .insider(String(argument.dropFirst(8)))
+        } else if argument.hasPrefix("short/") {
+            self = .short(String(argument.dropFirst(6)))
         } else {
             return nil
         }
@@ -330,6 +344,10 @@ private enum DebugScreen: Identifiable {
         case .externalCompany(let slug): "external-" + slug
         case .season: "season"
         case .compare: "compare"
+        case .ledger: "ledger"
+        case .inbox(let end): end ? "inbox-end" : "inbox"
+        case .insider(let slug): "insider-" + slug
+        case .short(let slug): "short-" + slug
         }
     }
 
@@ -362,6 +380,18 @@ private enum DebugScreen: Identifiable {
         case .externalCompany(let slug): ExternalResearchPage(company: Company(name: slug.replacingOccurrences(of: "-", with: " "), slug: slug, squareLogoUrl: nil))
         case .season: ResultsSeasonView()
         case .compare: StockComparisonView()
+        case .ledger: RadarLedgerPage()
+        case .inbox(let end): DebugInbox(showsEnd: end)
+        case .insider(let slug): DebugRadarLoader(slug: slug) { company, detail in
+            if let trade = detail.insiderTrades.first {
+                InsiderTradePage(company: company, trade: trade)
+            }
+        }
+        case .short(let slug): DebugRadarLoader(slug: slug) { company, detail in
+            if let stock = detail.shortStock(company) {
+                ShortDetailView(stock: stock, holder: stock.positions.first?.positionHolder)
+            }
+        }
         }
     }
 }
@@ -445,6 +475,47 @@ private struct DebugProfileLoader<Content: View>: View {
         .task {
             profile = try? await InderesAPI.companyProfile(slug)
             hasLoaded = true
+        }
+    }
+}
+
+private struct DebugInbox: View {
+    let showsEnd: Bool
+    @State private var position = ScrollPosition()
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 36) {
+                RadarInboxSection()
+                RadarUpcomingSection()
+            }
+            .padding()
+        }
+        .scrollPosition($position)
+        .background(Color(.canvas))
+        .task {
+            guard showsEnd else { return }
+            try? await Task.sleep(for: .seconds(9))
+            position.scrollTo(edge: .bottom)
+        }
+    }
+}
+
+private struct DebugRadarLoader<Content: View>: View {
+    let slug: String
+    @ViewBuilder let content: (Company, RadarCompany) -> Content
+    @State private var detail: RadarCompany?
+
+    var body: some View {
+        Group {
+            if let detail {
+                content(Company(name: slug.replacingOccurrences(of: "-", with: " "), slug: slug, squareLogoUrl: nil), detail)
+            } else {
+                ProgressView()
+            }
+        }
+        .task {
+            detail = try? await InderesAPI.radar([slug])[slug]
         }
     }
 }
