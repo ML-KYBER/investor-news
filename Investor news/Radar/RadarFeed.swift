@@ -1,151 +1,223 @@
 import SwiftUI
 
-struct RadarEvent: Identifiable {
-    enum Kind {
-        case announcement(Announcement)
-        case media(Headline)
-        case hca(Report)
-        case insider(InsiderTrade)
-        case short(holder: String, percent: Double)
+struct RadarCompanyGroup: Identifiable {
+    let company: Company
+    let events: [RadarEvent]
+
+    var id: String { company.slug ?? company.name }
+
+    private var latest: Date {
+        events.filter { !$0.isAhead }.map(\.date).max() ?? .distantPast
     }
 
-    let id: String
-    let company: Company
-    let date: Date
-    let hasTime: Bool
-    let kind: Kind
+    private var soonest: Date {
+        events.filter(\.isAhead).map(\.date).min() ?? .distantFuture
+    }
 
-    static func events(watchlist: Watchlist, radar: RadarStore, desk: MarketDesk, news: NewsStore, language: String, now: Date = .now) -> [RadarEvent] {
-        let weekAgo = now.addingTimeInterval(-7 * 86_400)
-        var events: [RadarEvent] = []
-        for company in watchlist.companies {
-            guard let slug = company.slug else { continue }
-            let own = ((radar.details[slug]?.announcements ?? []) + desk.announcements.filter { $0.report.companies?.contains { $0.slug == slug } == true }).preferring(language)
-            for announcement in own where announcement.report.createdAt > weekAgo {
-                events.append(RadarEvent(id: "a-" + announcement.id, company: company, date: announcement.report.createdAt, hasTime: true, kind: .announcement(announcement)))
+    static func groups(_ events: [RadarEvent]) -> [RadarCompanyGroup] {
+        var order: [Company] = []
+        var buckets: [String: [RadarEvent]] = [:]
+        for event in events {
+            let id = event.company.slug ?? event.company.name
+            if buckets[id] == nil {
+                order.append(event.company)
             }
-            var stories = Set<Int>()
-            for headline in news.danish where headline.date > weekAgo && headline.companies.contains(slug) {
-                if let story = headline.story, !stories.insert(story).inserted {
-                    continue
-                }
-                events.append(RadarEvent(id: "m-" + slug + headline.url.absoluteString, company: company, date: headline.date, hasTime: true, kind: .media(headline)))
-            }
-            for post in news.comments.items where post.createdAt > weekAgo && post.companies?.contains(where: { $0.slug == slug }) == true {
-                events.append(RadarEvent(id: "h-" + slug + post.id, company: company, date: post.createdAt, hasTime: true, kind: .hca(post)))
-            }
-            for trade in radar.details[slug]?.insiderTrades ?? [] {
-                guard let day = trade.day, day > weekAgo else { continue }
-                events.append(RadarEvent(id: "i-" + trade.id, company: company, date: day, hasTime: false, kind: .insider(trade)))
-            }
-            for shorted in desk.shorts where shorted.company?.slug == slug {
-                for position in shorted.positions {
-                    guard let day = position.day, day > weekAgo else { continue }
-                    events.append(RadarEvent(id: "s-" + slug + position.id, company: company, date: day, hasTime: false, kind: .short(holder: position.positionHolder, percent: position.netShortPercent)))
-                }
-            }
+            buckets[id, default: []].append(event)
         }
-        return events.sorted { $0.date > $1.date }
+        return order
+            .map { RadarCompanyGroup(company: $0, events: buckets[$0.slug ?? $0.name] ?? []) }
+            .sorted { first, second in
+                first.latest == second.latest ? first.soonest < second.soonest : first.latest > second.latest
+            }
     }
 }
 
-struct RadarFeedSection: View {
+enum RadarSince {
+    static func label(_ since: Date?, locale: Locale, now: Date = .now) -> String {
+        let L = Localizer(locale: locale)
+        guard let since else { return L("Last 24 hours") }
+        let calendar = Calendar.current
+        if calendar.isDate(since, inSameDayAs: now) {
+            return L("Since \(L.time(since)) today")
+        }
+        if calendar.isDateInYesterday(since) {
+            return L("Since yesterday")
+        }
+        if now.timeIntervalSince(since) < RadarInbox.window {
+            return L("Since \(since.formatted(.dateTime.weekday(.wide).locale(locale)))")
+        }
+        return L("Last 7 days")
+    }
+}
+
+struct RadarInboxSection: View {
     @State private var watchlist = Watchlist.shared
     @State private var radar = RadarStore.shared
     @State private var news = NewsStore.shared
+    @State private var inbox = RadarInbox.shared
+    @State private var filter: RadarEvent.Group?
     @Environment(MarketDesk.self) private var desk
     @Environment(\.locale) private var locale
 
     var body: some View {
         let events = RadarEvent.events(watchlist: watchlist, radar: radar, desk: desk, news: news, language: locale.language.languageCode?.identifier ?? "da")
-        let shown = Array(events.filter { Calendar.current.isDateInToday($0.date) }.prefix(8))
+        let shown = events.filter { inbox.isShown($0) }
+        let kinds = RadarEvent.Group.allCases.filter { kind in shown.contains { $0.group == kind } }
+        let active = filter.flatMap { kinds.contains($0) ? $0 : nil }
         VStack(alignment: .leading, spacing: 14) {
-            if events.count > shown.count {
-                SectionTitle(title: "On your radar") {
-                    RadarFeedPage(events: events)
-                }
-            } else {
-                SectionTitle(title: "On your radar")
+            SectionTitle(title: "Since last time") {
+                RadarLedgerPage()
             }
-            if shown.isEmpty {
-                Text(events.isEmpty ? "Nothing new about your companies in the last week." : "Nothing new about your companies today.")
+            if radar.loadedAt == nil && events.isEmpty {
+                ProgressView()
+                    .frame(maxWidth: .infinity)
+                    .panel()
+            } else {
+                RadarSinceLine(events: events)
+                if kinds.count > 1 {
+                    RadarKindChips(kinds: kinds, selection: active) { filter = $0 }
+                }
+                ForEach(RadarCompanyGroup.groups(shown.filter { active == nil || $0.group == active })) { group in
+                    RadarCompanyCard(group: group, limit: 5)
+                }
+                RadarInboxFooter(events: events)
+            }
+        }
+    }
+}
+
+private struct RadarSinceLine: View {
+    let events: [RadarEvent]
+    @State private var inbox = RadarInbox.shared
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let L = Localizer(locale: locale)
+        let fresh = events.filter { inbox.isNew($0) }
+        let count = Set(fresh.map(\.key)).count
+        let companies = Set(fresh.map(\.company)).count
+        let unread = inbox.unreadCount(events)
+        let since = RadarSince.label(inbox.since, locale: locale)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: count > 0 ? L("\(since): \(L("\(count) new things")) at \(companies) of your companies") : L("\(since): nothing new"))
+                .font(.headline)
+            if unread > count {
+                Text(verbatim: count > 0 ? L("\(unread) unread in total") : L("\(unread) unread from earlier"))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                    .panel()
-            } else {
-                RadarTimeline(events: shown)
             }
         }
+        .padding(.horizontal, 4)
     }
 }
 
-private struct RadarTimeline: View {
-    let events: [RadarEvent]
-    @Environment(\.locale) private var locale
+private struct RadarKindChips: View {
+    let kinds: [RadarEvent.Group]
+    let selection: RadarEvent.Group?
+    let select: (RadarEvent.Group?) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
-            ForEach(Browse.groups(events, by: .day, date: \.date), id: \.start) { group in
-                VStack(alignment: .leading, spacing: 12) {
-                    GroupHeading(title: Text(verbatim: Browse.day(group.start, locale: locale)))
-                    DividedRows(items: group.items) { event in
-                        RadarEventRow(event: event)
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                Chip(title: Text("All"), isOn: selection == nil) {
+                    pick(nil)
+                }
+                ForEach(kinds) { kind in
+                    Chip(title: kind.title, isOn: selection == kind) {
+                        pick(kind)
                     }
-                    .panel()
                 }
             }
         }
+        .scrollIndicators(.hidden)
+        .scrollClipDisabled()
+    }
+
+    private func pick(_ kind: RadarEvent.Group?) {
+        withAnimation(.snappy) {
+            select(kind)
+        }
     }
 }
 
-private struct RadarFeedPage: View {
-    let events: [RadarEvent]
+private struct RadarCompanyCard: View {
+    let group: RadarCompanyGroup
+    var limit: Int?
+    @State private var inbox = RadarInbox.shared
 
     var body: some View {
-        ScrollView {
-            RadarTimeline(events: events)
-                .padding(.horizontal)
-                .padding(.vertical, 12)
+        let fresh = group.events.filter { inbox.isNew($0) }.count
+        let rows = limit.map { Array(group.events.prefix($0)) } ?? group.events
+        VStack(alignment: .leading, spacing: 14) {
+            NavigationLink {
+                CompanyView(company: group.company)
+            } label: {
+                HStack(spacing: 10) {
+                    CompanyAvatar(company: group.company, size: 32)
+                    Text(verbatim: group.company.name)
+                        .font(.headline)
+                        .lineLimit(1)
+                    Spacer(minLength: 8)
+                    if fresh > 0 {
+                        Text("\(fresh) new")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.tint)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(.tint.opacity(0.12), in: .capsule)
+                    }
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            Divider()
+            DividedRows(items: rows) { event in
+                RadarEventRow(event: event)
+            }
+            if rows.count < group.events.count {
+                Divider()
+                NavigationLink {
+                    RadarLedgerPage(company: group.company)
+                } label: {
+                    Text("Show \(group.events.count - rows.count) more")
+                        .font(.subheadline.weight(.semibold))
+                }
+            }
         }
-        .background(Color(.canvas))
-        .pageTitle(Text("On your radar"))
+        .panel()
     }
 }
 
-private struct RadarEventRow: View {
+struct RadarEventRow: View {
     let event: RadarEvent
+    @State private var inbox = RadarInbox.shared
     @Environment(\.locale) private var locale
 
     var body: some View {
+        let isRead = inbox.isRead(event)
+        let isNew = inbox.isNew(event)
         NavigationLink {
             destination
         } label: {
             HStack(alignment: .top, spacing: 12) {
-                CompanyAvatar(company: event.company, size: 36)
-                    .overlay(alignment: .bottomTrailing) {
-                        Image(systemName: symbol)
-                            .font(.system(size: 9, weight: .bold))
-                            .foregroundStyle(.white)
-                            .frame(width: 18, height: 18)
-                            .background(tint, in: .circle)
-                            .overlay(Circle().strokeBorder(Color(.secondarySystemGroupedBackground), lineWidth: 2))
-                            .offset(x: 5, y: 5)
-                    }
+                Image(systemName: symbol)
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 30, height: 30)
+                    .background(tint, in: .circle)
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
-                        Text(verbatim: event.company.name)
-                            .fontWeight(.semibold)
-                            .foregroundStyle(.primary)
                         label
-                        if event.hasTime {
-                            Text(verbatim: event.date.formatted(.dateTime.hour().minute().locale(locale)))
-                        }
+                        Text(verbatim: when)
                     }
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     Text(verbatim: title)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(isRead ? .regular : .semibold))
                         .lineLimit(3)
                         .multilineTextAlignment(.leading)
                     if case .media(let headline) = event.kind, headline.outlets.count > 1 {
@@ -153,10 +225,34 @@ private struct RadarEventRow: View {
                     }
                 }
                 Spacer(minLength: 0)
+                if !isRead {
+                    Circle()
+                        .strokeBorder(.tint, lineWidth: 1.5)
+                        .background(Circle().fill(isNew ? AnyShapeStyle(.tint) : AnyShapeStyle(.clear)))
+                        .frame(width: 9, height: 9)
+                        .padding(.top, 4)
+                        .accessibilityLabel(isNew ? Text("New") : Text("Unread"))
+                }
             }
+            .opacity(isRead ? 0.5 : isNew ? 1 : 0.72)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .simultaneousGesture(TapGesture().onEnded {
+            inbox.markRead(event.keys)
+        })
+        .contextMenu {
+            if event.date >= inbox.baseline {
+                let action: LocalizedStringKey = isRead ? "Mark as unread" : "Mark as read"
+                Button(action, systemImage: isRead ? "circle.fill" : "checkmark.circle") {
+                    if isRead {
+                        inbox.markUnread(event.keys)
+                    } else {
+                        inbox.markRead(event.keys)
+                    }
+                }
+            }
+        }
     }
 
     @ViewBuilder
@@ -168,7 +264,15 @@ private struct RadarEventRow: View {
             ArticleView(headline: headline)
         case .hca(let post):
             ReportDetailView(report: post, showsImage: false)
-        case .insider, .short:
+        case .research(let report):
+            ReportDetailView(report: report)
+        case .webcast(let webcast):
+            PresentationDetailView(presentation: webcast)
+        case .insider(let trade):
+            InsiderTradePage(company: event.company, trade: trade)
+        case .short(let stock, let position):
+            ShortDetailView(stock: stock, holder: position.positionHolder)
+        case .upcoming:
             CompanyView(company: event.company)
         }
     }
@@ -181,14 +285,36 @@ private struct RadarEventRow: View {
             Text(verbatim: headline.source)
         case .hca:
             Text(verbatim: "HCA")
+        case .research:
+            Text("Analysis")
+        case .webcast(let webcast):
+            webcast.isLive == true ? Text("Live now") : Text("Webcast")
         case .insider:
             Text("Insider trade")
         case .short:
             Text("Short position")
+        case .upcoming(let upcoming):
+            Text(upcoming.event.kind)
         }
     }
 
+    private var when: String {
+        let L = Localizer(locale: locale)
+        let calendar = Calendar.current
+        let day: String? = if calendar.isDateInToday(event.date) {
+            event.hasTime ? nil : L("today")
+        } else if calendar.isDateInYesterday(event.date) {
+            L("yesterday")
+        } else if calendar.isDateInTomorrow(event.date) {
+            L("tomorrow")
+        } else {
+            event.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(locale))
+        }
+        return [day, event.hasTime ? L.time(event.date) : nil].compactMap { $0 }.joined(separator: " ")
+    }
+
     private var title: String {
+        let L = Localizer(locale: locale)
         switch event.kind {
         case .announcement(let announcement):
             return announcement.report.title
@@ -196,20 +322,18 @@ private struct RadarEventRow: View {
             return headline.title
         case .hca(let post):
             return post.title
+        case .research(let report):
+            return report.title
+        case .webcast(let webcast):
+            return webcast.title
         case .insider(let trade):
-            let who = trade.role.map { resolve($0) } ?? trade.insider ?? ""
-            let volume = (trade.volume ?? 0).formatted(.number.precision(.fractionLength(0)).locale(locale))
-            return String(localized: LocalizedStringResource("\(who): \(resolve(trade.kind)), \(volume) shares", locale: locale))
-        case .short(let holder, let percent):
-            let value = (percent / 100).formatted(.percent.precision(.fractionLength(2)).locale(locale))
-            return String(localized: LocalizedStringResource("\(holder) holds \(value) short", locale: locale))
+            let who = [trade.role.map { L.resource($0) }, trade.insider?.capitalized(with: locale)].compactMap { $0 }.joined(separator: " ")
+            return L("\(who): \(L.resource(trade.kind)), \(L.number(trade.volume ?? 0)) shares")
+        case .short(_, let position):
+            return L("\(position.positionHolder) holds \(L.percent(position.netShortPercent, digits: 2)) short")
+        case .upcoming(let upcoming):
+            return upcoming.event.title(locale: locale)
         }
-    }
-
-    private func resolve(_ resource: LocalizedStringResource) -> String {
-        var resource = resource
-        resource.locale = locale
-        return String(localized: resource)
     }
 
     private var symbol: String {
@@ -217,18 +341,157 @@ private struct RadarEventRow: View {
         case .announcement(let announcement): announcement.kind?.symbol ?? "megaphone.fill"
         case .media: "newspaper.fill"
         case .hca: "text.bubble.fill"
+        case .research: "doc.text.fill"
+        case .webcast: "play.fill"
         case .insider(let trade): trade.isBuy ? "arrow.up" : trade.isSell ? "arrow.down" : "person.fill"
         case .short: "chart.line.downtrend.xyaxis"
+        case .upcoming: "calendar"
         }
     }
 
     private var tint: Color {
         switch event.kind {
-        case .announcement: .accentColor
+        case .announcement, .hca, .research, .webcast: .accentColor
         case .media: .orange
-        case .hca: .accentColor
         case .insider(let trade): trade.isBuy ? .green : trade.isSell ? .red : .gray
         case .short: .purple
+        case .upcoming: .indigo
+        }
+    }
+}
+
+struct RadarInboxFooter: View {
+    let events: [RadarEvent]
+    @State private var inbox = RadarInbox.shared
+    @State private var radar = RadarStore.shared
+    @State private var news = NewsStore.shared
+    @Environment(\.locale) private var locale
+
+    private var newsTime: Date? {
+        news.loadedAt.filter { $0.key.hasPrefix(NewsCountry.denmark.rawValue + "\n") }.values.max()
+    }
+
+    private var hcaTime: Date? {
+        [radar.loadedAt, newsTime].compactMap { $0 }.min()
+    }
+
+    var body: some View {
+        let L = Localizer(locale: locale)
+        let unread = inbox.unreadCount(events)
+        let title: LocalizedStringKey = unread == 0 ? "No new filings seen" : "No more new filings seen"
+        VStack(alignment: .leading, spacing: 14) {
+            Label(title, systemImage: unread == 0 ? "checkmark.circle.fill" : "tray.fill")
+                .font(.subheadline.weight(.semibold))
+            if radar.loadedAt != nil || newsTime != nil {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Sources and last update")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 10, verticalSpacing: 4) {
+                        ForEach(RadarEvent.Group.allCases) { kind in
+                            GridRow {
+                                kind.title
+                                Text(verbatim: origin(kind, L))
+                                    .foregroundStyle(.secondary)
+                                Text(verbatim: time(kind).map { L.time($0) } ?? "")
+                                    .foregroundStyle(.secondary)
+                                    .monospacedDigit()
+                                    .gridColumnAlignment(.trailing)
+                            }
+                        }
+                    }
+                    .font(.caption)
+                }
+            }
+            Divider()
+            HStack(spacing: 12) {
+                if unread > 0 {
+                    Button("Mark all as read") {
+                        withAnimation(.snappy) {
+                            inbox.markAllRead(events)
+                        }
+                    }
+                }
+                Spacer(minLength: 0)
+                NavigationLink {
+                    BriefingPage()
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(BriefingVariant.current().title)
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                    }
+                }
+            }
+            .font(.subheadline.weight(.semibold))
+        }
+        .panel()
+    }
+
+    private func origin(_ kind: RadarEvent.Group, _ L: Localizer) -> String {
+        switch kind {
+        case .announcements, .insiders, .upcoming: "Inderes"
+        case .shorts: L("Danish FSA via Inderes")
+        case .media: L("Your news sources")
+        case .hca: "HC Andersen Capital"
+        }
+    }
+
+    private func time(_ kind: RadarEvent.Group) -> Date? {
+        switch kind {
+        case .announcements, .insiders, .upcoming, .shorts: radar.loadedAt
+        case .media: newsTime
+        case .hca: hcaTime
+        }
+    }
+}
+
+struct RadarLedgerPage: View {
+    var company: Company?
+    @State private var watchlist = Watchlist.shared
+    @State private var radar = RadarStore.shared
+    @State private var news = NewsStore.shared
+    @State private var desk = MarketDesk.shared
+    @State private var inbox = RadarInbox.shared
+    @State private var filter: RadarEvent.Group?
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let all = RadarEvent.events(watchlist: watchlist, radar: radar, desk: desk, news: news, language: locale.language.languageCode?.identifier ?? "da")
+        let events = all.filter { company == nil || $0.company.slug == company?.slug }
+        let kinds = RadarEvent.Group.allCases.filter { kind in events.contains { $0.group == kind } }
+        let active = filter.flatMap { kinds.contains($0) ? $0 : nil }
+        let groups = RadarCompanyGroup.groups(events.filter { active == nil || $0.group == active })
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 14) {
+                RadarSinceLine(events: events)
+                if kinds.count > 1 {
+                    RadarKindChips(kinds: kinds, selection: active) { filter = $0 }
+                }
+                if groups.isEmpty {
+                    Text("Nothing new about your companies in the last week.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .panel()
+                }
+                ForEach(groups) { group in
+                    RadarCompanyCard(group: group)
+                }
+                RadarInboxFooter(events: events)
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 12)
+        }
+        .background(Color(.canvas))
+        .pageTitle(company.map { Text(verbatim: $0.name) } ?? Text("Since last time"))
+        .toolbar {
+            if inbox.unreadCount(events) > 0 {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Mark all as read", systemImage: "checkmark.circle") {
+                        inbox.markAllRead(events)
+                    }
+                }
+            }
         }
     }
 }
@@ -307,9 +570,15 @@ private struct UpcomingRow: View {
                     }
                 }
                 Spacer(minLength: 0)
+                if let day = event.event.day, let company = event.company?.company {
+                    UnreadDot(key: RadarEvent.upcomingKey(event.id), date: day, companies: [company])
+                }
             }
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .simultaneousGesture(TapGesture().onEnded {
+            RadarInbox.shared.markRead([RadarEvent.upcomingKey(event.id)])
+        })
     }
 }

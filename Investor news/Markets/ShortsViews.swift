@@ -74,8 +74,13 @@ private struct ShortRow: View {
 
 struct ShortDetailView: View {
     let stock: ShortedStock
+    var holder: String? = nil
     @State private var history: [ShortPoint] = []
     @Environment(\.locale) private var locale
+
+    private var focus: ShortedStock.Position? {
+        holder.flatMap { name in stock.positions.first { $0.positionHolder == name } }
+    }
 
     var body: some View {
         ScrollView {
@@ -92,6 +97,27 @@ struct ShortDetailView: View {
                     }
                 }
                 .padding(.horizontal, 4)
+
+                if let focus {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Short position")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                        Text(verbatim: focus.positionHolder)
+                            .font(.headline)
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text(MarketFormat.percent(focus.netShortPercent, locale: locale))
+                                .font(.title2.weight(.bold))
+                                .monospacedDigit()
+                            if let day = focus.day {
+                                Text(day.formatted(.dateTime.day().month(.abbreviated).year().locale(locale)))
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    .panel()
+                }
 
                 let points = history.filter { $0.day != nil }
                 if points.count > 1 {
@@ -130,6 +156,7 @@ struct ShortDetailView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(verbatim: position.positionHolder)
                                         .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(position.id == focus?.id ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
                                         .lineLimit(2)
                                     if let day = position.day {
                                         Text(day.formatted(.dateTime.day().month(.abbreviated).year().locale(locale)))
@@ -166,6 +193,11 @@ struct ShortDetailView: View {
         }
         .background(Color(.canvas))
         .pageTitle(Text(verbatim: stock.title))
+        .onAppear {
+            if let focus, let slug = stock.company?.slug {
+                RadarInbox.shared.markRead([RadarEvent.shortKey(slug, focus)])
+            }
+        }
         .task {
             guard history.isEmpty, let isin = stock.isin else { return }
             let cutoff = Date.now.addingTimeInterval(-365 * 86_400)
