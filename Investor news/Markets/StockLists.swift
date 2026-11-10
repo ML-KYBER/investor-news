@@ -303,6 +303,12 @@ struct Sparkline: View {
             .chartLegend(.hidden)
             .chartYScale(domain: low...max(high, low + 0.001))
             .accessibilityHidden(true)
+        } else if points.count == 1 {
+            Circle()
+                .fill(isUp ? Color.green : .red)
+                .frame(width: 6, height: 6)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .accessibilityHidden(true)
         } else {
             Color.clear
         }
