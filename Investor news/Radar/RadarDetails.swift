@@ -62,7 +62,7 @@ struct InsiderTradePage: View {
                         FactTile(title: Text("Price"), symbol: "tag") {
                             figure(CompanyFormat.price(price, locale: locale), color: .primary)
                         } detail: {
-                            Text(verbatim: currency + " " + L("per share"))
+                            Text(verbatim: currency + " " + L.lowered(L("Per share")))
                         }
                     }
                     if let value = trade.value {

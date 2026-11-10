@@ -278,7 +278,9 @@ struct RadarInboxSync: View {
             }
             .task(id: scenePhase == .active) {
                 guard scenePhase == .active, !watchlist.slugs.isEmpty else { return }
+                async let mentions: Void = news.refreshIfStale()
                 await radar.loadIfStale(watchlist.slugs)
+                await mentions
             }
     }
 }

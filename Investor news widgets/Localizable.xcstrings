@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ · %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        }
+      }
+    },
     "%@ %@" : {
       "localizations" : {
         "da" : {
@@ -11,12 +21,24 @@
         }
       }
     },
-    "%@ · %@" : {
+    "%lld unread" : {
       "localizations" : {
         "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ulæst"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ulæste"
+                }
+              }
+            }
           }
         }
       }
@@ -41,26 +63,6 @@
         }
       }
     },
-    "LIVE" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "LIVE"
-          }
-        }
-      }
-    },
-    "LIVE: %@" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "LIVE: %@"
-          }
-        }
-      }
-    },
     "Latest from HCA" : {
       "localizations" : {
         "da" : {
@@ -71,12 +73,32 @@
         }
       }
     },
+    "LIVE" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LIVE"
+          }
+        }
+      }
+    },
     "Live now" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Live nu"
+          }
+        }
+      }
+    },
+    "LIVE: %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LIVE: %@"
           }
         }
       }
@@ -140,6 +162,9 @@
           }
         }
       }
+    },
+    "Open Radar in the app" : {
+
     },
     "Open the app for today's briefing" : {
       "localizations" : {

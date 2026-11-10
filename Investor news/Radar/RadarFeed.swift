@@ -88,6 +88,7 @@ struct RadarInboxSection: View {
 
 private struct RadarSinceLine: View {
     let events: [RadarEvent]
+    var showsCompanies = true
     @State private var inbox = RadarInbox.shared
     @Environment(\.locale) private var locale
 
@@ -98,8 +99,16 @@ private struct RadarSinceLine: View {
         let companies = Set(fresh.map(\.company)).count
         let unread = inbox.unreadCount(events)
         let since = RadarSince.label(inbox.since, locale: locale)
+        let things = L("\(count) new things")
+        let line = if count == 0 {
+            L("\(since): nothing new")
+        } else if showsCompanies {
+            L("\(since): \(things) at \(companies) of your companies")
+        } else {
+            since + ": " + things
+        }
         VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: count > 0 ? L("\(since): \(L("\(count) new things")) at \(companies) of your companies") : L("\(since): nothing new"))
+            Text(verbatim: line)
                 .font(.headline)
             if unread > count {
                 Text(verbatim: count > 0 ? L("\(unread) unread in total") : L("\(unread) unread from earlier"))
@@ -372,7 +381,7 @@ struct RadarInboxFooter: View {
     }
 
     private var hcaTime: Date? {
-        [radar.loadedAt, newsTime].compactMap { $0 }.min()
+        [radar.contentAt, newsTime].compactMap { $0 }.min()
     }
 
     var body: some View {
@@ -382,7 +391,7 @@ struct RadarInboxFooter: View {
         VStack(alignment: .leading, spacing: 14) {
             Label(title, systemImage: unread == 0 ? "checkmark.circle.fill" : "tray.fill")
                 .font(.subheadline.weight(.semibold))
-            if radar.loadedAt != nil || newsTime != nil {
+            if radar.detailsAt != nil || newsTime != nil {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Sources and last update")
                         .font(.caption.weight(.semibold))
@@ -393,7 +402,7 @@ struct RadarInboxFooter: View {
                                 kind.title
                                 Text(verbatim: origin(kind, L))
                                     .foregroundStyle(.secondary)
-                                Text(verbatim: time(kind).map { L.time($0) } ?? "")
+                                Text(verbatim: time(kind).map { stamp($0, L) } ?? "")
                                     .foregroundStyle(.secondary)
                                     .monospacedDigit()
                                     .gridColumnAlignment(.trailing)
@@ -439,10 +448,15 @@ struct RadarInboxFooter: View {
 
     private func time(_ kind: RadarEvent.Group) -> Date? {
         switch kind {
-        case .announcements, .insiders, .upcoming, .shorts: radar.loadedAt
+        case .announcements, .insiders, .shorts: radar.detailsAt
+        case .upcoming: radar.eventsAt
         case .media: newsTime
         case .hca: hcaTime
         }
+    }
+
+    private func stamp(_ date: Date, _ L: Localizer) -> String {
+        Calendar.current.isDateInToday(date) ? L.time(date) : L.shortDate(date) + " " + L.time(date)
     }
 }
 
@@ -464,7 +478,7 @@ struct RadarLedgerPage: View {
         let groups = RadarCompanyGroup.groups(events.filter { active == nil || $0.group == active })
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 14) {
-                RadarSinceLine(events: events)
+                RadarSinceLine(events: events, showsCompanies: company == nil)
                 if kinds.count > 1 {
                     RadarKindChips(kinds: kinds, selection: active) { filter = $0 }
                 }

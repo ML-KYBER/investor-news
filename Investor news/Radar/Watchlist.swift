@@ -151,7 +151,11 @@ final class RadarStore {
     private(set) var research: [Report] = []
     private(set) var webcasts: [Presentation] = []
     private(set) var loadedAt: Date?
+    private(set) var detailsAt: Date?
+    private(set) var contentAt: Date?
+    private(set) var eventsAt: Date?
     private var loadedSlugs: [String] = []
+    @ObservationIgnored private var pending: (slugs: [String], task: Task<Void, Never>)?
 
     func load(_ slugs: [String]) async {
         guard !slugs.isEmpty else {
@@ -161,6 +165,9 @@ final class RadarStore {
             webcasts = []
             loadedSlugs = []
             loadedAt = .now
+            detailsAt = nil
+            contentAt = nil
+            eventsAt = nil
             guard !Task.isCancelled else { return }
             await CalendarSync.shared.syncIfOn(radarLoaded: true)
             return
@@ -174,18 +181,24 @@ final class RadarStore {
         async let recent = try? InderesAPI.presentations(upcoming: false, after: nil)
         if let value = await details {
             self.details = value
+            detailsAt = .now
         }
-        if let value = await research {
-            self.research = value.items
+        let reports = await research
+        if let reports {
+            self.research = reports.items
         }
         let (ahead, past) = await (next, recent)
         if ahead != nil || past != nil {
             webcasts = (ahead?.items ?? []) + (past?.items ?? [])
         }
+        if reports != nil, ahead != nil, past != nil {
+            contentAt = .now
+        }
         var eventsLoaded = false
         if let value = await upcoming {
             self.upcoming = value
             eventsLoaded = true
+            eventsAt = .now
         }
         loadedSlugs = slugs
         loadedAt = .now
@@ -197,7 +210,18 @@ final class RadarStore {
         if slugs == loadedSlugs, let loadedAt, loadedAt.timeIntervalSinceNow > -300 {
             return
         }
-        await load(slugs)
+        if let pending, pending.slugs == slugs {
+            await pending.task.value
+            return
+        }
+        let task = Task {
+            await load(slugs)
+        }
+        pending = (slugs, task)
+        await task.value
+        if pending?.task == task {
+            pending = nil
+        }
     }
 }
 

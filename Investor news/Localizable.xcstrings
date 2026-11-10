@@ -1735,6 +1735,16 @@
         }
       }
     },
+    "%@: %@ at %lld of your companies" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ hos %3$lld af dine selskaber"
+          }
+        }
+      }
+    },
     "%@: %@ of the shares are sold short by %lld holders" : {
       "localizations" : {
         "da" : {
@@ -1751,6 +1761,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@, %3$@ aktier"
+          }
+        }
+      }
+    },
+    "%@: nothing new" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: intet nyt"
           }
         }
       }
@@ -2764,6 +2784,68 @@
         }
       }
     },
+    "%lld new" : {
+      "localizations" : {
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ny"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nye"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld new things" : {
+      "localizations" : {
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ny ting"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nye ting"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld new thing"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld new things"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld of %lld alerts" : {
       "localizations" : {
         "da" : {
@@ -3306,6 +3388,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld unread"
+          }
+        }
+      }
+    },
+    "%lld unread from earlier" : {
+      "localizations" : {
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ulæst fra tidligere"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ulæste fra tidligere"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld unread in total" : {
+      "localizations" : {
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ulæst i alt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ulæste i alt"
+                }
+              }
+            }
           }
         }
       }
@@ -4134,6 +4260,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alle afsnit"
+          }
+        }
+      }
+    },
+    "All insider trades" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle insiderhandler"
           }
         }
       }
@@ -5909,6 +6045,16 @@
         }
       }
     },
+    "Danish FSA via Inderes" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finanstilsynet via Inderes"
+          }
+        }
+      }
+    },
     "Danish media" : {
       "localizations" : {
         "da" : {
@@ -6692,6 +6838,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alle regnskaber, reaktionen og HCA's kommentarer"
+          }
+        }
+      }
+    },
+    "Everything from the past week" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alt fra den seneste uge"
           }
         }
       }
@@ -8726,6 +8882,16 @@
         }
       }
     },
+    "Last 24 hours" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seneste døgn"
+          }
+        }
+      }
+    },
     "Last 24 hours, with the past week beside it" : {
       "localizations" : {
         "da" : {
@@ -9286,6 +9452,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Margins and growth"
+          }
+        }
+      }
+    },
+    "Mark all as read" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markér alle som læst"
           }
         }
       }
@@ -10020,6 +10196,16 @@
         }
       }
     },
+    "New" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ny"
+          }
+        }
+      }
+    },
     "New 52-week high at %@" : {
       "localizations" : {
         "da" : {
@@ -10226,6 +10412,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Næste: %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "No announcement about this trade was found among the company's latest announcements." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der blev ikke fundet en meddelelse om handlen blandt selskabets seneste meddelelser."
           }
         }
       }
@@ -10522,6 +10718,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No levels yet."
+          }
+        }
+      }
+    },
+    "No more new filings seen" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke flere nye indberetninger set"
+          }
+        }
+      }
+    },
+    "No new filings seen" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen nye indberetninger set"
           }
         }
       }
@@ -12740,6 +12956,16 @@
         }
       }
     },
+    "Reported in the days after the trade." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indberettet i dagene efter handlen."
+          }
+        }
+      }
+    },
     "Reporting within 7 days" : {
       "localizations" : {
         "da" : {
@@ -13902,6 +14128,28 @@
         }
       }
     },
+    "Show %lld more" : {
+      "localizations" : {
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Vis %lld mere"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Vis %lld flere"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Show %lld stories" : {
       "localizations" : {
         "da" : {
@@ -14071,6 +14319,48 @@
         }
       }
     },
+    "Since %@ today" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siden kl. %@"
+          }
+        }
+      }
+    },
+    "Since last time" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siden sidst"
+          }
+        }
+      }
+    },
+    "Since last time: %lld unread" : {
+      "localizations" : {
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Siden sidst: %lld ulæst"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Siden sidst: %lld ulæste"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Since purchase" : {
       "localizations" : {
         "da" : {
@@ -14087,6 +14377,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "siden køb %@"
+          }
+        }
+      }
+    },
+    "Since yesterday" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siden i går"
           }
         }
       }
@@ -14195,12 +14495,32 @@
         }
       }
     },
+    "Source: Inderes. The date is the trade date, not the reporting date." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilde: Inderes. Datoen er handelsdagen, ikke indberetningsdagen."
+          }
+        }
+      }
+    },
     "Sources" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kilder"
+          }
+        }
+      }
+    },
+    "Sources and last update" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilder og seneste opdatering"
           }
         }
       }
@@ -15680,6 +16000,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Måles siden %@"
+          }
+        }
+      }
+    },
+    "Trade date" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handelsdato"
           }
         }
       }
@@ -17222,6 +17552,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your move per 1 % in C25"
+          }
+        }
+      }
+    },
+    "Your news sources" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dine nyhedskilder"
           }
         }
       }
