@@ -82,6 +82,10 @@ struct ShortDetailView: View {
         holder.flatMap { name in stock.positions.first { $0.positionHolder == name } }
     }
 
+    private var source: LocalizedStringKey {
+        stock.isDanish ? "Source: Danish FSA via Inderes" : "Source: the national financial regulator via Inderes"
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
@@ -190,7 +194,7 @@ struct ShortDetailView: View {
                     .panel()
                 }
 
-                Text("Source: Danish FSA via Inderes")
+                Text(source)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 4)

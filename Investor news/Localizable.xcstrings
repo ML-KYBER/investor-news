@@ -12828,6 +12828,16 @@
         }
       }
     },
+    "Regulators via Inderes" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finanstilsyn via Inderes"
+          }
+        }
+      }
+    },
     "Reinvested share of profit" : {
       "localizations" : {
         "da" : {
@@ -14501,6 +14511,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kilde: Inderes. Datoen er handelsdagen, ikke indberetningsdagen."
+          }
+        }
+      }
+    },
+    "Source: the national financial regulator via Inderes" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilde: det nationale finanstilsyn via Inderes"
           }
         }
       }

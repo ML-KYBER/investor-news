@@ -115,6 +115,10 @@ struct ShortedStock: Identifiable, Decodable {
         name.trimmingCharacters(in: .whitespaces)
     }
 
+    var isDanish: Bool {
+        isin?.hasPrefix("DK") ?? true
+    }
+
     var positions: [Position] {
         (currentShortPositions ?? []).sorted { $0.netShortPercent > $1.netShortPercent }
     }
