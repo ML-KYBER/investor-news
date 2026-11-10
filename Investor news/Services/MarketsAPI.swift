@@ -65,8 +65,18 @@ struct MarketIndex: Identifiable, Decodable {
     }
 
     var session: [Point] {
-        guard let last = priceHistory?.data.last else { return [] }
-        return priceHistory?.data.filter { Calendar.current.isDate($0.date, inSameDayAs: last.date) } ?? []
+        let calendar = Calendar.current
+        let live = priceData.flatMap { data in data.livePrice.flatMap { price in data.updatedAt.map { Point(date: $0, value: price) } } }
+        guard let last = priceHistory?.data.last else { return [live].compactMap { $0 } }
+        var points = priceHistory?.data.filter { calendar.isDate($0.date, inSameDayAs: last.date) } ?? []
+        if let live, live.date > last.date {
+            if calendar.isDate(live.date, inSameDayAs: last.date) {
+                points.append(live)
+            } else {
+                points = [live]
+            }
+        }
+        return points
     }
 }
 

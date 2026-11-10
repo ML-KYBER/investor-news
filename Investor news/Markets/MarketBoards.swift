@@ -201,16 +201,22 @@ private struct PulseChart: View {
         let color: Color = change >= 0 ? .green : .red
         let previous = index.priceData?.livePrice.map { $0 / (1 + change / 100) }
         let values = points.map(\.value) + [previous].compactMap { $0 }
-        if points.count > 1, let low = values.min(), let high = values.max() {
+        if let first = points.first, let low = values.min(), let high = values.max() {
             let pad = max((high - low) * 0.12, 0.01)
             let floor = low - pad
             Chart {
-                ForEach(points) { point in
-                    AreaMark(x: .value("Time", point.date), yStart: .value("Value", floor), yEnd: .value("Value", point.value))
-                        .foregroundStyle(LinearGradient(colors: [color.opacity(0.24), color.opacity(0)], startPoint: .top, endPoint: .bottom))
-                    LineMark(x: .value("Time", point.date), y: .value("Value", point.value))
+                if points.count > 1 {
+                    ForEach(points) { point in
+                        AreaMark(x: .value("Time", point.date), yStart: .value("Value", floor), yEnd: .value("Value", point.value))
+                            .foregroundStyle(LinearGradient(colors: [color.opacity(0.24), color.opacity(0)], startPoint: .top, endPoint: .bottom))
+                        LineMark(x: .value("Time", point.date), y: .value("Value", point.value))
+                            .foregroundStyle(color)
+                            .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
+                    }
+                } else {
+                    PointMark(x: .value("Time", first.date), y: .value("Value", first.value))
                         .foregroundStyle(color)
-                        .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
+                        .symbolSize(70)
                 }
                 if let previous {
                     RuleMark(y: .value("Value", previous))

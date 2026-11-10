@@ -271,7 +271,7 @@ private struct IndexPanel: View {
                 .font(.subheadline)
                 .frame(height: 20)
                 ZStack {
-                    if points.count > 1 {
+                    if !points.isEmpty {
                         IndexChart(points: points, series: series, layout: layout, baseline: baseline, isUp: (change ?? 0) >= 0, selected: selected, measure: measured, selection: $selection, measureRange: $measure, format: format)
                     } else if isLoading {
                         ProgressView()
@@ -403,6 +403,11 @@ private struct IndexChart: View {
                 LineMark(x: .value("Time", layout.positions[offset]), y: .value("Value", points[offset].value))
                     .foregroundStyle(tint)
                     .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
+            }
+            if points.count == 1 {
+                PointMark(x: .value("Time", layout.positions[0]), y: .value("Value", points[0].value))
+                    .foregroundStyle(tint)
+                    .symbolSize(70)
             }
             if let baseline {
                 RuleMark(y: .value("Value", baseline))
