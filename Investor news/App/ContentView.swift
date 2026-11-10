@@ -244,7 +244,7 @@ private enum DebugScreen: Identifiable {
     case season
     case compare
     case briefing
-    case ledger
+    case ledger(String?)
     case inbox(Bool)
     case insider(String)
     case short(String)
@@ -305,7 +305,9 @@ private enum DebugScreen: Identifiable {
         } else if argument == "briefing" {
             self = .briefing
         } else if argument == "ledger" {
-            self = .ledger
+            self = .ledger(nil)
+        } else if argument.hasPrefix("ledger/") {
+            self = .ledger(String(argument.dropFirst(7)))
         } else if argument == "inbox" {
             self = .inbox(false)
         } else if argument == "inbox/end" {
@@ -348,7 +350,7 @@ private enum DebugScreen: Identifiable {
         case .season: "season"
         case .compare: "compare"
         case .briefing: "briefing"
-        case .ledger: "ledger"
+        case .ledger(let slug): slug.map { "ledger-" + $0 } ?? "ledger"
         case .inbox(let end): end ? "inbox-end" : "inbox"
         case .insider(let slug): "insider-" + slug
         case .short(let slug): "short-" + slug
@@ -385,7 +387,7 @@ private enum DebugScreen: Identifiable {
         case .season: ResultsSeasonView()
         case .compare: StockComparisonView()
         case .briefing: BriefingPage()
-        case .ledger: RadarLedgerPage()
+        case .ledger(let slug): RadarLedgerPage(company: slug.flatMap { slug in Watchlist.shared.companies.first { $0.slug == slug } })
         case .inbox(let end): DebugInbox(showsEnd: end)
         case .insider(let slug): DebugRadarLoader(slug: slug) { company, detail in
             if let trade = detail.insiderTrades.first {

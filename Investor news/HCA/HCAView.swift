@@ -316,10 +316,13 @@ private struct UpcomingTile: View {
                     .padding(8)
                 }
             VStack(alignment: .leading, spacing: 3) {
-                RowCaption(
-                    company: presentation.company?.name,
-                    date: presentation.liveTime.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute().locale(locale))
-                )
+                HStack(spacing: 6) {
+                    RowCaption(
+                        company: presentation.company?.name,
+                        date: presentation.liveTime.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute().locale(locale))
+                    )
+                    UnreadDot(key: RadarEvent.contentKey(presentation.id), date: presentation.liveTime, companies: presentation.companies ?? [])
+                }
                 Text(presentation.title)
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(2)
