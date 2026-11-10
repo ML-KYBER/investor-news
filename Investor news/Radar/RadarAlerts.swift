@@ -217,7 +217,7 @@ enum RadarAlerts {
                 }
             }
             if isFollowed, kinds.contains(.insider) {
-                for trade in detail.insiderTrades where (trade.day ?? .distantPast) >= yesterday {
+                for trade in detail.insiderTrades where (yesterday ... Date.now).contains(trade.day ?? .distantPast) {
                     alerts.append(RadarAlert(id: "insider-\(trade.id)", kind: .insider, company: company, subtitle: text("Insider trade"), body: insiderLine(trade, locale: locale, text: text)))
                 }
             }

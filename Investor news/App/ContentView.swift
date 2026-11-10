@@ -243,6 +243,7 @@ private enum DebugScreen: Identifiable {
     case externalCompany(String)
     case season
     case compare
+    case briefing
     case ledger
     case inbox(Bool)
     case insider(String)
@@ -301,6 +302,8 @@ private enum DebugScreen: Identifiable {
             self = .season
         } else if argument == "compare" {
             self = .compare
+        } else if argument == "briefing" {
+            self = .briefing
         } else if argument == "ledger" {
             self = .ledger
         } else if argument == "inbox" {
@@ -344,6 +347,7 @@ private enum DebugScreen: Identifiable {
         case .externalCompany(let slug): "external-" + slug
         case .season: "season"
         case .compare: "compare"
+        case .briefing: "briefing"
         case .ledger: "ledger"
         case .inbox(let end): end ? "inbox-end" : "inbox"
         case .insider(let slug): "insider-" + slug
@@ -380,6 +384,7 @@ private enum DebugScreen: Identifiable {
         case .externalCompany(let slug): ExternalResearchPage(company: Company(name: slug.replacingOccurrences(of: "-", with: " "), slug: slug, squareLogoUrl: nil))
         case .season: ResultsSeasonView()
         case .compare: StockComparisonView()
+        case .briefing: BriefingPage()
         case .ledger: RadarLedgerPage()
         case .inbox(let end): DebugInbox(showsEnd: end)
         case .insider(let slug): DebugRadarLoader(slug: slug) { company, detail in
