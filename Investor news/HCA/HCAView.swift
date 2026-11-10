@@ -142,7 +142,8 @@ struct HCAView: View {
                         imageURL: newest.imgUrl,
                         title: newest.title,
                         caption: newest.createdAt.formatted(.dateTime.day().month(.abbreviated).year().locale(locale)),
-                        company: newest.company
+                        company: newest.company,
+                        unread: UnreadDot(key: RadarEvent.contentKey(newest.id), date: newest.createdAt, companies: newest.companies ?? [])
                     )
                 }
             } else {
@@ -229,7 +230,8 @@ struct HCAView: View {
             isSignedUp: SignUps.shared.isUpcoming(presentation),
             isToday: Calendar.current.isDateInToday(presentation.liveTime),
             company: presentation.company,
-            startsAt: presentation.liveTime
+            startsAt: presentation.liveTime,
+            unread: UnreadDot(key: RadarEvent.contentKey(presentation.id), date: presentation.liveTime, companies: presentation.companies ?? [])
         )
     }
 

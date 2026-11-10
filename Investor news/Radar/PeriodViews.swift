@@ -567,6 +567,23 @@ private struct CompanyPeriodCard: View {
                     }
                 }
             }
+            if period == .week {
+                NavigationLink {
+                    RadarLedgerPage(company: row.company)
+                } label: {
+                    HStack {
+                        Text("Everything from the past week")
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.tertiary)
+                    }
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.tint)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+            }
         }
         .panel()
     }

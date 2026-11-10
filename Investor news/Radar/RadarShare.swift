@@ -22,6 +22,7 @@ enum RadarShare {
         let watch: String?
         let createdAt: Date?
         let companies: [Company]
+        let unread: Int?
     }
 
     static func update() {
@@ -40,7 +41,8 @@ enum RadarShare {
             points: briefing?.points.map { Payload.Point(label: $0.label, text: $0.text) } ?? [],
             watch: briefing?.watch,
             createdAt: briefing?.createdAt,
-            companies: companies
+            companies: companies,
+            unread: RadarInbox.shared.unread
         )
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601

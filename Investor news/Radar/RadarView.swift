@@ -6,6 +6,7 @@ struct RadarView: View {
     @State private var news = NewsStore.shared
     @State private var radar = RadarStore.shared
     @State private var isAdding = false
+    @State private var isVisible = false
     @Environment(\.locale) private var locale
     @Environment(\.scenePhase) private var scenePhase
 
@@ -31,10 +32,8 @@ struct RadarView: View {
                             if !watchlist.companies.isEmpty {
                                 WatchlistSection()
                                 UniverseSection()
-                                RadarFeedSection()
+                                RadarInboxSection()
                                 RadarUpcomingSection()
-                            }
-                            if !watchlist.companies.isEmpty {
                                 RadarAlertsCard()
                             }
                         }
@@ -79,6 +78,22 @@ struct RadarView: View {
             }
         }
         .environment(desk)
+        .onAppear {
+            isVisible = true
+            RadarInbox.shared.visit()
+        }
+        .onDisappear {
+            isVisible = false
+            RadarInbox.shared.leave()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard isVisible else { return }
+            if phase == .active {
+                RadarInbox.shared.visit()
+            } else if phase == .background {
+                RadarInbox.shared.leave()
+            }
+        }
     }
 
     private func refresh(force: Bool) async {

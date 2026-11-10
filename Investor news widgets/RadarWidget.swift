@@ -19,6 +19,7 @@ struct RadarShared: Decodable {
     let watch: String?
     let createdAt: Date?
     let companies: [Company]
+    let unread: Int?
 
     static var isLinked: Bool {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.io.github.ml-kyber.investornews") != nil
@@ -54,6 +55,7 @@ struct RadarEntry: TimelineEntry {
     let down: Int
     var isLinked = true
     var hasMoves = true
+    var unread = 0
 }
 
 struct RadarProvider: TimelineProvider {
@@ -110,7 +112,8 @@ struct RadarProvider: TimelineProvider {
             hasCompanies: !shared.companies.isEmpty,
             up: changes.filter { $0 > 0 }.count,
             down: changes.filter { $0 < 0 }.count,
-            hasMoves: fetched != nil
+            hasMoves: fetched != nil,
+            unread: shared.unread ?? 0
         )
         return (entry, fetched?.isFresh ?? false)
     }
@@ -151,6 +154,16 @@ struct RadarWidgetView: View {
         HStack(spacing: 4) {
             Image(systemName: "dot.radiowaves.left.and.right")
             Text(entry.title)
+            if entry.unread > 0 {
+                Spacer(minLength: 4)
+                Text(verbatim: "\(entry.unread)")
+                    .font(.caption2.weight(.bold))
+                    .monospacedDigit()
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 1)
+                    .background(.white.opacity(0.22), in: .capsule)
+                    .accessibilityLabel(Text("\(entry.unread) unread"))
+            }
         }
         .font(.caption.weight(.semibold))
         .opacity(0.75)

@@ -76,6 +76,9 @@ struct ArticleView: View {
             .ignoresSafeArea(edges: .bottom)
             .navigationTitle(Text(verbatim: headline.source))
             .navigationBarTitleDisplayMode(.inline)
+            .onAppear {
+                RadarInbox.shared.markRead([RadarEvent.mediaKey(headline.url)])
+            }
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     SaveButton(id: id) {

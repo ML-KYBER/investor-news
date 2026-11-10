@@ -207,9 +207,12 @@ struct VideoTile: View {
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(3)
                     .multilineTextAlignment(.leading)
-                Text(verbatim: presentation.liveTime.formatted(.dateTime.day().month(.abbreviated).year().locale(locale)))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                HStack(spacing: 6) {
+                    UnreadDot(key: RadarEvent.contentKey(presentation.id), date: presentation.liveTime, companies: presentation.companies ?? [])
+                    Text(verbatim: presentation.liveTime.formatted(.dateTime.day().month(.abbreviated).year().locale(locale)))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
             .padding(.horizontal, 2)
         }
@@ -271,9 +274,12 @@ struct ReportTile: View {
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(3)
                     .multilineTextAlignment(.leading)
-                Text(verbatim: report.createdAt.formatted(.dateTime.day().month(.abbreviated).locale(locale)))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                HStack(spacing: 6) {
+                    UnreadDot(key: RadarEvent.contentKey(report.id), date: report.createdAt, companies: report.companies ?? [])
+                    Text(verbatim: report.createdAt.formatted(.dateTime.day().month(.abbreviated).locale(locale)))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
             .padding(.horizontal, 2)
         }

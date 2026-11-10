@@ -227,6 +227,7 @@ struct PaneStat: View {
 struct BriefingPage: View {
     @State private var store = BriefingStore.shared
     @State private var universe = Universe.shared
+    @State private var inbox = RadarInbox.shared
     @AppStorage(RadarProfile.key) private var profile = RadarProfile.investor
     @State private var isChoosingProfile = false
     @Environment(\.locale) private var locale
@@ -290,6 +291,26 @@ struct BriefingPage: View {
                                     }
                                     .buttonStyle(.plain)
                                     .disabled(shown.watchRef == nil)
+                                }
+                                if inbox.unread > 0 {
+                                    NavigationLink {
+                                        RadarLedgerPage()
+                                    } label: {
+                                        HStack(spacing: 8) {
+                                            Label {
+                                                Text("Since last time: \(inbox.unread) unread")
+                                                    .multilineTextAlignment(.leading)
+                                            } icon: {
+                                                Image(systemName: "tray.full")
+                                            }
+                                            Image(systemName: "chevron.right")
+                                                .font(.caption.weight(.semibold))
+                                                .opacity(0.75)
+                                        }
+                                        .font(.subheadline.weight(.medium))
+                                        .contentShape(.rect)
+                                    }
+                                    .buttonStyle(.plain)
                                 }
                                 if store.phase == .writing, store.steps > 0 {
                                     AIProgress(step: store.step, steps: store.steps, fill: AnyShapeStyle(.foreground))

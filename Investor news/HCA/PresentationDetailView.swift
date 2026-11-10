@@ -188,6 +188,9 @@ struct PresentationDetailView: View {
                 }
             }
         }
+        .onAppear {
+            RadarInbox.shared.markRead([RadarEvent.contentKey(presentation.id)])
+        }
         .task(id: presentation.id) {
             guard presentation.hasStarted, transcript == nil else { return }
             transcript = try? await InderesAPI.transcript(id: presentation.id)

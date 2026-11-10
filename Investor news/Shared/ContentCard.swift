@@ -10,6 +10,7 @@ struct ContentCard: View {
     var company: Company?
     var startsAt: Date?
     var hasTranscript = false
+    var unread: UnreadDot?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -63,6 +64,7 @@ struct ContentCard: View {
                 Text(caption)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                unread
             }
             Text(title)
                 .font(.headline)

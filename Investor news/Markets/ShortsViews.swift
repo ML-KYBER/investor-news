@@ -123,14 +123,21 @@ struct ShortDetailView: View {
                 if points.count > 1 {
                     VStack(alignment: .leading, spacing: 14) {
                         SectionTitle(title: "Last 12 months")
-                        Chart(points) { point in
-                            AreaMark(x: .value("Date", point.day ?? .now), y: .value("Short", point.totalShortPercent))
-                                .interpolationMethod(.stepEnd)
-                                .foregroundStyle(LinearGradient(colors: [Color.red.opacity(0.2), Color.red.opacity(0)], startPoint: .top, endPoint: .bottom))
-                            LineMark(x: .value("Date", point.day ?? .now), y: .value("Short", point.totalShortPercent))
-                                .interpolationMethod(.stepEnd)
-                                .foregroundStyle(.red)
-                                .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                        Chart {
+                            ForEach(points) { point in
+                                AreaMark(x: .value("Date", point.day ?? .now), y: .value("Short", point.totalShortPercent))
+                                    .interpolationMethod(.stepEnd)
+                                    .foregroundStyle(LinearGradient(colors: [Color.red.opacity(0.2), Color.red.opacity(0)], startPoint: .top, endPoint: .bottom))
+                                LineMark(x: .value("Date", point.day ?? .now), y: .value("Short", point.totalShortPercent))
+                                    .interpolationMethod(.stepEnd)
+                                    .foregroundStyle(.red)
+                                    .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                            }
+                            if let day = focus?.day, let first = points.first?.day, day >= first {
+                                RuleMark(x: .value("Date", day))
+                                    .foregroundStyle(Color.accentColor)
+                                    .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                            }
                         }
                         .chartYAxis {
                             AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { value in

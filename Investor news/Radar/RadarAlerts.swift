@@ -179,6 +179,9 @@ enum RadarAlerts {
         let reported = await events
         let hcaLoaded = await fresh
         let details = loaded ?? [:]
+        RadarInbox.shared.record(followedCompanies.flatMap { company in
+            company.slug.flatMap { details[$0] }.map { RadarEvent.alertKeys(company: company, detail: $0) } ?? []
+        })
         let stamp = today.formatted(.iso8601.year().month().day())
         var shorts = UserDefaults.standard.dictionary(forKey: shortKey) as? [String: Double] ?? [:]
 

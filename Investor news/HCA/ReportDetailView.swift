@@ -45,6 +45,9 @@ struct ReportDetailView: View {
         }
         .background(Color(.canvas))
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            RadarInbox.shared.markRead([RadarEvent.contentKey(report.id)])
+        }
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 SaveButton(id: SavedItem.id(for: report)) {

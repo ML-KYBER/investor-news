@@ -12,6 +12,7 @@ struct ContentView: View {
     @State private var live = LiveChannelPlayer.shared
     @State private var reminders = ReminderRouter.shared
     @State private var play = NewsPlay.shared
+    @State private var inbox = RadarInbox.shared
     @State private var radarCompany: Company?
     @State private var isLaunching = true
     @State private var hasEntered = false
@@ -64,9 +65,11 @@ struct ContentView: View {
             Tab(title("Radar"), systemImage: "dot.radiowaves.left.and.right", value: .radar) {
                 RadarView()
             }
+            .badge(inbox.unread)
         }
         .scaleEffect(hasEntered || reduceMotion ? 1 : 1.06)
         .background(TabBarHook())
+        .background(RadarInboxSync())
         .overlay {
             LiveMiniPlayer()
         }
