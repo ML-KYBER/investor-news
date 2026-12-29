@@ -7,7 +7,7 @@ scripts/test.sh                          # everything
 scripts/test.sh --filter StoryTests      # one suite
 ```
 
-It takes Xcode 26 or newer and macOS 26. The first run builds for about half a minute; after that the tests themselves take less than a second. Build files go to the temporary folder, not into the repository.
+The package asks for Swift 6.2 and macOS 26; it was written with Xcode 27. The first run builds for about half a minute; after that the tests themselves take less than a second. Build files go to the temporary folder, not into the repository.
 
 ## What is tested
 
@@ -49,7 +49,7 @@ The build warns about files it does not know. Those are the app's screens and pi
 - **The model's answer is written by hand.** The checks behind the on-device model take its answer as plain text. A test can hand them the mistakes a model makes: a rounded figure, last quarter's revenue as an expectation, a quote that is nearly right.
 - **Each test can fail.** While writing them we broke the rules on purpose in 25 places, one at a time. Every break was caught.
 - **Known limits are written down.** Four headlines get the wrong answer today and are marked as known issues: "Pandoras æske", "Tryg trafik" and the space station ISS are taken for companies, and "Fed stemning" for the American central bank. The run lists them and still passes. If one is ever solved, the test says so.
-- **Invented names.** The tests use the sample company and sample outlets. Real companies appear only where their name is what is being tested, in sentences that claim nothing.
+- **Invented names.** The tests use the sample company and sample outlets. Real companies appear where their name is what is being tested. The test of the demo headlines gives a few of them a made-up price move, because the company spotting only knows real names.
 
 ## What the tests found
 
