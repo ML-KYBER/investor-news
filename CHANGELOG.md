@@ -1,6 +1,6 @@
 # Changelog
 
-What somebody who uses the app or reads the code would notice, newest first. The app was made in private from the end of September to the end of December 2026, and this repository begins on 29 December. The older entries tell what was there before, also the parts that are [not in the repository](docs/hidden.md).
+What somebody who uses the app or reads the code would notice, newest first. The app was made in private from the end of September to the end of December 2026 and came to GitHub on 29 December. The older entries also tell about the parts that are [not in the repository](docs/hidden.md). The commits go back to the first day, and [this is how they were made](docs/hidden.md#in-the-history).
 
 ## 29 December 2026
 

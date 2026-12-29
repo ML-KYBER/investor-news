@@ -1,6 +1,6 @@
 # Hidden parts
 
-This repository is close to the whole app, but not all of it. Some parts open personal data, some use a stream or a page that belongs to someone who has not said yes, and some show other people's trademarks. They were taken out before the first commit here, so there is nothing to find in the history.
+This repository is close to the whole app, but not all of it. Some parts open personal data, some use a stream or a page that belongs to someone who has not said yes, and some show other people's trademarks. They are left out of every commit, so there is nothing to find in [the history](#in-the-history).
 
 Each has a stand-in, so every screen can be tried. Where a stand-in is a sample, the screen says "Demo data". Turn demo data off in Settings, and most of these parts say "This part is not in the repository" instead. How the samples are made is in [demo-data.md](demo-data.md).
 
@@ -97,3 +97,11 @@ These could have been left out too. They stayed, for these reasons:
 - **Whether Morgenbørs is on air.** One small question to HC Andersen Capital's own website, and only in the hours when the answer can be yes.
 - **Official figures.** Central banks and statistics offices publish them to be used. Two of the market prices are less clear, and [data.md](data.md#open-points) says so.
 - **Podcast feeds.** They are published so that apps can play them. The sound comes from the publisher's own address, so a play counts as theirs.
+
+## In the history
+
+The app was made in private. The commits up to 29 December were put together afterwards from the log of the work, and each one holds the files as the log shows them at that time. They differ from what was there in three ways:
+
+- **Nothing hidden.** The hidden parts are missing from every commit, and so are pictures that were replaced later. The older commits can be read and compared, but most of them do not build.
+- **One name.** The app had a working name until 29 December. The commits use the name it has now.
+- **The first version is one commit.** The log starts after it.
