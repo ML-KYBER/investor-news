@@ -46,7 +46,7 @@ Two lists are kept by hand in the code and go out of date: the members of the C2
 | Results read for the earnings page        | 3 hours                                                                   | Cache                                     |
 | The share after earlier reports           | 6 hours                                                                   | Memory                                    |
 | Transcripts                               | Once each                                                                 | Cache                                     |
-| The widgets                               | Asked for every 15 minutes, the Radar widget hourly outside trading hours | The last answer and its pictures          |
+| The widgets                               | Asked for every 15 minutes. The Radar widget is written but not switched on; it would ask hourly outside trading hours | The last answer and its pictures          |
 | Alerts in the background                  | Asked for every 20 minutes. iOS decides                                   | What was already told, for 8 days         |
 
 A page that is not open fetches nothing, apart from the background checks you have turned on. If a source does not answer, the last good answer stays and the rest of the page goes on. What failed is asked for again on the next refresh, without fetching the rest again.

@@ -16,7 +16,7 @@ Everything below is on the phone, in the app's own space.
 | Headlines about followed companies, for the media barometer                    | Application Support                           | Up to 400 days                                 |
 | Saved articles, whole pages                                                    | Application Support, left out of the backup   | Until removed, or 30 days after they are read  |
 | Results, histories, transcripts                                                | Cache                                         | Until they are replaced, or iOS needs the room |
-| The briefing's headline and points, and followed companies, for the widgets    | A container shared by the app and its widgets | Until the next briefing                        |
+| The briefing's headline and points, and followed companies, for the Radar widget | A container shared by the app and its widgets. The widget is not switched on and the app group is not set up in this build, so nothing is written | Until the next briefing |
 
 Deleting the app removes it all. Apart from the caches and the saved articles, it is part of the phone's normal backup.
 
