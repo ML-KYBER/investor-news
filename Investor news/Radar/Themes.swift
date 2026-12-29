@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 enum Theme: String, CaseIterable {
     case earnings, rates, inflation, ai, energy, pharma, shipping, trade, property, defence, crypto, deals, jobs
@@ -115,30 +115,5 @@ enum Themes {
         }
         return grouped.map { ThemeCount(theme: $0.key, headlines: $0.value) }
             .sorted { ($0.count, $1.theme.rawValue) > ($1.count, $0.theme.rawValue) }
-    }
-}
-
-struct ThemeHeadlinesPage: View {
-    let title: String
-    let headlines: [Headline]
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                (BriefingVariant.current() == .weekend ? Text("\(headlines.count) articles in your Danish news sources since Friday's close.") : Text("\(headlines.count) articles in your Danish news sources in the last 24 hours."))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 4)
-                DividedRows(items: headlines) { headline in
-                    MentionRow(headline: headline)
-                }
-                .panel()
-            }
-            .padding(.horizontal)
-            .padding(.vertical, 12)
-        }
-        .background(Color(.canvas))
-        .pageTitle(Text(verbatim: title))
     }
 }

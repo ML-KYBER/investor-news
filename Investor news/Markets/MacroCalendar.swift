@@ -35,13 +35,16 @@ nonisolated enum MacroCalendar {
         "ejendomssalg", "lønindeks", "lønudvikling", "konkurser", "offentlig", "byggeaktivitet",
     ]
 
-    static func events() async -> [MacroEvent] {
-        let today = Calendar.current.startOfDay(for: .now)
-        let banks = ecbDecisions.compactMap { day in
+    static var banks: [MacroEvent] {
+        ecbDecisions.compactMap { day in
             moment(day, hour: 14, minute: 15, zone: "Europe/Berlin").map { MacroEvent(id: "ecb-" + day, date: $0, kind: .ecb) }
         } + fedDecisions.compactMap { day in
             moment(day, hour: 14, minute: 0, zone: "America/New_York").map { MacroEvent(id: "fed-" + day, date: $0, kind: .fed) }
         }
+    }
+
+    static func events() async -> [MacroEvent] {
+        let today = Calendar.current.startOfDay(for: .now)
         let statistics = await withTaskGroup(of: [MacroEvent].self) { group in
             for page in 1...5 {
                 group.addTask { await releases(page: page) }
@@ -63,6 +66,10 @@ nonisolated enum MacroCalendar {
               let data = try? await URLSession.shared.data(from: url).0,
               let html = String(data: data, encoding: .utf8)
         else { return [] }
+        return releases(in: html)
+    }
+
+    static func releases(in html: String) -> [MacroEvent] {
         let rows = html.components(separatedBy: "<tr>").dropFirst()
         return rows.compactMap { row -> MacroEvent? in
             let cells = row.components(separatedBy: "<td").dropFirst().map { cell -> String in

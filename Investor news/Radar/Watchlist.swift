@@ -280,15 +280,6 @@ private struct RadarVariables: Encodable {
     }
 }
 
-extension Array where Element == Announcement {
-    func preferring(_ language: String) -> [Announcement] {
-        let key = { (item: Announcement) in item.report.createdAt.timeIntervalSince1970 }
-        let preferred = Set(filter { $0.report.lang == language }.map(key))
-        var seen = Set<String>()
-        return filter { ($0.report.lang == language || !preferred.contains(key($0))) && seen.insert($0.id).inserted }
-    }
-}
-
 struct FollowButton: View {
     let company: Company
     @State private var watchlist = Watchlist.shared

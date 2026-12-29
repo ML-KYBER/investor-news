@@ -20,9 +20,8 @@ nonisolated struct KeyPointsDraft {
     var points: [String]
 }
 
-enum TextSummary {
+extension TextSummary {
     private static let storageKey = "textSummaries"
-    private static let chunkSize = 4500
     private static let maxChunks = 10
 
     private struct Entry: Codable {
@@ -131,40 +130,6 @@ enum TextSummary {
         return "You summarise a foreign-language text in English for an investor. Use only information from the text. Write amounts in English: mio. is million, mia. is billion, a decimal comma becomes a point and a thousands point becomes a comma. Write short, concrete sentences without dashes or bold text."
     }
 
-    private static func checked(_ points: [String], danish: Bool, source: String, text: String) -> [String] {
-        var result: [String] = []
-        for point in points {
-            var line = OnDeviceAI.clean(point)
-            if danish, source != "da" {
-                line = line.replacing(/(\d)\.(\d{1,2})(?!\d)/) { "\($0.output.1),\($0.output.2)" }
-                line = line.replacingOccurrences(of: "billioner", with: "milliarder").replacingOccurrences(of: "billion", with: "milliard")
-            }
-            if danish {
-                line = line.replacing(/(\d)%/) { "\($0.output.1) %" }
-            }
-            guard (12...260).contains(line.count), !result.contains(line), BriefingVerifier.isConsistent(line, with: [text]) else { continue }
-            result.append(line)
-        }
-        return result
-    }
-
-    private static func split(_ text: String) -> [String] {
-        let paragraphs = text.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        var chunks: [String] = []
-        var current = ""
-        for paragraph in paragraphs {
-            let piece = paragraph.count > chunkSize ? String(paragraph.prefix(chunkSize)) : paragraph
-            if current.count + piece.count + 1 > chunkSize, !current.isEmpty {
-                chunks.append(current)
-                current = ""
-            }
-            current += (current.isEmpty ? "" : "\n") + piece
-        }
-        if !current.isEmpty {
-            chunks.append(current)
-        }
-        return chunks
-    }
 }
 
 struct SummaryCard: View {
@@ -233,49 +198,6 @@ struct SummaryCard: View {
                 }
             }
         }
-    }
-}
-
-struct Transcript: Decodable {
-    struct Speaker: Decodable {
-        let speakerId: String
-        let name: String
-    }
-
-    struct Sentence: Decodable {
-        let start: Double
-        let end: Double
-        let text: String
-    }
-
-    struct Segment: Decodable {
-        let speakerId: String?
-        let sentences: [Sentence]
-    }
-
-    let speakers: [Speaker]?
-    let segments: [Segment]
-
-    func name(of segment: Segment) -> String? {
-        guard let id = segment.speakerId, let speaker = speakers?.first(where: { $0.speakerId == id }) else { return nil }
-        return speaker.name.hasPrefix("Unknown") ? nil : speaker.name
-    }
-
-    var text: String {
-        segments.compactMap { segment in
-            let sentence = segment.sentences.map(\.text).joined(separator: " ")
-            guard !sentence.isEmpty else { return nil }
-            return (name(of: segment).map { $0 + ": " } ?? "") + sentence
-        }
-        .joined(separator: "\n")
-    }
-
-    var minutes: Int {
-        Int((segments.flatMap(\.sentences).map(\.end).max() ?? 0) / 60)
-    }
-
-    var names: [String] {
-        (speakers ?? []).map(\.name).filter { !$0.hasPrefix("Unknown") }
     }
 }
 

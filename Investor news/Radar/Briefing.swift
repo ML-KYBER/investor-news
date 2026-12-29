@@ -1,38 +1,6 @@
 import FoundationModels
 import SwiftUI
 
-nonisolated enum BriefingVariant: String, Codable, Sendable {
-    case preOpen, morning, midday, evening, weekend
-
-    static func current(now: Date = .now) -> BriefingVariant {
-        let calendar = Calendar.current
-        if calendar.isDateInWeekend(now) {
-            return .weekend
-        }
-        let hour = calendar.component(.hour, from: now)
-        if hour < 9 {
-            return .preOpen
-        }
-        if hour < 12 {
-            return .morning
-        }
-        return hour < 17 ? .midday : .evening
-    }
-
-    var sinceClose: Bool {
-        self == .weekend || self == .preOpen
-    }
-
-    var title: LocalizedStringResource {
-        switch self {
-        case .preOpen, .morning: "Morning briefing"
-        case .midday: "Midday briefing"
-        case .evening: "Evening briefing"
-        case .weekend: "Weekend briefing"
-        }
-    }
-}
-
 nonisolated struct Briefing: Codable, Equatable, Sendable {
     nonisolated struct Point: Codable, Equatable, Hashable, Identifiable, Sendable {
         var id: String
@@ -669,55 +637,6 @@ struct BriefingPlanner {
             return client
         }
         return earliest(facts.filter { $0.ref.kind == .webcast && upcoming($0, within: 4) })
-    }
-}
-
-extension TradingDay {
-    static func newsStart(now: Date) -> Date {
-        BriefingVariant.current(now: now).sinceClose ? lastClose(now: now) : now.addingTimeInterval(-86_400)
-    }
-
-    static func recentStart(now: Date) -> Date {
-        BriefingVariant.current(now: now).sinceClose ? lastClose(now: now) : now.addingTimeInterval(-36 * 3600)
-    }
-
-    static func lastCloseWasFriday(now: Date) -> Bool {
-        Calendar.current.component(.weekday, from: lastClose(now: now)) == 6
-    }
-
-    static func lastCloseTitle(now: Date, locale: Locale) -> String {
-        let L = Localizer(locale: locale)
-        let calendar = Calendar.current
-        let close = lastClose(now: now)
-        let weekday = calendar.component(.weekday, from: close)
-        if weekday == 6 {
-            return L("Friday's market")
-        }
-        let yesterday = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)) ?? now
-        if calendar.isDate(close, inSameDayAs: yesterday) {
-            return L("Yesterday's market")
-        }
-        switch weekday {
-        case 2: return L("Monday's market")
-        case 3: return L("Tuesday's market")
-        case 4: return L("Wednesday's market")
-        default: return L("Thursday's market")
-        }
-    }
-}
-
-enum BriefingVerifier {
-    static func numbers(in text: String) -> [String] {
-        text.matches(of: /[0-9]+(?:[.,][0-9]+)*/).map { normalized(String($0.output)) }
-    }
-
-    static func isConsistent(_ text: String, with facts: [String]) -> Bool {
-        let known = Set(facts.flatMap { numbers(in: $0) })
-        return numbers(in: text).allSatisfy(known.contains)
-    }
-
-    private static func normalized(_ text: String) -> String {
-        text.replacingOccurrences(of: ".", with: ",")
     }
 }
 
