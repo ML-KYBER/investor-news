@@ -46,12 +46,16 @@ struct RowCaption: View {
 
 struct SectionTitle<Destination: View>: View {
     let title: LocalizedStringKey
+    var isSample = false
     @ViewBuilder let destination: () -> Destination
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
                 .font(.title3.weight(.bold))
+            if isSample {
+                DemoBadge()
+            }
             Spacer()
             if Destination.self != EmptyView.self {
                 NavigationLink {
@@ -67,8 +71,8 @@ struct SectionTitle<Destination: View>: View {
 }
 
 extension SectionTitle where Destination == EmptyView {
-    init(title: LocalizedStringKey) {
-        self.init(title: title, destination: { EmptyView() })
+    init(title: LocalizedStringKey, isSample: Bool = false) {
+        self.init(title: title, isSample: isSample, destination: { EmptyView() })
     }
 }
 

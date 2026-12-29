@@ -63,6 +63,9 @@ struct SettingsView: View {
                     if !isDemo {
                         InderesAccount.shared.signOut()
                     }
+                    NewsStore.shared.reset()
+                    PodcastStore.shared.reset()
+                    LiveChannelPlayer.shared.stop()
                 }
                 NotificationSettings()
                 Section("App") {

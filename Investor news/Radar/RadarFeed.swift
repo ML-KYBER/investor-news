@@ -221,6 +221,9 @@ struct RadarEventRow: View {
                     HStack(spacing: 6) {
                         label
                         Text(verbatim: when)
+                        if case .media(let headline) = event.kind, headline.isSample {
+                            DemoBadge()
+                        }
                     }
                     .font(.caption)
                     .foregroundStyle(.secondary)

@@ -27,6 +27,7 @@ enum NowPlaying {
         if let subtitle {
             info[MPMediaItemPropertyArtist] = subtitle
         }
+        let artwork = artwork ?? SampleImage.name(in: artworkURL).flatMap { UIImage(named: $0) }
         if let artwork {
             info[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: artwork.size) { _ in artwork }
         }

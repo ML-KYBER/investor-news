@@ -62,6 +62,19 @@ struct NewsLink<Label: View>: View {
 struct ArticleView: View {
     let headline: Headline
     var archive: Data? = nil
+
+    var body: some View {
+        if headline.isSample {
+            SampleArticleView(headline: headline)
+        } else {
+            WebArticleView(headline: headline, archive: archive)
+        }
+    }
+}
+
+private struct WebArticleView: View {
+    let headline: Headline
+    var archive: Data? = nil
     @State private var list = ReadingList.shared
     @State private var webView: WKWebView?
 
@@ -152,7 +165,7 @@ struct Coverage: View {
     }
 }
 
-private struct CoverageSheet: View {
+struct CoverageSheet: View {
     let headlines: [Headline]
     @Environment(\.dismiss) private var dismiss
     @State private var path: [URL] = []
@@ -162,10 +175,16 @@ private struct CoverageSheet: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("\(headlines.count) outlets cover this story")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 4)
+                    HStack {
+                        Text("\(headlines.count) outlets cover this story")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        Spacer(minLength: 8)
+                        if headlines.contains(where: \.isSample) {
+                            DemoBadge()
+                        }
+                    }
+                    .padding(.horizontal, 4)
                     DividedRows(items: headlines) { headline in
                         NavigationLink(value: headline.url) {
                             CoverageRow(headline: headline)
@@ -314,42 +333,71 @@ struct LogoTile: View {
     @Environment(\.self) private var environment
 
     var body: some View {
-        color
-            .overlay {
-                if name == NewsSource.hca.name {
+        if name == NewsSource.hca.name {
+            color
+                .overlay {
                     Image("NewsLogoHCA")
                         .resizable()
                         .scaledToFit()
                         .scaleEffect(0.6)
-                } else {
-                    GeometryReader { proxy in
-                        let side = min(proxy.size.width, proxy.size.height)
-                        let isWide = proxy.size.width > proxy.size.height * 1.3
-                        Text(verbatim: isWide ? name : Self.monogram(name))
-                            .font(.system(size: side * (isWide ? 0.24 : 0.46), weight: .bold, design: .serif))
-                            .foregroundStyle(ink)
-                            .multilineTextAlignment(.center)
-                            .lineLimit(isWide ? 2 : 1)
-                            .minimumScaleFactor(0.4)
-                            .padding(side * 0.1)
-                            .frame(width: proxy.size.width, height: proxy.size.height)
-                    }
                 }
+                .accessibilityHidden(true)
+        } else {
+            let paint = paint
+            GeometryReader { proxy in
+                let side = min(proxy.size.width, proxy.size.height)
+                let isWide = proxy.size.width > proxy.size.height * 1.3
+                VStack(alignment: .leading, spacing: side * 0.07) {
+                    if isWide, side > 60 {
+                        Capsule()
+                            .fill(paint.ink.opacity(0.55))
+                            .frame(width: side * 0.16, height: side * 0.025)
+                    }
+                    Text(verbatim: isWide ? Self.stacked(name) : Self.monogram(name))
+                        .font(.system(size: side * (isWide ? 0.21 : 0.44), weight: .bold, design: .serif))
+                        .multilineTextAlignment(isWide && side > 60 ? .leading : .center)
+                        .lineLimit(isWide ? 3 : 1)
+                        .minimumScaleFactor(0.35)
+                }
+                .foregroundStyle(paint.ink)
+                .padding(side * (isWide ? 0.13 : 0.1))
+                .frame(width: proxy.size.width, height: proxy.size.height, alignment: isWide && side > 60 ? .bottomLeading : .center)
+            }
+            .background {
+                paint.fill
+                    .overlay(LinearGradient(colors: [.white.opacity(0.14), .clear, .black.opacity(0.12)], startPoint: .topLeading, endPoint: .bottomTrailing))
             }
             .accessibilityHidden(true)
+        }
     }
 
-    private var ink: Color {
+    private var paint: (fill: Color, ink: Color) {
         let resolved = color.resolve(in: environment)
         let luminance = 0.2126 * resolved.linearRed + 0.7152 * resolved.linearGreen + 0.0722 * resolved.linearBlue
-        return luminance > 0.4 ? .black.opacity(0.85) : .white
+        guard luminance > 0.85 else { return (color, luminance > 0.4 ? .black.opacity(0.85) : .white) }
+        return (Self.shades[name.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0xFFFF } % Self.shades.count], .white)
+    }
+
+    private static let shades = [
+        Color(red: 0.106, green: 0.224, blue: 0.373), Color(red: 0.255, green: 0.345, blue: 0.408), Color(red: 0.153, green: 0.353, blue: 0.341), Color(red: 0.404, green: 0.267, blue: 0.294),
+        Color(red: 0.341, green: 0.325, blue: 0.267), Color(red: 0.286, green: 0.271, blue: 0.424), Color(red: 0.133, green: 0.337, blue: 0.443), Color(red: 0.420, green: 0.329, blue: 0.231),
+    ]
+
+    private static func parts(_ name: String) -> [String] {
+        name.replacing(/(\p{Ll}{2})(\p{Lu})/) { "\($0.1) \($0.2)" }.split(separator: " ").map(String.init)
+    }
+
+    private static func stacked(_ name: String) -> String {
+        let words = name.split(separator: " ")
+        guard words.count > 1 else { return name }
+        return words.count > 3 ? name : words.first == "The" && words.count == 3 ? "The \(words[1])\n\(words[2])" : words.joined(separator: "\n")
     }
 
     static func monogram(_ name: String) -> String {
-        let words = name.split(separator: " ").filter { $0 != "The" }
+        let words = parts(name).filter { $0 != "The" }
         guard let first = words.first else { return name }
         if first.count <= 4, first == first.uppercased() {
-            return String(first)
+            return first
         }
         return words.prefix(2).compactMap { $0.first.map(String.init) }.joined().uppercased()
     }

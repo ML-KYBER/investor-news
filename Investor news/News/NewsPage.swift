@@ -8,6 +8,8 @@ struct NewsView: View {
     @State private var day: Date?
     @State private var isLoadingDay = false
     @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
+    @AppStorage(Demo.key) private var isDemo = true
+    @AppStorage("language") private var language = AppLanguage.preferred
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -26,9 +28,9 @@ struct NewsView: View {
                 await loadComments(until: day)
                 isLoadingDay = false
             }
-            .task(id: country.rawValue + "\n" + hiddenSources + "\n" + String(scenePhase == .active)) {
+            .task(id: [country.rawValue, hiddenSources, String(isDemo), language.rawValue, String(scenePhase == .active)]) {
                 guard scenePhase == .active else { return }
-                if let last = store.loadedAt[country.rawValue + "\n" + hiddenSources] {
+                if let last = store.loadedAt[NewsStore.key(country, hiddenSources)] {
                     try? await Task.sleep(for: .seconds(max(0, 120 + last.timeIntervalSinceNow)))
                 }
                 while !Task.isCancelled {
@@ -70,6 +72,7 @@ struct NewsPage: View {
     @State private var position = ScrollPosition(edge: .top)
     @State private var followedOnly = false
     @State private var watchlist = Watchlist.shared
+    @AppStorage(Demo.key) private var isDemo = true
     @State private var tips = TipGroup(.ordered) {
         NewsModeTip()
         NewsFilterTip()
@@ -111,8 +114,11 @@ struct NewsPage: View {
                         HStack(alignment: .firstTextBaseline) {
                             if stocksOnly {
                                 TopStoriesSwitch(followedOnly: $followedOnly)
+                                if isDemo {
+                                    DemoBadge()
+                                }
                             } else {
-                                SectionTitle(title: "Top stories")
+                                SectionTitle(title: "Top stories", isSample: isDemo)
                             }
                             if !top.isEmpty {
                                 Button {
@@ -175,7 +181,7 @@ struct NewsPage: View {
 
                 if !latest.isEmpty {
                     VStack(alignment: .leading, spacing: 14) {
-                        SectionTitle(title: "Latest") {
+                        SectionTitle(title: "Latest", isSample: isDemo) {
                             NewsListPage(title: Text(allTitle), items: shown)
                         }
                         LatestTimeline(items: latest)
@@ -208,7 +214,7 @@ struct NewsPage: View {
                 }
                 if !sources.isEmpty {
                     VStack(alignment: .leading, spacing: 14) {
-                        SectionTitle(title: "Sources")
+                        SectionTitle(title: "Sources", isSample: isDemo)
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), alignment: .leading, spacing: 16) {
                             ForEach(sources, id: \.source.id) { entry in
                                 NavigationLink {

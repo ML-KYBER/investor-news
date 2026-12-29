@@ -104,6 +104,9 @@ private struct NewsReel: View {
             VStack(alignment: .leading, spacing: 16) {
                 ReelLink(item: item) {
                     VStack(alignment: .leading, spacing: 14) {
+                        if case .external(let headline) = item, headline.isSample {
+                            DemoBadge()
+                        }
                         HStack(spacing: 10) {
                             LogoTile(name: source.name, color: source.color)
                                 .frame(width: 36, height: 36)
@@ -139,7 +142,7 @@ private struct NewsReel: View {
                             .frame(height: 48)
                             .background(.tint, in: .capsule)
                     }
-                    if case .external(let headline) = item {
+                    if case .external(let headline) = item, !headline.isSample {
                         ShareLink(item: headline.url) {
                             Image(systemName: "square.and.arrow.up")
                                 .font(.headline)

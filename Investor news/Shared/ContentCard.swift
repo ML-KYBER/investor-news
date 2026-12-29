@@ -128,10 +128,16 @@ struct ContentImage: View {
     var body: some View {
         Color.secondary.opacity(0.15)
             .overlay {
-                AsyncImage(url: url) { image in
-                    image.resizable().scaledToFill()
-                } placeholder: {
-                    EmptyView()
+                if let sample = SampleImage.name(in: url) {
+                    Image(sample)
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    AsyncImage(url: url) { image in
+                        image.resizable().scaledToFill()
+                    } placeholder: {
+                        EmptyView()
+                    }
                 }
             }
             .clipped()

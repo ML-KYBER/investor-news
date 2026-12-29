@@ -9,6 +9,9 @@ struct NewsListPage: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 32) {
+                if hasSamples {
+                    DemoBadge()
+                }
                 ForEach(Browse.groups(items, by: .day, date: \.date), id: \.start) { group in
                     NewsDay(day: group.start, items: group.items, leadsWithCompany: leadsWithCompany)
                 }
@@ -18,6 +21,12 @@ struct NewsListPage: View {
         }
         .background(Color(.canvas))
         .pageTitle(title)
+    }
+
+    private var hasSamples: Bool {
+        items.contains { item in
+            if case .external(let headline) = item { headline.isSample } else { false }
+        }
     }
 }
 

@@ -320,6 +320,10 @@ struct MoveCard: View {
                                     Text("\(explanation.headlines.count) articles from \(explanation.outlets.count) outlets")
                                         .font(.caption.weight(.semibold))
                                         .foregroundStyle(.secondary)
+                                    if explanation.headlines.contains(where: \.isSample) {
+                                        Spacer(minLength: 0)
+                                        DemoBadge()
+                                    }
                                 }
                                 ForEach(explanation.headlines.prefix(2)) { headline in
                                     NavigationLink {

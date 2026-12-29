@@ -65,7 +65,7 @@ struct MediaBarometerSection: View {
         if !top.isEmpty {
             let scale = Double(top.map(\.recent.count).max() ?? 1)
             VStack(alignment: .leading, spacing: 14) {
-                SectionTitle(title: "Media barometer") {
+                SectionTitle(title: "Media barometer", isSample: news.isSample) {
                     MediaBarometerView()
                 }
                 BarRows(items: top) { buzz in
@@ -153,7 +153,7 @@ struct MediaBarometerView: View {
                     .padding(.horizontal, 4)
                 if !recent.isEmpty {
                     VStack(alignment: .leading, spacing: 14) {
-                        SectionTitle(title: "Coverage and share price")
+                        SectionTitle(title: "Coverage and share price", isSample: news.isSample)
                         BuzzChart(items: Array(recent.prefix(30)), stocks: stocks)
                             .panel()
                     }
@@ -277,7 +277,7 @@ struct CompanyMediaSection: View {
             if !mentions.isEmpty {
                 let recent = mentions.filter { $0.date.timeIntervalSinceNow > -86_400 }
                 VStack(alignment: .leading, spacing: 14) {
-                    SectionTitle(title: "In the media") {
+                    SectionTitle(title: "In the media", isSample: news.isSample) {
                         MediaMentionsPage(company: company, mentions: mentions)
                     }
                     VStack(alignment: .leading, spacing: 16) {
@@ -373,6 +373,9 @@ struct MediaMentionsPage: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 28) {
                 CompanyContextHeader(company: company)
+                if mentions.contains(where: \.isSample) {
+                    DemoBadge()
+                }
                 ForEach(Browse.groups(mentions, by: .day, date: \.date), id: \.start) { group in
                     VStack(alignment: .leading, spacing: 14) {
                         GroupHeading(title: Text(verbatim: Browse.day(group.start, locale: locale)))

@@ -44,6 +44,10 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         }
     }
 
+    static var current: AppLanguage {
+        UserDefaults.standard.string(forKey: "language").flatMap(AppLanguage.init) ?? preferred
+    }
+
     static var preferred: AppLanguage {
         Locale.preferredLanguages.first?.hasPrefix("da") == true ? .danish : .english
     }

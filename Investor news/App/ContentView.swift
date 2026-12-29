@@ -251,6 +251,11 @@ private enum DebugScreen: Identifiable {
     case inbox(Bool)
     case insider(String)
     case short(String)
+    case article(String)
+    case coverage
+    case barometer
+    case newsFilter(Bool)
+    case channel(Int)
 
     init?(argument: String) {
         if argument.hasPrefix("company/") {
@@ -325,6 +330,18 @@ private enum DebugScreen: Identifiable {
             self = .insider(String(argument.dropFirst(8)))
         } else if argument.hasPrefix("short/") {
             self = .short(String(argument.dropFirst(6)))
+        } else if argument.hasPrefix("article/") {
+            self = .article(String(argument.dropFirst(8)))
+        } else if argument == "coverage" {
+            self = .coverage
+        } else if argument == "barometer" {
+            self = .barometer
+        } else if argument == "filter" {
+            self = .newsFilter(false)
+        } else if argument == "sources" {
+            self = .newsFilter(true)
+        } else if argument.hasPrefix("channel/") {
+            self = .channel(Int(argument.dropFirst(8)) ?? 1)
         } else {
             return nil
         }
@@ -366,6 +383,11 @@ private enum DebugScreen: Identifiable {
         case .inbox(let end): end ? "inbox-end" : "inbox"
         case .insider(let slug): "insider-" + slug
         case .short(let slug): "short-" + slug
+        case .article(let kind): "article-" + kind
+        case .coverage: "coverage"
+        case .barometer: "barometer"
+        case .newsFilter(let sources): sources ? "sources" : "filter"
+        case .channel(let number): "channel-" + String(number)
         }
     }
 
@@ -404,6 +426,25 @@ private enum DebugScreen: Identifiable {
         case .briefing: BriefingPage()
         case .ledger(let slug): RadarLedgerPage(company: slug.flatMap { slug in Watchlist.shared.companies.first { $0.slug == slug } })
         case .inbox(let end): DebugInbox(showsEnd: end)
+        case .article(let kind): DebugNews { headlines in
+            if let headline = headlines.first(where: { $0.url.path().hasPrefix("/" + kind) }) ?? headlines.first {
+                ArticleView(headline: headline)
+            }
+        }
+        case .coverage: DebugNews { headlines in
+            if let headline = headlines.max(by: { $0.score < $1.score }) {
+                CoverageSheet(headlines: NewsStore.shared.coverage(of: headline))
+            }
+        }
+        case .barometer: MediaBarometerView()
+        case .newsFilter(let sources): DebugNews { headlines in
+            if sources {
+                SourcesPage(items: headlines.map(NewsItem.external)) {}
+            } else {
+                FilterSheet(items: headlines.map(NewsItem.external), day: .constant(nil))
+            }
+        }
+        case .channel(let number): DebugChannel(number: number)
         case .insider(let slug): DebugRadarLoader(slug: slug) { company, detail in
             if let trade = detail.insiderTrades.first {
                 InsiderTradePage(company: company, trade: trade)
@@ -427,6 +468,38 @@ private struct DebugBoard: View {
         .task {
             await MarketDesk.shared.load(language: "da")
         }
+    }
+}
+
+private struct DebugNews<Content: View>: View {
+    @ViewBuilder let content: ([Headline]) -> Content
+    @State private var news = NewsStore.shared
+
+    var body: some View {
+        Group {
+            if news.hasLoaded {
+                content(news.danish)
+            } else {
+                ProgressView()
+            }
+        }
+        .task {
+            await MarketDesk.shared.load(language: AppLanguage.current.rawValue)
+            await news.refreshIfStale()
+        }
+    }
+}
+
+private struct DebugChannel: View {
+    let number: Int
+
+    var body: some View {
+        LiveTVView()
+            .task {
+                let channels = LiveChannel.all
+                guard channels.indices.contains(number - 1) else { return }
+                LiveChannelPlayer.shared.play(channels[number - 1])
+            }
     }
 }
 

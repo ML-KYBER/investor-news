@@ -118,7 +118,15 @@ final class MentionArchive {
     private(set) var since: Date?
     private var items: [URL: ArchivedMention] = [:]
     private var loaded = false
-    private static let file = URL.applicationSupportDirectory.appending(path: "mentions.json")
+    private static var file: URL {
+        URL.applicationSupportDirectory.appending(path: Demo.isOn ? "mentions-sample.json" : "mentions.json")
+    }
+
+    func reset() {
+        since = nil
+        items = [:]
+        loaded = false
+    }
 
     func record(_ headlines: [Headline], now: Date = .now) {
         restore()

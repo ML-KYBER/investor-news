@@ -48,6 +48,7 @@ nonisolated struct NewsSource: Identifiable {
     var frontPage: URL?
     var isDefault = true
     var access = NewsAccess.free
+    var isSample = false
 
     var id: String { name }
 
@@ -87,7 +88,13 @@ nonisolated struct NewsSource: Identifiable {
 
     static let hca = NewsSource(name: "HCA", feed: nil, color: .accentColor, topic: .economy)
 
-    static let all: [NewsSource] = [
+    static var all: [NewsSource] {
+        Demo.isOn ? samples : live
+    }
+
+    private static let samples = [hca] + SampleNews.outlets
+
+    private static let live: [NewsSource] = [
         hca,
         NewsSource(name: "Børsen", feed: URL(string: "https://borsen.dk/rss/investor"), color: Color(red: 1, green: 0.314, blue: 0.451), topic: .economy, frontPage: URL(string: "https://borsen.dk/rss"), access: .paid),
         NewsSource(name: "Finans", feed: URL(string: "https://feeds.finans.dk/seneste"), color: Color(red: 0.937, green: 0.91, blue: 0.863), topic: .business, frontPage: URL(string: "https://feeds.finans.dk/topnyheder"), access: .mixed),
@@ -143,8 +150,16 @@ nonisolated struct NewsSource: Identifiable {
         NewsFeed(url: URL(string: string)!, topic: topic)
     }
 
-    static let ranks = Dictionary(all.enumerated().map { ($1.name, $0) }, uniquingKeysWith: { first, _ in first })
-    private static let byName = Dictionary(all.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
+    static let ranks = Dictionary((live + SampleNews.outlets).enumerated().map { ($1.name, $0) }, uniquingKeysWith: { first, _ in first })
+    private static let byName = Dictionary((live + SampleNews.outlets).map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
+
+    func covers(_ country: NewsCountry) -> Bool {
+        self.country == country || (isSample && country == .denmark)
+    }
+
+    static func outlets(in country: NewsCountry) -> [NewsSource] {
+        all.filter { $0.feed != nil && $0.covers(country) }
+    }
 
     static func named(_ name: String) -> NewsSource? {
         byName[name]
@@ -168,11 +183,15 @@ nonisolated struct NewsSource: Identifiable {
 }
 
 nonisolated enum NewsCountry: String, CaseIterable, Identifiable {
-    case denmark, us, uk, germany, france, italy, spain, netherlands, sweden, norway, china
+    case denmark, us, uk, germany, france, italy, spain, netherlands, sweden, norway, finland, china
 
     static let storageKey = "newsCountry"
 
     var id: String { rawValue }
+
+    static var available: [NewsCountry] {
+        allCases.filter { !NewsSource.outlets(in: $0).isEmpty }
+    }
 
     var title: LocalizedStringKey {
         switch self {
@@ -186,6 +205,7 @@ nonisolated enum NewsCountry: String, CaseIterable, Identifiable {
         case .netherlands: "Netherlands"
         case .sweden: "Sweden"
         case .norway: "Norway"
+        case .finland: "Finland"
         case .china: "China"
         }
     }
@@ -303,6 +323,11 @@ nonisolated enum MarketNews {
         return analyzed(withArchive(merged, country: country, sources: names))
     }
 
+    @concurrent static func sample(country: NewsCountry, facts: SampleFacts, isDanish: Bool) async -> [Headline] {
+        let names = Set(enabledSources(for: country).map(\.name))
+        return analyzed(SampleNews.headlines(facts: facts, isDanish: isDanish).filter { names.contains($0.source) })
+    }
+
     @concurrent static func archived(country: NewsCountry) async -> [Headline] {
         let names = Set(enabledSources(for: country).map(\.name))
         let cutoff = Date.now.addingTimeInterval(-days * 86_400)
@@ -312,7 +337,7 @@ nonisolated enum MarketNews {
 
     private static func enabledSources(for country: NewsCountry) -> [NewsSource] {
         let hidden = NewsSource.hidden(in: UserDefaults.standard.string(forKey: NewsSource.hiddenKey) ?? "")
-        return NewsSource.all.filter { $0.country == country && !hidden.contains($0.name) }
+        return NewsSource.outlets(in: country).filter { !hidden.contains($0.name) }
     }
 
     private static func archiveFile(_ country: NewsCountry) -> URL {

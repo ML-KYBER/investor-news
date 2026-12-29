@@ -3601,6 +3601,16 @@
         }
       }
     },
+    "A weekly talk about the latest quarterly reports, one company at a time" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ugentlig snak om de seneste kvartalsregnskaber, ét selskab ad gangen"
+          }
+        }
+      }
+    },
     "A word or a number" : {
       "localizations" : {
         "da" : {
@@ -4789,6 +4799,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lån"
+          }
+        }
+      }
+    },
+    "Built by a template from real figures and announcements. The outlet is invented." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lavet af en skabelon ud fra rigtige tal og meddelelser. Mediet er opfundet."
           }
         }
       }
@@ -6982,6 +7002,16 @@
         }
       }
     },
+    "Finland" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finland"
+          }
+        }
+      }
+    },
     "First trading day" : {
       "localizations" : {
         "da" : {
@@ -9131,6 +9161,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Logger ind på en Inderes-konto og henter de virksomheder, den følger, ind i Radar."
+          }
+        }
+      }
+    },
+    "Long conversations about long-term investing" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lange samtaler om langsigtet investering"
           }
         }
       }
@@ -11405,6 +11445,16 @@
         }
       }
     },
+    "Open the announcement" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn meddelelsen"
+          }
+        }
+      }
+    },
     "Opening hours" : {
       "localizations" : {
         "da" : {
@@ -13379,6 +13429,16 @@
         }
       }
     },
+    "Sample outlets" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksempelmedier"
+          }
+        }
+      }
+    },
     "Sample presentation" : {
       "localizations" : {
         "da" : {
@@ -15009,6 +15069,16 @@
         }
       }
     },
+    "Ten minutes before the market opens: what moved overnight and what to watch today" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti minutter før børsen åbner: nattens bevægelser og dagens vigtigste punkter"
+          }
+        }
+      }
+    },
     "Terminal growth" : {
       "localizations" : {
         "da" : {
@@ -15179,12 +15249,42 @@
         }
       }
     },
+    "The figure in the headline comes from the market data the app already shows: the index from Inderes, currencies from the ECB, the Danish rate from Danmarks Statistik and bitcoin from Coinbase." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tallet i overskriften kommer fra de markedsdata, appen allerede viser: indekset fra Inderes, valuta fra ECB, den danske rente fra Danmarks Statistik og bitcoin fra Coinbase."
+          }
+        }
+      }
+    },
+    "The figure in the headline is the change since the previous close, taken from the app's own list of Danish shares when the article was made. The company page has the current price, the announcements and the estimates." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tallet i overskriften er ændringen siden sidste lukkekurs, hentet fra appens egen liste over danske aktier, da artiklen blev lavet. Selskabssiden har den aktuelle kurs, meddelelserne og estimaterne."
+          }
+        }
+      }
+    },
     "The Investor news calendar couldn't be created. Turn on iCloud for Calendar and try again." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kalenderen Investor news kunne ikke oprettes. Slå iCloud til for Kalender, og prøv igen."
+          }
+        }
+      }
+    },
+    "The headline builds on the company's own announcement, which the app reads from Inderes. The full text is in the announcement." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overskriften bygger på selskabets egen meddelelse, som appen henter fra Inderes. Hele teksten står i meddelelsen."
           }
         }
       }
@@ -17228,6 +17328,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skrevet af Apple Intelligence på din iPhone"
+          }
+        }
+      }
+    },
+    "Written for this repository. The outlet and the companies in it are invented." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrevet til dette repository. Mediet og selskaberne i artiklen er opfundet."
           }
         }
       }

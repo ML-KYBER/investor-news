@@ -56,6 +56,7 @@ final class LiveChannelPlayer {
     var isExpanded = false
     let player = AVPlayer()
     @ObservationIgnored private var observation: NSKeyValueObservation?
+    @ObservationIgnored private var loop: Task<Void, Never>?
 
     func play(_ channel: LiveChannel) {
         if self.channel != channel || hasFailed || player.currentItem == nil {
@@ -68,12 +69,23 @@ final class LiveChannelPlayer {
             hasFailed = false
             player.replaceCurrentItem(with: item)
             self.channel = channel
+            loop?.cancel()
+            loop = channel.isLive && channel.stream.isFileURL ? Task { await repeatClip(item) } : nil
         }
         player.play()
         NowPlaying.set(player: player, title: channel.name, subtitle: channel.isLive ? nil : channel.detail, isLive: channel.isLive, artworkURL: channel.poster)
     }
 
+    private func repeatClip(_ item: AVPlayerItem) async {
+        for await _ in NotificationCenter.default.notifications(named: AVPlayerItem.didPlayToEndTimeNotification, object: item).map({ _ in () }) {
+            await player.seek(to: .zero)
+            player.play()
+        }
+    }
+
     func stop() {
+        loop?.cancel()
+        loop = nil
         player.pause()
         player.replaceCurrentItem(with: nil)
         observation = nil
@@ -175,6 +187,7 @@ struct LiveTVView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var isFullScreen = false
+    @AppStorage(Demo.key) private var isDemo = true
 
     var body: some View {
         let live = LiveChannelPlayer.shared
@@ -218,11 +231,15 @@ struct LiveTVView: View {
                     }
 
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Other channels")
-                            .font(.footnote.weight(.semibold))
-                            .textCase(.uppercase)
-                            .foregroundStyle(.secondary)
-                            .padding(.leading, 4)
+                        HStack {
+                            Text("Other channels")
+                                .font(.headline)
+                            Spacer()
+                            if isDemo {
+                                DemoBadge()
+                            }
+                        }
+                        .padding(.horizontal, 4)
                         VStack(spacing: 12) {
                             ForEach(Array(LiveChannel.all.filter { $0 != live.channel }.enumerated()), id: \.element.id) { index, other in
                                 if index > 0 {
@@ -234,8 +251,8 @@ struct LiveTVView: View {
                                     }
                                 } label: {
                                     HStack(spacing: 12) {
-                                        LogoTile(name: other.name, color: other.color)
-                                            .frame(width: 72, height: 40)
+                                        ChannelCover(channel: other)
+                                            .frame(width: 72, height: 40.5)
                                             .clipShape(.rect(cornerRadius: 8))
                                         Text(verbatim: other.name)
                                             .font(.subheadline.weight(.semibold))
@@ -462,13 +479,25 @@ struct LiveMiniPlayer: View {
     }
 }
 
+private struct ChannelCover: View {
+    let channel: LiveChannel
+
+    var body: some View {
+        if let poster = channel.poster {
+            ContentImage(url: poster)
+        } else {
+            LogoTile(name: channel.name, color: channel.color)
+        }
+    }
+}
+
 private struct LiveChannelTile: View {
     let channel: LiveChannel
     var isPlaying = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            LogoTile(name: channel.name, color: channel.color)
+            ChannelCover(channel: channel)
                 .aspectRatio(16 / 9, contentMode: .fit)
                 .clipShape(.rect(cornerRadius: 12))
                 .overlay(alignment: .topLeading) {
@@ -650,7 +679,7 @@ struct LiveChannelsPage: View {
                     }
                 }
                 VStack(alignment: .leading, spacing: 14) {
-                    SectionTitle(title: "Podcasts")
+                    SectionTitle(title: "Podcasts", isSample: isDemo)
                     let latest = podcasts.latest
                     if latest.isEmpty {
                         Group {
@@ -767,7 +796,7 @@ private struct ProgramCover: View {
                             .scaledToFill()
                     }
             case .sample:
-                LogoTile(name: SampleShow.name, color: .accentColor)
+                ContentImage(url: SampleImage.url("news-4"))
             case .podcast(let show):
                 ContentImage(url: PodcastStore.shared.artwork[show.id])
             }
@@ -853,7 +882,7 @@ struct ProgramPage: View {
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
-                        if program == .sample {
+                        if isSample {
                             DemoBadge()
                         }
                     }
@@ -953,6 +982,10 @@ struct ProgramPage: View {
         .fullScreenCover(item: $watching) { episode in
             PresentationPlayerView(presentation: episode)
         }
+    }
+
+    private var isSample: Bool {
+        isDemo && program != .morgenbors
     }
 
     private var isPodcast: Bool {
@@ -1089,10 +1122,7 @@ private struct ChannelGrid: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                SectionTitle(title: title)
-                DemoBadge()
-            }
+            SectionTitle(title: title, isSample: true)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: 2), spacing: 16) {
                 ForEach(channels) { channel in
                     ChannelLink(channel: channel)

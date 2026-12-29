@@ -18,6 +18,8 @@ nonisolated enum SampleShow {
     static let id = "sample-show"
     static let name = "Sample show"
 
+    private static let posters = ["news-4", "news-8", "news-7", "news-6", "news-10"]
+
     private static let titles: [String.LocalizationValue] = [
         "How to read an interim report",
         "What a share buyback does",
@@ -30,12 +32,12 @@ nonisolated enum SampleShow {
         guard Demo.isOn, let clip = Demo.clip("clip-studio") else { return [] }
         let calendar = Calendar.current
         var day = calendar.startOfDay(for: .now)
-        return titles.map { title in
+        return zip(titles, posters).map { title, poster in
             repeat {
                 day = calendar.date(byAdding: .day, value: -1, to: day) ?? day
             } while calendar.isDateInWeekend(day)
             let id = String(calendar.dateComponents([.day], from: .distantPast, to: day).day ?? 0)
-            return LiveEpisode(id: id, title: String(localized: LocalizedStringResource(title, locale: locale)), published: day, duration: nil, stream: clip, poster: nil, show: Self.id)
+            return LiveEpisode(id: id, title: String(localized: LocalizedStringResource(title, locale: locale)), published: day, duration: nil, stream: clip, poster: SampleImage.url(poster), show: Self.id)
         }
     }
 }
@@ -47,7 +49,11 @@ nonisolated struct Podcast: Identifiable, Hashable {
     let blurb: String
     let feed: URL
 
-    static let all = [
+    static var all: [Podcast] {
+        Demo.isOn ? SamplePodcasts.all : live
+    }
+
+    private static let live = [
         Podcast(id: "borssnak", name: "Børssnak", publisher: "Saxo Bank", blurb: "Saxo Bank's weekly talk on the markets", feed: URL(string: "https://feed.podbean.com/borssnak/feed.xml")!),
         Podcast(id: "saxo-market-call", name: "Saxo Market Call", publisher: "Saxo Bank", blurb: "Saxo's daily market call, in English", feed: URL(string: "https://feed.podbean.com/saxostrats/feed.xml")!),
         Podcast(id: "investeringspodcasten", name: "Investeringspodcasten", publisher: "Nordnet", blurb: "Nordnet's weekly investment podcast", feed: URL(string: "https://rss.buzzsprout.com/2049142.rss")!),
@@ -166,6 +172,14 @@ final class PodcastStore {
     private(set) var hasLoaded = false
     private var loaded: Date?
     private var isLoading = false
+    private var language: AppLanguage?
+
+    func reset() {
+        episodes = [:]
+        artwork = [:]
+        hasLoaded = false
+        loaded = nil
+    }
 
     var latest: [PodcastLatest] {
         Podcast.all
@@ -174,6 +188,16 @@ final class PodcastStore {
     }
 
     func refresh(force: Bool = false) async {
+        if Demo.isOn {
+            guard force || !hasLoaded || language != .current else { return }
+            for result in SamplePodcasts.results(isDanish: AppLanguage.current == .danish) {
+                episodes[result.id] = result.episodes
+                artwork[result.id] = result.artwork
+            }
+            language = .current
+            hasLoaded = true
+            return
+        }
         if !force, let loaded, loaded.timeIntervalSinceNow > -7200 {
             return
         }
@@ -194,6 +218,7 @@ final class PodcastStore {
             }
             return all
         }
+        guard !Demo.isOn else { return }
         for result in results where !result.episodes.isEmpty {
             episodes[result.id] = result.episodes
             if let image = result.artwork {

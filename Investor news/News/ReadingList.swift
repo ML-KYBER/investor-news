@@ -110,7 +110,7 @@ final class ReadingList {
         let item = SavedItem(id: id, kind: .article, title: headline.title, source: headline.source, date: headline.date, url: headline.url, imageURL: headline.imageURL, report: nil, headline: headline, savedAt: .now)
         items.append(item)
         persist()
-        if fetchArchive {
+        if fetchArchive, !headline.isSample {
             ArchiveFetcher.shared.fetch(item)
         }
         return item

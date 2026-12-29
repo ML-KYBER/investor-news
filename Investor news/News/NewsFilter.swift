@@ -207,7 +207,7 @@ private struct SourcesRow: View {
     let stocksOnly: Bool
 
     var body: some View {
-        let sources = NewsSource.all.filter { $0.country == country && ($0.feed != nil || (stocksOnly && $0.id == NewsSource.hca.id)) }
+        let sources = NewsSource.all.filter { $0.covers(country) && ($0.feed != nil || (stocksOnly && $0.id == NewsSource.hca.id)) }
         let on = sources.filter { !hidden.contains($0.name) }.count
 
         HStack(spacing: 14) {
@@ -241,7 +241,7 @@ private struct SourcesRow: View {
     }
 }
 
-private struct SourcesPage: View {
+struct SourcesPage: View {
     let items: [NewsItem]
     let close: () -> Void
     @AppStorage(NewsSource.hiddenKey) private var hiddenSources = ""
@@ -254,7 +254,7 @@ private struct SourcesPage: View {
         let hidden = NewsSource.hidden(in: hiddenSources)
         let counts = Dictionary(grouping: items, by: \.source).mapValues(\.count)
         let matching = NewsItem.visible(items, hiddenSources: hiddenSources, hiddenTopics: hiddenTopics, freeOnly: freeOnly, stocksOnly: stocksOnly).count
-        let sources = NewsSource.all.filter { $0.country == country }
+        let sources = NewsSource.all.filter { $0.covers(country) }
 
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
@@ -295,7 +295,9 @@ private struct SourcesPage: View {
                     .card()
                 }
 
-                if country == .denmark {
+                if Demo.isOn {
+                    SourceGroup(title: "Sample outlets", sources: sources.filter { stocksOnly || $0.id != NewsSource.hca.id }, hidden: hidden, counts: counts)
+                } else if country == .denmark {
                     SourceGroup(title: "Danish media", sources: sources.filter { !$0.isTrade && (stocksOnly || $0.id != NewsSource.hca.id) }, hidden: hidden, counts: counts)
                     SourceGroup(title: "Trade media", sources: sources.filter(\.isTrade), hidden: hidden, counts: counts)
                 } else {
@@ -335,6 +337,9 @@ private struct SourceGroup: View {
                 Text(title)
                     .font(.headline)
                     .foregroundStyle(.secondary)
+                if sources.contains(where: \.isSample) {
+                    DemoBadge()
+                }
                 Spacer()
                 Button(isAllOn ? "Deselect all" : "Select all") {
                     withAnimation(.snappy) {
@@ -413,7 +418,7 @@ private struct LogoStack: View {
 
     var body: some View {
         HStack(spacing: -10) {
-            ForEach(Array(NewsSource.all.filter { $0.country == country && $0.feed != nil }.prefix(3))) { source in
+            ForEach(Array(NewsSource.outlets(in: country).prefix(3))) { source in
                 LogoTile(name: source.name, color: source.color)
                     .frame(width: 36, height: 36)
                     .clipShape(.rect(cornerRadius: 10))
@@ -433,7 +438,7 @@ private struct CountryPage: View {
     var body: some View {
         List {
             Section {
-                ForEach(NewsCountry.allCases) { entry in
+                ForEach(NewsCountry.available) { entry in
                     Button {
                         country = entry
                         dismiss()
@@ -443,7 +448,7 @@ private struct CountryPage: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(entry.title)
                                     .font(.body.weight(.semibold))
-                                Text("\(NewsSource.all.filter { $0.country == entry && $0.feed != nil }.count) sources")
+                                Text("\(NewsSource.outlets(in: entry).count) sources")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }

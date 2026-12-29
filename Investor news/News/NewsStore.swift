@@ -151,13 +151,37 @@ final class NewsStore {
     var loadedAt: [String: Date] = [:]
     @ObservationIgnored private var running: [NewsCountry: (key: String, task: Task<Void, Never>)] = [:]
 
+    static var edition: String {
+        Demo.isOn ? "sample-" + AppLanguage.current.rawValue : "live"
+    }
+
+    static func key(_ country: NewsCountry, _ hiddenSources: String) -> String {
+        [edition, country.rawValue, hiddenSources].joined(separator: "\n")
+    }
+
+    func reset() {
+        for entry in running.values {
+            entry.task.cancel()
+        }
+        running = [:]
+        headlines = [:]
+        loadedAt = [:]
+        hasLoaded = false
+        MentionArchive.shared.reset()
+    }
+
+    var isSample: Bool {
+        danish.first?.isSample == true
+    }
+
     var danish: [Headline] {
         headlines[.denmark] ?? []
     }
 
     func refresh(country: NewsCountry, hiddenSources: String) async {
+        let key = Self.key(country, hiddenSources)
         if let current = running[country] {
-            if current.key == hiddenSources {
+            if current.key == key {
                 await current.task.value
                 return
             }
@@ -169,16 +193,16 @@ final class NewsStore {
                 running[country] = nil
             }
         }
-        running[country] = (hiddenSources, task)
+        running[country] = (key, task)
         await task.value
     }
 
     private func load(country: NewsCountry, hiddenSources: String) async {
         let newest = comments.items.first?.id
-        async let latest = MarketNews.latest(country: country)
+        async let latest = Self.latest(country: country)
         async let commentsLoad: Void = comments.reload()
         if headlines[country] == nil {
-            let archived = await MarketNews.archived(country: country)
+            let archived = Demo.isOn ? await MarketNews.sample(country: country, facts: SampleFacts(), isDanish: AppLanguage.current == .danish) : await MarketNews.archived(country: country)
             if headlines[country] == nil, !archived.isEmpty {
                 headlines[country] = archived
             }
@@ -194,12 +218,18 @@ final class NewsStore {
             WidgetCenter.shared.reloadTimelines(ofKind: "Latest")
         }
         hasLoaded = true
-        loadedAt[country.rawValue + "\n" + hiddenSources] = .now
+        loadedAt[Self.key(country, hiddenSources)] = .now
+    }
+
+    private static func latest(country: NewsCountry) async -> [Headline] {
+        guard Demo.isOn else { return await MarketNews.latest(country: country) }
+        let language = AppLanguage.current
+        return await MarketNews.sample(country: country, facts: await SampleFacts.load(language: language.rawValue), isDanish: language == .danish)
     }
 
     func refreshIfStale(country: NewsCountry = .denmark) async {
         let hidden = UserDefaults.standard.string(forKey: NewsSource.hiddenKey) ?? ""
-        if let last = loadedAt[country.rawValue + "\n" + hidden], last.timeIntervalSinceNow > -300 {
+        if let last = loadedAt[Self.key(country, hidden)], last.timeIntervalSinceNow > -300 {
             return
         }
         await refresh(country: country, hiddenSources: hidden)
