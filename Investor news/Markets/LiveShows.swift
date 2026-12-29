@@ -8,10 +8,36 @@ nonisolated struct LiveEpisode: Identifiable, Equatable, Sendable {
     let duration: TimeInterval?
     let stream: URL
     let poster: URL?
-    var show = "millionaerklubben"
+    var show: String
     var isAudio = false
 
     var channelID: String { show + "-" + id }
+}
+
+nonisolated enum SampleShow {
+    static let id = "sample-show"
+    static let name = "Sample show"
+
+    private static let titles: [String.LocalizationValue] = [
+        "How to read an interim report",
+        "What a share buyback does",
+        "Why rates move bond prices",
+        "What short interest tells you",
+        "Reading a cash flow statement",
+    ]
+
+    static func episodes(locale: Locale) -> [LiveEpisode] {
+        guard Demo.isOn, let clip = Demo.clip("clip-studio") else { return [] }
+        let calendar = Calendar.current
+        var day = calendar.startOfDay(for: .now)
+        return titles.map { title in
+            repeat {
+                day = calendar.date(byAdding: .day, value: -1, to: day) ?? day
+            } while calendar.isDateInWeekend(day)
+            let id = String(calendar.dateComponents([.day], from: .distantPast, to: day).day ?? 0)
+            return LiveEpisode(id: id, title: String(localized: LocalizedStringResource(title, locale: locale)), published: day, duration: nil, stream: clip, poster: nil, show: Self.id)
+        }
+    }
 }
 
 nonisolated struct Podcast: Identifiable, Hashable {
@@ -185,7 +211,6 @@ final class PodcastStore {
 final class LiveShows {
     static let shared = LiveShows()
 
-    private(set) var episodes: [LiveEpisode] = []
     private(set) var morgenbors: [Presentation] = []
     private(set) var hasLoaded = false
     private var loaded: Date?
@@ -194,15 +219,8 @@ final class LiveShows {
         if !force, let loaded, loaded.timeIntervalSinceNow > -1800 {
             return
         }
-        async let latest = Millionaerklubben.latest()
-        async let page = InderesAPI.morgenborsEpisodes(after: nil)
         var complete = true
-        if let fresh = try? await latest, !fresh.isEmpty {
-            episodes = fresh
-        } else {
-            complete = false
-        }
-        if let fresh = try? await page, !fresh.items.isEmpty {
+        if let fresh = try? await InderesAPI.morgenborsEpisodes(after: nil), !fresh.items.isEmpty {
             morgenbors = fresh.items
         } else {
             complete = false

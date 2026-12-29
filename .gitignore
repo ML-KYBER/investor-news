@@ -1,13 +1,11 @@
 .DS_Store
 ._*
-
 xcuserdata/
 *.xcuserstate
 DerivedData/
 build/
+.build/
 *.ipa
 *.dSYM
 *.dSYM.zip
-
 Secrets.swift
-previews/

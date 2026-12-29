@@ -13,8 +13,6 @@ struct Recording {
 
 struct VideosyncEvent {
     let id: String
-    let accountName: String?
-    let host: String
     let recording: Recording?
     let liveStreamURL: URL?
     let liveSlideURL: URL?
@@ -109,8 +107,6 @@ enum Videosync {
 
         return VideosyncEvent(
             id: event.id,
-            accountName: event.account?.urlName,
-            host: pageURL.host() ?? "hca.videosync.fi",
             recording: recording,
             liveStreamURL: streamURL(event.streams?.live?.hls),
             liveSlideURL: liveSlideURL,
@@ -118,6 +114,10 @@ enum Videosync {
             registration: registration,
             hasEnded: event.state == 2
         )
+    }
+
+    static func register() async throws {
+        try await Task.sleep(for: .seconds(0.6))
     }
 
     nonisolated static func eventPage(_ url: URL) -> URL {
@@ -193,10 +193,6 @@ enum Videosync {
             let onlineUsers: OnlineUsers?
         }
 
-        struct Account: Decodable {
-            let urlName: String?
-        }
-
         struct GDPR: Decodable {
             let privacyPolicyUrl: String?
             let privacyPolicyCheckDisabled: Bool?
@@ -205,7 +201,6 @@ enum Videosync {
 
         let id: String
         let state: Int?
-        let account: Account?
         let streams: Streams?
         let slides: Slides?
         let sync: Sync?
@@ -216,14 +211,13 @@ enum Videosync {
 
         enum CodingKeys: String, CodingKey {
             case id = "_id"
-            case state, account, streams, slides, sync, liveToolData, estimatedDuration, registration, gdprmodifications
+            case state, streams, slides, sync, liveToolData, estimatedDuration, registration, gdprmodifications
         }
 
         init(from decoder: any Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             id = try container.decode(String.self, forKey: .id)
             state = try? container.decodeIfPresent(Int.self, forKey: .state)
-            account = try? container.decodeIfPresent(Account.self, forKey: .account)
             streams = try? container.decodeIfPresent(Streams.self, forKey: .streams)
             slides = try? container.decodeIfPresent(Slides.self, forKey: .slides)
             sync = try? container.decodeIfPresent(Sync.self, forKey: .sync)

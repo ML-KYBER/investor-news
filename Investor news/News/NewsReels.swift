@@ -87,7 +87,7 @@ private struct NewsReel: View {
                     if item.imageURL != nil {
                         ContentImage(url: item.imageURL)
                     } else {
-                        LogoTile(logo: source.logo, color: source.color)
+                        LogoTile(name: source.name, color: source.color)
                     }
                 }
                 .clipped()
@@ -105,7 +105,7 @@ private struct NewsReel: View {
                 ReelLink(item: item) {
                     VStack(alignment: .leading, spacing: 14) {
                         HStack(spacing: 10) {
-                            LogoTile(logo: source.logo, color: source.color)
+                            LogoTile(name: source.name, color: source.color)
                                 .frame(width: 36, height: 36)
                                 .clipShape(.rect(cornerRadius: 9))
                             VStack(alignment: .leading, spacing: 3) {

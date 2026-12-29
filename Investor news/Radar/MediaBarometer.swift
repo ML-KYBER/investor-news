@@ -334,7 +334,7 @@ struct MentionRow: View {
         } label: {
             HStack(alignment: .top, spacing: 12) {
                 if let source = NewsSource.named(headline.source) {
-                    LogoTile(logo: source.logo, color: source.color)
+                    LogoTile(name: source.name, color: source.color)
                         .frame(width: 30, height: 30)
                         .clipShape(.rect(cornerRadius: 8))
                 }

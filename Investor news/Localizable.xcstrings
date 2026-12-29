@@ -128,49 +128,6 @@
         }
       }
     },
-    "Asia" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Asien"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Asia"
-          }
-        }
-      }
-    },
-    "Asia, news and business" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Asien, nyheder og erhverv"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Asia, news and business"
-          }
-        }
-      }
-    },
-    "Bloomberg, Morgenbørs and Millionærklubben" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bloomberg, Morgenbørs og Millionærklubben"
-          }
-        }
-      }
-    },
     "C25 explained in short lines you can tap" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -210,16 +167,6 @@
         }
       }
     },
-    "Coming soon" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kommer snart"
-          }
-        }
-      }
-    },
     "Companies today: HCA clients, C25, your stocks and the Nordics" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -242,26 +189,6 @@
         }
       }
     },
-    "Couldn't fetch your companies" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kunne ikke hente dine virksomheder"
-          }
-        }
-      }
-    },
-    "Couldn't reach Videosync. Try again." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kunne ikke få forbindelse til Videosync. Prøv igen."
-          }
-        }
-      }
-    },
     "Data basis" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -269,16 +196,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Datagrundlag"
-          }
-        }
-      }
-    },
-    "Details" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Detaljer"
           }
         }
       }
@@ -294,22 +211,6 @@
         }
       }
     },
-    "Documentaries and series" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dokumentarer og serier"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Documentaries and series"
-          }
-        }
-      }
-    },
     "Earlier company presentations" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -317,32 +218,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tidligere virksomhedspræsentationer"
-          }
-        }
-      }
-    },
-    "Euroinvestor's daily investment show" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Euroinvestors daglige investeringsprogram"
-          }
-        }
-      }
-    },
-    "Europe" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Europa"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Europe"
           }
         }
       }
@@ -583,46 +458,6 @@
         }
       }
     },
-    "Log in" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Log ind"
-          }
-        }
-      }
-    },
-    "Log in again" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Log ind igen"
-          }
-        }
-      }
-    },
-    "Log in to Videosync" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Log ind på Videosync"
-          }
-        }
-      }
-    },
-    "Log in with your Inderes email and password. Logging in with Google may not work inside the app." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Log ind med din e-mail og adgangskode fra Inderes. Login med Google virker måske ikke inde i appen."
-          }
-        }
-      }
-    },
     "Logged in" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -630,54 +465,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Logget ind"
-          }
-        }
-      }
-    },
-    "Logged in to Inderes and Videosync" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Logget ind på Inderes og Videosync"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Logged in to Inderes and Videosync"
-          }
-        }
-      }
-    },
-    "Logged in to Videosync" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Logget ind på Videosync"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Logged in to Videosync"
-          }
-        }
-      }
-    },
-    "Millionærklubben is Euroinvestor's daily investment programme, published every weekday morning after the broadcast." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Millionærklubben er Euroinvestors daglige investeringsprogram, udgivet hver hverdag om formiddagen efter udsendelsen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Millionærklubben is Euroinvestor's daily investment programme, published every weekday morning after the broadcast."
           }
         }
       }
@@ -814,9 +601,6 @@
           }
         }
       }
-    },
-    "Registrations come from HCA's Videosync account." : {
-
     },
     "Research and the people behind it" : {
       "extractionState" : "stale",
@@ -983,16 +767,6 @@
         }
       }
     },
-    "The login didn't finish. Try again." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Login blev ikke gennemført. Prøv igen."
-          }
-        }
-      }
-    },
     "The market at a glance" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1011,16 +785,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skruenøglen måler mellem to punkter og viser RSI og MACD"
-          }
-        }
-      }
-    },
-    "This Videosync account has no access to these events." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Denne Videosync-konto har ikke adgang til disse events."
           }
         }
       }
@@ -1057,57 +821,6 @@
         }
       }
     },
-    "US markets all day" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "USA, markeder hele dagen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "US markets all day"
-          }
-        }
-      }
-    },
-    "US trading and stocks" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "USA, handel og aktier"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "US trading and stocks"
-          }
-        }
-      }
-    },
-    "Videosync" : {
-
-    },
-    "Wall Street and the US" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wall Street og USA"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wall Street and the US"
-          }
-        }
-      }
-    },
     "When C25 moves 1 %, your portfolio tends to move %@ %." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1132,22 +845,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Widgets, Siri og din kalender"
-          }
-        }
-      }
-    },
-    "World news" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verden, nyheder"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "World news"
           }
         }
       }
@@ -3868,6 +3565,26 @@
         }
       }
     },
+    "A sample of a daily investment show" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et eksempel på et dagligt investeringsprogram"
+          }
+        }
+      }
+    },
+    "A sample show made for this repository. Every episode plays the same short, silent clip." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et eksempelprogram lavet til dette repositorium. Alle afsnit afspiller det samme korte klip uden lyd."
+          }
+        }
+      }
+    },
     "A simplified DCF: free cash flow is EBIT after tax less the share reinvested, discounted for five years plus a terminal value at the terminal growth rate. Net debt is enterprise value less market value at the last year end. It is a thinking tool, not a target price." : {
       "localizations" : {
         "da" : {
@@ -5076,6 +4793,16 @@
         }
       }
     },
+    "Business news from New York" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erhvervsnyheder fra New York"
+          }
+        }
+      }
+    },
     "Børsen on investing and personal finance" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5801,6 +5528,16 @@
         }
       }
     },
+    "Company news from the studio" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selskabsnyheder fra studiet"
+          }
+        }
+      }
+    },
     "Company page" : {
       "localizations" : {
         "da" : {
@@ -6335,6 +6072,16 @@
         }
       }
     },
+    "Demo data" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demodata"
+          }
+        }
+      }
+    },
     "Denmark" : {
       "localizations" : {
         "da" : {
@@ -6740,6 +6487,16 @@
         }
       }
     },
+    "Energy, shipping and Oslo" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energi, shipping og Oslo"
+          }
+        }
+      }
+    },
     "Enterprise value" : {
       "localizations" : {
         "da" : {
@@ -6831,6 +6588,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Euroinvestors morgennyheder fra markederne"
+          }
+        }
+      }
+    },
+    "European markets from London" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De europæiske markeder fra London"
           }
         }
       }
@@ -8239,6 +8006,16 @@
         }
       }
     },
+    "How to read an interim report" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sådan læser du en delårsrapport"
+          }
+        }
+      }
+    },
     "How you did" : {
       "localizations" : {
         "da" : {
@@ -9206,6 +8983,16 @@
         }
       }
     },
+    "Lists the episodes of another publisher's daily investment show." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viser afsnittene fra et andet medies daglige investeringsprogram."
+          }
+        }
+      }
+    },
     "Live" : {
       "localizations" : {
         "da" : {
@@ -9292,6 +9079,16 @@
         }
       }
     },
+    "Log in with the sample account" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log ind med eksempelkontoen"
+          }
+        }
+      }
+    },
     "Log out" : {
       "localizations" : {
         "da" : {
@@ -9314,6 +9111,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Logged in to Inderes"
+          }
+        }
+      }
+    },
+    "Logs HCA staff in to the event platform and reads sign-ups and attendance for HCA's events." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logger HCA's medarbejdere ind på eventplatformen og læser tilmeldinger og fremmøde til HCA's events."
+          }
+        }
+      }
+    },
+    "Logs in to an Inderes account and brings the companies it follows into Radar." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logger ind på en Inderes-konto og henter de virksomheder, den følger, ind i Radar."
           }
         }
       }
@@ -9737,6 +9554,16 @@
         }
       }
     },
+    "Members of the index as of %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selskaber i indekset pr. %@"
+          }
+        }
+      }
+    },
     "Mentioned in %lld articles today" : {
       "localizations" : {
         "da" : {
@@ -9877,6 +9704,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mere"
+          }
+        }
+      }
+    },
+    "More in docs/hidden.md." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Læs mere i docs/hidden.md."
           }
         }
       }
@@ -12198,6 +12035,16 @@
         }
       }
     },
+    "Plays live finance channels from around the world." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afspiller finanskanaler fra hele verden, direkte."
+          }
+        }
+      }
+    },
     "Pledge" : {
       "localizations" : {
         "da" : {
@@ -12722,6 +12569,16 @@
         }
       }
     },
+    "Reading a cash flow statement" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Læs en pengestrømsopgørelse"
+          }
+        }
+      }
+    },
     "Reading list" : {
       "localizations" : {
         "da" : {
@@ -12750,6 +12607,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reading the call"
+          }
+        }
+      }
+    },
+    "Reads sign-ups and attendance for HCA's events from the event platform." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Læser tilmeldinger og fremmøde til HCA's events fra eventplatformen."
           }
         }
       }
@@ -13508,6 +13375,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Same tone as the last call."
+          }
+        }
+      }
+    },
+    "Sample presentation" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksempel på en præsentation"
           }
         }
       }
@@ -14325,6 +14202,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Viser HCA's livepræsentationer og Morgenbørs på låseskærmen og i Dynamic Island, mens de kører."
+          }
+        }
+      }
+    },
+    "Shows samples in place of the parts that are not in the repository." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viser eksempler i stedet for de dele, der ikke er med i repositoriet."
           }
         }
       }
@@ -15250,6 +15137,16 @@
         }
       }
     },
+    "The evening round-up from Stockholm" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aftenens overblik fra Stockholm"
+          }
+        }
+      }
+    },
     "The exchange is closed" : {
       "localizations" : {
         "da" : {
@@ -15489,6 +15386,16 @@
         }
       }
     },
+    "The sample account follows six companies. Logging in brings them into your Radar. Nothing is sent to Inderes about you." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksempelkontoen følger seks virksomheder. Når du logger ind, kommer de med i din Radar. Der sendes ikke noget om dig til Inderes."
+          }
+        }
+      }
+    },
     "The sector and C25 move the same way, but far less." : {
       "localizations" : {
         "da" : {
@@ -15655,6 +15562,16 @@
         }
       }
     },
+    "The trading day in Copenhagen" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handelsdagen i København"
+          }
+        }
+      }
+    },
     "The webcast in short" : {
       "localizations" : {
         "da" : {
@@ -15801,6 +15718,16 @@
         }
       }
     },
+    "This build never sends a sign-up. Your answers stay on this iPhone." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne udgave sender aldrig en tilmelding. Dine svar bliver på denne iPhone."
+          }
+        }
+      }
+    },
     "This iPhone can't run Apple Intelligence, so the briefing is put together from the data." : {
       "localizations" : {
         "da" : {
@@ -15823,6 +15750,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This item is no longer available."
+          }
+        }
+      }
+    },
+    "This part is not in the repository" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne del er ikke med i repositoriet"
           }
         }
       }
@@ -16808,6 +16745,16 @@
         }
       }
     },
+    "What a share buyback does" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad et aktietilbagekøb gør"
+          }
+        }
+      }
+    },
     "What happened to my stocks today?" : {
       "localizations" : {
         "da" : {
@@ -16860,6 +16807,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "What moved it today"
+          }
+        }
+      }
+    },
+    "What short interest tells you" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad shortpositioner fortæller dig"
           }
         }
       }
@@ -17089,6 +17046,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hvorfor bevæger aktien sig?"
+          }
+        }
+      }
+    },
+    "Why rates move bond prices" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derfor flytter renten obligationskurserne"
           }
         }
       }
@@ -17445,16 +17412,6 @@
         }
       }
     },
-    "You're logged in, but Inderes didn't send the companies you follow." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du er logget ind, men Inderes sendte ikke de virksomheder, du følger."
-          }
-        }
-      }
-    },
     "You said %@, it came in at %@" : {
       "localizations" : {
         "da" : {
@@ -17593,16 +17550,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Din beholdning"
-          }
-        }
-      }
-    },
-    "Your Inderes login has expired. Log in again." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dit Inderes-login er udløbet. Log ind igen."
           }
         }
       }

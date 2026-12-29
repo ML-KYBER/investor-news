@@ -96,7 +96,7 @@ struct FactGlyph: View {
 
     var body: some View {
         if let source = NewsSource.named(ref.source) {
-            LogoTile(logo: source.logo, color: source.color)
+            LogoTile(name: source.name, color: source.color)
                 .frame(width: size, height: size)
                 .clipShape(.circle)
         } else if case .company(let company)? = fact?.payload, company.squareLogoUrl != nil {

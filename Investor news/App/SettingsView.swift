@@ -5,6 +5,7 @@ struct SettingsView: View {
     @AppStorage("appearance") private var appearance = Appearance.system
     @AppStorage("language") private var language = AppLanguage.preferred
     @AppStorage(NewsSource.freeOnlyKey) private var freeOnly = false
+    @AppStorage(Demo.key) private var isDemo = true
     @State private var watchlist = Watchlist.shared
     @State private var showsWelcome = false
 
@@ -50,6 +51,18 @@ struct SettingsView: View {
                     Text("News")
                 } footer: {
                     Text("Hides articles behind a paywall. A story from a paid outlet shows from a free one when it also covers it.")
+                }
+                Section {
+                    Toggle(isOn: $isDemo) {
+                        SettingsRow("Demo data", symbol: "testtube.2")
+                    }
+                } footer: {
+                    Text("Shows samples in place of the parts that are not in the repository.")
+                }
+                .onChange(of: isDemo) {
+                    if !isDemo {
+                        InderesAccount.shared.signOut()
+                    }
                 }
                 NotificationSettings()
                 Section("App") {
@@ -126,12 +139,11 @@ struct SettingsRow: View {
 }
 
 private struct AccountCard: View {
-    @Environment(VideosyncAccount.self) private var account
     @State private var inderes = InderesAccount.shared
     @AppStorage(RadarProfile.key) private var profile = RadarProfile.investor
 
     var body: some View {
-        let name = inderes.name ?? inderes.email ?? account.email
+        let name = inderes.name ?? inderes.email
         HStack(spacing: 16) {
             Image(systemName: profile.avatar)
                 .font(.system(size: 28, weight: .medium))
@@ -150,23 +162,14 @@ private struct AccountCard: View {
                     Text(profile.title)
                         .font(.title3.weight(.semibold))
                 }
-                if let status {
-                    Text(status)
+                if inderes.isLoggedIn {
+                    Text("Logged in to Inderes")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
             }
         }
         .padding(.vertical, 6)
-    }
-
-    private var status: LocalizedStringKey? {
-        switch (inderes.isLoggedIn, account.isLoggedIn) {
-        case (true, true): "Logged in to Inderes and Videosync"
-        case (true, false): "Logged in to Inderes"
-        case (false, true): "Logged in to Videosync"
-        case (false, false): nil
-        }
     }
 }
 
@@ -345,5 +348,4 @@ struct SettingsButton: View {
 
 #Preview {
     SettingsView()
-        .environment(VideosyncAccount.shared)
 }

@@ -9,7 +9,6 @@ struct LiveChannel: Identifiable, Equatable {
     let id: String
     let name: String
     let stream: URL
-    let logo: String
     let color: Color
     let group: LiveGroup
     let isLive: Bool
@@ -20,11 +19,10 @@ struct LiveChannel: Identifiable, Equatable {
     let tagline: LocalizedStringKey?
     let isAudio: Bool
 
-    init(id: String? = nil, name: String, stream: URL, logo: String, color: Color, group: LiveGroup = .finance, isLive: Bool = true, detail: String? = nil, poster: URL? = nil, published: Date? = nil, duration: TimeInterval? = nil, tagline: LocalizedStringKey? = nil, isAudio: Bool = false) {
+    init(id: String? = nil, name: String, stream: URL, color: Color, group: LiveGroup = .finance, isLive: Bool = true, detail: String? = nil, poster: URL? = nil, published: Date? = nil, duration: TimeInterval? = nil, tagline: LocalizedStringKey? = nil, isAudio: Bool = false) {
         self.id = id ?? name
         self.name = name
         self.stream = stream
-        self.logo = logo
         self.color = color
         self.group = group
         self.isLive = isLive
@@ -38,16 +36,15 @@ struct LiveChannel: Identifiable, Equatable {
 
     init(episode: LiveEpisode) {
         if let show = Podcast.all.first(where: { $0.id == episode.show }) {
-            self.init(id: episode.channelID, name: show.name, stream: episode.stream, logo: "", color: .secondary, group: .danish, isLive: false, detail: episode.title, poster: episode.poster, published: episode.published, duration: episode.duration, isAudio: episode.isAudio)
+            self.init(id: episode.channelID, name: show.name, stream: episode.stream, color: .secondary, group: .danish, isLive: false, detail: episode.title, poster: episode.poster, published: episode.published, duration: episode.duration, isAudio: episode.isAudio)
         } else {
-            self.init(id: episode.channelID, name: "Millionærklubben", stream: episode.stream, logo: "NewsLogoEuroinvestor", color: Color(red: 1, green: 0.863, blue: 0.592), group: .danish, isLive: false, detail: episode.title, poster: episode.poster, published: episode.published, duration: episode.duration, isAudio: episode.isAudio)
+            self.init(id: episode.channelID, name: SampleShow.name, stream: episode.stream, color: .accentColor, group: .danish, isLive: false, detail: episode.title, poster: episode.poster, published: episode.published, duration: episode.duration, isAudio: episode.isAudio)
         }
     }
 
-    private static let bloomberg = Color(red: 0.169, green: 0, blue: 0.843)
-
-    static let all = [
-    ]
+    static var all: [LiveChannel] {
+        Demo.isOn ? SampleChannels.all : []
+    }
 }
 
 @Observable
@@ -73,7 +70,7 @@ final class LiveChannelPlayer {
             self.channel = channel
         }
         player.play()
-        NowPlaying.set(player: player, title: channel.name, subtitle: channel.isLive ? nil : channel.detail, isLive: channel.isLive, artworkURL: channel.poster, artwork: channel.poster == nil ? UIImage(named: channel.logo) : nil)
+        NowPlaying.set(player: player, title: channel.name, subtitle: channel.isLive ? nil : channel.detail, isLive: channel.isLive, artworkURL: channel.poster)
     }
 
     func stop() {
@@ -95,6 +92,7 @@ struct LiveTVShelf: View {
     @State private var studio = MorgenborsLive.shared
     @State private var watching: Presentation?
     @State private var shows = LiveShows.shared
+    @AppStorage(Demo.key) private var isDemo = true
     @Environment(\.locale) private var locale
     @Environment(\.scenePhase) private var scenePhase
 
@@ -110,19 +108,30 @@ struct LiveTVShelf: View {
                         watching = latest
                     }
                 }
-                if let episode = shows.episodes.first {
+                if isDemo, let episode = SampleShow.episodes(locale: locale).first {
                     EpisodeLink(episode: episode, titleLines: 2)
                 }
             }
             .animation(.snappy, value: studio.episode?.id)
             VStack(alignment: .leading, spacing: 10) {
-                Text("Channels")
-                    .font(.headline)
-                    .padding(.horizontal, 4)
-                Shelf(fraction: 2) {
-                    ForEach(LiveChannel.all) { channel in
-                        ChannelLink(channel: channel)
+                HStack {
+                    Text("Channels")
+                        .font(.headline)
+                    Spacer()
+                    if isDemo {
+                        DemoBadge()
                     }
+                }
+                .padding(.horizontal, 4)
+                if isDemo {
+                    Shelf(fraction: 2) {
+                        ForEach(LiveChannel.all) { channel in
+                            ChannelLink(channel: channel)
+                        }
+                    }
+                } else {
+                    HiddenNote("Plays live finance channels from around the world.")
+                        .panel()
                 }
             }
         }
@@ -225,7 +234,7 @@ struct LiveTVView: View {
                                     }
                                 } label: {
                                     HStack(spacing: 12) {
-                                        LogoTile(logo: other.logo, color: other.color)
+                                        LogoTile(name: other.name, color: other.color)
                                             .frame(width: 72, height: 40)
                                             .clipShape(.rect(cornerRadius: 8))
                                         Text(verbatim: other.name)
@@ -459,7 +468,7 @@ private struct LiveChannelTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            LogoTile(logo: channel.logo, color: channel.color)
+            LogoTile(name: channel.name, color: channel.color)
                 .aspectRatio(16 / 9, contentMode: .fit)
                 .clipShape(.rect(cornerRadius: 12))
                 .overlay(alignment: .topLeading) {
@@ -573,7 +582,7 @@ private struct EpisodeLink: View {
     var body: some View {
         let live = LiveChannelPlayer.shared
         let isPlaying = live.channel?.id == episode.channelID
-        ShowTile(image: episode.poster, day: Browse.day(episode.published, locale: locale), name: "Millionærklubben", title: episode.title, isPlaying: isPlaying, titleLines: titleLines) {
+        ShowTile(image: episode.poster, day: Browse.day(episode.published, locale: locale), name: SampleShow.name, title: episode.title, isPlaying: isPlaying, titleLines: titleLines) {
             withAnimation(.snappy) {
                 if isPlaying, !live.hasFailed {
                     live.isExpanded = true
@@ -603,6 +612,7 @@ struct LiveChannelsPage: View {
     @State private var podcasts = PodcastStore.shared
     @State private var studio = MorgenborsLive.shared
     @State private var watching: Presentation?
+    @AppStorage(Demo.key) private var isDemo = true
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -624,14 +634,19 @@ struct LiveChannelsPage: View {
                             ProgramEmpty()
                         }
                     }
-                    ProgramCard(program: .millionaerklubben, isLoading: !shows.hasLoaded) {
-                        if let latest = shows.episodes.first {
-                            ShowRow(image: latest.poster, title: latest.title, caption: episodeCaption(latest, locale: locale), eyebrow: "Latest episode", width: 112, isPlaying: live.channel?.id == latest.channelID) {
-                                playEpisode(latest)
+                    if isDemo {
+                        ProgramCard(program: .sample, isLoading: false) {
+                            if let latest = SampleShow.episodes(locale: locale).first {
+                                ShowRow(image: latest.poster, title: latest.title, caption: episodeCaption(latest, locale: locale), eyebrow: "Latest episode", width: 112, isPlaying: live.channel?.id == latest.channelID) {
+                                    playEpisode(latest)
+                                }
+                            } else {
+                                ProgramEmpty()
                             }
-                        } else {
-                            ProgramEmpty()
                         }
+                    } else {
+                        HiddenNote("Lists the episodes of another publisher's daily investment show.")
+                            .panel()
                     }
                 }
                 VStack(alignment: .leading, spacing: 14) {
@@ -660,8 +675,16 @@ struct LiveChannelsPage: View {
                         .panel()
                     }
                 }
-                ChannelGrid(title: "Finance TV", channels: LiveChannel.all.filter { $0.group == .finance })
-                ChannelGrid(title: "News with markets", channels: LiveChannel.all.filter { $0.group == .news })
+                if isDemo {
+                    ChannelGrid(title: "Finance TV", channels: LiveChannel.all.filter { $0.group == .finance })
+                    ChannelGrid(title: "News with markets", channels: LiveChannel.all.filter { $0.group == .news })
+                } else {
+                    VStack(alignment: .leading, spacing: 14) {
+                        SectionTitle(title: "Finance TV")
+                        HiddenNote("Plays live finance channels from around the world.")
+                            .panel()
+                    }
+                }
             }
             .padding(.horizontal)
             .padding(.vertical, 12)
@@ -682,13 +705,13 @@ struct LiveChannelsPage: View {
 }
 
 enum DanishProgram: Hashable {
-    case morgenbors, millionaerklubben
+    case morgenbors, sample
     case podcast(Podcast)
 
     var name: String {
         switch self {
         case .morgenbors: "Morgenbørs"
-        case .millionaerklubben: "Millionærklubben"
+        case .sample: SampleShow.name
         case .podcast(let show): show.name
         }
     }
@@ -696,7 +719,7 @@ enum DanishProgram: Hashable {
     var blurb: LocalizedStringKey {
         switch self {
         case .morgenbors: "HCA's morning show, live on weekdays"
-        case .millionaerklubben: "Euroinvestor's daily investment show"
+        case .sample: "A sample of a daily investment show"
         case .podcast(let show): LocalizedStringKey(show.blurb)
         }
     }
@@ -704,7 +727,7 @@ enum DanishProgram: Hashable {
     var note: LocalizedStringKey {
         switch self {
         case .morgenbors: "HCA's morning programme on the stock market, live on weekday mornings and published after the broadcast."
-        case .millionaerklubben: "Millionærklubben is Euroinvestor's daily investment programme, published every weekday morning after the broadcast."
+        case .sample: "A sample show made for this repository. Every episode plays the same short, silent clip."
         case .podcast(let show): LocalizedStringKey(show.blurb)
         }
     }
@@ -743,8 +766,8 @@ private struct ProgramCover: View {
                             .resizable()
                             .scaledToFill()
                     }
-            case .millionaerklubben:
-                ContentImage(url: Millionaerklubben.artwork)
+            case .sample:
+                LogoTile(name: SampleShow.name, color: .accentColor)
             case .podcast(let show):
                 ContentImage(url: PodcastStore.shared.artwork[show.id])
             }
@@ -783,6 +806,9 @@ private struct ProgramCard<Latest: View>: View {
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
+                        if program == .sample {
+                            DemoBadge()
+                        }
                     }
                     Spacer(minLength: 8)
                     HStack(spacing: 4) {
@@ -810,9 +836,9 @@ private struct ProgramCard<Latest: View>: View {
 
 struct ProgramPage: View {
     let program: DanishProgram
-    @State private var shows = LiveShows.shared
     @State private var podcasts = PodcastStore.shared
     @State private var feed = Feed(fetch: { cursor in try await InderesAPI.morgenborsEpisodes(after: cursor) })
+    @AppStorage(Demo.key) private var isDemo = true
     @State private var watching: Presentation?
     @Environment(\.locale) private var locale
 
@@ -822,10 +848,15 @@ struct ProgramPage: View {
             LazyVStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .top, spacing: 14) {
                     ProgramCover(program: program, size: 76)
-                    Text(program.note)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(program.note)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if program == .sample {
+                            DemoBadge()
+                        }
+                    }
                 }
                 .padding(.horizontal, 4)
                 .padding(.bottom, 12)
@@ -875,7 +906,11 @@ struct ProgramPage: View {
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity, minHeight: 160)
                     }
-                case .millionaerklubben, .podcast:
+                case .sample, .podcast:
+                    if program == .sample, !isDemo {
+                        HiddenNote("Lists the episodes of another publisher's daily investment show.")
+                            .panel()
+                    }
                     if let latest = onDemand.first {
                         ProgramHero(image: latest.poster, title: latest.title, caption: episodeCaption(latest, locale: locale), isPlaying: live.channel?.id == latest.channelID, isSquare: isPodcast) {
                             playEpisode(latest)
@@ -892,7 +927,7 @@ struct ProgramPage: View {
                         .panel()
                         .padding(.bottom, 10)
                     }
-                    if !(isPodcast ? podcasts.hasLoaded : shows.hasLoaded) {
+                    if isPodcast, !podcasts.hasLoaded {
                         ProgressView()
                             .frame(maxWidth: .infinity, minHeight: 160)
                     }
@@ -909,8 +944,8 @@ struct ProgramPage: View {
                 if !feed.hasLoaded {
                     await feed.reload()
                 }
-            case .millionaerklubben:
-                await shows.refresh()
+            case .sample:
+                break
             case .podcast:
                 await podcasts.refresh()
             }
@@ -928,7 +963,7 @@ struct ProgramPage: View {
         if case .podcast(let show) = program {
             return podcasts.episodes[show.id] ?? []
         }
-        return shows.episodes
+        return SampleShow.episodes(locale: locale)
     }
 }
 
@@ -1054,7 +1089,10 @@ private struct ChannelGrid: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SectionTitle(title: title)
+            HStack {
+                SectionTitle(title: title)
+                DemoBadge()
+            }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: 2), spacing: 16) {
                 ForEach(channels) { channel in
                     ChannelLink(channel: channel)

@@ -99,6 +99,11 @@ struct RegistrationView: View {
                     }
                 }
 
+                Section {
+                } footer: {
+                    Text("This build never sends a sign-up. Your answers stay on this iPhone.")
+                }
+
                 if failed {
                     Section {
                         Text("Could not sign up. Try again.")
@@ -152,7 +157,7 @@ struct RegistrationView: View {
         failed = false
         Task {
             do {
-                try await Videosync.register(for: event, fields: fields, visible: isVisible)
+                try await Videosync.register()
                 for field in fields where field.isTextEntry {
                     UserDefaults.standard.set(field.value, forKey: "registration." + field.key)
                 }

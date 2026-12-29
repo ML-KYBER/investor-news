@@ -1,11 +1,10 @@
 import SwiftUI
 
 struct AccountView: View {
-    @Environment(VideosyncAccount.self) private var account
+    @AppStorage(Demo.key) private var isDemo = true
     @State private var inderes = InderesAccount.shared
     @AppStorage(RadarProfile.key) private var profile = RadarProfile.investor
     @State private var isLoggingInToInderes = false
-    @State private var isLoggingIn = false
     @State private var hasSignUpDetails = !RegistrationAnswers.isEmpty
 
     var body: some View {
@@ -22,7 +21,7 @@ struct AccountView: View {
             }
             Section {
                 if inderes.isLoggedIn {
-                    AccountRow(name: inderes.name ?? inderes.email ?? "Inderes", detail: inderes.name != nil ? inderes.email : nil, symbol: "person.crop.circle.fill")
+                    AccountRow(name: inderes.name ?? inderes.email ?? "Inderes", detail: inderes.name != nil ? inderes.email : nil, symbol: "person.crop.circle.fill", isSample: true)
                     LabeledContent("Followed companies", value: "\(inderes.following.count)")
                     Button {
                         Task {
@@ -41,23 +40,22 @@ struct AccountView: View {
                     Button("Log out", role: .destructive) {
                         inderes.signOut()
                     }
-                } else {
+                } else if isDemo {
                     Button {
                         isLoggingInToInderes = true
                     } label: {
-                        SettingsRow("Log in with Inderes", symbol: "person.badge.key.fill", value: Text("Coming soon"))
+                        HStack(spacing: 8) {
+                            SettingsRow("Log in with Inderes", symbol: "person.badge.key.fill")
+                            DemoBadge()
+                        }
                     }
-                    .disabled(true)
+                } else {
+                    HiddenNote("Logs in to an Inderes account and brings the companies it follows into Radar.")
                 }
                 if let problem = inderes.problem {
                     Text(problem.message)
                         .font(.footnote)
                         .foregroundStyle(.red)
-                    if !inderes.report.isEmpty {
-                        NavigationLink("Details") {
-                            InderesReportView(lines: inderes.report)
-                        }
-                    }
                 }
             } header: {
                 Text(verbatim: "Inderes")
@@ -65,19 +63,10 @@ struct AccountView: View {
                 Text("Brings the companies you follow on inderes.dk into your Radar. You stay logged in on this iPhone until you log out.")
             }
             Section {
-                if account.isLoggedIn {
-                    AccountRow(name: account.email ?? "Videosync", detail: account.accountName, symbol: "play.rectangle.fill")
-                    Button("Log out", role: .destructive) {
-                        Task {
-                            await account.signOut()
-                        }
-                    }
+                if isDemo {
+                    AccountRow(name: "Event statistics", detail: "host@example.com", symbol: "play.rectangle.fill", isSample: true)
                 } else {
-                    Button {
-                        isLoggingIn = true
-                    } label: {
-                        SettingsRow("Log in to Videosync", symbol: "play.rectangle.fill")
-                    }
+                    HiddenNote("Logs HCA staff in to the event platform and reads sign-ups and attendance for HCA's events.")
                 }
             } header: {
                 Text(verbatim: "Videosync")
@@ -95,9 +84,6 @@ struct AccountView: View {
         }
         .navigationTitle("Account")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $isLoggingIn) {
-            VideosyncLoginView()
-        }
         .sheet(isPresented: $isLoggingInToInderes) {
             InderesLoginView()
         }
@@ -113,6 +99,7 @@ private struct AccountRow: View {
     let name: String
     let detail: String?
     let symbol: String
+    var isSample = false
 
     var body: some View {
         HStack(spacing: 14) {
@@ -131,6 +118,10 @@ private struct AccountRow: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
+            }
+            if isSample {
+                Spacer(minLength: 8)
+                DemoBadge()
             }
         }
         .padding(.vertical, 2)

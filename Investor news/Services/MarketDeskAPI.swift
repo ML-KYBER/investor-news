@@ -356,3 +356,11 @@ extension InderesAPI {
         let feedContent: Connection<Announcement>
     }
 }
+
+enum IndexMembers {
+    static let c25Day = "2026-12-21"
+    static let c25: Set<String> = [
+        "ALSYDB", "AMBU B", "CARL B", "COLO B", "DANSKE", "DEMANT", "DSV", "FLS", "GMAB", "GN", "ISS", "JYSK", "MAERSK A",
+        "MAERSK B", "NKT", "NOVO B", "NSIS B", "ORSTED", "PNDORA", "RBREW", "ROCK B", "TRMD A", "TRYG", "VWS", "ZEAL",
+    ]
+}

@@ -446,7 +446,7 @@ struct OutletLogos: View {
     var body: some View {
         HStack(spacing: -6) {
             ForEach(names.prefix(4).compactMap(NewsSource.named)) { source in
-                LogoTile(logo: source.logo, color: source.color)
+                LogoTile(name: source.name, color: source.color)
                     .frame(width: 22, height: 22)
                     .clipShape(.circle)
                     .overlay(Circle().strokeBorder(Color(.secondarySystemGroupedBackground), lineWidth: 1.5))

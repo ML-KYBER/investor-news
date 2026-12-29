@@ -518,12 +518,11 @@ nonisolated enum CompanyGroup: String, CaseIterable, Identifiable {
         }
     }
 
-    var index: String? {
+    var size: Int? {
         switch self {
-        case .c25: "OMXC25"
-        case .stockholm: "OMXS30"
-        case .helsinki: "OMXH25"
-        case .clients, .watchlist: nil
+        case .stockholm: 30
+        case .helsinki: 25
+        case .clients, .c25, .watchlist: nil
         }
     }
 
@@ -581,6 +580,7 @@ struct CompanyGroupChips: View {
 struct CompanyGroupBoard: View {
     let group: CompanyGroup
     @Environment(MarketDesk.self) private var desk
+    @Environment(\.locale) private var locale
     @Environment(\.scenePhase) private var scenePhase
     @State private var watchlist = Watchlist.shared
     @State private var isPicking = false
@@ -595,6 +595,11 @@ struct CompanyGroupBoard: View {
                     ForEach(stocks) { stock in
                         ClientTile(stock: stock, hasNews: stock.company?.slug.map { news.contains($0) } ?? false)
                     }
+                }
+                if group == .c25, let day = CalendarEvent.day(from: IndexMembers.c25Day) {
+                    Text("Members of the index as of \(day.formatted(.dateTime.day().month(.wide).year().locale(locale)))")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
             } else if group == .watchlist, watchlist.companies.isEmpty {
                 Text("Follow companies to see them here.")

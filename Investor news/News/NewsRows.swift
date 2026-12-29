@@ -128,7 +128,7 @@ struct Coverage: View {
                 HStack(spacing: 6) {
                     HStack(spacing: 3) {
                         ForEach(others.prefix(4)) { source in
-                            LogoTile(logo: source.logo, color: source.color)
+                            LogoTile(name: source.name, color: source.color)
                                 .frame(width: 18, height: 18)
                                 .clipShape(.circle)
                                 .overlay(Circle().strokeBorder(.quaternary, lineWidth: 0.5))
@@ -210,7 +210,7 @@ private struct CoverageRow: View {
     var body: some View {
         let source = NewsSource.named(headline.source)
         HStack(alignment: .top, spacing: 12) {
-            LogoTile(logo: source?.logo ?? "NewsLogoHCA", color: source?.color ?? .accentColor)
+            LogoTile(name: headline.source, color: source?.color ?? .accentColor)
                 .frame(width: 40, height: 40)
                 .clipShape(.rect(cornerRadius: 10))
             VStack(alignment: .leading, spacing: 4) {
@@ -301,7 +301,7 @@ struct NewsThumbnail: View {
         if item.imageURL != nil {
             ContentImage(url: item.imageURL)
         } else if let source = NewsSource.named(item.source) {
-            LogoTile(logo: source.logo, color: source.color)
+            LogoTile(name: source.name, color: source.color)
         } else {
             Color.accentColor
         }
@@ -309,16 +309,48 @@ struct NewsThumbnail: View {
 }
 
 struct LogoTile: View {
-    let logo: String
+    let name: String
     let color: Color
+    @Environment(\.self) private var environment
 
     var body: some View {
         color
             .overlay {
-                Image(logo)
-                    .resizable()
-                    .scaledToFit()
-                    .scaleEffect(0.6)
+                if name == NewsSource.hca.name {
+                    Image("NewsLogoHCA")
+                        .resizable()
+                        .scaledToFit()
+                        .scaleEffect(0.6)
+                } else {
+                    GeometryReader { proxy in
+                        let side = min(proxy.size.width, proxy.size.height)
+                        let isWide = proxy.size.width > proxy.size.height * 1.3
+                        Text(verbatim: isWide ? name : Self.monogram(name))
+                            .font(.system(size: side * (isWide ? 0.24 : 0.46), weight: .bold, design: .serif))
+                            .foregroundStyle(ink)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(isWide ? 2 : 1)
+                            .minimumScaleFactor(0.4)
+                            .padding(side * 0.1)
+                            .frame(width: proxy.size.width, height: proxy.size.height)
+                    }
+                }
             }
+            .accessibilityHidden(true)
+    }
+
+    private var ink: Color {
+        let resolved = color.resolve(in: environment)
+        let luminance = 0.2126 * resolved.linearRed + 0.7152 * resolved.linearGreen + 0.0722 * resolved.linearBlue
+        return luminance > 0.4 ? .black.opacity(0.85) : .white
+    }
+
+    static func monogram(_ name: String) -> String {
+        let words = name.split(separator: " ").filter { $0 != "The" }
+        guard let first = words.first else { return name }
+        if first.count <= 4, first == first.uppercased() {
+            return String(first)
+        }
+        return words.prefix(2).compactMap { $0.first.map(String.init) }.joined().uppercased()
     }
 }

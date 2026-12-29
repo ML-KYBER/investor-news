@@ -4,43 +4,26 @@ import SwiftUI
 struct StatisticsView: View {
     let presentation: Presentation
     let eventID: String
-    let accountName: String?
-    @Environment(VideosyncAccount.self) private var account
     @Environment(\.locale) private var locale
+    @AppStorage(Demo.key) private var isDemo = true
     @State private var report: RegistrationReport?
-    @State private var errorMessage: String?
-    @State private var needsLogin = false
-    @State private var isLoggingIn = false
     @State private var exports: StatisticsExport.Files?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                StatisticsHeader(presentation: presentation)
-
-                if let report {
-                    StatisticsSummary(report: report, presentation: presentation, isInteractive: true)
-                    RegistrantList(report: report)
-                } else if needsLogin {
-                    ContentUnavailableView {
-                        Label("Log in to Videosync", systemImage: "person.crop.circle.badge.exclamationmark")
-                    } description: {
-                        if let errorMessage {
-                            Text(errorMessage)
-                        } else {
-                            Text("Registrations come from HCA's Videosync account.")
-                        }
-                    } actions: {
-                        Button(errorMessage == nil ? LocalizedStringKey("Log in") : LocalizedStringKey("Log in again")) {
-                            isLoggingIn = true
-                        }
-                        .buttonStyle(.glassProminent)
+                if isDemo {
+                    VStack(alignment: .leading, spacing: 10) {
+                        StatisticsHeader(presentation: sample)
+                        DemoBadge()
                     }
-                } else if let errorMessage {
-                    ContentUnavailableView("Couldn't load", systemImage: "exclamationmark.triangle", description: Text(errorMessage))
+                    if let report {
+                        StatisticsSummary(report: report, presentation: sample, isInteractive: true)
+                        RegistrantList(report: report)
+                    }
                 } else {
-                    ProgressView()
-                        .frame(maxWidth: .infinity, minHeight: 200)
+                    HiddenNote("Reads sign-ups and attendance for HCA's events from the event platform.")
+                        .panel()
                 }
             }
             .padding()
@@ -49,7 +32,7 @@ struct StatisticsView: View {
         .navigationTitle("Statistics")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if let exports {
+            if isDemo, let exports {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         ShareLink(item: exports.pdf) {
@@ -65,49 +48,16 @@ struct StatisticsView: View {
                 }
             }
         }
-        .sheet(isPresented: $isLoggingIn) {
-            VideosyncLoginView(accountName: accountName ?? VideosyncAccount.homeAccount)
-        }
-        .task(id: account.token) {
-            await load()
-            updateExports()
-        }
-    }
-
-    private func updateExports() {
-        guard let report else { return }
-        exports = try? StatisticsExport.files(for: report, presentation: presentation, locale: locale)
-    }
-
-    private func load() async {
-        guard account.isLoggedIn else {
-            needsLogin = true
-            return
-        }
-        needsLogin = false
-        errorMessage = nil
-        do {
-            let report: RegistrationReport
-            do {
-                report = try await VideosyncAdmin.registrations(eventID: eventID, token: try await account.validToken(for: accountName))
-            } catch VideosyncAdminError.failed(let procedure, 401, let message) {
-                guard await account.refresh() else {
-                    throw VideosyncAdminError.failed(procedure: procedure, status: 401, message: message)
-                }
-                report = try await VideosyncAdmin.registrations(eventID: eventID, token: try await account.validToken(for: accountName))
-            }
+        .task(id: isDemo) {
+            guard isDemo else { return }
+            let report = SampleRegistrations.report(eventID: eventID, liveTime: presentation.liveTime)
             self.report = report
-        } catch VideosyncAdminError.unauthorized {
-            needsLogin = true
-        } catch let error as VideosyncAdminError {
-            errorMessage = [error.localizedDescription, account.summary].compactMap { $0 }.joined(separator: "\n")
-            if case .failed(_, let status, _) = error, status != 401 && status != 403 {
-                return
-            }
-            needsLogin = true
-        } catch {
-            errorMessage = error.localizedDescription
+            exports = try? StatisticsExport.files(for: report, presentation: sample, locale: locale)
         }
+    }
+
+    private var sample: Presentation {
+        SampleRegistrations.presentation(for: presentation, locale: locale)
     }
 }
 
@@ -309,6 +259,7 @@ enum StatisticsExport {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.secondary)
             StatisticsHeader(presentation: presentation)
+            DemoBadge()
             StatisticsSummary(report: report, presentation: presentation)
         }
         .padding(40)

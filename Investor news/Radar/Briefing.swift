@@ -712,8 +712,8 @@ enum BriefingVerifier {
     }
 
     static func isConsistent(_ text: String, with facts: [String]) -> Bool {
-        let haystack = normalized(facts.joined(separator: "\n"))
-        return numbers(in: text).allSatisfy { haystack.contains($0) }
+        let known = Set(facts.flatMap { numbers(in: $0) })
+        return numbers(in: text).allSatisfy(known.contains)
     }
 
     private static func normalized(_ text: String) -> String {

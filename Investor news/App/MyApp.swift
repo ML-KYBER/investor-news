@@ -9,6 +9,7 @@ import UserNotifications
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        Demo.register()
         RadarProfile.migrate()
         UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
     }
@@ -18,7 +19,6 @@ import UserNotifications
             ContentView()
                 .preferredColorScheme(appearance.colorScheme)
                 .environment(\.locale, language.locale)
-                .environment(VideosyncAccount.shared)
                 .task(id: scenePhase == .active && liveActivities) {
                     guard scenePhase == .active, liveActivities else { return }
                     while !Task.isCancelled {

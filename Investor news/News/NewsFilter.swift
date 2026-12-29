@@ -414,7 +414,7 @@ private struct LogoStack: View {
     var body: some View {
         HStack(spacing: -10) {
             ForEach(Array(NewsSource.all.filter { $0.country == country && $0.feed != nil }.prefix(3))) { source in
-                LogoTile(logo: source.logo, color: source.color)
+                LogoTile(name: source.name, color: source.color)
                     .frame(width: 36, height: 36)
                     .clipShape(.rect(cornerRadius: 10))
                     .overlay {
@@ -476,7 +476,7 @@ private struct SourceCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            LogoTile(logo: source.logo, color: source.color)
+            LogoTile(name: source.name, color: source.color)
                 .aspectRatio(16 / 9, contentMode: .fit)
                 .clipShape(.rect(cornerRadius: 14))
                 .saturation(isOn ? 1 : 0)
@@ -538,7 +538,7 @@ struct SourceTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            LogoTile(logo: source.logo, color: source.color)
+            LogoTile(name: source.name, color: source.color)
                 .aspectRatio(16 / 9, contentMode: .fit)
                 .clipShape(.rect(cornerRadius: 12))
             VStack(alignment: .leading, spacing: 1) {

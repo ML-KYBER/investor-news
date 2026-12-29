@@ -226,6 +226,9 @@ private enum DebugScreen: Identifiable {
     case valuation(String)
     case estimates(String)
     case clients
+    case account
+    case login
+    case statistics
     case live
     case reading
     case marketTools
@@ -268,6 +271,12 @@ private enum DebugScreen: Identifiable {
             self = .estimates(String(argument.dropFirst(10)))
         } else if argument == "clients" {
             self = .clients
+        } else if argument == "account" {
+            self = .account
+        } else if argument == "login" {
+            self = .login
+        } else if argument == "statistics" {
+            self = .statistics
         } else if argument == "live" {
             self = .live
         } else if argument == "reading" {
@@ -332,6 +341,9 @@ private enum DebugScreen: Identifiable {
         case .valuation(let slug): "valuation-" + slug
         case .estimates(let slug): "estimates-" + slug
         case .clients: "clients"
+        case .account: "account"
+        case .login: "login"
+        case .statistics: "statistics"
         case .live: "live"
         case .reading: "reading"
         case .marketTools: "marketTools"
@@ -369,6 +381,9 @@ private enum DebugScreen: Identifiable {
         case .valuation(let slug): DebugProfileLoader(slug: slug) { company, profile in ValuationView(company: company, profile: profile) }
         case .estimates(let slug): DebugProfileLoader(slug: slug) { company, profile in EstimatesView(company: company, profile: profile) }
         case .clients: ClientsPage()
+        case .account: AccountView()
+        case .login: InderesLoginView()
+        case .statistics: StatisticsView(presentation: Presentation(id: Demo.samplePrefix + "debug", title: "", imgUrl: nil, liveTime: .now.addingTimeInterval(-86_400), isLive: false, videoEmbedUrl: nil, htmlBody: nil, publishers: nil, companies: nil, pageUrl: nil), eventID: Demo.samplePrefix + "debug")
         case .live: LiveChannelsPage()
         case .reading: ReadingListPage()
         case .marketTools: ToolsPage()
@@ -376,7 +391,7 @@ private enum DebugScreen: Identifiable {
         case .search(let term): SearchPage(query: term.replacingOccurrences(of: "+", with: " "))
         case .presentations: DebugPresentations()
         case .event(let id): DebugContentLoader(id: id)
-        case .program(let name): ProgramPage(program: name == "millionaerklubben" ? .millionaerklubben : Podcast.all.first { $0.id == name }.map { .podcast($0) } ?? .morgenbors)
+        case .program(let name): ProgramPage(program: name == "sample" ? .sample : Podcast.all.first { $0.id == name }.map { .podcast($0) } ?? .morgenbors)
         case .pulse: DebugPulse()
         case .companies: CompaniesPage()
         case .board: DebugBoard()

@@ -227,7 +227,7 @@ private struct WireRow: View {
                             .lineLimit(1)
                     } else {
                         let source = NewsSource.named(item.source)
-                        LogoTile(logo: source?.logo ?? "NewsLogoHCA", color: source?.color ?? .accentColor)
+                        LogoTile(name: item.source, color: source?.color ?? .accentColor)
                             .frame(width: 18, height: 18)
                             .clipShape(.rect(cornerRadius: 5))
                         Text(verbatim: item.source)

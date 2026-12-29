@@ -2,7 +2,6 @@ import SwiftUI
 
 struct PresentationDetailView: View {
     @Environment(\.locale) private var locale
-    @Environment(VideosyncAccount.self) private var account
     let presentation: Presentation
     @State private var isPlaying = false
     @State private var hasStarted: Bool
@@ -22,12 +21,8 @@ struct PresentationDetailView: View {
         _isRegistered = State(initialValue: SignUps.shared.contains(presentation))
     }
 
-    private var showsStatistics: Bool {
-        account.isLoggedIn
-    }
-
     private var hasActionIcons: Bool {
-        (showsStatistics && event != nil) || !hasStarted || presentation.shareURL != nil
+        event != nil || !hasStarted || presentation.shareURL != nil
     }
 
     private var offersSignUp: Bool {
@@ -134,9 +129,9 @@ struct PresentationDetailView: View {
                 ToolbarSpacer(.fixed, placement: .topBarTrailing)
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
-                if showsStatistics, let event {
+                if let event {
                     NavigationLink {
-                        StatisticsView(presentation: presentation, eventID: event.id, accountName: event.accountName)
+                        StatisticsView(presentation: presentation, eventID: event.id)
                     } label: {
                         Image(systemName: "chart.bar.xaxis")
                     }

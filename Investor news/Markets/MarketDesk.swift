@@ -24,7 +24,6 @@ final class MarketDesk {
     private(set) var groupStocks: [CompanyGroup: [DanishStock]] = [:]
     private(set) var failedGroups: Set<CompanyGroup> = []
     private var groupTimes: [CompanyGroup: Date] = [:]
-    private var indexMembers: [String: Set<String>] = [:]
     @ObservationIgnored private var loading: Task<Void, Never>?
     @ObservationIgnored private var reloading: Task<Void, Never>?
 
@@ -50,8 +49,7 @@ final class MarketDesk {
         case .watchlist:
             return followed
         case .c25:
-            guard let members = indexMembers["OMXC25"] else { return nil }
-            return stocks.filter { stock in stock.symbol.map { members.contains($0) } ?? false }
+            return stocks.filter { stock in stock.symbol.map { IndexMembers.c25.contains($0) } ?? false }
         case .stockholm, .helsinki:
             return groupStocks[group]
         }
@@ -59,8 +57,7 @@ final class MarketDesk {
 
     func isReady(_ group: CompanyGroup) -> Bool {
         switch group {
-        case .clients: hasLoaded
-        case .c25: hasLoaded && indexMembers["OMXC25"] != nil
+        case .clients, .c25: hasLoaded
         case .watchlist, .stockholm, .helsinki: groupTimes[group] != nil
         }
     }
@@ -81,7 +78,7 @@ final class MarketDesk {
     func loadGroup(_ group: CompanyGroup, force: Bool = false) async {
         let isFresh = !force && (groupTimes[group].map { $0 > .now.addingTimeInterval(-60) } ?? false)
         switch group {
-        case .clients:
+        case .clients, .c25:
             return
         case .watchlist:
             let known = Set(stocks.compactMap(\.company?.slug))
@@ -101,18 +98,10 @@ final class MarketDesk {
             } else {
                 failedGroups.insert(group)
             }
-        case .c25:
-            if await members(of: "OMXC25") == nil {
-                failedGroups.insert(group)
-            } else {
-                failedGroups.remove(group)
-            }
         case .stockholm, .helsinki:
-            guard !isFresh, let index = group.index, let region = group.region else { return }
-            async let symbols = members(of: index)
-            async let listed = try? InderesAPI.stocks(in: region, segment: group.segment)
-            if let symbols = await symbols, let listed = await listed {
-                groupStocks[group] = listed.filter { stock in stock.symbol.map { symbols.contains($0) } ?? false }
+            guard !isFresh, let size = group.size, let region = group.region else { return }
+            if let listed = try? await InderesAPI.stocks(in: region, segment: group.segment) {
+                groupStocks[group] = Self.largest(size, of: listed)
                 groupTimes[group] = .now
                 failedGroups.remove(group)
             } else if groupStocks[group] == nil {
@@ -121,13 +110,16 @@ final class MarketDesk {
         }
     }
 
-    private func members(of index: String) async -> Set<String>? {
-        if let known = indexMembers[index] {
-            return known
+    private static func largest(_ count: Int, of stocks: [DanishStock]) -> [DanishStock] {
+        var best: [String: DanishStock] = [:]
+        for stock in stocks {
+            guard let id = stock.company?.id else { continue }
+            if let current = best[id], (current.priceData?.dailyTurnover ?? 0) >= (stock.priceData?.dailyTurnover ?? 0) {
+                continue
+            }
+            best[id] = stock
         }
-        let value = await IndexMembers.symbols(index)
-        indexMembers[index] = value
-        return value
+        return Array(best.values.sorted { ($0.priceData?.marketCap ?? 0) > ($1.priceData?.marketCap ?? 0) }.prefix(count))
     }
 
     var newsSlugs: Set<String> {

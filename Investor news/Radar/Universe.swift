@@ -16,7 +16,6 @@ final class Universe {
     let morgenbors = Feed(fetch: { cursor in try await InderesAPI.morgenborsEpisodes(after: cursor) })
     private var index: [String: Fact] = [:]
     private var calendarAt: Date?
-    private var signUpsAt: Date?
 
     func fact(_ id: String) -> Fact? {
         index[id]
@@ -97,7 +96,7 @@ final class Universe {
         async let calendarLoad: Void = loadCalendar(force: force)
         _ = await (deskLoad, newsLoad, radarLoad, reportsLoad, morgenborsLoad, calendarLoad)
         if RadarProfile.isStaff {
-            await loadSignUps(desk.presentations, force: force)
+            loadSignUps(desk.presentations)
         }
         await loadReactions(radar: radar, watchlist: watchlist)
         rebuild(locale: locale, profile: profile)
@@ -135,37 +134,9 @@ final class Universe {
         }
     }
 
-    private func loadSignUps(_ presentations: [Presentation], force: Bool) async {
-        let account = VideosyncAccount.shared
-        guard account.isLoggedIn else {
-            signUps = [:]
-            return
-        }
-        if !force, let signUpsAt, signUpsAt.timeIntervalSinceNow > -900 {
-            return
-        }
-        let horizon = Date.now.addingTimeInterval(7 * 86_400)
-        let upcoming = presentations.filter { $0.isLiveOrUpcoming && $0.liveTime < horizon && $0.videoEmbedUrl != nil }.prefix(6)
-        var counts: [String: Int] = [:]
-        await withTaskGroup(of: (String, Int)?.self) { group in
-            for presentation in upcoming {
-                group.addTask { @MainActor in
-                    guard let url = presentation.videoEmbedUrl,
-                          let event = try? await Videosync.event(from: url),
-                          let token = try? await account.validToken(for: event.accountName),
-                          let report = try? await VideosyncAdmin.registrations(eventID: event.id, token: token)
-                    else { return nil }
-                    return (presentation.id, report.registrants.count)
-                }
-            }
-            for await result in group {
-                if let (id, count) = result {
-                    counts[id] = count
-                }
-            }
-        }
-        signUps = counts
-        signUpsAt = .now
+    private func loadSignUps(_ presentations: [Presentation]) {
+        let samples = Demo.isOn ? presentations.filter { $0.isLiveOrUpcoming && $0.id.hasPrefix(Demo.samplePrefix) } : []
+        signUps = Dictionary(samples.map { ($0.id, SampleRegistrations.report(eventID: $0.id, liveTime: $0.liveTime).registrants.count) }, uniquingKeysWith: { first, _ in first })
     }
 
     func rebuild(locale: Locale, profile: RadarProfile = RadarProfile.current, now: Date = .now) {
