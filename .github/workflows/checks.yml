@@ -1,0 +1,59 @@
+name: Checks
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: Build the app as well
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene:
+    name: Files, links and pictures
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.changed.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - run: scripts/check.sh --quick
+      - name: Has the code changed?
+        id: changed
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            code=true
+          elif git diff --quiet "$BEFORE" HEAD -- 'Investor news' 'Investor news widgets' Tests Package.swift scripts/test.sh .github/workflows; then
+            code=false
+          else
+            code=true
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+  tests:
+    name: The rules
+    needs: hygiene
+    if: needs.hygiene.outputs.code == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: scripts/test.sh
+
+  app:
+    name: The app
+    needs: hygiene
+    if: github.event_name == 'workflow_dispatch' && inputs.build
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: scripts/check.sh --quick --build
