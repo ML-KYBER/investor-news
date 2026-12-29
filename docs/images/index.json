@@ -1,5 +1,104 @@
 [
   {
+    "file": "../films/first-run.mp4",
+    "title": "The welcome pages and the four tabs",
+    "area": "settings",
+    "language": "en",
+    "appearance": "light",
+    "textSize": "standard",
+    "route": "-welcomePage 0",
+    "kind": "film",
+    "poster": "../films/first-run.webp"
+  },
+  {
+    "file": "../films/live-and-events.mp4",
+    "title": "A sample channel, then an event with countdown and sign-up",
+    "area": "hca",
+    "language": "en",
+    "appearance": "light",
+    "textSize": "standard",
+    "route": "-open channel/1",
+    "kind": "film",
+    "poster": "../films/live-and-events.webp"
+  },
+  {
+    "file": "../films/market.mp4",
+    "title": "The market: pulse, board and compare",
+    "area": "market",
+    "language": "en",
+    "appearance": "light",
+    "textSize": "standard",
+    "route": "-tab markets",
+    "kind": "film",
+    "poster": "../films/market.webp"
+  },
+  {
+    "file": "../films/news-stories.mp4",
+    "title": "The news tab and one story from several outlets",
+    "area": "news",
+    "language": "en",
+    "appearance": "light",
+    "textSize": "standard",
+    "route": "-tab news",
+    "kind": "film",
+    "poster": "../films/news-stories.webp"
+  },
+  {
+    "file": "../films/radar-briefing.mp4",
+    "title": "The morning briefing and what is new since last time",
+    "area": "radar",
+    "language": "en",
+    "appearance": "light",
+    "textSize": "standard",
+    "route": "-open briefing",
+    "kind": "film",
+    "poster": "../films/radar-briefing.webp"
+  },
+  {
+    "file": "../films/recording-and-transcript.mp4",
+    "title": "A sample recording and its transcript",
+    "area": "hca",
+    "language": "en",
+    "appearance": "light",
+    "textSize": "standard",
+    "route": "-open event/sample-recording",
+    "kind": "film",
+    "poster": "../films/recording-and-transcript.webp"
+  },
+  {
+    "file": "../films/settings.mp4",
+    "title": "The demo switch, dark mode and Danish",
+    "area": "settings",
+    "language": "en",
+    "appearance": "light",
+    "textSize": "standard",
+    "route": "-settings",
+    "kind": "film",
+    "poster": "../films/settings.webp"
+  },
+  {
+    "file": "../films/valuation.mp4",
+    "title": "A valuation of the invented company",
+    "area": "company",
+    "language": "en",
+    "appearance": "light",
+    "textSize": "standard",
+    "route": "-open valuation",
+    "kind": "film",
+    "poster": "../films/valuation.webp"
+  },
+  {
+    "file": "../films/why-a-stock-moves.mp4",
+    "title": "A company page and why the stock is moving",
+    "area": "company",
+    "language": "en",
+    "appearance": "light",
+    "textSize": "standard",
+    "route": "-open company/Vestas-Wind-Systems",
+    "kind": "film",
+    "poster": "../films/why-a-stock-moves.webp"
+  },
+  {
     "route": "-open company/Novo-Nordisk",
     "language": "en",
     "textSize": "standard",
@@ -394,6 +493,46 @@
     "file": "hca/transcripts.webp",
     "appearance": "light",
     "area": "hca"
+  },
+  {
+    "file": "loops/hca.webp",
+    "title": "A sample recording and its transcript",
+    "area": "hca",
+    "language": "en",
+    "appearance": "light",
+    "textSize": "standard",
+    "route": "-open event/sample-recording",
+    "kind": "loop"
+  },
+  {
+    "file": "loops/market.webp",
+    "title": "The market: pulse, board and compare",
+    "area": "market",
+    "language": "en",
+    "appearance": "light",
+    "textSize": "standard",
+    "route": "-tab markets",
+    "kind": "loop"
+  },
+  {
+    "file": "loops/news.webp",
+    "title": "The news tab and one story from several outlets",
+    "area": "news",
+    "language": "en",
+    "appearance": "light",
+    "textSize": "standard",
+    "route": "-tab news",
+    "kind": "loop"
+  },
+  {
+    "file": "loops/radar.webp",
+    "title": "The morning briefing and what is new since last time",
+    "area": "radar",
+    "language": "en",
+    "appearance": "light",
+    "textSize": "standard",
+    "route": "-open briefing",
+    "kind": "loop"
   },
   {
     "language": "en",

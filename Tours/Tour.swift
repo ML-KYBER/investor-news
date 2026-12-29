@@ -22,11 +22,9 @@ struct Look {
         var arguments = [
             "-language", language,
             "-AppleLanguages", "(\(language))",
-            "-AppleLocale", language == "da" ? "da_DK" : "en_GB"
+            "-AppleLocale", language == "da" ? "da_DK" : "en_GB",
+            "-appearance", appearance
         ]
-        if appearance == "dark" {
-            arguments += ["-appearance", "dark"]
-        }
         if textSize == "large" {
             arguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryXXXL"]
         }

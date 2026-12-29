@@ -1,4 +1,4 @@
-# How the pictures are made
+# How the pictures and films are made
 
 Every picture in `docs/images` is a real screen of the app, taken in the iPhone simulator by a script. Nothing is drawn or retouched. If a screen changes, run the script again and the pictures follow.
 
@@ -69,3 +69,38 @@ Variants end in `-dark`, `-danish` or `-large-text`.
 Prices, announcements, research and events are live, so a new round shows the day it was taken. News, channels, podcasts, sign-ups and the valuation are samples and carry the "Demo data" mark. The rules are in [demo-data.md](demo-data.md).
 
 Three screens are left out on purpose. The team page and the page with a manager's own share trade are not shown, because they are about named people. The staff overview of HCA's clients is not shown, because it ranks real companies by how long it is since HCA last wrote about them.
+
+## Films and loops
+
+The films in `docs/films` are screen recordings of the same simulator. `Tours/FilmTour.swift` moves through the app and `scripts/films.py` records it, so they can be retaken like the pictures. You also need ffmpeg, on your path or named in `FFMPEG`.
+
+```
+scripts/films.py
+scripts/films.py market valuation
+scripts/films.py --encode
+```
+
+The first line takes all nine, the second only the ones named, and the third encodes the last recordings again without the simulator. `SIM` and `BUILD_DIR` work as above, and `FILMS_WORK` says where the raw recordings go (default `/tmp/investor-news-films`).
+
+| Film | Shows |
+|---|---|
+| `first-run` | the welcome pages and the four tabs |
+| `radar-briefing` | the morning briefing and what is new since last time |
+| `why-a-stock-moves` | a company page and why the stock is moving |
+| `market` | the market tab, the board of companies and two stocks compared |
+| `live-and-events` | a sample channel, then an event with countdown and sign-up |
+| `news-stories` | the news tab and one story from several outlets |
+| `valuation` | the valuation of the invented company |
+| `recording-and-transcript` | a sample recording and its transcript |
+| `settings` | the demo switch, dark mode and Danish |
+
+For each film the script:
+
+1. Lets the tour open a screen and wait for it, then starts `simctl io recordVideo`, so launches and loading stay out of the film.
+2. Cuts every stretch where nothing moves down to two seconds, and joins the takes.
+3. Writes an H.264 file 590 pixels wide at 30 frames a second, without an audio track, and a poster in WebP beside it.
+
+The four loops in `docs/images/loops` are nine seconds cut from a film, as animated WebP 360 pixels wide at 12 frames a second. Films and loops are listed in `docs/images/index.json` with a `kind` field, and a film also names its `poster`.
+
+Nothing in a film is played with sound: the channel and the recording use the bundled silent clips, and the sign-up answers on the phone and sends nothing. A film shows the prices of the day it was taken. The section on why a stock moves is only there when the share has moved, so check that film after retaking it.
+
