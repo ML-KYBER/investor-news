@@ -14,8 +14,8 @@ English is the source. The English sentence in the code is the key, and the Dani
 
 | Catalog                                                             | Entries | What                             |
 | ------------------------------------------------------------------- | ------: | -------------------------------- |
-| [The app](../Investor%20news/Localizable.xcstrings)                 |   1,453 | Every text on a screen           |
-| [The widgets](../Investor%20news%20widgets/Localizable.xcstrings)   |      26 | Widgets and Live Activities      |
+| [The app](../Investor%20news/Localizable.xcstrings)                 |   1,382 | Every text on a screen           |
+| [The widgets](../Investor%20news%20widgets/Localizable.xcstrings)   |      25 | Widgets and Live Activities      |
 | [Siri](../Investor%20news/AppShortcuts.xcstrings)                   |       4 | What one can say                 |
 | [The system](../Investor%20news/InfoPlist.xcstrings)                |       3 | The name, and why it asks for the calendar |
 

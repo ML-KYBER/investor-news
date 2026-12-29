@@ -10,7 +10,7 @@ Around it are some rules, all in [LiveActivities](../../Investor%20news/HCA/Live
 
 - If the start is moved, the activity is planned again. If the event is called off, it is taken away.
 - An activity somebody has swiped away does not come back.
-- After an hour without news it stops saying LIVE and shows when it started.
+- After half an hour without news it stops saying LIVE and shows when it started. One that iOS started by itself does so after an hour.
 - Twenty minutes after the start it is ended at the first check that finds the event off air.
 
 **What it costs.** Only a push can end an activity on time. If the app is not opened and iOS gives it no moment in the background, "Started 10:00" can stay for up to eight hours. Morgenbørs is not announced ahead at the source, so its activity can only begin while the app is open.

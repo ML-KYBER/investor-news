@@ -8,8 +8,9 @@ What somebody who uses the app or reads the code would notice, newest first. The
 - Demo data. News, podcasts, channels, sign-ups and one company are samples until a switch in Settings turns them off, and each sample is marked. Prices, companies, announcements and research are live either way.
 - What is not published here says so on the screen and in [its own page](docs/hidden.md). Event sign-ups are answered on the phone and never sent.
 - An invented company, Tindvik Energi, has accounts, a valuation, a transcript and two events, so every tool can be tried on it.
-- Outlets are shown as drawn tiles. 49 of them remain, those whose terms leave room for it.
+- Outlets are shown as drawn tiles. 48 of them remain, those whose terms leave room for it.
 - The number check compares whole numbers. "5 %" used to pass when the source said 15 %.
+- Before the exchange opens, an index shows the last trading day. The source has set the figure to zero by then, and the app used to pass that on as "+0.00%".
 - Volatility in the chart tools is about a sixth lower. It counted trading days as if the year had 365.
 - A share that has stood still shows a relative strength of 50 and not 100.
 - Your own estimate of a loss is held against the result the right way round.

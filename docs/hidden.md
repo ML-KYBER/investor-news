@@ -12,7 +12,7 @@ Each has a stand-in, so every screen can be tried. Where a stand-in is a sample,
 | Live TV channels             | The broadcasters' streams              | Six invented channels, silent clips  | A note          |
 | A daily investment show      | Another publisher's page               | An invented show                     | A note          |
 | Members of the share indexes | The exchange's page                    | A list with its date                 | The same        |
-| Some of the outlets          | Terms that do not clearly allow it     | 49 outlets that remain               | The 49 are live |
+| Some of the outlets          | Terms that do not clearly allow it     | 48 outlets that remain               | The 48 are live |
 | Media logos                  | Other people's trademarks              | Drawn tiles                          | The same        |
 | The Morgenbørs cover         | A photo of real people                 | A drawing                            | The same        |
 
@@ -78,7 +78,7 @@ Each has a stand-in, so every screen can be tried. Where a stand-in is a sample,
 
 ## Outlets, logos and pictures
 
-**Outlets.** The original follows more outlets than this one. Before anything was published here, the terms of every outlet were read. Those whose terms do not clearly leave room for it were left out, and so were those whose terms could not be read. The 49 that remain, with what their terms say, are in [data.md](data.md#the-outlets).
+**Outlets.** The original follows more outlets than this one. Before anything was published here, the terms were checked: read closely for the 25 largest, searched for the rules that matter for the smaller ones. Outlets whose terms do not clearly leave room for it were left out, and so were those whose terms could not be read. The 48 that remain, with what their terms say, are in [data.md](data.md#the-outlets).
 
 **Logos.** The original shows the outlets' logos. Here [LogoTile](../Investor%20news/News/NewsRows.swift) draws a tile in the outlet's colour with its name or initials. HC Andersen Capital's own logo stays, with consent.
 
@@ -91,7 +91,7 @@ Each has a stand-in, so every screen can be tried. Where a stand-in is a sample,
 These could have been left out too. They stayed, for these reasons:
 
 - **Live feeds on the reader's own device.** With demo data off, the phone fetches the outlets' feeds itself, the way any feed reader does. The headlines go from the outlet to one reader. There is no server in between that collects them, and an article opens at the outlet.
-- **Top stories.** Six outlets have a feed for their front page, and the order in it helps decide what is a top story. It is a feed they publish for readers, and none of the 49 forbids it in `robots.txt`. No front page is scraped.
+- **Top stories.** Six outlets have a feed for their front page, and the order in it helps decide what is a top story. It is a feed they publish for readers, and none of the 48 forbids it in `robots.txt`. No front page is scraped.
 - **Real event pages.** Presentations are played from their public pages, the ones anybody can open from HC Andersen Capital's calendar. The app reads them and sends nothing back.
 - **Calls to Inderes.** Most of the app is built on them. They need no key and no login, and they are here with consent.
 - **Whether Morgenbørs is on air.** One small question to HC Andersen Capital's own website, and only in the hours when the answer can be yes.

@@ -10,7 +10,7 @@ mkdir -p "$shots"
 
 xcrun simctl boot "$sim" 2>/dev/null || true
 xcrun simctl bootstatus "$sim" > /dev/null
-xcrun simctl status_bar "$sim" override --time 9:41 --batteryState charged --batteryLevel 100 --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --operatorName ""
+xcrun simctl status_bar "$sim" override --time "$(date -u -r "$(date -v9H -v41M +%s)" +%Y-%m-%dT%H:%M:00.000Z)" --batteryState charged --batteryLevel 100 --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --operatorName ""
 
 xcodebuild build-for-testing -project "Investor news.xcodeproj" -scheme Tours -configuration Debug -destination "platform=iOS Simulator,id=$sim" -derivedDataPath "$build" -quiet
 xcrun simctl uninstall "$sim" "$bundle"

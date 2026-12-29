@@ -27,7 +27,7 @@ If `xcrun` cannot find `simctl`, set `DEVELOPER_DIR` to `/Applications/Xcode.app
 
 ## What the script does
 
-1. Starts the simulator and sets the status bar to 9:41 with full battery and full signal.
+1. Starts the simulator and sets the status bar to 9:41 on the same day, with full battery and full signal.
 2. Builds the app and the `Tours` target, which is a set of UI tests, and installs the app afresh, so every round starts from the same state.
 3. Runs `scripts/seed.py`: marks the welcome pages as seen, writes six holdings and signs in with the sample account, so Radar follows six companies.
 4. Runs the tours. Each one opens a screen, waits until nothing is loading, scrolls to a heading or taps a button, and saves a picture with a short note beside it.
@@ -68,7 +68,7 @@ Variants end in `-dark`, `-danish` or `-large-text`.
 
 Prices, announcements, research and events are live, so a new round shows the day it was taken. News, channels, podcasts, sign-ups and the valuation are samples and carry the "Demo data" mark. The rules are in [demo-data.md](demo-data.md).
 
-Three screens are left out on purpose. The team page and the page with a manager's own share trade are not shown, because they are about named people. The staff overview of HCA's clients is not shown, because it ranks real companies by how long it is since HCA last wrote about them.
+Three screens are left out on purpose. The team page and the page with a manager's own share trade are not shown, because they are about named people. The staff overview of HCA's clients is not shown, because it is a working page for staff.
 
 ## Films and loops
 

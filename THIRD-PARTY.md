@@ -22,7 +22,7 @@ Nothing in this table is stored in the repository, apart from what can be seen i
 | American interest rates | U.S. Department of the Treasury | [The site's notices](https://home.treasury.gov/subfooter/site-policies-and-notices) |
 | Brent oil | U.S. Energy Information Administration, retrieved from FRED, Federal Reserve Bank of St. Louis | [Personal, non-commercial use](https://fred.stlouisfed.org/legal/), and not settled for apps |
 | Bitcoin | Coinbase | [Terms for market data](https://www.coinbase.com/legal/market_data), which could not be read |
-| Headlines, with demo data off | 49 outlets | One by one in [data.md](docs/data.md#the-outlets) |
+| Headlines, with demo data off | 48 outlets | One by one in [data.md](docs/data.md#the-outlets) |
 | Podcasts, with demo data off | 13 public feeds | The publishers' |
 
 Two rows are not settled, and [data.md](docs/data.md#open-points) says what is missing. If you build something of your own, you need your own agreements.

@@ -15,7 +15,7 @@ The app starts with demo data on. Everything in it can be tried without an accou
 | Announcements, short positions, insider trades       | Live                                 | Live         |
 | Research, presentations, Morgenbørs, transcripts     | Live, plus sample events             | Live         |
 | Interest rates, currencies, oil, statistics calendar | Live                                 | Live         |
-| News                                                 | Eight invented outlets               | 49 real ones |
+| News                                                 | Eight invented outlets               | 48 real ones |
 | Podcasts                                             | Three invented, silent               | 13 real ones |
 | TV channels and the daily show                       | Invented, silent                     | A note       |
 | Event statistics                                     | Invented people                      | A note       |

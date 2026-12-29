@@ -73,7 +73,7 @@ The search in this tab goes through the headlines that are loaded. The one in HC
 
 <img src="../images/news/sources.webp" width="240" align="right" alt="Choosing outlets and country">
 
-Danish outlets are the default, and other countries can be chosen in the filter. With demo data on there are eight invented ones. With it off there are 49 real ones, picked by reading their terms. The list, with what each of them allows, is in [data.md](../data.md#the-outlets).
+Danish outlets are the default, and other countries can be chosen in the filter. With demo data on there are eight invented ones. With it off there are 48 real ones, picked by what their terms say. The list, with what each of them allows, is in [data.md](../data.md#the-outlets).
 
 Each outlet can be switched off, and what you choose is kept on the phone.
 

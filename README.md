@@ -102,7 +102,7 @@ From the terminal, with a simulator already running:
 
 ```sh
 xcodebuild -project "Investor news.xcodeproj" -scheme "Investor news" \
-  -destination "generic/platform=iOS Simulator" \
+  -configuration Debug -destination "generic/platform=iOS Simulator" \
   -derivedDataPath /tmp/investor-news-build -quiet build
 xcrun simctl install booted "/tmp/investor-news-build/Build/Products/Debug-iphonesimulator/Investor news.app"
 xcrun simctl launch booted io.github.ml-kyber.investornews -language en -tab radar
@@ -115,7 +115,7 @@ Summaries and Ask Radar need Apple Intelligence. Without it the briefing is stil
 ## The tests
 
 ```sh
-scripts/test.sh            # 134 tests of the rules, on the Mac, in seconds
+scripts/test.sh            # 138 tests of the rules, on the Mac, in seconds
 scripts/check.sh           # the same, after a check of files, links and pictures
 scripts/check.sh --build   # and a build of the app
 ```
