@@ -55,6 +55,16 @@ struct DemoNewsTests {
         }
     }
 
+    @Test("An index that has hardly moved neither rises nor falls", arguments: [true, false])
+    func flatIndex(isDanish: Bool) {
+        for change in [0, 0.04, -0.04] {
+            for title in SampleNews.indexTitles(change, isDanish: isDanish) {
+                #expect(!title.replacing("C25", with: "").contains(where: \.isNumber) && title.contains("C25"), "\(title)")
+            }
+        }
+        #expect(SampleNews.indexTitles(-0.06, isDanish: isDanish).allSatisfy { $0.replacing("C25", with: "").contains(where: \.isNumber) })
+    }
+
     @Test func smallAndThinlyTradedMovesAreNotNews() {
         let paths = SampleNews.headlines(facts: facts, isDanish: true, now: now).map(\.url.path)
         #expect(paths.contains { $0.contains("Vestas") })

@@ -171,13 +171,9 @@ nonisolated enum SampleNews {
         let calendar = Calendar.current
         let close = calendar.date(bySettingHour: 17, minute: 10, second: 0, of: facts.session) ?? facts.session
         if let index = facts.index {
-            let size = percent(abs(index), isDanish: isDanish)
-            let isUp = index >= 0
             items.append(Item(
                 story: "index/" + stamp(facts.session),
-                titles: isDanish
-                    ? ["København: Eliteindekset C25 \(isUp ? "stiger" : "falder") \(size)", "Eliteindekset C25 er \(isUp ? "oppe" : "nede") med \(size) i København", "Det danske eliteindeks C25 \(isUp ? "stiger" : "falder") \(size)"]
-                    : ["Copenhagen: C25 index \(isUp ? "rises" : "falls") \(size)", "The C25 index is \(isUp ? "up" : "down") \(size) in Copenhagen", "Danish blue chip index C25 \(isUp ? "rises" : "falls") \(size)"],
+                titles: indexTitles(index, isDanish: isDanish),
                 topic: .economy,
                 image: "news-4",
                 date: min(close, now.addingTimeInterval(-2400)),
@@ -216,6 +212,19 @@ nonisolated enum SampleNews {
             items.append(Item(story: "quote/\(quote.id)/" + stamp(date), titles: titles, topic: topic, image: image, date: min(date, now.addingTimeInterval(-900)), outlets: 2))
         }
         return items
+    }
+
+    static func indexTitles(_ change: Double, isDanish: Bool) -> [String] {
+        guard abs(change) >= 0.05 else {
+            return isDanish
+                ? ["København: Eliteindekset C25 er næsten uændret", "Eliteindekset C25 står stort set stille i København", "Det danske eliteindeks C25 rokker sig knap"]
+                : ["Copenhagen: C25 index is little changed", "The C25 index is almost flat in Copenhagen", "Danish blue chip index C25 barely moves"]
+        }
+        let size = percent(abs(change), isDanish: isDanish)
+        let isUp = change > 0
+        return isDanish
+            ? ["København: Eliteindekset C25 \(isUp ? "stiger" : "falder") \(size)", "Eliteindekset C25 er \(isUp ? "oppe" : "nede") med \(size) i København", "Det danske eliteindeks C25 \(isUp ? "stiger" : "falder") \(size)"]
+            : ["Copenhagen: C25 index \(isUp ? "rises" : "falls") \(size)", "The C25 index is \(isUp ? "up" : "down") \(size) in Copenhagen", "Danish blue chip index C25 \(isUp ? "rises" : "falls") \(size)"]
     }
 
     private static func notices(_ facts: SampleFacts, isDanish: Bool) -> [Item] {
