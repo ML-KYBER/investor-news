@@ -22,6 +22,7 @@ The package asks for Swift 6.2 and macOS 26; it was written with Xcode 27. The f
 | `SummaryTests` | Points with invented numbers are dropped, Danish number writing, long texts cut between paragraphs |
 | `TranscriptTests` | Questions tied to the right answer, quotes word for word |
 | `TradingDayTests` | Closing days, the last session, the last close, and what "since yesterday" means on a Monday or after Easter |
+| `CalendarTests` | The app takes no calendar for its name alone, and removes only its own dates: a personal event survives, also in the calendar the app made |
 | `MacroCalendarTests` | Central bank decisions in the bank's own time zone, the table of statistics releases |
 | `MediaBarometerTests` | When coverage is unusual, which share class stands for a company |
 | `ThemeTests` | Themes in the headlines, with each story counted once |
@@ -47,7 +48,7 @@ The build warns about files it does not know. Those are the app's screens and pi
 
 - **Expected values come from elsewhere.** The closing days are worked out from the date of Easter. The strength index is held against a published example. A company with steady cash is worth that cash divided by the rate, whatever the model does on the way.
 - **The model's answer is written by hand.** The checks behind the on-device model take its answer as plain text. A test can hand them the mistakes a model makes: a rounded figure, last quarter's revenue as an expectation, a quote that is nearly right.
-- **Each test can fail.** While writing them we broke the rules on purpose in 25 places, one at a time. Every break was caught.
+- **Each test can fail.** While writing them we broke the rules on purpose in 29 places, one at a time. Every break was caught.
 - **Known limits are written down.** Four headlines get the wrong answer today and are marked as known issues: "Pandoras æske", "Tryg trafik" and the space station ISS are taken for companies, and "Fed stemning" for the American central bank. The run lists them and still passes. If one is ever solved, the test says so.
 - **Invented names.** The tests use the sample company and sample outlets. Real companies appear where their name is what is being tested. The test of the demo headlines gives a few of them a made-up price move, because the company spotting only knows real names.
 

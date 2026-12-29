@@ -5,12 +5,9 @@ import SwiftUI
 final class CalendarSync {
     static let shared = CalendarSync()
     static let key = "calendarSync"
-    private static let calendarKey = "calendarSyncIdentifier"
-    private static let scheme = "hca"
-    private static let host = "calendar"
-    private static let title = Demo.appName
 
     private let store = EKEventStore()
+    private var own: OwnCalendar { OwnCalendar(store: store) }
     var isOn: Bool { didSet { UserDefaults.standard.set(isOn, forKey: Self.key) } }
     private(set) var lastSynced: Date?
     private(set) var eventCount = 0
@@ -55,12 +52,16 @@ final class CalendarSync {
         return true
     }
 
-    func disable() {
+    func disable() -> Bool {
         isOn = false
-        guard let identifier = UserDefaults.standard.string(forKey: Self.calendarKey), let calendar = store.calendar(withIdentifier: identifier) else { return }
-        try? store.removeCalendar(calendar, commit: true)
-        UserDefaults.standard.removeObject(forKey: Self.calendarKey)
         eventCount = 0
+        guard hasAccess else { return UserDefaults.standard.string(forKey: OwnCalendar.key) == nil }
+        do {
+            try own.clear()
+            return true
+        } catch {
+            return false
+        }
     }
 
     func syncIfOn(radarLoaded: Bool = true) async {
@@ -101,15 +102,15 @@ final class CalendarSync {
         let predicate = store.predicateForEvents(withStart: now.addingTimeInterval(-30 * 86_400), end: now.addingTimeInterval(180 * 86_400), calendars: [calendar])
         var existing: [String: EKEvent] = [:]
         for event in store.events(matching: predicate) {
-            guard let url = event.url, url.scheme == Self.scheme, url.host() == Self.host else { continue }
-            existing[String(url.path().dropFirst()).removingPercentEncoding ?? ""] = event
+            guard let key = OwnCalendar.key(of: event) else { continue }
+            existing[key] = event
         }
         var changed = false
         for (key, entry) in wanted {
             let event = existing[key] ?? EKEvent(eventStore: store)
             if existing[key] == nil {
                 event.calendar = calendar
-                event.url = URL(string: "\(Self.scheme)://\(Self.host)/" + (key.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? key))
+                event.url = OwnCalendar.url(for: key)
             }
             let current = Entry(title: event.title ?? "", start: event.startDate ?? .distantPast, end: event.endDate ?? .distantPast, isAllDay: event.isAllDay, notes: event.notes)
             guard existing[key] == nil || current != entry else { continue }
@@ -146,30 +147,7 @@ final class CalendarSync {
     }
 
     private func calendar() -> EKCalendar? {
-        if let identifier = UserDefaults.standard.string(forKey: Self.calendarKey), let calendar = store.calendar(withIdentifier: identifier) {
-            return calendar
-        }
-        if let calendar = store.calendars(for: .event).first(where: { $0.title == Self.title && $0.allowsContentModifications }) {
-            UserDefaults.standard.set(calendar.calendarIdentifier, forKey: Self.calendarKey)
-            return calendar
-        }
-        let iCloud = store.sources.first { $0.sourceType == .calDAV && $0.title == "iCloud" }
-        let sources: [EKSource?] = [
-            iCloud,
-            store.defaultCalendarForNewEvents?.source,
-            iCloud == nil ? store.sources.first(where: { $0.sourceType == .local }) : nil
-        ]
-        for source in sources.compactMap({ $0 }) {
-            let calendar = EKCalendar(for: .event, eventStore: store)
-            calendar.title = Self.title
-            calendar.cgColor = UIColor(Color.accentColor).cgColor
-            calendar.source = source
-            if (try? store.saveCalendar(calendar, commit: true)) != nil {
-                UserDefaults.standard.set(calendar.calendarIdentifier, forKey: Self.calendarKey)
-                return calendar
-            }
-        }
-        return nil
+        own.find() ?? own.make(color: UIColor(Color.accentColor).cgColor)
     }
 }
 
@@ -177,6 +155,7 @@ struct CalendarSyncButton: View {
     @State private var sync = CalendarSync.shared
     @State private var isDenied = false
     @State private var isFailed = false
+    @State private var isLeftBehind = false
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -184,7 +163,7 @@ struct CalendarSyncButton: View {
             isFailed = false
             if sync.isOn {
                 withAnimation(.snappy) {
-                    sync.disable()
+                    isLeftBehind = !sync.disable()
                 }
             } else {
                 Task {
@@ -208,6 +187,11 @@ struct CalendarSyncButton: View {
             Button("OK", role: .cancel) {}
         } message: {
             Text("The Investor news calendar couldn't be created. Turn on iCloud for Calendar and try again.")
+        }
+        .alert("Couldn't remove from calendar", isPresented: $isLeftBehind) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("The dates are still in the Investor news calendar. Check that the app may use your calendar, then turn it on and off again.")
         }
     }
 }

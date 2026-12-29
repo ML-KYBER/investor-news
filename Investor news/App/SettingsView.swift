@@ -184,6 +184,7 @@ private struct CalendarSettings: View {
     @State private var sync = CalendarSync.shared
     @State private var isDenied = false
     @State private var isFailed = false
+    @State private var isLeftBehind = false
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -193,9 +194,10 @@ private struct CalendarSettings: View {
                     let granted = await sync.enable()
                     isDenied = !granted && !sync.hasAccess
                     isFailed = !granted && sync.hasAccess
+                    isLeftBehind = false
                 }
             } else {
-                sync.disable()
+                isLeftBehind = !sync.disable()
                 isDenied = false
                 isFailed = false
             }
@@ -215,6 +217,11 @@ private struct CalendarSettings: View {
         }
         if isFailed {
             Text("The Investor news calendar couldn't be created. Turn on iCloud for Calendar and try again.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        if isLeftBehind {
+            Text("The dates are still in the Investor news calendar. Check that the app may use your calendar, then turn it on and off again.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }

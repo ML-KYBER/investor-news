@@ -9,6 +9,7 @@ What somebody who uses the app or reads the code would notice, newest first. The
 - What is not published here says so on the screen and in [its own page](docs/hidden.md). Event sign-ups are answered on the phone and never sent.
 - An invented company, Tindvik Energi, has accounts, a valuation, a transcript and two events, so every tool can be tried on it.
 - Outlets are shown as drawn tiles. 48 of them remain, those whose terms leave room for it.
+- Turning calendar sync off removes the dates the app put in, and nothing else. It used to delete its calendar with everything in it, and it could take over a calendar of yours with the same name.
 - The number check compares whole numbers. "5 %" used to pass when the source said 15 %.
 - Before the exchange opens, an index shows the last trading day. The source has set the figure to zero by then, and the app used to pass that on as "+0.00%".
 - Volatility in the chart tools is about a sixth lower. It counted trading days as if the year had 365.

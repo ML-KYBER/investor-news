@@ -11,6 +11,7 @@ let package = Package(
             path: "Investor news",
             sources: [
                 "App/AppSettings.swift",
+                "App/OwnCalendar.swift",
                 "Companies/CompanyFormat.swift",
                 "Companies/CompanyProfile.swift",
                 "Companies/Estimates.swift",

@@ -21,7 +21,7 @@ After that a few small tips turn up where they are of use, one at a time: the sw
 | <img src="../images/settings/settings.webp" width="240" alt="Settings with the switch for demo data"> | <img src="../images/settings/more.webp" width="240" alt="Notifications, appearance and language"> | <img src="../images/settings/your-stocks.webp" width="240" alt="Editing the list of followed stocks"> |
 
 - **Your stocks** can be sorted, removed and added to. The list is used by Radar, the Stocks side of News and the calendar.
-- **Calendar** puts results days, general meetings, dividends and the presentations you have signed up for in a calendar named "Investor news". If a date moves, the calendar follows. Switch it off, and the calendar is removed. Your other calendars are left alone.
+- **Calendar** puts results days, general meetings, dividends and the presentations you have signed up for in a calendar named "Investor news". If a date moves, the calendar follows. Switch it off, and the dates the app put there are removed. The calendar itself stays, with anything you have added to it. If the dates cannot be removed, the app says so.
 - **Free articles only** hides articles behind a paywall.
 - **Demo data** changes between the invented samples and the real sources. It works at once, without a restart. [demo-data.md](../demo-data.md) shows what changes.
 - **Alerts** and the **morning and evening briefing** are described under [Radar](radar.md#alerts), and **Live Activities** on [their own page](widgets-and-live-activities.md).
@@ -49,3 +49,4 @@ With demo data off, notes stand where the two real logins were. [hidden.md](../h
 - [Welcome](../../Investor%20news/App/Welcome.swift) and [Tips](../../Investor%20news/App/Tips.swift): the first start
 - [SettingsView](../../Investor%20news/App/SettingsView.swift) and [AccountView](../../Investor%20news/App/AccountView.swift): the choices
 - [CalendarSync](../../Investor%20news/App/CalendarSync.swift): the calendar
+- [OwnCalendar](../../Investor%20news/App/OwnCalendar.swift): which calendar is the app's own, and what it may remove

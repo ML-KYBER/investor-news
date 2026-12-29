@@ -53,7 +53,7 @@ Announcements and reports can hold files and pictures from other places, such as
 All three are off until you turn them on:
 
 - **Notifications**, for reminders, alerts and the briefing. They are made on the phone. There is no push server.
-- **Calendar**, for putting presentations in a calendar of their own, named "Investor news". Keeping a calendar of its own takes full access, so iOS asks for that. The app writes only to its own calendar and removes it when you turn it off.
+- **Calendar**, for putting presentations in a calendar of their own, named "Investor news". Keeping a calendar of its own takes full access, so iOS asks for that. The app writes only to its own calendar. Turn it off, and it removes the dates it put there and nothing else. A calendar of yours with the same name is never taken over.
 - **Live Activities**, for an event that is on air. They are updated by the app itself.
 
 It never asks for location, contacts, photos, camera, microphone or permission to track.

@@ -4982,6 +4982,16 @@
         }
       }
     },
+    "Couldn't remove from calendar" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke fjerne fra kalender"
+          }
+        }
+      }
+    },
     "Countries" : {
       "localizations" : {
         "da" : {
@@ -14642,6 +14652,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Selskabet har ikke oplyst sine største aktionærer."
+          }
+        }
+      }
+    },
+    "The dates are still in the Investor news calendar. Check that the app may use your calendar, then turn it on and off again." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datoerne ligger stadig i kalenderen Investor news. Tjek, at appen må bruge din kalender, og slå den så til og fra igen."
           }
         }
       }
