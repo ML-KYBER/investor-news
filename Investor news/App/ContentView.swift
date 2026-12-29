@@ -271,7 +271,10 @@ private enum DebugScreen: Identifiable {
     case channel(Int)
 
     static func shown(_ slug: String) -> Company {
-        slug == SampleCompany.slug ? SampleCompany.company : Company(name: slug.replacingOccurrences(of: "-", with: " "), slug: slug, squareLogoUrl: nil)
+        if slug == SampleCompany.slug {
+            return SampleCompany.company
+        }
+        return Watchlist.shared.company(slug) ?? Company(name: slug.replacingOccurrences(of: "-", with: " "), slug: slug, squareLogoUrl: nil)
     }
 
     init?(argument: String) {
@@ -456,7 +459,7 @@ private enum DebugScreen: Identifiable {
         case .team: TeamPage()
         case .analyst(let slug): AnalystPage(slug: slug)
         case .external: ExternalResearchPage()
-        case .externalCompany(let slug): ExternalResearchPage(company: Company(name: slug.replacingOccurrences(of: "-", with: " "), slug: slug, squareLogoUrl: nil))
+        case .externalCompany(let slug): ExternalResearchPage(company: DebugScreen.shown(slug))
         case .season: ResultsSeasonView()
         case .compare: StockComparisonView()
         case .briefing: BriefingPage()
@@ -664,7 +667,7 @@ private struct DebugRadarLoader<Content: View>: View {
     var body: some View {
         Group {
             if let detail {
-                content(Company(name: slug.replacingOccurrences(of: "-", with: " "), slug: slug, squareLogoUrl: nil), detail)
+                content(DebugScreen.shown(slug), detail)
             } else {
                 ProgressView()
             }

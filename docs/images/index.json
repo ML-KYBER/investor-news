@@ -1,0 +1,1154 @@
+[
+  {
+    "route": "-open company/Novo-Nordisk",
+    "language": "en",
+    "textSize": "standard",
+    "appearance": "light",
+    "area": "company",
+    "title": "Against the market",
+    "file": "company/against-the-market.webp"
+  },
+  {
+    "route": "-open company/Novo-Nordisk",
+    "language": "en",
+    "textSize": "standard",
+    "appearance": "light",
+    "area": "company",
+    "title": "The chart tools",
+    "file": "company/chart-tools.webp"
+  },
+  {
+    "route": "-open companies",
+    "language": "en",
+    "textSize": "standard",
+    "appearance": "light",
+    "area": "company",
+    "title": "Presentations and research on the page",
+    "file": "company/client-content.webp"
+  },
+  {
+    "route": "-open companies",
+    "language": "en",
+    "title": "A company HCA covers",
+    "area": "company",
+    "file": "company/client.webp",
+    "textSize": "standard",
+    "appearance": "light"
+  },
+  {
+    "area": "company",
+    "language": "en",
+    "title": "Dividends year by year",
+    "route": "-open tools/DSV",
+    "textSize": "standard",
+    "appearance": "light",
+    "file": "company/dividends.webp"
+  },
+  {
+    "route": "-open estimates/sample-tindvik",
+    "language": "en",
+    "title": "Your own estimates",
+    "area": "company",
+    "file": "company/estimates.webp",
+    "textSize": "standard",
+    "appearance": "light"
+  },
+  {
+    "area": "company",
+    "language": "da",
+    "title": "A company page in Danish",
+    "route": "-open company/Novo-Nordisk",
+    "textSize": "standard",
+    "appearance": "light",
+    "file": "company/page-danish.webp"
+  },
+  {
+    "textSize": "standard",
+    "area": "company",
+    "file": "company/page-dark.webp",
+    "title": "A company page in dark mode",
+    "language": "en",
+    "route": "-open company/Novo-Nordisk",
+    "appearance": "dark"
+  },
+  {
+    "route": "-open company/Novo-Nordisk",
+    "language": "en",
+    "title": "A company page",
+    "area": "company",
+    "file": "company/page.webp",
+    "textSize": "standard",
+    "appearance": "light"
+  },
+  {
+    "route": "-open company/Novo-Nordisk",
+    "language": "en",
+    "title": "Alerts on a price",
+    "area": "company",
+    "file": "company/price-alerts.webp",
+    "textSize": "standard",
+    "appearance": "light"
+  },
+  {
+    "route": "-open company/Novo-Nordisk",
+    "language": "en",
+    "textSize": "standard",
+    "appearance": "light",
+    "area": "company",
+    "title": "How the share reacted to results, and the media",
+    "file": "company/results-days.webp"
+  },
+  {
+    "route": "-open company/Novo-Nordisk",
+    "language": "en",
+    "title": "If you had invested",
+    "area": "company",
+    "file": "company/return-calculator.webp",
+    "textSize": "standard",
+    "appearance": "light"
+  },
+  {
+    "route": "-open company/Novo-Nordisk",
+    "language": "en",
+    "title": "Returns and key figures",
+    "area": "company",
+    "file": "company/returns.webp",
+    "textSize": "standard",
+    "appearance": "light"
+  },
+  {
+    "route": "-open company/sample-tindvik",
+    "language": "en",
+    "textSize": "standard",
+    "appearance": "light",
+    "area": "company",
+    "title": "The invented company",
+    "file": "company/sample.webp"
+  },
+  {
+    "language": "en",
+    "appearance": "light",
+    "area": "company",
+    "route": "-open tools/DSV",
+    "textSize": "standard",
+    "title": "The largest shareholders",
+    "file": "company/shareholders.webp"
+  },
+  {
+    "route": "-open statements/sample-tindvik",
+    "language": "en",
+    "title": "The same by quarter",
+    "area": "company",
+    "file": "company/statements-quarters.webp",
+    "textSize": "standard",
+    "appearance": "light"
+  },
+  {
+    "route": "-open statements/sample-tindvik",
+    "language": "en",
+    "textSize": "standard",
+    "appearance": "light",
+    "area": "company",
+    "title": "Financial statements of the invented company",
+    "file": "company/statements.webp"
+  },
+  {
+    "route": "-open tools/Novo-Nordisk",
+    "language": "en",
+    "textSize": "standard",
+    "appearance": "light",
+    "area": "company",
+    "title": "Tools for one company",
+    "file": "company/tools.webp"
+  },
+  {
+    "textSize": "standard",
+    "area": "company",
+    "language": "en",
+    "title": "The valuation in dark mode",
+    "file": "company/valuation-dark.webp",
+    "route": "-open valuation",
+    "appearance": "dark"
+  },
+  {
+    "route": "-open valuation",
+    "language": "en",
+    "title": "Five years ahead",
+    "area": "company",
+    "file": "company/valuation-projection.webp",
+    "textSize": "standard",
+    "appearance": "light"
+  },
+  {
+    "route": "-open valuation",
+    "language": "en",
+    "textSize": "standard",
+    "appearance": "light",
+    "area": "company",
+    "title": "How much the assumptions matter",
+    "file": "company/valuation-sensitivity.webp"
+  },
+  {
+    "route": "-open valuation",
+    "language": "en",
+    "textSize": "standard",
+    "appearance": "light",
+    "area": "company",
+    "title": "A valuation of the invented company",
+    "file": "company/valuation.webp"
+  },
+  {
+    "route": "-open company/Novo-Nordisk",
+    "language": "en",
+    "textSize": "standard",
+    "appearance": "light",
+    "area": "company",
+    "title": "Why the stock is moving",
+    "file": "company/why-it-moves.webp"
+  },
+  {
+    "area": "hca",
+    "file": "hca/event-chapters.webp",
+    "textSize": "standard",
+    "route": "-open event/sample-recording",
+    "appearance": "light",
+    "title": "Chapters and slides",
+    "language": "en"
+  },
+  {
+    "language": "en",
+    "title": "A recording with its summary",
+    "textSize": "standard",
+    "route": "-open event/sample-recording",
+    "file": "hca/event-recording.webp",
+    "appearance": "light",
+    "area": "hca"
+  },
+  {
+    "area": "hca",
+    "language": "da",
+    "title": "An event in Danish",
+    "route": "-open event/sample-upcoming",
+    "textSize": "standard",
+    "appearance": "light",
+    "file": "hca/event-upcoming-danish.webp"
+  },
+  {
+    "route": "-open event/sample-upcoming",
+    "area": "hca",
+    "textSize": "large",
+    "title": "An event with large text",
+    "language": "en",
+    "appearance": "light",
+    "file": "hca/event-upcoming-large-text.webp"
+  },
+  {
+    "area": "hca",
+    "textSize": "standard",
+    "file": "hca/event-upcoming.webp",
+    "route": "-open event/sample-upcoming",
+    "language": "en",
+    "title": "An event with countdown, calendar and reminder",
+    "appearance": "light"
+  },
+  {
+    "area": "hca",
+    "file": "hca/other-research.webp",
+    "textSize": "standard",
+    "route": "-open external",
+    "language": "en",
+    "appearance": "light",
+    "title": "Research from other houses"
+  },
+  {
+    "language": "en",
+    "area": "hca",
+    "title": "The player follows the slides",
+    "route": "-open player",
+    "textSize": "standard",
+    "file": "hca/player.webp",
+    "appearance": "light"
+  },
+  {
+    "language": "da",
+    "appearance": "light",
+    "area": "hca",
+    "route": "-tab hca",
+    "textSize": "standard",
+    "title": "HCA in Danish",
+    "file": "hca/presentations-danish.webp"
+  },
+  {
+    "language": "en",
+    "area": "hca",
+    "title": "HCA in dark mode",
+    "route": "-tab hca",
+    "textSize": "standard",
+    "file": "hca/presentations-dark.webp",
+    "appearance": "dark"
+  },
+  {
+    "route": "-tab hca",
+    "area": "hca",
+    "textSize": "standard",
+    "file": "hca/presentations.webp",
+    "language": "en",
+    "appearance": "light",
+    "title": "The next presentation and what follows"
+  },
+  {
+    "language": "en",
+    "area": "hca",
+    "textSize": "standard",
+    "file": "hca/research-list.webp",
+    "route": "-tab hca",
+    "appearance": "light",
+    "title": "Research as a grid"
+  },
+  {
+    "title": "The latest research",
+    "appearance": "light",
+    "file": "hca/research.webp",
+    "language": "en",
+    "textSize": "standard",
+    "area": "hca",
+    "route": "-tab hca"
+  },
+  {
+    "language": "en",
+    "area": "hca",
+    "title": "Sample events beside the real ones",
+    "route": "-tab hca",
+    "textSize": "standard",
+    "file": "hca/sample-events.webp",
+    "appearance": "light"
+  },
+  {
+    "language": "en",
+    "textSize": "standard",
+    "title": "The sign-up form answers on the phone",
+    "route": "-open signUp",
+    "file": "hca/sign-up.webp",
+    "appearance": "light",
+    "area": "hca"
+  },
+  {
+    "textSize": "standard",
+    "language": "en",
+    "appearance": "dark",
+    "route": "-open statistics",
+    "title": "Statistics in dark mode",
+    "file": "hca/statistics-dark.webp",
+    "area": "hca"
+  },
+  {
+    "language": "en",
+    "textSize": "standard",
+    "title": "Who signed up and where they came from",
+    "route": "-open statistics",
+    "file": "hca/statistics-people.webp",
+    "appearance": "light",
+    "area": "hca"
+  },
+  {
+    "area": "hca",
+    "file": "hca/statistics.webp",
+    "textSize": "standard",
+    "route": "-open statistics",
+    "language": "en",
+    "title": "Sign-ups and live audience",
+    "appearance": "light"
+  },
+  {
+    "language": "en",
+    "area": "hca",
+    "textSize": "standard",
+    "file": "hca/transcript-quotes.webp",
+    "route": "-open transcript/sample-tindvik",
+    "appearance": "light",
+    "title": "Quotes and tone from the call"
+  },
+  {
+    "title": "The full text",
+    "appearance": "light",
+    "file": "hca/transcript-text.webp",
+    "language": "en",
+    "textSize": "standard",
+    "area": "hca",
+    "route": "-open transcript/sample-tindvik"
+  },
+  {
+    "title": "A call read as text",
+    "appearance": "light",
+    "file": "hca/transcript.webp",
+    "language": "en",
+    "textSize": "standard",
+    "area": "hca",
+    "route": "-open transcript/sample-tindvik"
+  },
+  {
+    "language": "en",
+    "title": "Search inside every call",
+    "textSize": "standard",
+    "route": "-open transcriptsPage",
+    "file": "hca/transcripts.webp",
+    "appearance": "light",
+    "area": "hca"
+  },
+  {
+    "language": "en",
+    "area": "market",
+    "textSize": "standard",
+    "file": "market/announcements.webp",
+    "route": "-tab markets",
+    "appearance": "light",
+    "title": "Company announcements by kind"
+  },
+  {
+    "language": "en",
+    "textSize": "standard",
+    "appearance": "dark",
+    "route": "-open barometer",
+    "area": "market",
+    "file": "market/barometer-dark.webp",
+    "title": "The media barometer in dark mode"
+  },
+  {
+    "language": "en",
+    "area": "market",
+    "title": "Who the media write about",
+    "route": "-tab markets",
+    "textSize": "standard",
+    "file": "market/barometer-shelf.webp",
+    "appearance": "light"
+  },
+  {
+    "language": "en",
+    "area": "market",
+    "textSize": "standard",
+    "file": "market/barometer-week.webp",
+    "route": "-open barometer",
+    "appearance": "light",
+    "title": "The last seven days"
+  },
+  {
+    "title": "Coverage against the share price",
+    "appearance": "light",
+    "file": "market/barometer.webp",
+    "language": "en",
+    "textSize": "standard",
+    "area": "market",
+    "route": "-open barometer"
+  },
+  {
+    "language": "en",
+    "area": "market",
+    "title": "The board in dark mode",
+    "route": "-tab markets",
+    "textSize": "standard",
+    "file": "market/board-dark.webp",
+    "appearance": "dark"
+  },
+  {
+    "language": "en",
+    "area": "market",
+    "title": "Companies as a board",
+    "route": "-tab markets",
+    "textSize": "standard",
+    "file": "market/board.webp",
+    "appearance": "light"
+  },
+  {
+    "title": "What the companies have ahead",
+    "appearance": "light",
+    "file": "market/calendar.webp",
+    "language": "en",
+    "textSize": "standard",
+    "area": "market",
+    "route": "-tab markets"
+  },
+  {
+    "language": "en",
+    "area": "market",
+    "textSize": "standard",
+    "file": "market/channel.webp",
+    "route": "-open channel/1",
+    "appearance": "light",
+    "title": "A sample channel playing a silent clip"
+  },
+  {
+    "title": "All companies in the C25",
+    "appearance": "light",
+    "file": "market/companies.webp",
+    "language": "en",
+    "textSize": "standard",
+    "area": "market",
+    "route": "-open companies"
+  },
+  {
+    "textSize": "standard",
+    "area": "market",
+    "language": "en",
+    "file": "market/compare-dark.webp",
+    "title": "Comparison in dark mode",
+    "route": "-open compare",
+    "appearance": "dark"
+  },
+  {
+    "title": "Key figures side by side",
+    "appearance": "light",
+    "file": "market/compare-figures.webp",
+    "language": "en",
+    "textSize": "standard",
+    "area": "market",
+    "route": "-open compare"
+  },
+  {
+    "language": "en",
+    "area": "market",
+    "textSize": "standard",
+    "file": "market/compare.webp",
+    "route": "-open compare",
+    "appearance": "light",
+    "title": "Stocks against each other"
+  },
+  {
+    "language": "en",
+    "area": "market",
+    "textSize": "standard",
+    "file": "market/dividends.webp",
+    "route": "-tab markets",
+    "appearance": "light",
+    "title": "The dividend calendar"
+  },
+  {
+    "language": "en",
+    "area": "market",
+    "textSize": "standard",
+    "file": "market/indexes.webp",
+    "route": "-tab markets",
+    "appearance": "light",
+    "title": "Indexes in the Nordics and abroad"
+  },
+  {
+    "language": "en",
+    "area": "market",
+    "textSize": "standard",
+    "file": "market/macro.webp",
+    "route": "-tab markets",
+    "appearance": "light",
+    "title": "Key figures from the authorities"
+  },
+  {
+    "route": "-tab markets",
+    "area": "market",
+    "textSize": "standard",
+    "file": "market/movers.webp",
+    "language": "en",
+    "appearance": "light",
+    "title": "Winners and losers"
+  },
+  {
+    "title": "A sample podcast",
+    "appearance": "light",
+    "file": "market/podcast.webp",
+    "language": "en",
+    "textSize": "standard",
+    "area": "market",
+    "route": "-open program/abningsklokken"
+  },
+  {
+    "title": "Sample podcasts and channels",
+    "appearance": "light",
+    "file": "market/podcasts.webp",
+    "language": "en",
+    "textSize": "standard",
+    "area": "market",
+    "route": "-open live"
+  },
+  {
+    "area": "market",
+    "language": "da",
+    "title": "The market in Danish",
+    "route": "-tab markets",
+    "textSize": "standard",
+    "appearance": "light",
+    "file": "market/pulse-danish.webp"
+  },
+  {
+    "route": "-tab markets",
+    "area": "market",
+    "textSize": "standard",
+    "file": "market/pulse-dark.webp",
+    "language": "en",
+    "appearance": "dark",
+    "title": "The market in dark mode"
+  },
+  {
+    "area": "market",
+    "title": "The market with large text",
+    "file": "market/pulse-large-text.webp",
+    "appearance": "light",
+    "route": "-tab markets",
+    "textSize": "large",
+    "language": "en"
+  },
+  {
+    "route": "-tab markets",
+    "area": "market",
+    "textSize": "standard",
+    "file": "market/pulse.webp",
+    "language": "en",
+    "appearance": "light",
+    "title": "The market right now"
+  },
+  {
+    "language": "en",
+    "area": "market",
+    "title": "Currencies, rates and commodities",
+    "route": "-tab markets",
+    "textSize": "standard",
+    "file": "market/quotes.webp",
+    "appearance": "light"
+  },
+  {
+    "language": "en",
+    "area": "market",
+    "textSize": "standard",
+    "file": "market/rates.webp",
+    "route": "-tab markets",
+    "appearance": "light",
+    "title": "Currencies and interest rates"
+  },
+  {
+    "title": "The screener",
+    "appearance": "light",
+    "file": "market/screener.webp",
+    "language": "en",
+    "textSize": "standard",
+    "area": "market",
+    "route": "-tab markets"
+  },
+  {
+    "language": "en",
+    "area": "market",
+    "textSize": "standard",
+    "file": "market/season.webp",
+    "route": "-open season",
+    "appearance": "light",
+    "title": "The results season"
+  },
+  {
+    "route": "-tab markets",
+    "area": "market",
+    "textSize": "standard",
+    "file": "market/sectors.webp",
+    "language": "en",
+    "appearance": "light",
+    "title": "Sectors today"
+  },
+  {
+    "language": "en",
+    "area": "market",
+    "textSize": "standard",
+    "file": "market/show.webp",
+    "route": "-open program/sample",
+    "appearance": "light",
+    "title": "A sample show"
+  },
+  {
+    "title": "The same view for Stockholm",
+    "appearance": "light",
+    "file": "market/stockholm.webp",
+    "language": "en",
+    "textSize": "standard",
+    "area": "market",
+    "route": "-tab markets"
+  },
+  {
+    "language": "en",
+    "area": "market",
+    "textSize": "standard",
+    "file": "market/tools.webp",
+    "route": "-open marketTools",
+    "appearance": "light",
+    "title": "The tools"
+  },
+  {
+    "title": "A sample article built from a real share price",
+    "route": "-open article/move",
+    "area": "news",
+    "file": "news/article-from-figures.webp",
+    "language": "en",
+    "appearance": "light",
+    "textSize": "standard"
+  },
+  {
+    "title": "A sample article about a general subject",
+    "route": "-open article/story/grid",
+    "language": "en",
+    "area": "news",
+    "file": "news/article.webp",
+    "textSize": "standard",
+    "appearance": "light"
+  },
+  {
+    "title": "One story, six outlets",
+    "route": "-open coverage",
+    "language": "en",
+    "appearance": "light",
+    "area": "news",
+    "file": "news/coverage.webp",
+    "textSize": "standard"
+  },
+  {
+    "title": "Filter by category",
+    "route": "-open filter",
+    "language": "en",
+    "appearance": "light",
+    "area": "news",
+    "file": "news/filter.webp",
+    "textSize": "standard"
+  },
+  {
+    "title": "The latest headlines as a timeline",
+    "route": "-tab news",
+    "language": "en",
+    "file": "news/latest.webp",
+    "area": "news",
+    "appearance": "light",
+    "textSize": "standard"
+  },
+  {
+    "title": "Every outlet has its own page",
+    "route": "-tab news",
+    "language": "en",
+    "appearance": "light",
+    "area": "news",
+    "file": "news/outlets.webp",
+    "textSize": "standard"
+  },
+  {
+    "title": "The top stories one at a time",
+    "route": "-tab news",
+    "language": "en",
+    "area": "news",
+    "file": "news/play.webp",
+    "textSize": "standard",
+    "appearance": "light"
+  },
+  {
+    "title": "Saved articles on the reading list",
+    "route": "-open reading",
+    "language": "en",
+    "appearance": "light",
+    "area": "news",
+    "file": "news/reading-list.webp",
+    "textSize": "standard"
+  },
+  {
+    "route": "-open search/novo",
+    "textSize": "standard",
+    "language": "en",
+    "title": "One search across companies, news and transcripts",
+    "file": "news/search.webp",
+    "appearance": "light",
+    "area": "news"
+  },
+  {
+    "title": "Choose outlets and country",
+    "route": "-open sources",
+    "language": "en",
+    "appearance": "light",
+    "area": "news",
+    "file": "news/sources.webp",
+    "textSize": "standard"
+  },
+  {
+    "route": "-tab news",
+    "textSize": "standard",
+    "language": "en",
+    "title": "Only the stories about listed companies",
+    "file": "news/stock-news.webp",
+    "appearance": "light",
+    "area": "news"
+  },
+  {
+    "title": "Shelves by theme",
+    "route": "-tab news",
+    "language": "en",
+    "appearance": "light",
+    "area": "news",
+    "file": "news/themes.webp",
+    "textSize": "standard"
+  },
+  {
+    "area": "news",
+    "language": "da",
+    "title": "Top stories in Danish",
+    "route": "-tab news",
+    "textSize": "standard",
+    "appearance": "light",
+    "file": "news/top-stories-danish.webp"
+  },
+  {
+    "route": "-tab news",
+    "area": "news",
+    "textSize": "standard",
+    "file": "news/top-stories-dark.webp",
+    "language": "en",
+    "appearance": "dark",
+    "title": "Top stories in dark mode"
+  },
+  {
+    "area": "news",
+    "title": "Top stories with large text",
+    "file": "news/top-stories-large-text.webp",
+    "appearance": "light",
+    "route": "-tab news",
+    "textSize": "large",
+    "language": "en"
+  },
+  {
+    "title": "Top stories with the outlets that share each story",
+    "route": "-tab news",
+    "area": "news",
+    "file": "news/top-stories.webp",
+    "language": "en",
+    "textSize": "standard",
+    "appearance": "light"
+  },
+  {
+    "route": "-tab radar",
+    "textSize": "standard",
+    "file": "radar/add.webp",
+    "title": "Follow more companies",
+    "language": "en",
+    "appearance": "light",
+    "area": "radar"
+  },
+  {
+    "route": "-open company/Novo-Nordisk",
+    "textSize": "standard",
+    "file": "radar/ask-answer.webp",
+    "title": "An answer with its sources",
+    "language": "en",
+    "appearance": "light",
+    "area": "radar"
+  },
+  {
+    "title": "Ask Radar about a company",
+    "route": "-open company/Novo-Nordisk",
+    "language": "en",
+    "appearance": "light",
+    "area": "radar",
+    "file": "radar/ask.webp",
+    "textSize": "standard"
+  },
+  {
+    "route": "-tab radar",
+    "area": "radar",
+    "textSize": "standard",
+    "file": "radar/briefing-card-danish.webp",
+    "language": "da",
+    "appearance": "light",
+    "title": "Radar in Danish"
+  },
+  {
+    "route": "-tab radar",
+    "area": "radar",
+    "textSize": "standard",
+    "file": "radar/briefing-card-dark.webp",
+    "language": "en",
+    "appearance": "dark",
+    "title": "Radar in dark mode"
+  },
+  {
+    "route": "-tab radar",
+    "textSize": "standard",
+    "file": "radar/briefing-card.webp",
+    "title": "The briefing opens Radar",
+    "language": "en",
+    "appearance": "light",
+    "area": "radar"
+  },
+  {
+    "language": "da",
+    "appearance": "light",
+    "area": "radar",
+    "route": "-open briefing",
+    "textSize": "standard",
+    "title": "The briefing in Danish",
+    "file": "radar/briefing-danish.webp"
+  },
+  {
+    "title": "What comes next",
+    "route": "-open briefing",
+    "language": "en",
+    "appearance": "light",
+    "area": "radar",
+    "file": "radar/briefing-end.webp",
+    "textSize": "standard"
+  },
+  {
+    "route": "-open briefing",
+    "textSize": "standard",
+    "file": "radar/briefing-market.webp",
+    "title": "The market in the briefing",
+    "language": "en",
+    "appearance": "light",
+    "area": "radar"
+  },
+  {
+    "title": "The media in the briefing",
+    "route": "-open briefing",
+    "language": "en",
+    "appearance": "light",
+    "area": "radar",
+    "file": "radar/briefing-media.webp",
+    "textSize": "standard"
+  },
+  {
+    "title": "The morning briefing",
+    "route": "-open briefing",
+    "language": "en",
+    "appearance": "light",
+    "area": "radar",
+    "file": "radar/briefing.webp",
+    "textSize": "standard"
+  },
+  {
+    "textSize": "standard",
+    "area": "radar",
+    "file": "radar/inbox-dark.webp",
+    "title": "New since last time in dark mode",
+    "language": "en",
+    "route": "-open inbox",
+    "appearance": "dark"
+  },
+  {
+    "route": "-open inbox",
+    "area": "radar",
+    "textSize": "large",
+    "title": "New since last time with large text",
+    "language": "en",
+    "appearance": "light",
+    "file": "radar/inbox-large-text.webp"
+  },
+  {
+    "route": "-open inbox",
+    "textSize": "standard",
+    "file": "radar/inbox.webp",
+    "title": "New since last time, per company",
+    "language": "en",
+    "appearance": "light",
+    "area": "radar"
+  },
+  {
+    "title": "Everything Radar has noted",
+    "route": "-open ledger",
+    "language": "en",
+    "appearance": "light",
+    "area": "radar",
+    "file": "radar/ledger.webp",
+    "textSize": "standard"
+  },
+  {
+    "title": "The past month",
+    "route": "-tab radar",
+    "language": "en",
+    "appearance": "light",
+    "area": "radar",
+    "file": "radar/month.webp",
+    "textSize": "standard"
+  },
+  {
+    "title": "What is new since last time",
+    "route": "-tab radar",
+    "language": "en",
+    "appearance": "light",
+    "area": "radar",
+    "file": "radar/since-last-time.webp",
+    "textSize": "standard"
+  },
+  {
+    "title": "The next dates for your stocks",
+    "route": "-open inbox/end",
+    "language": "en",
+    "appearance": "light",
+    "area": "radar",
+    "file": "radar/upcoming.webp",
+    "textSize": "standard"
+  },
+  {
+    "title": "The past week",
+    "route": "-tab radar",
+    "language": "en",
+    "appearance": "light",
+    "area": "radar",
+    "file": "radar/week.webp",
+    "textSize": "standard"
+  },
+  {
+    "route": "-tab radar",
+    "textSize": "standard",
+    "file": "radar/year.webp",
+    "title": "The past year",
+    "language": "en",
+    "appearance": "light",
+    "area": "radar"
+  },
+  {
+    "route": "-tab radar",
+    "textSize": "standard",
+    "file": "radar/your-stocks.webp",
+    "title": "Your stocks and what they are worth",
+    "language": "en",
+    "appearance": "light",
+    "area": "radar"
+  },
+  {
+    "route": "-open account",
+    "textSize": "standard",
+    "file": "settings/account.webp",
+    "title": "Profile and the sample account",
+    "language": "en",
+    "appearance": "light",
+    "area": "settings"
+  },
+  {
+    "title": "The hidden logins with demo data off",
+    "route": "-open account",
+    "language": "en",
+    "appearance": "light",
+    "area": "settings",
+    "file": "settings/hidden-account.webp",
+    "textSize": "standard"
+  },
+  {
+    "title": "A hidden part with demo data off",
+    "route": "-open statistics",
+    "language": "en",
+    "appearance": "light",
+    "area": "settings",
+    "file": "settings/hidden-statistics.webp",
+    "textSize": "standard"
+  },
+  {
+    "route": "-open login",
+    "textSize": "standard",
+    "file": "settings/login.webp",
+    "title": "The login with a sample account",
+    "language": "en",
+    "appearance": "light",
+    "area": "settings"
+  },
+  {
+    "title": "Notifications, appearance and language",
+    "route": "-settings",
+    "language": "en",
+    "appearance": "light",
+    "area": "settings",
+    "file": "settings/more.webp",
+    "textSize": "standard"
+  },
+  {
+    "language": "da",
+    "appearance": "light",
+    "area": "settings",
+    "route": "-settings",
+    "textSize": "standard",
+    "title": "Settings in Danish",
+    "file": "settings/settings-danish.webp"
+  },
+  {
+    "language": "en",
+    "textSize": "standard",
+    "appearance": "dark",
+    "route": "-settings",
+    "title": "Settings in dark mode",
+    "file": "settings/settings-dark.webp",
+    "area": "settings"
+  },
+  {
+    "title": "Settings with the demo switch",
+    "route": "-settings",
+    "language": "en",
+    "appearance": "light",
+    "area": "settings",
+    "file": "settings/settings.webp",
+    "textSize": "standard"
+  },
+  {
+    "route": "-welcomePage 3",
+    "textSize": "standard",
+    "file": "settings/welcome-permissions.webp",
+    "title": "What the app may do",
+    "language": "en",
+    "appearance": "light",
+    "area": "settings"
+  },
+  {
+    "route": "-welcomePage 1",
+    "textSize": "standard",
+    "file": "settings/welcome-radar.webp",
+    "title": "What the app does",
+    "language": "en",
+    "appearance": "light",
+    "area": "settings"
+  },
+  {
+    "title": "Pick companies and habits",
+    "route": "-welcomePage 2",
+    "language": "en",
+    "appearance": "light",
+    "area": "settings",
+    "file": "settings/welcome-set-up.webp",
+    "textSize": "standard"
+  },
+  {
+    "title": "Welcome",
+    "route": "-welcomePage 0",
+    "language": "en",
+    "appearance": "light",
+    "area": "settings",
+    "file": "settings/welcome-start.webp",
+    "textSize": "standard"
+  },
+  {
+    "route": "-settings",
+    "textSize": "standard",
+    "file": "settings/your-stocks.webp",
+    "title": "Edit the list of stocks",
+    "language": "en",
+    "appearance": "light",
+    "area": "settings"
+  },
+  {
+    "route": "-tab hca",
+    "textSize": "standard",
+    "title": "A live event in the Dynamic Island",
+    "file": "system/dynamic-island-danish.webp",
+    "language": "da",
+    "appearance": "light",
+    "area": "system"
+  },
+  {
+    "area": "system",
+    "title": "The same event on the Lock Screen",
+    "language": "da",
+    "route": "-tab hca",
+    "file": "system/live-activity-danish.webp",
+    "appearance": "light",
+    "textSize": "standard"
+  },
+  {
+    "area": "system",
+    "title": "The widgets on the Home Screen",
+    "language": "da",
+    "route": "-tab hca",
+    "file": "system/widgets-danish.webp",
+    "appearance": "light",
+    "textSize": "standard"
+  }
+]
