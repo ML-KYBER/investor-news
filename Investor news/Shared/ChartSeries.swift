@@ -44,14 +44,14 @@ nonisolated struct ChartSeries {
     }
 
     var volatility: Double? {
-        guard isDaily, values.count >= 10 else { return nil }
+        guard isDaily, values.count >= 10, let first = dates.first, let span = dates.last?.timeIntervalSince(first), span > 0 else { return nil }
         let returns = zip(values.dropFirst(), values).compactMap { current, previous -> Double? in
             previous > 0 && current > 0 ? log(current / previous) : nil
         }
         guard returns.count >= 5 else { return nil }
         let mean = returns.reduce(0, +) / Double(returns.count)
         let variance = returns.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / Double(returns.count - 1)
-        let periodsPerYear = 365.25 * 86400 / medianSpacing
+        let periodsPerYear = Double(values.count - 1) * 365.25 * 86400 / span
         return sqrt(variance) * sqrt(periodsPerYear) * 100
     }
 
@@ -103,16 +103,20 @@ nonisolated struct ChartSeries {
         }
         gain /= Double(period)
         loss /= Double(period)
-        result[period] = loss == 0 ? 100 : 100 - 100 / (1 + gain / loss)
+        result[period] = Self.strength(gain: gain, loss: loss)
         if values.count > period + 1 {
             for index in (period + 1)..<values.count {
                 let move = values[index] - values[index - 1]
                 gain = (gain * Double(period - 1) + max(move, 0)) / Double(period)
                 loss = (loss * Double(period - 1) + max(-move, 0)) / Double(period)
-                result[index] = loss == 0 ? 100 : 100 - 100 / (1 + gain / loss)
+                result[index] = Self.strength(gain: gain, loss: loss)
             }
         }
         return result
+    }
+
+    private static func strength(gain: Double, loss: Double) -> Double {
+        gain + loss == 0 ? 50 : 100 * gain / (gain + loss)
     }
 
     func macd(fast: Int = 12, slow: Int = 26, signal: Int = 9) -> MACD {

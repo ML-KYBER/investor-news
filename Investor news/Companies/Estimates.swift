@@ -85,7 +85,7 @@ struct EstimateScore: Identifiable {
 
     var surprise: Double? {
         guard estimate != 0 else { return nil }
-        return (actual / abs(estimate) - 1) * 100 * (estimate < 0 ? -1 : 1)
+        return (actual - estimate) / abs(estimate) * 100
     }
 
     static func scores(estimates: [OwnEstimate], years: [StatementPeriod]) -> [EstimateScore] {

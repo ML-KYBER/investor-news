@@ -1,0 +1,81 @@
+// swift-tools-version: 6.2
+
+import PackageDescription
+
+let package = Package(
+    name: "InvestorNews",
+    platforms: [.macOS(.v26)],
+    targets: [
+        .target(
+            name: "InvestorNews",
+            path: "Investor news",
+            sources: [
+                "App/AppSettings.swift",
+                "Companies/CompanyFormat.swift",
+                "Companies/CompanyProfile.swift",
+                "Companies/Estimates.swift",
+                "Companies/PortfolioMath.swift",
+                "Companies/Statements.swift",
+                "Companies/Valuation.swift",
+                "Demo/Demo.swift",
+                "Demo/SampleCompany.swift",
+                "Demo/SampleEvents.swift",
+                "Demo/SampleInderes.swift",
+                "Demo/SampleNews.swift",
+                "Demo/SampleRegistrations.swift",
+                "Demo/SampleStories.swift",
+                "Demo/SampleTranscript.swift",
+                "HCA/Presentation.swift",
+                "HCA/RegistrationReport.swift",
+                "HCA/Report.swift",
+                "HCA/Transcript.swift",
+                "HCA/TranscriptAnalysis.swift",
+                "Markets/MacroCalendar.swift",
+                "Markets/TradingDay.swift",
+                "Markets/Treemap.swift",
+                "News/MarketNews.swift",
+                "News/NewsFeedReader.swift",
+                "News/NewsItem.swift",
+                "News/StockNews.swift",
+                "News/Stories.swift",
+                "Radar/Announcement+Radar.swift",
+                "Radar/BriefingVariant.swift",
+                "Radar/BriefingVerifier.swift",
+                "Radar/EarningsReport.swift",
+                "Radar/EarningsWriter.swift",
+                "Radar/Localizer.swift",
+                "Radar/MediaBarometer.swift",
+                "Radar/MoveExplanation.swift",
+                "Radar/OnDeviceAI.swift",
+                "Radar/TextSummary.swift",
+                "Radar/Themes.swift",
+                "Services/InderesAPI.swift",
+                "Services/MarketDeskAPI.swift",
+                "Services/MarketsAPI.swift",
+                "Services/Videosync.swift",
+                "Shared/Browse.swift",
+                "Shared/ChartSeries.swift",
+                "Shared/SearchHit.swift",
+                "Shared/String+HTML.swift",
+            ],
+            swiftSettings: [
+                .swiftLanguageMode(.v5),
+                .defaultIsolation(MainActor.self),
+                .enableUpcomingFeature("BareSlashRegexLiterals"),
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+                .enableUpcomingFeature("InferIsolatedConformances"),
+            ]
+        ),
+        .testTarget(
+            name: "InvestorNewsTests",
+            dependencies: ["InvestorNews"],
+            path: "Tests",
+            swiftSettings: [
+                .swiftLanguageMode(.v5),
+                .defaultIsolation(MainActor.self),
+                .enableUpcomingFeature("BareSlashRegexLiterals"),
+            ]
+        ),
+    ]
+)

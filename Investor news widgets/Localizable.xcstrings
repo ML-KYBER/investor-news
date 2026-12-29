@@ -174,7 +174,14 @@
       }
     },
     "Open Radar in the app" : {
-
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn Radar i appen"
+          }
+        }
+      }
     },
     "Open the app for today's briefing" : {
       "localizations" : {

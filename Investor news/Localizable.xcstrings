@@ -4425,7 +4425,14 @@
       }
     },
     "Articles" : {
-
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artikler"
+          }
+        }
+      }
     },
     "Articles about listed companies in your Danish news sources over the last 24 hours." : {
       "localizations" : {
@@ -4576,7 +4583,14 @@
       }
     },
     "Average" : {
-
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gennemsnit"
+          }
+        }
+      }
     },
     "Average %@" : {
       "localizations" : {
@@ -5280,7 +5294,14 @@
       }
     },
     "Change" : {
-
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ændring"
+          }
+        }
+      }
     },
     "Change the filter to see more." : {
       "localizations" : {
@@ -6130,7 +6151,14 @@
       }
     },
     "Delete" : {
-
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slet"
+          }
+        }
+      }
     },
     "Delisting" : {
       "localizations" : {
@@ -9059,7 +9087,14 @@
       }
     },
     "Level" : {
-
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niveau"
+          }
+        }
+      }
     },
     "Light" : {
       "localizations" : {
@@ -17232,7 +17267,14 @@
       }
     },
     "When C25 moves 1 %%, your portfolio tends to move %@ %%." : {
-
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når C25 rykker 1 %%, rykker din portefølje typisk %@ %%."
+          }
+        }
+      }
     },
     "When does %@ report next?" : {
       "localizations" : {
@@ -18125,7 +18167,14 @@
       }
     },
     "Zero" : {
-
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nul"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
