@@ -512,7 +512,7 @@ private struct DebugSampleValuation: View {
 
 private struct DebugSignUp: View {
     var body: some View {
-        if let event = SampleEvents.upcoming.videoEmbedUrl.flatMap(SampleEvents.event) {
+        if let event = SampleEvents.upcoming.videoEmbedUrl.flatMap({ SampleEvents.event(for: $0) }) {
             RegistrationView(event: event) {}
         } else {
             HiddenNote("A sign-up form that answers on the phone and sends nothing.")

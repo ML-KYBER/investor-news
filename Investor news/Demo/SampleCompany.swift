@@ -46,7 +46,7 @@ enum SampleCompany {
 
     static func statements(_ slug: String) -> Statements? {
         guard Demo.isOn, slug == Self.slug else { return nil }
-        return Statements.build((years + quarters).map(figures))
+        return Statements.build((years + quarters).map { figures($0) })
     }
 
     static func profile(_ slug: String) -> CompanyProfile? {
