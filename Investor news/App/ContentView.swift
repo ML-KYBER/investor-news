@@ -270,6 +270,10 @@ private enum DebugScreen: Identifiable {
     case newsFilter(Bool)
     case channel(Int)
 
+    static func shown(_ slug: String) -> Company {
+        slug == SampleCompany.slug ? SampleCompany.company : Company(name: slug.replacingOccurrences(of: "-", with: " "), slug: slug, squareLogoUrl: nil)
+    }
+
     init?(argument: String) {
         if argument.hasPrefix("company/") {
             self = .company(String(argument.dropFirst(8)))
@@ -423,9 +427,9 @@ private enum DebugScreen: Identifiable {
         case .player: PresentationPlayerView(presentation: SampleEvents.recording)
         case .signUp: DebugSignUp()
         case .company(let slug): CompanyView(company: Company(name: slug, slug: slug, squareLogoUrl: nil))
-        case .statements(let slug): StatementsView(company: Company(name: slug.replacingOccurrences(of: "-", with: " "), slug: slug, squareLogoUrl: nil))
+        case .statements(let slug): StatementsView(company: DebugScreen.shown(slug))
         case .tools(let slug): DebugToolsLoader(slug: slug)
-        case .transcripts(let slug): TranscriptsTool(company: Company(name: slug.replacingOccurrences(of: "-", with: " "), slug: slug, squareLogoUrl: nil))
+        case .transcripts(let slug): TranscriptsTool(company: DebugScreen.shown(slug))
         case .transcript(let slug): DebugTranscriptLoader(slug: slug)
         case .transcriptsPage: TranscriptsPage()
         case .valuation(let slug): DebugProfileLoader(slug: slug) { company, profile in ValuationView(company: company, profile: profile) }
@@ -618,7 +622,7 @@ private struct DebugProfileLoader<Content: View>: View {
     var body: some View {
         Group {
             if hasLoaded {
-                content(Company(name: slug.replacingOccurrences(of: "-", with: " "), slug: slug, squareLogoUrl: nil), profile)
+                content(DebugScreen.shown(slug), profile)
             } else {
                 ProgressView()
             }
