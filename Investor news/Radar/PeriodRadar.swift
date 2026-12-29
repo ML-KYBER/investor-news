@@ -262,6 +262,10 @@ struct PeriodReport {
     let reach: Date?
     let archiveSince: Date?
 
+    var hasSamples: Bool {
+        companies.contains { $0.mentions.contains(where: \.isSample) }
+    }
+
     var targets: [PeriodTarget] {
         companies.flatMap(\.targets)
     }

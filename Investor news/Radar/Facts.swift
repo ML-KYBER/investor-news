@@ -131,6 +131,15 @@ nonisolated struct FactRef: Codable, Hashable, Identifiable, Sendable {
     var contentID: String?
     var slug: String?
     var company: String?
+
+    var isSample: Bool {
+        switch kind {
+        case .mention: url?.host()?.hasSuffix(SampleNews.domain) == true
+        case .buzz, .theme: Demo.isOn
+        case .webcast: contentID?.hasPrefix(Demo.samplePrefix) == true
+        default: false
+        }
+    }
 }
 
 nonisolated struct FactSnapshot: Sendable {

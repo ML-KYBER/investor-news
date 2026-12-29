@@ -171,9 +171,14 @@ struct ReadingListPage: View {
                                     .font(.subheadline.weight(.semibold))
                                     .lineLimit(2)
                                     .multilineTextAlignment(.leading)
-                                Text(verbatim: item.source)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                HStack(spacing: 6) {
+                                    Text(verbatim: item.source)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                    if item.headline?.isSample == true {
+                                        DemoBadge()
+                                    }
+                                }
                             }
                             Spacer(minLength: 0)
                             Image(systemName: "chevron.right")
@@ -229,6 +234,9 @@ private struct SavedRow: View {
                     HStack(spacing: 6) {
                         Text(verbatim: item.source)
                         Text(verbatim: Browse.day(item.date, locale: locale))
+                        if item.headline?.isSample == true {
+                            DemoBadge()
+                        }
                         if item.hasOffline {
                             Image(systemName: "arrow.down.circle.fill")
                                 .accessibilityLabel(Text("Available offline"))

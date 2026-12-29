@@ -12,6 +12,9 @@ struct ThemeHeadlinesPage: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 4)
+                if headlines.contains(where: \.isSample) {
+                    DemoBadge()
+                }
                 DividedRows(items: headlines) { headline in
                     MentionRow(headline: headline)
                 }

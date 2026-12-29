@@ -72,9 +72,14 @@ struct PeriodPane: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(period.title)
                         .font(.title.weight(.bold))
-                    Text(verbatim: PeriodFormat.range(period, locale: locale))
-                        .font(.subheadline)
-                        .opacity(0.75)
+                    HStack(spacing: 8) {
+                        Text(verbatim: PeriodFormat.range(period, locale: locale))
+                            .font(.subheadline)
+                            .opacity(0.75)
+                        if shown?.hasSamples == true {
+                            DemoBadge()
+                        }
+                    }
                 }
                 Spacer(minLength: 12)
                 if shown?.isWritten(store.points) == true || (busy && store.phase == .writing) {
@@ -304,9 +309,14 @@ private struct PeriodHero: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(report.period.title)
                     .font(.title.weight(.bold))
-                Text(verbatim: PeriodFormat.range(report.period, locale: locale))
-                    .font(.subheadline)
-                    .opacity(0.75)
+                HStack(spacing: 8) {
+                    Text(verbatim: PeriodFormat.range(report.period, locale: locale))
+                        .font(.subheadline)
+                        .opacity(0.75)
+                    if report.hasSamples {
+                        DemoBadge()
+                    }
+                }
             }
             Text(verbatim: report.headline)
                 .font(.title2.weight(.semibold))
@@ -680,7 +690,12 @@ private struct PeriodMedia: View {
         let covered = report.companies.filter { !$0.mentions.isEmpty }.sorted { $0.mentions.count > $1.mentions.count }
         if !covered.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
-                PeriodHeader(title: "The media")
+                HStack(spacing: 8) {
+                    PeriodHeader(title: "The media")
+                    if report.hasSamples {
+                        DemoBadge()
+                    }
+                }
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(covered.prefix(6)) { row in
                         HStack(spacing: 12) {

@@ -368,20 +368,25 @@ struct AskRadarSection: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         } else {
-                            Button {
-                                isShowingSources = true
-                            } label: {
-                                HStack(spacing: 6) {
-                                    SourceGlyphs(refs: assistant.sources)
-                                    Text("\(assistant.sources.count) sources")
-                                        .font(.caption.weight(.semibold))
-                                    Image(systemName: "chevron.right")
-                                        .font(.caption2.weight(.bold))
+                            HStack(spacing: 10) {
+                                Button {
+                                    isShowingSources = true
+                                } label: {
+                                    HStack(spacing: 6) {
+                                        SourceGlyphs(refs: assistant.sources)
+                                        Text("\(assistant.sources.count) sources")
+                                            .font(.caption.weight(.semibold))
+                                        Image(systemName: "chevron.right")
+                                            .font(.caption2.weight(.bold))
+                                    }
+                                    .foregroundStyle(.secondary)
+                                    .contentShape(.rect)
                                 }
-                                .foregroundStyle(.secondary)
-                                .contentShape(.rect)
+                                .buttonStyle(.plain)
+                                if assistant.sources.contains(where: \.isSample) {
+                                    DemoBadge()
+                                }
                             }
-                            .buttonStyle(.plain)
                         }
                     }
                     .transition(.opacity)

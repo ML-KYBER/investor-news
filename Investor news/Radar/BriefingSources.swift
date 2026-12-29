@@ -102,6 +102,9 @@ struct SourceRow: View {
                     Text(verbatim: ref.source)
                         .fontWeight(.semibold)
                     Text(verbatim: BriefingFormat.when(ref.date, locale: locale))
+                    if ref.isSample, ref.kind != .webcast {
+                        DemoBadge()
+                    }
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
