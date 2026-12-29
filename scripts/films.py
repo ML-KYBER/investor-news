@@ -6,7 +6,6 @@ import signal
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone
 from pathlib import Path
 
 from PIL import Image
@@ -58,8 +57,7 @@ def record(names):
         sim = next(device["udid"] for group in devices.values() for device in group if device["name"] == "iPhone 18 Pro")
     simctl("boot", sim, check=False)
     simctl("bootstatus", sim)
-    morning = datetime.now().replace(hour=9, minute=41).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:00.000Z")
-    simctl("status_bar", sim, "override", "--time", morning, "--batteryState", "charged", "--batteryLevel", "100", "--dataNetwork", "wifi", "--wifiMode", "active", "--wifiBars", "3", "--cellularMode", "active", "--cellularBars", "4", "--operatorName", "")
+    simctl("status_bar", sim, "override", "--time", "9:41", "--batteryState", "charged", "--batteryLevel", "100", "--dataNetwork", "wifi", "--wifiMode", "active", "--wifiBars", "3", "--cellularMode", "active", "--cellularBars", "4", "--operatorName", "")
     destination = ["-destination", f"platform=iOS Simulator,id={sim}", "-derivedDataPath", build, "-quiet"]
     run("xcodebuild", "build-for-testing", *project, "-configuration", "Debug", *destination)
     simctl("uninstall", sim, bundle, check=False)

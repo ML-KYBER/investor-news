@@ -415,12 +415,12 @@
   },
   {
     "language": "en",
-    "area": "hca",
-    "title": "Sample events beside the real ones",
-    "route": "-tab hca",
-    "textSize": "standard",
     "file": "hca/sample-events.webp",
-    "appearance": "light"
+    "route": "-tab hca",
+    "area": "hca",
+    "textSize": "standard",
+    "appearance": "light",
+    "title": "Sample events beside the real ones"
   },
   {
     "language": "en",
@@ -688,13 +688,13 @@
     "title": "Winners and losers"
   },
   {
-    "title": "A sample podcast",
-    "appearance": "light",
     "file": "market/podcast.webp",
     "language": "en",
+    "title": "A sample podcast",
+    "appearance": "light",
     "textSize": "standard",
-    "area": "market",
-    "route": "-open program/abningsklokken"
+    "route": "-open program/abningsklokken",
+    "area": "market"
   },
   {
     "title": "Sample podcasts and channels",
@@ -787,13 +787,13 @@
     "title": "Sectors today"
   },
   {
-    "language": "en",
     "area": "market",
-    "textSize": "standard",
     "file": "market/show.webp",
-    "route": "-open program/sample",
     "appearance": "light",
-    "title": "A sample show"
+    "route": "-open program/sample",
+    "title": "A sample show",
+    "language": "en",
+    "textSize": "standard"
   },
   {
     "title": "The same view for Stockholm",
@@ -877,22 +877,22 @@
     "appearance": "light"
   },
   {
-    "title": "Saved articles on the reading list",
-    "route": "-open reading",
     "language": "en",
     "appearance": "light",
-    "area": "news",
+    "route": "-open reading",
     "file": "news/reading-list.webp",
-    "textSize": "standard"
+    "textSize": "standard",
+    "area": "news",
+    "title": "Saved articles on the reading list"
   },
   {
     "route": "-open search/novo",
-    "textSize": "standard",
+    "area": "news",
     "language": "en",
     "title": "One search across companies, news and transcripts",
-    "file": "news/search.webp",
     "appearance": "light",
-    "area": "news"
+    "textSize": "standard",
+    "file": "news/search.webp"
   },
   {
     "title": "Choose outlets and country",
@@ -967,13 +967,13 @@
     "area": "radar"
   },
   {
-    "route": "-open company/Novo-Nordisk",
-    "textSize": "standard",
-    "file": "radar/ask-answer.webp",
-    "title": "An answer with its sources",
     "language": "en",
     "appearance": "light",
-    "area": "radar"
+    "route": "-open company/Novo-Nordisk",
+    "file": "radar/ask-answer.webp",
+    "textSize": "standard",
+    "area": "radar",
+    "title": "An answer with its sources"
   },
   {
     "title": "Ask Radar about a company",
@@ -1093,13 +1093,13 @@
     "textSize": "standard"
   },
   {
-    "title": "The past month",
-    "route": "-tab radar",
+    "textSize": "standard",
     "language": "en",
-    "appearance": "light",
-    "area": "radar",
     "file": "radar/month.webp",
-    "textSize": "standard"
+    "appearance": "light",
+    "route": "-tab radar",
+    "area": "radar",
+    "title": "The past month"
   },
   {
     "title": "What is new since last time",
@@ -1120,22 +1120,22 @@
     "textSize": "standard"
   },
   {
-    "title": "The past week",
-    "route": "-tab radar",
     "language": "en",
     "appearance": "light",
+    "route": "-tab radar",
     "area": "radar",
+    "textSize": "standard",
     "file": "radar/week.webp",
-    "textSize": "standard"
+    "title": "The past week"
   },
   {
-    "route": "-tab radar",
-    "textSize": "standard",
-    "file": "radar/year.webp",
-    "title": "The past year",
     "language": "en",
     "appearance": "light",
-    "area": "radar"
+    "route": "-tab radar",
+    "area": "radar",
+    "textSize": "standard",
+    "file": "radar/year.webp",
+    "title": "The past year"
   },
   {
     "route": "-tab radar",
@@ -1156,13 +1156,13 @@
     "area": "settings"
   },
   {
-    "title": "The hidden logins with demo data off",
-    "route": "-open account",
     "language": "en",
-    "appearance": "light",
-    "area": "settings",
     "file": "settings/hidden-account.webp",
-    "textSize": "standard"
+    "route": "-open account",
+    "area": "settings",
+    "textSize": "standard",
+    "appearance": "light",
+    "title": "The hidden logins with demo data off"
   },
   {
     "title": "A hidden part with demo data off",
@@ -1264,30 +1264,30 @@
     "area": "settings"
   },
   {
-    "route": "-tab hca",
     "textSize": "standard",
-    "title": "A live event in the Dynamic Island",
+    "area": "system",
+    "route": "-tab hca",
+    "language": "da",
     "file": "system/dynamic-island-danish.webp",
-    "language": "da",
-    "appearance": "light",
-    "area": "system"
+    "title": "A live event in the Dynamic Island",
+    "appearance": "light"
   },
   {
+    "textSize": "standard",
     "area": "system",
-    "title": "The same event on the Lock Screen",
-    "language": "da",
     "route": "-tab hca",
+    "language": "da",
     "file": "system/live-activity-danish.webp",
-    "appearance": "light",
-    "textSize": "standard"
+    "title": "The same event on the Lock Screen",
+    "appearance": "light"
   },
   {
-    "area": "system",
-    "title": "The widgets on the Home Screen",
-    "language": "da",
-    "route": "-tab hca",
-    "file": "system/widgets-danish.webp",
+    "textSize": "standard",
     "appearance": "light",
-    "textSize": "standard"
+    "title": "The widgets on the Home Screen",
+    "area": "system",
+    "language": "da",
+    "file": "system/widgets-danish.webp",
+    "route": "-tab hca"
   }
 ]

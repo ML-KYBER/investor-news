@@ -27,7 +27,7 @@ If `xcrun` cannot find `simctl`, set `DEVELOPER_DIR` to `/Applications/Xcode.app
 
 ## What the script does
 
-1. Starts the simulator and sets the status bar to 9:41 on the same day, with full battery and full signal.
+1. Starts the simulator and sets the status bar to 9:41 with full battery and full signal.
 2. Builds the app and the `Tours` target, which is a set of UI tests, and installs the app afresh, so every round starts from the same state.
 3. Runs `scripts/seed.py`: marks the welcome pages as seen, writes six holdings and signs in with the sample account, so Radar follows six companies.
 4. Runs the tours. Each one opens a screen, waits until nothing is loading, scrolls to a heading or taps a button, and saves a picture with a short note beside it.
@@ -43,7 +43,7 @@ If `xcrun` cannot find `simctl`, set `DEVELOPER_DIR` to `/Applications/Xcode.app
 | `RadarTour` | the briefing, since last time, the periods, Ask Radar |
 | `CompanyTour` | a company page, chart tools, statements, valuation, estimates |
 | `SettingsTour` | the welcome pages, settings, accounts, the notes for hidden parts |
-| `SystemTour` | the widgets, the Dynamic Island and the Lock Screen, in Danish because the simulator is. It expects a Home Screen with two pages of apps and puts the widgets on a new, empty page |
+| `SystemTour` | the widgets, the Dynamic Island and the Lock Screen, in Danish because the simulator is. It runs last and with the real clock, since a fixed one also sends the Lock Screen to 1 January. It expects a Home Screen with two pages of apps and puts the widgets on a new, empty page |
 | `DarkTour`, `DanishTour`, `LargeTextTour` | a selection again in dark mode, in Danish and with large text |
 
 The tours use the launch arguments in `App/ContentView.swift`. `-tab radar` opens a tab, `-open company/Novo-Nordisk` opens a screen on its own, and `-language`, `-appearance` and `-demoData` set the look. They work by hand too, with `xcrun simctl launch`.

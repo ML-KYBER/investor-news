@@ -10,7 +10,7 @@ final class SystemTour: Tour {
         springboard.swipeLeft()
         pause(2)
         add(widget: 1)
-        add(widget: 3)
+        add(widget: 2)
         button("Done", "OK", "Færdig").tap()
         pause(10)
         shoot("system/widgets", "The widgets on the Home Screen")
