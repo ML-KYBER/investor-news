@@ -12,6 +12,12 @@ enum AppTips {
             try? Tips.resetDatastore()
             UserDefaults.standard.set(false, forKey: resetKey)
         }
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        if ["-tab", "-open", "-settings"].contains(where: arguments.contains) {
+            Tips.hideAllTipsForTesting()
+        }
+        #endif
         try? Tips.configure([.displayFrequency(.immediate)])
         NewsModeTip.isWelcomeDone = UserDefaults.standard.bool(forKey: Welcome.key)
     }

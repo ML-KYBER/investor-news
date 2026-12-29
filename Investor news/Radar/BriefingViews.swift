@@ -39,9 +39,14 @@ struct BriefingPane: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(shown?.variant.title ?? BriefingVariant.current().title)
                         .font(.title.weight(.bold))
-                    Text(verbatim: BriefingFormat.dateLine(shown?.createdAt ?? .now, locale: locale))
-                        .font(.subheadline)
-                        .opacity(0.75)
+                    HStack(spacing: 8) {
+                        Text(verbatim: BriefingFormat.dateLine(shown?.createdAt ?? .now, locale: locale))
+                            .font(.subheadline)
+                            .opacity(0.75)
+                        if Demo.isOn {
+                            DemoBadge()
+                        }
+                    }
                 }
                 Spacer(minLength: 12)
                 if shown?.isWritten == true || store.phase == .writing {
@@ -249,6 +254,9 @@ struct BriefingPage: View {
                                         Text("Built from \(shown.factCount) facts from \(shown.sourceCount) sources")
                                             .font(.caption)
                                             .opacity(0.75)
+                                        if Demo.isOn {
+                                            DemoBadge()
+                                        }
                                     }
                                     Spacer(minLength: 12)
                                     if shown.isWritten || store.phase == .writing {

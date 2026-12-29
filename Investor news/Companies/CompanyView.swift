@@ -284,6 +284,9 @@ private struct CompanyHeader: View {
                 if let isClient {
                     CoverageBadge(isClient: isClient)
                 }
+                if company.isSample {
+                    DemoBadge()
+                }
             }
             .padding(.trailing, 8)
             FollowButton(company: company)

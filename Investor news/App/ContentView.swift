@@ -426,7 +426,7 @@ private enum DebugScreen: Identifiable {
         case .sampleValuation: DebugSampleValuation()
         case .player: PresentationPlayerView(presentation: SampleEvents.recording)
         case .signUp: DebugSignUp()
-        case .company(let slug): CompanyView(company: Company(name: slug, slug: slug, squareLogoUrl: nil))
+        case .company(let slug): CompanyView(company: DebugScreen.shown(slug))
         case .statements(let slug): StatementsView(company: DebugScreen.shown(slug))
         case .tools(let slug): DebugToolsLoader(slug: slug)
         case .transcripts(let slug): TranscriptsTool(company: DebugScreen.shown(slug))
@@ -472,7 +472,7 @@ private enum DebugScreen: Identifiable {
                 CoverageSheet(headlines: NewsStore.shared.coverage(of: headline))
             }
         }
-        case .barometer: MediaBarometerView()
+        case .barometer: DebugNews { _ in MediaBarometerView() }
         case .newsFilter(let sources): DebugNews { headlines in
             if sources {
                 SourcesPage(items: headlines.map(NewsItem.external)) {}
@@ -607,7 +607,7 @@ private struct DebugToolsLoader: View {
     @State private var profile: CompanyProfile?
 
     var body: some View {
-        CompanyToolsView(company: Company(name: slug.replacingOccurrences(of: "-", with: " "), slug: slug, squareLogoUrl: nil), profile: profile, history: [])
+        CompanyToolsView(company: DebugScreen.shown(slug), profile: profile, history: [])
             .task {
                 profile = try? await InderesAPI.companyProfile(slug)
             }
