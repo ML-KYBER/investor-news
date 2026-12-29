@@ -61,7 +61,6 @@ private struct NewsTimeline: View {
                 VStack(alignment: .leading, spacing: 10) {
                     newsDayTitle(group.day, locale: locale)
                         .font(.footnote.weight(.semibold))
-                        .textCase(.uppercase)
                         .foregroundStyle(.secondary)
                         .padding(.leading, 4)
                     NewsRows(items: group.items)

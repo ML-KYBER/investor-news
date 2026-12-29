@@ -131,7 +131,7 @@ struct LatestView: View {
             }
 
             VStack(alignment: .leading, spacing: 1) {
-                Text("\(kindTitle(item.kind)) · \(time(item.date))")
+                Text(verbatim: "\(kindTitle(item.kind)), \(time(item.date))")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                 Text(item.title)

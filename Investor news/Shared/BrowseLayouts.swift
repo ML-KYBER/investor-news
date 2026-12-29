@@ -508,7 +508,6 @@ private struct EpisodeHero: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Latest episode")
                             .font(.caption.weight(.bold))
-                            .textCase(.uppercase)
                             .foregroundStyle(.white.opacity(0.75))
                         Text(episode.title)
                             .font(.title3.weight(.bold))

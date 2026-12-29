@@ -17,7 +17,7 @@ struct Listing: Decodable {
 
     var summary: String? {
         let parts = [symbol, marketplace?.name].compactMap { $0 }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+        return parts.isEmpty ? nil : parts.joined(separator: ", ")
     }
 }
 

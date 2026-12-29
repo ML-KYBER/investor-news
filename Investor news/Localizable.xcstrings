@@ -4,38 +4,6 @@
     "" : {
 
     },
-    "%@ · Recording" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · Optagelse"
-          }
-        }
-      }
-    },
-    "%lld companies, %lld facts from %lld sources" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld selskaber, %2$lld fakta fra %3$lld kilder"
-          }
-        }
-      }
-    },
-    "%lld of %lld" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld af %2$lld"
-          }
-        }
-      }
-    },
     "(%lld outlets)" : {
       "localizations" : {
         "da" : {
@@ -56,796 +24,12 @@
         }
       }
     },
-    "Add your holdings and follow the portfolio" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tilføj din beholdning, og følg porteføljen"
-          }
-        }
-      }
-    },
-    "Alerts that find you" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Varsler, der finder dig"
-          }
-        }
-      }
-    },
-    "All earlier" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle tidligere"
-          }
-        }
-      }
-    },
-    "All shares" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle aktier"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All shares"
-          }
-        }
-      }
-    },
-    "All upcoming" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle kommende"
-          }
-        }
-      }
-    },
-    "Always up to date" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Altid opdateret"
-          }
-        }
-      }
-    },
-    "C25 explained in short lines you can tap" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "C25 forklaret i korte linjer, du kan trykke på"
-          }
-        }
-      }
-    },
-    "Calendar puts results, general meetings and dividends for the companies you follow, and the HCA presentations you signed up for, into the Calendar app as \"Investor news\" and keeps them updated when the Radar refreshes." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kalender lægger regnskaber, generalforsamlinger og udbytter for de virksomheder, du følger, og de HCA-præsentationer, du er tilmeldt, i Kalender-appen som \"Investor news\" og holder dem opdateret, når Radar opdaterer."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calendar puts results, general meetings and dividends for the companies you follow, and the HCA presentations you signed up for, into the Calendar app as \"Investor news\" and keeps them updated when the Radar refreshes."
-          }
-        }
-      }
-    },
-    "Choose which outlets you see under Sources" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vælg under Kilder, hvilke medier du ser"
-          }
-        }
-      }
-    },
-    "Companies today: HCA clients, C25, your stocks and the Nordics" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Virksomheder i dag: HCA-kunder, C25, dine aktier og Norden"
-          }
-        }
-      }
-    },
-    "Consumers" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Forbrugere"
-          }
-        }
-      }
-    },
-    "Data basis" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Datagrundlag"
-          }
-        }
-      }
-    },
-    "Do you already follow companies on Inderes? Log in, and they join your radar." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Følger du allerede virksomheder på Inderes? Log ind, så kommer de med i din radar."
-          }
-        }
-      }
-    },
-    "Earlier company presentations" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tidligere virksomhedspræsentationer"
-          }
-        }
-      }
-    },
-    "Every analysis and report" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle analyser og rapporter"
-          }
-        }
-      }
-    },
-    "Every company has its own page" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hver virksomhed har sin egen side"
-          }
-        }
-      }
-    },
-    "Every episode" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle afsnit"
-          }
-        }
-      }
-    },
-    "Flip through the slides and read the transcript" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bladr i slides, og læs transskriptionen"
-          }
-        }
-      }
-    },
-    "Follow HCA's presentations and Morgenbørs on the Lock Screen and in the Dynamic Island while they're live." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Følg HCA's præsentationer og Morgenbørs på låseskærmen og i Dynamic Island, mens de er live."
-          }
-        }
-      }
-    },
-    "Followed shows the latest news on your companies" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fulgte viser de seneste nyheder om dine virksomheder"
-          }
-        }
-      }
-    },
-    "Free articles only hides paywalled stories" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kun gratis artikler skjuler historier bag betalingsmur"
-          }
-        }
-      }
-    },
-    "Full transcript" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hele transskriptionen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Full transcript"
-          }
-        }
-      }
-    },
-    "Get the morning briefing as a notification before the market opens on weekdays. iOS decides when the app may run, so it can come late or not at all." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Få morgenbriefingen som notifikation, før børsen åbner på hverdage. iOS bestemmer, hvornår appen må køre, så den kan komme sent eller slet ikke."
-          }
-        }
-      }
-    },
-    "Gives access to statistics and registrations for HCA's events." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Giver adgang til statistik og tilmeldinger for HCA's events."
-          }
-        }
-      }
-    },
-    "HCA live on the Lock Screen" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HCA live på låseskærmen"
-          }
-        }
-      }
-    },
-    "HCA team shows who covers which companies" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HCA-teamet viser, hvem der dækker hvilke virksomheder"
-          }
-        }
-      }
-    },
-    "HCA's presentations, live and on demand" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HCA's præsentationer, live og bagefter"
-          }
-        }
-      }
-    },
-    "HCA's reports and comments, with the full PDF" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HCA's rapporter og kommentarer, med hele PDF'en"
-          }
-        }
-      }
-    },
-    "Health care" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sundhed"
-          }
-        }
-      }
-    },
-    "Highlight the lines that matter" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fremhæv de linjer, der betyder noget"
-          }
-        }
-      }
-    },
-    "Hold the News tab and swipe up" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hold fanen Nyheder, og stryg op"
-          }
-        }
-      }
-    },
-    "Listen" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lyt"
-          }
-        }
-      }
-    },
-    "Live Activities while HCA is live" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Live-aktiviteter, mens HCA sender live"
-          }
-        }
-      }
-    },
-    "Live TV, podcasts and tools" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Live-tv, podcasts og værktøjer"
-          }
-        }
-      }
-    },
-    "Logged in" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Logget ind"
-          }
-        }
-      }
-    },
-    "Movers, sectors, calendar and announcements" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dagens bevægelser, sektorer, kalender og meddelelser"
-          }
-        }
-      }
-    },
-    "Not logged in" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ikke logget ind"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not logged in"
-          }
-        }
-      }
-    },
-    "Nothing new about your companies today." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Intet nyt om dine virksomheder i dag."
-          }
-        }
-      }
-    },
-    "On your radar" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "På din radar"
-          }
-        }
-      }
-    },
-    "Only what you turn on." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kun det, du slår til."
-          }
-        }
-      }
-    },
-    "Open Radar in the app" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Åbn Radar i appen"
-          }
-        }
-      }
-    },
-    "Other research houses sit after HCA's own" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Andre analysehuse står efter HCA's egne"
-          }
-        }
-      }
-    },
-    "Play the news as stories" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afspil nyhederne som historier"
-          }
-        }
-      }
-    },
-    "Podcasts from Saxo, Nordnet, Børsen and more" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Podcasts fra Saxo, Nordnet, Børsen og flere"
-          }
-        }
-      }
-    },
-    "Price, key figures, estimates and research" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kurs, nøgletal, estimater og analyser"
-          }
-        }
-      }
-    },
-    "Radar alerts and the morning briefing arrive as notifications. Live Activities follow HCA's presentations and Morgenbørs on the Lock Screen and in the Dynamic Island while they're live." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Varsler og morgenbriefingen kommer som notifikationer. Live Activities følger HCA's præsentationer og Morgenbørs på låseskærmen og i Dynamic Island, mens de er live."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Radar alerts and the morning briefing arrive as notifications. Live Activities follow HCA's presentations and Morgenbørs on the Lock Screen and in the Dynamic Island while they're live."
-          }
-        }
-      }
-    },
-    "Research and the people behind it" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Analyserne og folkene bag"
-          }
-        }
-      }
-    },
-    "Save articles and research with the bookmark" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gem artikler og analyser med bogmærket"
-          }
-        }
-      }
-    },
-    "Save it for later" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gem til senere"
-          }
-        }
-      }
-    },
-    "Saved items can be read offline" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Det gemte kan læses uden net"
-          }
-        }
-      }
-    },
-    "Search everything with the magnifying glass" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Søg i alt med forstørrelsesglasset"
-          }
-        }
-      }
-    },
-    "Sign up and get a reminder before the start" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tilmeld dig, og få en påmindelse før start"
-          }
-        }
-      }
-    },
-    "Stop" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stop"
-          }
-        }
-      }
-    },
-    "Stories play full screen from your own sources" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Historierne afspilles i fuld skærm fra dine egne kilder"
-          }
-        }
-      }
-    },
-    "Swipe up and down between stories" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stryg op og ned mellem historierne"
-          }
-        }
-      }
-    },
-    "Switch between Presentations and Research at the top" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skift mellem Præsentationer og Analyser øverst"
-          }
-        }
-      }
-    },
-    "Tap Stocks at the top for stock news only" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tryk Aktier øverst for kun aktienyheder"
-          }
-        }
-      }
-    },
-    "Tap Stocks for stock news only. Hold the News tab and swipe up to play the news as stories." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tryk Aktier for kun aktienyheder. Hold fanen Nyheder, og stryg op for at afspille nyhederne som historier."
-          }
-        }
-      }
-    },
-    "The bell sets a price alert" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klokken sætter en kursalarm"
-          }
-        }
-      }
-    },
-    "The day's news from every outlet" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dagens nyheder fra alle medier"
-          }
-        }
-      }
-    },
-    "The filter picks topics, country and day" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Filteret vælger emner, land og dag"
-          }
-        }
-      }
-    },
-    "The market at a glance" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Markedet på et øjeblik"
-          }
-        }
-      }
-    },
-    "The wrench measures between two points and adds RSI and MACD" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skruenøglen måler mellem to punkter og viser RSI og MACD"
-          }
-        }
-      }
-    },
-    "Tools: compare stocks, results season and more" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Værktøjer: sammenlign aktier, regnskabssæson og mere"
-          }
-        }
-      }
-    },
-    "Top stories are grouped across outlets, without duplicates" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tophistorier samles på tværs af medier, uden dubletter"
-          }
-        }
-      }
-    },
     "(unusually much)" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "(usædvanligt meget)"
-          }
-        }
-      }
-    },
-    "When C25 moves 1 %, your portfolio tends to move %@ %." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Når C25 rykker 1 %, rykker din portefølje typisk %@ %."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When C25 moves 1 %, your portfolio tends to move %@ %."
-          }
-        }
-      }
-    },
-    "Widgets, Siri and your calendar" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Widgets, Siri og din kalender"
-          }
-        }
-      }
-    },
-    "Writing %lld of %lld" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skriver %1$lld af %2$lld"
           }
         }
       }
@@ -862,6 +46,16 @@
     },
     "%@" : {
 
+    },
+    "Recorded at %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optaget kl. %@"
+          }
+        }
+      }
     },
     "%@ %@" : {
       "localizations" : {
@@ -1491,6 +685,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@ hos %3$lld af dine selskaber"
+          }
+        }
+      }
+    },
+    "%@: %@ of the shares are sold short" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ af aktierne er shortet"
           }
         }
       }
@@ -4687,7 +3891,7 @@
       }
     },
     "Basic Materials" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "da" : {
           "stringUnit" : {
@@ -5682,7 +4886,7 @@
       }
     },
     "Consumer Goods & Services" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "da" : {
           "stringUnit" : {
@@ -7073,7 +6277,7 @@
       }
     },
     "Financials" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "da" : {
           "stringUnit" : {
@@ -7933,7 +7137,7 @@
       }
     },
     "Health Care" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "da" : {
           "stringUnit" : {
@@ -8457,7 +7661,7 @@
       }
     },
     "Industrials" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "da" : {
           "stringUnit" : {
@@ -12887,7 +12091,7 @@
       }
     },
     "Real Estate" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "da" : {
           "stringUnit" : {
@@ -15271,7 +14475,7 @@
       }
     },
     "Technology" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "da" : {
           "stringUnit" : {
@@ -15288,7 +14492,7 @@
       }
     },
     "Telecommunications" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "da" : {
           "stringUnit" : {
@@ -16750,7 +15954,7 @@
       }
     },
     "US 2-year" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "da" : {
           "stringUnit" : {
@@ -16809,7 +16013,7 @@
       }
     },
     "Utilities" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "da" : {
           "stringUnit" : {
@@ -17968,17 +17172,6 @@
         }
       }
     },
-    "Your news, your way" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dine nyheder, på din måde"
-          }
-        }
-      }
-    },
     "Your own radar" : {
       "localizations" : {
         "da" : {
@@ -18135,17 +17328,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your three largest make up %@."
-          }
-        }
-      }
-    },
-    "Your universe" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dit univers"
           }
         }
       }

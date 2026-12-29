@@ -54,9 +54,11 @@ private struct ShortRow: View {
                     Text(verbatim: stock.title)
                         .font(.headline)
                         .lineLimit(1)
-                    Text("\(stock.positions.count) position holders")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    if !stock.positions.isEmpty {
+                        Text("\(stock.positions.count) position holders")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 Spacer(minLength: 8)
                 Text(MarketFormat.percent(stock.shortInterest ?? 0, locale: locale))

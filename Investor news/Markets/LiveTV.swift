@@ -1041,7 +1041,6 @@ private struct ProgramHero: View {
                 .padding(.bottom, 4)
                 Text("Latest episode")
                     .font(.caption2.weight(.bold))
-                    .textCase(.uppercase)
                     .foregroundStyle(.tint)
                     .padding(.horizontal, 4)
                 Text(verbatim: title)
@@ -1094,7 +1093,6 @@ private struct ShowRow: View {
                     } else if let eyebrow {
                         Text(eyebrow)
                             .font(.caption2.weight(.bold))
-                            .textCase(.uppercase)
                             .foregroundStyle(.tint)
                     }
                     Text(verbatim: title)

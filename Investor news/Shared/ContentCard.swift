@@ -189,7 +189,6 @@ struct TranscriptBadge: View {
             Text("Transcript")
         }
         .font(.caption2.bold())
-        .textCase(.uppercase)
         .foregroundStyle(isOnImage ? AnyShapeStyle(.white) : AnyShapeStyle(.tint))
         .padding(.horizontal, 6)
         .padding(.vertical, 2)

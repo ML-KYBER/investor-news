@@ -393,7 +393,6 @@ struct ClientReportCard: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Weekly report")
                         .font(.caption.weight(.semibold))
-                        .textCase(.uppercase)
                         .foregroundStyle(.white.opacity(0.75))
                     Text(verbatim: client.stock.title)
                         .font(.title2.weight(.bold))

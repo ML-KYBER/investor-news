@@ -175,7 +175,9 @@ struct UniverseBuilder {
                 facts.append(make(id: "short-\(slug)-\(position.id)", kind: .short, title: line, source: "Finanstilsynet", date: position.day ?? now, ring: ring, weight: weight(0.6, date: position.day, ring: ring, past: true), companies: [slug], names: [name], companyName: name, payload: .company(company)))
             }
             if let interest = shorted.shortInterest, profile == .analyst || interest >= 2 {
-                let line = L("\(name): \(L.percent(interest, digits: 2)) of the shares are sold short by \(shorted.positions.count) holders")
+                let line = shorted.positions.isEmpty
+                    ? L("\(name): \(L.percent(interest, digits: 2)) of the shares are sold short")
+                    : L("\(name): \(L.percent(interest, digits: 2)) of the shares are sold short by \(shorted.positions.count) holders")
                 facts.append(make(id: "shortlevel-\(slug)", kind: .short, title: line, source: "Finanstilsynet", date: now, ring: ring, weight: weight(0.4, ring: ring), companies: [slug], names: [name], companyName: name, payload: .company(company)))
             }
         }

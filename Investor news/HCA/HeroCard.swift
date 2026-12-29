@@ -95,7 +95,7 @@ struct HeroCard: View {
             .foregroundStyle(.white.opacity(0.85))
         case .recorded:
             Label {
-                Text("\(presentation.liveTime.formatted(.dateTime.hour().minute().locale(locale))) · Recording")
+                Text("Recorded at \(presentation.liveTime.formatted(.dateTime.hour().minute().locale(locale)))")
             } icon: {
                 Image(systemName: "play.rectangle")
             }

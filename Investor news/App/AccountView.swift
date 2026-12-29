@@ -60,7 +60,9 @@ struct AccountView: View {
             } header: {
                 Text(verbatim: "Inderes")
             } footer: {
-                Text("Brings the companies you follow on inderes.dk into your Radar. You stay logged in on this iPhone until you log out.")
+                if isDemo {
+                    Text("Brings the companies you follow on inderes.dk into your Radar. You stay logged in on this iPhone until you log out.")
+                }
             }
             Section {
                 if isDemo {
@@ -71,7 +73,9 @@ struct AccountView: View {
             } header: {
                 Text(verbatim: "Videosync")
             } footer: {
-                Text("For HCA staff. Gives access to statistics and registrations for HCA's events.")
+                if isDemo {
+                    Text("For HCA staff. Gives access to statistics and registrations for HCA's events.")
+                }
             }
             Section {
                 Button("Forget sign-up details", role: .destructive) {
