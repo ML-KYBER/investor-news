@@ -30,7 +30,8 @@ final class InderesAccount {
     private var syncedAt: Date?
 
     init() {
-        let profile = UserDefaults.standard.data(forKey: Self.profileKey).flatMap { try? JSONDecoder().decode(Profile.self, from: $0) }
+        let stored = Demo.isOn ? UserDefaults.standard.data(forKey: Self.profileKey) : nil
+        let profile = stored.flatMap { try? JSONDecoder().decode(Profile.self, from: $0) }
         isLoggedIn = profile != nil
         name = profile?.name
         email = profile?.email

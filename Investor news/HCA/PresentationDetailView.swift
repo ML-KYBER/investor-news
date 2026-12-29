@@ -4,6 +4,7 @@ struct PresentationDetailView: View {
     @Environment(\.locale) private var locale
     let presentation: Presentation
     @State private var isPlaying = false
+    @State private var playFrom: Double?
     @State private var hasStarted: Bool
     @State private var event: VideosyncEvent?
     @State private var isRegistering = false
@@ -47,6 +48,9 @@ struct PresentationDetailView: View {
                         Text(presentation.liveTime.formatted(.dateTime.weekday(.wide).day().month(.wide).hour().minute().locale(locale)))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
+                        if presentation.isSample {
+                            DemoBadge()
+                        }
                     }
                     Text(presentation.title)
                         .font(.title2.weight(.semibold))
@@ -62,6 +66,10 @@ struct PresentationDetailView: View {
 
                 if let transcript, !transcript.text.isEmpty {
                     TranscriptCard(presentation: presentation, transcript: transcript)
+                }
+
+                if let slides = event?.recording?.slides, slides.contains(where: { $0.title != nil }) {
+                    chapters(slides)
                 }
 
                 if let text = presentation.htmlBody?.htmlPlainText, !text.isEmpty {
@@ -115,6 +123,7 @@ struct PresentationDetailView: View {
             if hasStarted {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
+                        playFrom = nil
                         isPlaying = true
                     } label: {
                         HStack(spacing: 6) {
@@ -225,14 +234,44 @@ struct PresentationDetailView: View {
             .ignoresSafeArea()
         }
         .fullScreenCover(isPresented: $isPlaying) {
-            PresentationPlayerView(presentation: presentation)
+            PresentationPlayerView(presentation: presentation, startTime: playFrom)
         }
+    }
+
+    private func chapters(_ slides: [Recording.Slide]) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Chapters")
+                .font(.headline)
+            ForEach(slides, id: \.time) { slide in
+                Button {
+                    playFrom = slide.time
+                    isPlaying = true
+                } label: {
+                    HStack(spacing: 12) {
+                        ContentImage(url: slide.thumbnailURL)
+                            .frame(width: 72, height: 40.5)
+                            .clipShape(.rect(cornerRadius: 6))
+                        Text(verbatim: slide.title ?? "")
+                            .font(.subheadline.weight(.semibold))
+                        Spacer(minLength: 8)
+                        Text(verbatim: TranscriptAnalysis.clock(slide.time))
+                            .font(.subheadline)
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                    }
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .panel()
     }
 
     @ViewBuilder
     private var header: some View {
         if hasStarted {
             Button {
+                playFrom = nil
                 isPlaying = true
             } label: {
                 ContentImage(url: presentation.imgUrl)
@@ -374,7 +413,6 @@ private struct Countdown: View {
                         .monospacedDigit()
                     Text(units[index].label)
                         .font(.caption2.weight(.semibold))
-                        .textCase(.uppercase)
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity)

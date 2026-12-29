@@ -11,6 +11,10 @@ nonisolated struct LiveEventAttributes: ActivityAttributes {
     let start: Date
     let language: String
 
+    var isSample: Bool {
+        id.hasPrefix("sample-")
+    }
+
     var url: URL? {
         URL(string: "hca://content/\(id)")
     }

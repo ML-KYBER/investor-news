@@ -8,7 +8,7 @@ final class CalendarSync {
     private static let calendarKey = "calendarSyncIdentifier"
     private static let scheme = "hca"
     private static let host = "calendar"
-    private static let title = "Investor news"
+    private static let title = Demo.appName
 
     private let store = EKEventStore()
     var isOn: Bool { didSet { UserDefaults.standard.set(isOn, forKey: Self.key) } }

@@ -3,6 +3,7 @@ import SwiftUI
 nonisolated enum Demo {
     static let key = "demoData"
     static let samplePrefix = "sample-"
+    static let appName = "Investor news"
 
     static var isOn: Bool {
         UserDefaults.standard.bool(forKey: key)
@@ -14,6 +15,22 @@ nonisolated enum Demo {
 
     static func clip(_ name: String) -> URL? {
         Bundle.main.url(forResource: name, withExtension: "mp4")
+    }
+
+    static func picture(_ name: String) -> URL? {
+        Bundle.main.url(forResource: name, withExtension: "jpg") ?? Bundle.main.url(forResource: name, withExtension: "png")
+    }
+}
+
+nonisolated extension Company {
+    var isSample: Bool {
+        slug?.hasPrefix(Demo.samplePrefix) == true
+    }
+}
+
+nonisolated extension Presentation {
+    var isSample: Bool {
+        id.hasPrefix(Demo.samplePrefix)
     }
 }
 

@@ -281,6 +281,9 @@ struct Transcript: Decodable {
 
 extension InderesAPI {
     static func transcript(id: String) async throws -> Transcript? {
+        if let sample = SampleEvents.transcript(id) {
+            return sample
+        }
         let query = """
             query($id: ID) {
               content(id: $id) { ... on Webcast { transcript { speakers { speakerId name } segments { speakerId sentences { start end text } } } } }
@@ -345,7 +348,7 @@ struct TranscriptCard: View {
                 .panel()
             }
             .buttonStyle(.plain)
-            SummaryCard(id: "transcript-" + presentation.id, title: presentation.title, text: transcript.text, heading: "The webcast in short", footnote: "Summarised on your iPhone from Inderes' transcript. Check the recording before you act on it.")
+            SummaryCard(id: "transcript-" + presentation.id, title: presentation.title, text: transcript.text, heading: "The webcast in short", footnote: presentation.isSample ? "Summarised on your iPhone from the sample transcript." : "Summarised on your iPhone from Inderes' transcript. Check the recording before you act on it.")
         }
     }
 }

@@ -86,7 +86,7 @@ struct SettingsView: View {
                     }
                     .pickerStyle(.navigationLink)
                 }
-                Section("About") {
+                Section {
                     Button {
                         AppTips.resetOnNextLaunch()
                         showsWelcome = true
@@ -95,6 +95,10 @@ struct SettingsView: View {
                     }
                     .foregroundStyle(.primary)
                     SettingsRow("Version", symbol: "info.circle", value: Text(verbatim: version))
+                } header: {
+                    Text("About")
+                } footer: {
+                    Text("Shows HC Andersen Capital's content and Inderes' data, with their consent. Investor news is independent work and not a product of either.")
                 }
             }
             .navigationTitle("Settings")

@@ -96,7 +96,7 @@ final class Universe {
         async let calendarLoad: Void = loadCalendar(force: force)
         _ = await (deskLoad, newsLoad, radarLoad, reportsLoad, morgenborsLoad, calendarLoad)
         if RadarProfile.isStaff {
-            loadSignUps(desk.presentations)
+            loadSignUps(SampleEvents.all)
         }
         await loadReactions(radar: radar, watchlist: watchlist)
         rebuild(locale: locale, profile: profile)
@@ -135,7 +135,7 @@ final class Universe {
     }
 
     private func loadSignUps(_ presentations: [Presentation]) {
-        let samples = Demo.isOn ? presentations.filter { $0.isLiveOrUpcoming && $0.id.hasPrefix(Demo.samplePrefix) } : []
+        let samples = presentations.filter(\.isLiveOrUpcoming)
         signUps = Dictionary(samples.map { ($0.id, SampleRegistrations.report(eventID: $0.id, liveTime: $0.liveTime).registrants.count) }, uniquingKeysWith: { first, _ in first })
     }
 
@@ -176,6 +176,7 @@ final class Universe {
             reactions: ReactionStore.shared.reactions,
             reports: reports.items,
             morgenbors: morgenbors.items,
+            samples: SampleEvents.all,
             signUps: signUps,
             themes: Themes.count(NewsStore.shared.danish, since: TradingDay.newsStart(now: now))
         )

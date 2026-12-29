@@ -48,14 +48,14 @@ enum LiveActivities {
         await MorgenborsLive.shared.refresh()
         let now = Date.now
         var live: [String: (presentation: Presentation, isMorgenbors: Bool)] = [:]
-        for presentation in schedule.recent + schedule.upcoming where presentation.isLive == true {
+        for presentation in schedule.recent + schedule.upcoming + SampleEvents.all where presentation.isLive == true {
             live[presentation.id] = (presentation, false)
         }
         let morgenbors = schedule.morgenbors.first { $0.isLive == true } ?? MorgenborsLive.shared.episode
         if let morgenbors {
             live[morgenbors.id] = (morgenbors, true)
         }
-        let scheduled = schedule.upcoming.filter { $0.isLive != true }
+        let scheduled = schedule.upcoming.filter { $0.isLive != true } + SampleEvents.all.filter { $0.isLive != true && $0.liveTime > now }
         var started = Set(UserDefaults.standard.stringArray(forKey: startedKey) ?? [])
 
         for activity in Activity<LiveEventAttributes>.activities where activity.isShowing {

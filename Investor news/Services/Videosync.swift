@@ -5,6 +5,7 @@ struct Recording {
         let time: Double
         let imageURL: URL
         let thumbnailURL: URL
+        var title: String? = nil
     }
 
     let videoURL: URL
@@ -48,6 +49,9 @@ struct VideosyncField: Codable, Identifiable {
 
 enum Videosync {
     static func event(from pageURL: URL) async throws -> VideosyncEvent {
+        if let sample = SampleEvents.event(for: pageURL) {
+            return sample
+        }
         let (data, _) = try await URLSession.shared.data(from: eventPage(pageURL))
         let html = String(decoding: data, as: UTF8.self)
         guard let start = html.range(of: "var _eventData = "),

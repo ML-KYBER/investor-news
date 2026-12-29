@@ -53,6 +53,16 @@
         }
       }
     },
+    "Demo data" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demodata"
+          }
+        }
+      }
+    },
     "Follow companies in Radar, and the briefing shows up here" : {
       "localizations" : {
         "da" : {
@@ -246,12 +256,12 @@
         }
       }
     },
-    "Your briefing and the companies you follow." : {
+    "Your briefing and the companies you follow in Investor news." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Din briefing og de virksomheder, du følger."
+            "value" : "Din briefing og de virksomheder, du følger i Investor news."
           }
         }
       }

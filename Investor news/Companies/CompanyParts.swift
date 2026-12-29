@@ -137,6 +137,9 @@ struct CompanyContextHeader: View {
             Text(verbatim: company.name)
                 .font(.headline)
                 .lineLimit(1)
+            if company.isSample {
+                DemoBadge()
+            }
         }
         .padding(.horizontal, 4)
     }

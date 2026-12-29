@@ -22,11 +22,17 @@ struct LiveEventActivity: Widget {
                         .environment(\.locale, Locale(identifier: context.attributes.language))
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    Text(verbatim: context.attributes.title)
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                        .lineLimit(2)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    HStack(spacing: 8) {
+                        Text(verbatim: context.attributes.title)
+                            .font(.headline)
+                            .foregroundStyle(.white)
+                            .lineLimit(2)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        if context.attributes.isSample {
+                            SampleBadge()
+                                .environment(\.locale, Locale(identifier: context.attributes.language))
+                        }
+                    }
                         .padding(.horizontal, 4)
                         .padding(.top, 6)
                 }
@@ -65,7 +71,12 @@ private struct LiveEventBanner: View {
         HStack(spacing: 14) {
             LiveEventThumbnail(event: event, width: 84)
             VStack(alignment: .leading, spacing: 5) {
-                LiveEventStatus(event: event, isStale: isStale, alignment: .leading)
+                HStack(spacing: 8) {
+                    LiveEventStatus(event: event, isStale: isStale, alignment: .leading)
+                    if event.isSample {
+                        SampleBadge()
+                    }
+                }
                 Text(verbatim: event.title)
                     .font(.headline)
                     .foregroundStyle(.white)
@@ -94,6 +105,13 @@ private struct LiveEventThumbnail: View {
                 Image("MorgenborsCover")
                     .resizable()
                     .scaledToFill()
+            } else if event.isSample {
+                Color.white.opacity(0.14)
+                    .overlay {
+                        Image(systemName: "chart.bar.fill")
+                            .font(.system(size: width * 0.26, weight: .semibold))
+                            .foregroundStyle(.white)
+                    }
             } else {
                 Color.white.opacity(0.14)
                     .overlay {
@@ -146,6 +164,18 @@ private struct LiveTimer: View {
             .monospacedDigit()
             .multilineTextAlignment(alignment)
             .foregroundStyle(.white.opacity(0.75))
+    }
+}
+
+private struct SampleBadge: View {
+    var body: some View {
+        Text("Demo data")
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.white.opacity(0.85))
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(.white.opacity(0.16), in: .capsule)
+            .fixedSize()
     }
 }
 

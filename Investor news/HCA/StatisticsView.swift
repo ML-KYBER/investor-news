@@ -95,6 +95,38 @@ struct StatisticsSummary: View {
                 StatTile(value: report.watchedRecording.formatted(.number.locale(locale)), label: "Watched recording")
             }
 
+            if report.audience.count > 1, let minutes = report.averageMinutes {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("Live audience by minute")
+                            .font(.headline)
+                        Spacer()
+                        Text("\(minutes.formatted(.number.precision(.fractionLength(1)).locale(locale))) min. on average")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    Chart(report.audience) { point in
+                        AreaMark(x: .value("Minute", point.minute), y: .value("Viewers", point.viewers))
+                            .foregroundStyle(LinearGradient(colors: [.accentColor.opacity(0.3), .accentColor.opacity(0.02)], startPoint: .top, endPoint: .bottom))
+                        LineMark(x: .value("Minute", point.minute), y: .value("Viewers", point.viewers))
+                            .foregroundStyle(Color.accentColor)
+                            .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    }
+                    .chartYAxis {
+                        AxisMarks(position: .leading) { _ in
+                            AxisGridLine().foregroundStyle(.secondary.opacity(0.2))
+                            AxisValueLabel()
+                        }
+                    }
+                    .chartXAxis {
+                        AxisMarks(values: .automatic(desiredCount: 6)) { _ in
+                            AxisValueLabel()
+                        }
+                    }
+                    .frame(height: 160)
+                }
+            }
+
             if report.perDay.count > 1 {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Registrations per day")
@@ -138,21 +170,27 @@ struct StatisticsSummary: View {
                 }
             }
 
-            if !report.companies.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Companies")
-                        .font(.headline)
-                    ForEach(report.companies.prefix(10), id: \.name) { company in
-                        HStack {
-                            Text(company.name)
-                            Spacer()
-                            Text(company.count.formatted(.number.locale(locale)))
-                                .monospacedDigit()
-                                .foregroundStyle(.secondary)
-                        }
-                        .font(.subheadline)
-                        Divider()
+            counts("Companies", report.companies) { Text(LocalizedStringKey($0)) }
+            counts("Countries", report.countries) { Text(verbatim: locale.localizedString(forRegionCode: $0) ?? $0) }
+        }
+    }
+
+    @ViewBuilder
+    private func counts(_ title: LocalizedStringKey, _ rows: [(name: String, count: Int)], label: @escaping (String) -> Text) -> some View {
+        if !rows.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(title)
+                    .font(.headline)
+                ForEach(rows.prefix(10), id: \.name) { row in
+                    HStack {
+                        label(row.name)
+                        Spacer()
+                        Text(row.count.formatted(.number.locale(locale)))
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
                     }
+                    .font(.subheadline)
+                    Divider()
                 }
             }
         }
@@ -187,7 +225,7 @@ private struct RegistrantList: View {
     @Environment(\.locale) private var locale
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        LazyVStack(alignment: .leading, spacing: 12) {
             Text("Registrants")
                 .font(.headline)
             if report.registrants.isEmpty {
@@ -200,7 +238,7 @@ private struct RegistrantList: View {
                         Text(report.name(of: registrant))
                             .font(.subheadline.weight(.semibold))
                         if let detail = [report.companyTitle, report.emailTitle].compactMap({ $0.flatMap { registrant.answers[$0] } }).first(where: { !$0.isEmpty }) {
-                            Text(detail)
+                            Text(LocalizedStringKey(detail))
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                         }
@@ -255,7 +293,7 @@ enum StatisticsExport {
 
     private static func writePDF(report: RegistrationReport, presentation: Presentation, locale: Locale, to url: URL) throws {
         let content = VStack(alignment: .leading, spacing: 24) {
-            Text(verbatim: "HC Andersen Capital")
+            Text(verbatim: Demo.appName)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.secondary)
             StatisticsHeader(presentation: presentation)

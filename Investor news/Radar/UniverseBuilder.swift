@@ -13,6 +13,7 @@ struct UniverseBuilder {
     let reactions: [String: ReportReactions]
     let reports: [Report]
     let morgenbors: [Presentation]
+    let samples: [Presentation]
     let signUps: [String: Int]
     let themes: [ThemeCount]
 
@@ -278,7 +279,7 @@ struct UniverseBuilder {
     private func webcastFact(_ presentation: Presentation, ring: FactRing, companies: [String], names: [String]) -> Fact {
         let when = presentation.isLive == true ? L("live now") : L.day(presentation.liveTime).lowercased() + " " + L.time(presentation.liveTime)
         var line = presentation.liveTime > now || presentation.isLive == true
-            ? L("HCA event \(when): \(presentation.title)")
+            ? presentation.isSample ? L("Sample event \(when): \(presentation.title)") : L("HCA event \(when): \(presentation.title)")
             : L("HCA event held \(L.day(presentation.liveTime).lowercased()): \(presentation.title)")
         if let count = signUps[presentation.id] {
             line += " " + L("(\(count) signed up)")
@@ -287,7 +288,7 @@ struct UniverseBuilder {
             line += " " + L("(you are signed up)")
         }
         let base = presentation.isLive == true ? 1.5 : 0.7
-        return make(id: "webcast-\(presentation.id)", kind: .webcast, title: presentation.title, line: line, source: Self.hca, date: presentation.liveTime, ring: ring, weight: weight(base, date: presentation.liveTime, ring: ring), companies: companies, names: names, url: presentation.shareURL, contentID: presentation.id, companyName: names.first, payload: .presentation(presentation))
+        return make(id: "webcast-\(presentation.id)", kind: .webcast, title: presentation.title, line: line, source: presentation.isSample ? L("Demo data") : Self.hca, date: presentation.liveTime, ring: ring, weight: weight(base, date: presentation.liveTime, ring: ring), companies: companies, names: names, url: presentation.shareURL, contentID: presentation.id, companyName: names.first, payload: .presentation(presentation))
     }
 
     private func marketFacts(stocks: [String: DanishStock]) -> [Fact] {
@@ -547,6 +548,9 @@ struct UniverseBuilder {
             let companies = presentation.companies?.compactMap(\.slug) ?? []
             guard !companies.contains(where: covered.contains) else { continue }
             facts.append(webcastFact(presentation, ring: ring, companies: companies, names: presentation.company.map { [$0.name] } ?? []))
+        }
+        for presentation in staff ? samples.filter({ $0.isLiveOrUpcoming && $0.liveTime < horizon }) : [] {
+            facts.append(webcastFact(presentation, ring: ring, companies: [], names: presentation.company.map { [$0.name] } ?? []))
         }
         if let episode = morgenbors.first {
             if Calendar.current.isDate(episode.liveTime, inSameDayAs: now) || episode.isLive == true {

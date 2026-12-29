@@ -93,7 +93,7 @@ struct PresentationPlayerView: View {
         guard !Task.isCancelled else { return }
         let isOver = event?.hasEnded == true || event?.recording != nil
         if let streamURL = event?.liveStreamURL ?? (isOver ? nil : studio) {
-            let playback = LivePlayback(pageURL: url, streamURL: streamURL, slideURL: event?.liveSlideURL)
+            let playback = LivePlayback(pageURL: url, streamURL: streamURL, slideURL: event?.liveSlideURL, item: presentation.isSample ? await SampleEvents.film(streamURL) : nil)
             mode = .live(playback)
             playback.player.play()
             NowPlaying.set(player: playback.player, title: presentation.title, subtitle: String(localized: "Live"), isLive: true, artworkURL: presentation.imgUrl)
@@ -155,12 +155,12 @@ struct PresentationPlayerView: View {
 
     private func play(_ recording: Recording, autoplay: Bool = true) async {
         guard !Task.isCancelled else { return }
-        let playback = Playback(recording: recording)
+        let playback = Playback(recording: recording, item: presentation.isSample ? await SampleEvents.film(recording.videoURL) : nil)
         mode = .recording(playback)
         if autoplay {
             playback.player.play()
         }
-        NowPlaying.set(player: playback.player, title: presentation.title, subtitle: "HC Andersen Capital", isLive: false, artworkURL: presentation.imgUrl)
+        NowPlaying.set(player: playback.player, title: presentation.title, subtitle: presentation.isSample ? SampleCompany.name : "HC Andersen Capital", isLive: false, artworkURL: presentation.imgUrl)
         if let startTime, startTime > 0 {
             await playback.player.seek(to: CMTime(seconds: startTime, preferredTimescale: 600))
         }
@@ -178,8 +178,8 @@ private final class Playback {
     private(set) var currentIndex = 0
     private var pendingSeeks = 0
 
-    init(recording: Recording) {
-        player = AVPlayer(url: recording.videoURL)
+    init(recording: Recording, item: AVPlayerItem? = nil) {
+        player = AVPlayer(playerItem: item ?? AVPlayerItem(url: recording.videoURL))
         slides = recording.slides
     }
 
@@ -234,8 +234,8 @@ private final class LivePlayback {
     private let pageURL: URL?
     private let streamURL: URL
 
-    init(pageURL: URL?, streamURL: URL, slideURL: URL?) {
-        player = AVPlayer(url: streamURL)
+    init(pageURL: URL?, streamURL: URL, slideURL: URL?, item: AVPlayerItem? = nil) {
+        player = AVPlayer(playerItem: item ?? AVPlayerItem(url: streamURL))
         self.pageURL = pageURL
         self.streamURL = streamURL
         self.slideURL = slideURL
@@ -382,10 +382,18 @@ private struct SlideStrip: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Slide \(playback.currentIndex + 1) of \(playback.slides.count)")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .padding(.horizontal)
+            HStack(spacing: 8) {
+                Text("Slide \(playback.currentIndex + 1) of \(playback.slides.count)")
+                    .foregroundStyle(.secondary)
+                if let title = playback.slides[playback.currentIndex].title {
+                    Text(verbatim: title)
+                        .foregroundStyle(.white)
+                    Spacer(minLength: 8)
+                    DemoBadge()
+                }
+            }
+            .font(.footnote.weight(.semibold))
+            .padding(.horizontal)
             ScrollViewReader { proxy in
                 ScrollView(.horizontal) {
                     LazyHStack(spacing: 8) {

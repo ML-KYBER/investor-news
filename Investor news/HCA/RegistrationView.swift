@@ -101,7 +101,12 @@ struct RegistrationView: View {
 
                 Section {
                 } footer: {
-                    Text("This build never sends a sign-up. Your answers stay on this iPhone.")
+                    VStack(alignment: .leading, spacing: 10) {
+                        if event.id.hasPrefix(Demo.samplePrefix) {
+                            DemoBadge()
+                        }
+                        Text("This build never sends a sign-up. Your answers stay on this iPhone.")
+                    }
                 }
 
                 if failed {

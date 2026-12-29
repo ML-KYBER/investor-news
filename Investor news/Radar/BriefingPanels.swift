@@ -583,6 +583,9 @@ private struct WebcastLine: View {
                             LiveBadge()
                         }
                         Text(verbatim: Browse.day(ref.date, locale: locale) + ", " + ref.date.formatted(.dateTime.hour().minute().locale(locale)))
+                        if presentation?.isSample == true {
+                            DemoBadge()
+                        }
                     }
                     .font(.caption)
                     .foregroundStyle(.secondary)

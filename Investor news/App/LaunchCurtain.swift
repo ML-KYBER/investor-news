@@ -58,7 +58,7 @@ struct LaunchCurtain: View {
         .ignoresSafeArea()
         .opacity(gone ? 0 : 1)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "HC Andersen Capital"))
+        .accessibilityLabel(Text(verbatim: Demo.appName))
         .task {
             await run()
         }
@@ -114,7 +114,7 @@ private enum Badge {
     static let line: CGFloat = 23
     static let radius: CGFloat = 136
     static let mark = CGRect(x: 94, y: 96, width: 829, height: 523)
-    static let wordmark = CGRect(x: 138, y: 684, width: 711, height: 258)
+    static let wordmark = CGRect(x: 97, y: 684, width: 829, height: 258)
 }
 
 private struct Curtain: Shape {

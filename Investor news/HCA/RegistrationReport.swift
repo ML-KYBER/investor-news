@@ -6,6 +6,14 @@ struct Registrant: Identifiable {
     let registeredAt: Date?
     let watchedLive: Bool
     let watchedRecording: Bool
+    var watched: ClosedRange<Double>?
+}
+
+struct AudiencePoint: Identifiable {
+    let minute: Double
+    let viewers: Int
+
+    var id: Double { minute }
 }
 
 struct DayCount: Identifiable {
@@ -22,6 +30,8 @@ struct RegistrationReport {
     let lastNameTitle: String?
     let emailTitle: String?
     let companyTitle: String?
+    var countryTitle: String?
+    var minutes = 0.0
 
     var watchedLive: Int { registrants.filter(\.watchedLive).count }
     var watchedRecording: Int { registrants.filter(\.watchedRecording).count }
@@ -37,9 +47,31 @@ struct RegistrationReport {
         return days.map { DayCount(day: $0.key, count: $0.value.count) }.sorted { $0.day < $1.day }
     }
 
+    var averageMinutes: Double? {
+        let times = registrants.compactMap(\.watched).map { $0.upperBound - $0.lowerBound }
+        return times.isEmpty ? nil : times.reduce(0, +) / Double(times.count)
+    }
+
+    var audience: [AudiencePoint] {
+        let times = registrants.compactMap(\.watched)
+        guard !times.isEmpty, minutes > 0 else { return [] }
+        return (0...30).map { step in
+            let minute = minutes * Double(step) / 30
+            return AudiencePoint(minute: minute, viewers: times.filter { $0.contains(minute) }.count)
+        }
+    }
+
     var companies: [(name: String, count: Int)] {
-        guard let companyTitle else { return [] }
-        let names = registrants.compactMap { $0.answers[companyTitle]?.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        counts(companyTitle)
+    }
+
+    var countries: [(name: String, count: Int)] {
+        counts(countryTitle)
+    }
+
+    private func counts(_ title: String?) -> [(name: String, count: Int)] {
+        guard let title else { return [] }
+        let names = registrants.compactMap { $0.answers[title]?.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         return Dictionary(grouping: names) { $0 }
             .map { (name: $0.key, count: $0.value.count) }
             .sorted { $0.count == $1.count ? $0.name < $1.name : $0.count > $1.count }

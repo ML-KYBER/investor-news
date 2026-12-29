@@ -284,7 +284,7 @@ struct RadarWidget: Widget {
             RadarWidgetView(entry: entry)
         }
         .configurationDisplayName("Radar")
-        .description("Your briefing and the companies you follow.")
+        .description("Your briefing and the companies you follow in Investor news.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }

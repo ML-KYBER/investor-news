@@ -20,7 +20,7 @@ enum WelcomePage: Int, CaseIterable, Identifiable {
 
     var title: LocalizedStringKey {
         switch self {
-        case .welcome: "Everything from HC Andersen Capital in one app"
+        case .welcome: "Investor news: HCA, the market and your stocks in one app"
         case .radar: "Your own radar"
         }
     }

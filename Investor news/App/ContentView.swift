@@ -86,6 +86,7 @@ struct ContentView: View {
             NavigationStack {
                 screen.view
             }
+            .defaultScrollAnchor(Self.startsAtEnd ? .bottom : .top)
             .environment(MarketDesk.shared)
         }
         .fullScreenCover(isPresented: $play.isPlaying) {
@@ -181,6 +182,14 @@ struct ContentView: View {
         }
     }
 
+    private static var startsAtEnd: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-atEnd")
+        #else
+        false
+        #endif
+    }
+
     private static var isScripted: Bool {
         #if DEBUG
         ProcessInfo.processInfo.arguments.contains("-tab")
@@ -224,9 +233,13 @@ private enum DebugScreen: Identifiable {
     case transcript(String)
     case transcriptsPage
     case valuation(String)
+    case sampleValuation
+    case player
+    case signUp
     case estimates(String)
     case clients
     case account
+    case sampleAccount
     case login
     case statistics
     case live
@@ -272,12 +285,20 @@ private enum DebugScreen: Identifiable {
             self = .transcriptsPage
         } else if argument.hasPrefix("valuation/") {
             self = .valuation(String(argument.dropFirst(10)))
+        } else if argument == "valuation" {
+            self = .sampleValuation
+        } else if argument == "player" {
+            self = .player
+        } else if argument == "signUp" {
+            self = .signUp
         } else if argument.hasPrefix("estimates/") {
             self = .estimates(String(argument.dropFirst(10)))
         } else if argument == "clients" {
             self = .clients
         } else if argument == "account" {
             self = .account
+        } else if argument == "account/sample" {
+            self = .sampleAccount
         } else if argument == "login" {
             self = .login
         } else if argument == "statistics" {
@@ -356,9 +377,13 @@ private enum DebugScreen: Identifiable {
         case .transcript(let slug): "transcript-" + slug
         case .transcriptsPage: "transcriptsPage"
         case .valuation(let slug): "valuation-" + slug
+        case .sampleValuation: "valuation"
+        case .player: "player"
+        case .signUp: "signUp"
         case .estimates(let slug): "estimates-" + slug
         case .clients: "clients"
         case .account: "account"
+        case .sampleAccount: "account-sample"
         case .login: "login"
         case .statistics: "statistics"
         case .live: "live"
@@ -394,6 +419,9 @@ private enum DebugScreen: Identifiable {
     @ViewBuilder
     var view: some View {
         switch self {
+        case .sampleValuation: DebugSampleValuation()
+        case .player: PresentationPlayerView(presentation: SampleEvents.recording)
+        case .signUp: DebugSignUp()
         case .company(let slug): CompanyView(company: Company(name: slug, slug: slug, squareLogoUrl: nil))
         case .statements(let slug): StatementsView(company: Company(name: slug.replacingOccurrences(of: "-", with: " "), slug: slug, squareLogoUrl: nil))
         case .tools(let slug): DebugToolsLoader(slug: slug)
@@ -404,8 +432,12 @@ private enum DebugScreen: Identifiable {
         case .estimates(let slug): DebugProfileLoader(slug: slug) { company, profile in EstimatesView(company: company, profile: profile) }
         case .clients: ClientsPage()
         case .account: AccountView()
+        case .sampleAccount: AccountView()
+            .task {
+                _ = await InderesAccount.shared.signInWithSample()
+            }
         case .login: InderesLoginView()
-        case .statistics: StatisticsView(presentation: Presentation(id: Demo.samplePrefix + "debug", title: "", imgUrl: nil, liveTime: .now.addingTimeInterval(-86_400), isLive: false, videoEmbedUrl: nil, htmlBody: nil, publishers: nil, companies: nil, pageUrl: nil), eventID: Demo.samplePrefix + "debug")
+        case .statistics: StatisticsView(presentation: SampleEvents.recording, eventID: SampleEvents.recordingID)
         case .live: LiveChannelsPage()
         case .reading: ReadingListPage()
         case .marketTools: ToolsPage()
@@ -458,6 +490,30 @@ private enum DebugScreen: Identifiable {
         }
     }
 }
+private struct DebugSampleValuation: View {
+    var body: some View {
+        if Demo.isOn {
+            AnalysisToolView(tool: .valuation, company: SampleCompany.company)
+                .task {
+                    await MarketDesk.shared.load(language: "da")
+                }
+        } else {
+            AnalysisCompanyPicker(tool: .valuation)
+        }
+    }
+}
+
+private struct DebugSignUp: View {
+    var body: some View {
+        if let event = SampleEvents.upcoming.videoEmbedUrl.flatMap(SampleEvents.event) {
+            RegistrationView(event: event) {}
+        } else {
+            HiddenNote("A sign-up form that answers on the phone and sends nothing.")
+                .padding()
+        }
+    }
+}
+
 private struct DebugBoard: View {
     var body: some View {
         ScrollView {

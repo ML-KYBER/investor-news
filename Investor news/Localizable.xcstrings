@@ -255,16 +255,6 @@
         }
       }
     },
-    "Everything from HC Andersen Capital in one app" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alt fra HC Andersen Capital i én app"
-          }
-        }
-      }
-    },
     "Flip through the slides and read the transcript" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3539,6 +3529,16 @@
         }
       }
     },
+    "%@ min. on average" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min. i gennemsnit"
+          }
+        }
+      }
+    },
     "A morning briefing written for your stocks" : {
       "localizations" : {
         "da" : {
@@ -3581,6 +3581,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Et eksempelprogram lavet til dette repositorium. Alle afsnit afspiller det samme korte klip uden lyd."
+          }
+        }
+      }
+    },
+    "A sign-up form that answers on the phone and sends nothing." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tilmeldingsformular, der svarer på telefonen og ikke sender noget."
           }
         }
       }
@@ -4477,6 +4487,16 @@
         }
       }
     },
+    "Asset manager" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapitalforvalter"
+          }
+        }
+      }
+    },
     "Assumptions" : {
       "localizations" : {
         "da" : {
@@ -4612,6 +4632,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Balance"
+          }
+        }
+      }
+    },
+    "Bank" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bank"
           }
         }
       }
@@ -5278,6 +5308,16 @@
         }
       }
     },
+    "Chapters" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapitler"
+          }
+        }
+      }
+    },
     "Chart tools" : {
       "localizations" : {
         "da" : {
@@ -5713,6 +5753,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kunne ikke få forbindelse til Inderes."
+          }
+        }
+      }
+    },
+    "Countries" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lande"
           }
         }
       }
@@ -6688,6 +6738,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alle regnskaber, reaktionen og HCA's kommentarer"
+          }
+        }
+      }
+    },
+    "Family office" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Family office"
+          }
+        }
+      }
+    },
+    "First name" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fornavn"
+          }
+        }
+      }
+    },
+    "I accept the terms of this sample event" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeg accepterer vilkårene for denne demoevent"
+          }
+        }
+      }
+    },
+    "I am" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeg er"
+          }
+        }
+      }
+    },
+    "Investor news: HCA, the market and your stocks in one app" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Investor news: HCA, markedet og dine aktier i én app"
           }
         }
       }
@@ -8788,6 +8888,16 @@
         }
       }
     },
+    "Last name" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efternavn"
+          }
+        }
+      }
+    },
     "Last result days" : {
       "localizations" : {
         "da" : {
@@ -9059,6 +9169,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Live-aktiviteter er slået fra for appen. Slå dem til i Indstillinger."
+          }
+        }
+      }
+    },
+    "Live audience by minute" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Livepublikum minut for minut"
           }
         }
       }
@@ -11979,6 +12099,16 @@
         }
       }
     },
+    "Pension fund" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pensionskasse"
+          }
+        }
+      }
+    },
     "Per share" : {
       "localizations" : {
         "da" : {
@@ -12217,6 +12347,16 @@
         }
       }
     },
+    "Press" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Presse"
+          }
+        }
+      }
+    },
     "Previous result days" : {
       "localizations" : {
         "da" : {
@@ -12343,6 +12483,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kurser, virksomheder og værktøjer under Markedet"
+          }
+        }
+      }
+    },
+    "Private investor" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privat investor"
+          }
+        }
+      }
+    },
+    "Professional investor" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Professionel investor"
           }
         }
       }
@@ -13429,6 +13589,26 @@
         }
       }
     },
+    "Sample event %@: %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demoevent %1$@: %2$@"
+          }
+        }
+      }
+    },
+    "Sample events" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demoevents"
+          }
+        }
+      }
+    },
     "Sample outlets" : {
       "localizations" : {
         "da" : {
@@ -14256,6 +14436,16 @@
         }
       }
     },
+    "Shows HC Andersen Capital's content and Inderes' data, with their consent. Investor news is independent work and not a product of either." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viser indhold fra HC Andersen Capital og data fra Inderes med deres samtykke. Investor news er et uafhængigt projekt og ikke et produkt fra nogen af dem."
+          }
+        }
+      }
+    },
     "Shows HCA's live presentations and Morgenbørs on the Lock Screen and in the Dynamic Island while they run." : {
       "localizations" : {
         "da" : {
@@ -14795,6 +14985,16 @@
         }
       }
     },
+    "Student" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Studerende"
+          }
+        }
+      }
+    },
     "Subscription" : {
       "localizations" : {
         "da" : {
@@ -14827,6 +15027,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sammenfattet på din iPhone ud fra Inderes' transskription. Tjek optagelsen, før du handler på den."
+          }
+        }
+      }
+    },
+    "Summarised on your iPhone from the sample transcript." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sammenfattet på din iPhone ud fra demotransskriptionen."
           }
         }
       }
@@ -15147,6 +15357,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Udsendelsen er slut. Optagelsen starter her, så snart den er klar."
+          }
+        }
+      }
+    },
+    "The call and its transcript were written for this demo. Quotes are copied from the text; the tone and expectations are read from it on your iPhone." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Præsentationen og transskriptionen er skrevet til denne demo. Citater er kopieret fra teksten, og tonen og forventningerne er læst ud af den på din iPhone."
           }
         }
       }

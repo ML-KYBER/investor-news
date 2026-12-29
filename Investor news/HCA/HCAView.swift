@@ -7,6 +7,7 @@ struct HCAView: View {
     @State private var morgenbors = Feed(fetch: { cursor in try await InderesAPI.morgenborsEpisodes(after: cursor) })
     @State private var reports = Feed(fetch: { cursor in try await InderesAPI.reports(after: cursor) })
     @AppStorage("hcaMode") private var mode = HCAMode.presentations
+    @AppStorage(Demo.key) private var isDemo = true
 
     private var next: [Presentation] {
         var seen = Set<String>()
@@ -92,6 +93,23 @@ struct HCAView: View {
                     }
                     Shelf(fraction: 3) {
                         ForEach(next.dropFirst()) { presentation in
+                            PresentationLink(presentation: presentation) {
+                                UpcomingTile(presentation: presentation)
+                            }
+                        }
+                    }
+                }
+            }
+            if isDemo {
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack(spacing: 10) {
+                        Text("Sample events")
+                            .font(.title3.weight(.bold))
+                        DemoBadge()
+                    }
+                    .padding(.horizontal, 4)
+                    Shelf(fraction: 3) {
+                        ForEach(SampleEvents.all) { presentation in
                             PresentationLink(presentation: presentation) {
                                 UpcomingTile(presentation: presentation)
                             }

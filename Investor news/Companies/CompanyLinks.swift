@@ -23,7 +23,7 @@ struct CompanyLogoLink: View {
 
     var body: some View {
         if let url = company.squareLogoUrl {
-            if company.slug != nil {
+            if company.slug != nil, !company.isSample {
                 NavigationLink {
                     CompanyView(company: company)
                 } label: {
@@ -45,7 +45,7 @@ struct CompanyChips: View {
     let companies: [Company]
 
     var body: some View {
-        let linked = companies.filter { $0.slug != nil }
+        let linked = companies.filter { $0.slug != nil && !$0.isSample }
         if !linked.isEmpty {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {

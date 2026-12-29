@@ -439,15 +439,9 @@ struct ClientReportCard: View {
                         }
                     }
                 }
-                HStack {
-                    Text(verbatim: "HC Andersen Capital")
-                        .font(.caption.weight(.semibold))
-                    Spacer()
-                    Text(verbatim: "hcandersencapital.dk")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(.top, 4)
+                Text(verbatim: Demo.appName)
+                    .font(.caption.weight(.semibold))
+                    .padding(.top, 4)
             }
             .padding(20)
         }

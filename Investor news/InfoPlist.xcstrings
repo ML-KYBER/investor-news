@@ -31,13 +31,13 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appen holder regnskaber, generalforsamlinger, udbytter og HCA-præsentationer for dine virksomheder i sin egen kalender og opdaterer dem."
+            "value" : "Investor news holder regnskaber, generalforsamlinger, udbytter og HCA-præsentationer for dine virksomheder i sin egen kalender og opdaterer dem."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The app keeps results, general meetings, dividends and HCA presentations for your companies in a calendar of its own, and updates them."
+            "value" : "Investor news keeps results, general meetings, dividends and HCA presentations for your companies in a calendar of its own, and updates them."
           }
         }
       }

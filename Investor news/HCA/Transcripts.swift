@@ -11,6 +11,9 @@ struct TranscriptHit: Identifiable {
 extension InderesAPI {
     static func transcripts(companyID: String? = nil, search: String? = nil, first: Int = 40) async throws -> [TranscriptHit] {
         let term = search.map { TranscriptFilterInput.Search(q: $0) }
+        if let sample = companyID.flatMap(SampleEvents.transcripts) {
+            return sample
+        }
         if let companyID {
             return try await transcriptPage(TranscriptFilterInput(companyId: [companyID], regions: nil, search: term), first: first)
         }
@@ -46,6 +49,9 @@ extension InderesAPI {
     }
 
     static func companyID(slug: String) async throws -> String? {
+        if slug == SampleCompany.slug {
+            return slug
+        }
         let payload: CompanyIDPayload = try await send(query: "query($slug: String) { company(companySlug: $slug) { id } }", variables: CompanyIDVariables(slug: slug))
         return payload.company?.id
     }

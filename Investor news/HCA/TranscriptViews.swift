@@ -26,7 +26,7 @@ struct TranscriptsTool: View {
                         }
                     }
                     .panel()
-                    Text("Transcripts by Inderes, machine written. Summaries, quotes and tone are written on your iPhone and checked against the text.")
+                    Text(company.isSample ? "The call and its transcript were written for this demo. Quotes are copied from the text; the tone and expectations are read from it on your iPhone." : "Transcripts by Inderes, machine written. Summaries, quotes and tone are written on your iPhone and checked against the text.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 4)
@@ -326,7 +326,7 @@ struct TranscriptDetail: View {
                             .padding(.horizontal, 4)
                     }
                     searchSection(transcript)
-                    Text("Transcript by Inderes, machine written and possibly with errors. Quotes are copied from the text; the tone and expectations are read from it on your iPhone. Check the recording before you act on it.")
+                    Text(presentation.isSample ? "The call and its transcript were written for this demo. Quotes are copied from the text; the tone and expectations are read from it on your iPhone." : "Transcript by Inderes, machine written and possibly with errors. Quotes are copied from the text; the tone and expectations are read from it on your iPhone. Check the recording before you act on it.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 4)

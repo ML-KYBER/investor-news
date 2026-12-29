@@ -638,6 +638,7 @@ struct AnalysisToolView: View {
 
 struct AnalysisCompanyPicker: View {
     let tool: AnalysisTool
+    @AppStorage(Demo.key) private var isDemo = true
     @State private var desk = MarketDesk.shared
     @State private var watchlist = Watchlist.shared
     @State private var estimates = OwnEstimates.shared
@@ -659,6 +660,26 @@ struct AnalysisCompanyPicker: View {
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 4)
                     .padding(.bottom, 6)
+                if isDemo, term.isEmpty {
+                    NavigationLink {
+                        AnalysisToolView(tool: tool, company: SampleCompany.company)
+                    } label: {
+                        HStack(spacing: 12) {
+                            CompanyAvatar(company: SampleCompany.company, size: 36)
+                            Text(verbatim: SampleCompany.name)
+                                .font(.subheadline.weight(.semibold))
+                            Spacer(minLength: 8)
+                            DemoBadge()
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .panel()
+                    .padding(.bottom, 14)
+                }
                 if !estimated.isEmpty {
                     SectionTitle(title: "With your estimates")
                     rows(estimated)

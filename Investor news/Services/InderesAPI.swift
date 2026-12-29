@@ -74,6 +74,9 @@ enum InderesAPI {
     }
 
     static func content(id: String) async throws -> SearchHit? {
+        if let sample = SampleEvents.presentation(id) {
+            return .presentation(sample)
+        }
         let query = """
             query($id: ID) {
               content(id: $id) { __typename \(videoFields) \(reportFields) }
@@ -112,6 +115,9 @@ enum InderesAPI {
     }
 
     static func companyProfile(_ slug: String) async throws -> CompanyProfile? {
+        if let sample = SampleCompany.profile(slug) {
+            return sample
+        }
         let query = """
             query($slug: String) {
               company(companySlug: $slug) {

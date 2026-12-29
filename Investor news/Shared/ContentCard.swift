@@ -162,7 +162,6 @@ struct SignedUpBadge: View {
             Text("Signed up")
         }
             .font(.caption2.bold())
-            .textCase(.uppercase)
             .foregroundStyle(Color(.canvas))
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
@@ -173,7 +172,6 @@ struct SignedUpBadge: View {
 struct TodayBadge: View {
     var body: some View {
         Text("Today")
-            .textCase(.uppercase)
             .font(.caption2.bold())
             .foregroundStyle(Color(red: 0.055, green: 0.125, blue: 0.251))
             .padding(.horizontal, 6)

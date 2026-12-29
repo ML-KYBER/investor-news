@@ -97,6 +97,9 @@ struct Statements {
 
 extension InderesAPI {
     static func statements(_ slug: String) async throws -> Statements {
+        if let sample = SampleCompany.statements(slug) {
+            return sample
+        }
         let year = Calendar.current.component(.year, from: .now)
         let years = Array((year - 12)...(year + 1)).map(String.init).joined(separator: ", ")
         let query = """
