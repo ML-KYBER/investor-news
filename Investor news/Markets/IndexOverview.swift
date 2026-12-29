@@ -696,7 +696,7 @@ extension InderesAPI {
         let code = symbol.filter { $0.isLetter || $0.isNumber }
         let query = "{ marketIndexes(symbol: [\"\(code)\"]) { id name symbol marketOpen marketClose priceData { livePrice diff1dprc updatedAt } returns { week month threeMonths sixMonths ytd year threeYears fiveYears tenYears } priceHistory(scale: DAY, startDate: \"\(start)\") { data { date value } } } }"
         let payload: IndexOverviewPayload = try await send(query: query, variables: IndexOverviewVariables())
-        return payload.marketIndexes.first
+        return payload.marketIndexes.first?.beforeOpening
     }
 
     static func indexHistory(_ symbol: String, scale: IndexScale, from start: Date) async throws -> [MarketIndex.Point] {

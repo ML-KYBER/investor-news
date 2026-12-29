@@ -44,7 +44,7 @@ struct MarketIndex: Identifiable, Decodable {
     let symbol: String?
     let marketOpen: String?
     let marketClose: String?
-    let priceData: PriceData?
+    private(set) var priceData: PriceData?
     let returns: Returns?
     let priceHistory: History?
 
@@ -62,6 +62,16 @@ struct MarketIndex: Identifiable, Decodable {
         case "OMXHCAPGI": "OMXH Cap"
         default: symbol ?? name
         }
+    }
+
+    var beforeOpening: MarketIndex {
+        guard let priceData, priceData.diff1dprc == 0, let updated = priceData.updatedAt, let last = priceHistory?.data.last,
+              !Calendar.current.isDate(updated, inSameDayAs: last.date), updated > last.date,
+              let previous = priceHistory?.data.last(where: { !Calendar.current.isDate($0.date, inSameDayAs: last.date) }), previous.value > 0
+        else { return self }
+        var index = self
+        index.priceData = PriceData(livePrice: last.value, diff1dprc: (last.value / previous.value - 1) * 100, updatedAt: last.date)
+        return index
     }
 
     var session: [Point] {
@@ -159,6 +169,7 @@ extension InderesAPI {
         let recent = Date.now.addingTimeInterval(-7 * 86_400)
         return payload.marketIndexes
             .filter { ($0.priceData?.updatedAt ?? .distantPast) > recent }
+            .map(\.beforeOpening)
             .sorted { $0.isDanish && !$1.isDanish }
     }
 

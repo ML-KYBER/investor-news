@@ -106,3 +106,27 @@ struct MacroCalendarTests {
         #expect(events.last?.id.hasSuffix("Biblioteker & museer") == true)
     }
 }
+
+struct IndexBeforeOpeningTests {
+    private let evening = day(2026, 11, 10, 17)
+    private let close = day(2026, 11, 11, 17)
+
+    @Test func aResetFigureBeforeTheOpeningGivesWayToTheLastTradingDay() {
+        let shown = index(value: 2024.89, change: 0, at: day(2026, 11, 12, 8), history: [(evening, 2001.03), (day(2026, 11, 11, 9), 2009.71), (close, 2024.89)]).beforeOpening
+        #expect(isClose(shown.priceData?.diff1dprc, 1.1924, within: 0.0001))
+        #expect(shown.priceData?.updatedAt == close)
+        #expect(shown.session.count == 2)
+    }
+
+    @Test func aDayThatHasBegunIsLeftAlone() {
+        let flat = index(value: 2024.89, change: 0, at: day(2026, 11, 12, 10), history: [(close, 2024.89), (day(2026, 11, 12, 9), 2020)]).beforeOpening
+        #expect(flat.priceData?.diff1dprc == 0)
+        let moving = index(value: 2030, change: 0.25, at: day(2026, 11, 12, 9, 2), history: [(evening, 2001.03), (close, 2024.89)]).beforeOpening
+        #expect(moving.priceData?.diff1dprc == 0.25)
+        #expect(moving.priceData?.livePrice == 2030)
+    }
+
+    @Test func withoutADayToCompareWithNothingIsMadeUp() {
+        #expect(index(value: 2024.89, change: 0, at: day(2026, 11, 12, 8), history: [(close, 2024.89)]).beforeOpening.priceData?.diff1dprc == 0)
+    }
+}

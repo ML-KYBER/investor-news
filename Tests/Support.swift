@@ -51,3 +51,11 @@ func stock(_ slug: String, change: Double? = nil, sector: String? = nil, cap: Do
 func event(_ type: String, slug: String, dividend: Double? = nil) -> MarketEvent {
     decode(["id": UUID().uuidString, "date": "2026-11-12", "type": type, "dividend": dividend, "instrument": ["company": ["id": slug, "name": slug, "slug": slug]]])
 }
+
+func index(value: Double, change: Double, at date: Date, history: [(Date, Double)]) -> MarketIndex {
+    decode([
+        "id": "OMXC25", "name": "C25", "symbol": "OMXC25",
+        "priceData": ["livePrice": value, "diff1dprc": change, "updatedAt": date.timeIntervalSince1970],
+        "priceHistory": ["data": history.map { ["date": $0.0.timeIntervalSince1970, "value": $0.1] }],
+    ])
+}
