@@ -65,6 +65,12 @@ struct DemoNewsTests {
         #expect(SampleNews.indexTitles(-0.06, isDanish: isDanish).allSatisfy { $0.replacing("C25", with: "").contains(where: \.isNumber) })
     }
 
+    @Test func aMoveIsNeverReportedBeforeTheMarketOpens() {
+        let moves = SampleNews.headlines(facts: facts, isDanish: false, now: day(2026, 11, 12, 9, 25)).filter { $0.url.path.hasPrefix("/move/") || $0.url.path.hasPrefix("/index/") }
+        #expect(!moves.isEmpty)
+        #expect(moves.allSatisfy { $0.date > day(2026, 11, 12, 9) })
+    }
+
     @Test func smallAndThinlyTradedMovesAreNotNews() {
         let paths = SampleNews.headlines(facts: facts, isDanish: true, now: now).map(\.url.path)
         #expect(paths.contains { $0.contains("Vestas") })

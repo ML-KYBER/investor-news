@@ -115,7 +115,7 @@ Summaries and Ask Radar need Apple Intelligence. Without it the briefing is stil
 ## The tests
 
 ```sh
-scripts/test.sh            # 138 tests of the rules, on the Mac, in seconds
+scripts/test.sh            # 139 tests of the rules, on the Mac, in seconds
 scripts/check.sh           # the same, after a check of files, links and pictures
 scripts/check.sh --build   # and a build of the app
 ```

@@ -133,7 +133,7 @@ nonisolated enum SampleNews {
             .prefix(10)
         let calendar = Calendar.current
         let close = calendar.date(bySettingHour: 17, minute: 5, second: 0, of: facts.session) ?? facts.session
-        let start = min(close, Date(timeIntervalSince1970: (now.timeIntervalSince1970 / 600).rounded(.down) * 600).addingTimeInterval(-3000))
+        let start = max(opening(facts.session), min(close, Date(timeIntervalSince1970: (now.timeIntervalSince1970 / 600).rounded(.down) * 600).addingTimeInterval(-3000)))
         let day = stamp(facts.session)
         return picked.enumerated().map { place, move in
             Item(
@@ -148,6 +148,10 @@ nonisolated enum SampleNews {
                 spacing: 6 * 60
             )
         }
+    }
+
+    private static func opening(_ session: Date) -> Date {
+        Calendar.current.date(bySettingHour: 9, minute: 1, second: 0, of: session) ?? session
     }
 
     static func moveTitles(_ move: SampleFacts.Move, isDanish: Bool) -> [String] {
@@ -176,7 +180,7 @@ nonisolated enum SampleNews {
                 titles: indexTitles(index, isDanish: isDanish),
                 topic: .economy,
                 image: "news-4",
-                date: min(close, now.addingTimeInterval(-2400)),
+                date: max(opening(facts.session), min(close, now.addingTimeInterval(-2400))),
                 outlets: 5,
                 lead: 1
             ))
